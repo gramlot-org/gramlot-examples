@@ -2,7 +2,6 @@
 
 from urllib.parse import quote
 
-from genro_bag import Bag
 from gramlot import Page as BasePage
 
 # SVG images use the shared toolbar's iconSrc contract.
@@ -27,8 +26,6 @@ class Page(BasePage):
         main_content.p(
             "Local Web Audio analysis. Press Play to request microphone access. No recording, speaker playback, server upload or WebSocket audio transmission."
         )
-        main_content.dataSetter(".running", False)
-        main_content.dataSetter(".minimumDb", -100)
         bar = main_content.menu(presentation="bar", aria_label="Audio controls",
                         labelPosition="tooltip", iconSize=20, padding="4px 8px")
         bar.menuline(caption="Play", tooltip="Start microphone", iconSrc=PLAY_ICON,
@@ -66,7 +63,6 @@ class Page(BasePage):
 
     def signal_chart(self, pane, title, coordinate, measure, minimum, maximum):
         pane.h3(title)
-        pane.dataSetter(".options", Bag({measure: Bag(dict(color="#5470c6", axis="left"))}))
         pane.chartView(storepath=".samples", rowMode="samples", engine="uplot",
                        chartType="line", captionField=coordinate, valueFields=measure,
                        sampleStep="^.step", sampleMin=minimum, sampleMax=maximum,

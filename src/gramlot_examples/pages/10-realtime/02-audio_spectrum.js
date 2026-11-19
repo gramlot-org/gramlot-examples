@@ -1,4 +1,4 @@
-import {Bag, Page as BasePage} from '@gramlot/gramlot/page';
+import {Page as BasePage} from '@gramlot/gramlot/page';
 
 // SVG images use the shared toolbar's iconSrc contract.
 const PLAY_ICON = 'data:image/svg+xml,' + encodeURIComponent(
@@ -12,8 +12,6 @@ export class Page extends BasePage {
         const main_content = root.main({datapath:'audio', max_width:'1400px', margin:'16px auto', padding:'16px'});
         main_content.h1(this.constructor.title);
         main_content.p('Local Web Audio analysis. Press Play to request microphone access. No recording, speaker playback, server upload or WebSocket audio transmission.');
-        main_content.dataSetter({destination_path:'.running', value:false});
-        main_content.dataSetter({destination_path:'.minimumDb', value:-100});
         const bar = main_content.menu({presentation:'bar', aria_label:'Audio controls', labelPosition:'tooltip', iconSize:20, padding:'4px 8px'});
         bar.menuline({caption:'Play', tooltip:'Start microphone', iconSrc:PLAY_ICON, disabled:'^.running', action:"this.SET('.running', true)"});
         bar.menuline({caption:'Stop', tooltip:'Stop microphone', iconSrc:STOP_ICON, disabled:'^.running:={} === false', action:"this.SET('.running', false)"});
@@ -41,7 +39,6 @@ export class Page extends BasePage {
     }
     signalChart(pane, title, coordinate, measure, minimum, maximum) {
         pane.h3(title);
-        pane.dataSetter({destination_path:'.options', value:new Bag({[measure]: new Bag({color:'#5470c6', axis:'left'})})});
         pane.chartView({storepath:'.samples', rowMode:'samples', engine:'uplot', chartType:'line', captionField:coordinate,
             valueFields:measure, sampleStep:'^.step', sampleMin:minimum, sampleMax:maximum, seriesOptions:'^.options', height:'300px'});
     }

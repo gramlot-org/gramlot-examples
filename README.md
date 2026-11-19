@@ -58,23 +58,25 @@ Choose [packaged or source-checkout updates](docs/010-gallery.md#ge-010-050). A 
 
 ## Pages
 
-[`src/gramlot_examples/pages/`](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/pages/README.md) holds five
-families. Each example is a Python page and its JavaScript equivalent, with a
-same-name README:
+The [common catalog](src/gramlot_examples/catalog.json) contains 144 lessons in 15 families. Each lesson has a Python page, a JavaScript page and a same-name Markdown guide.
 
-- `html_svg/`: thirteen HTML and SVG pages, without binding (`e01`–`e13`);
-- `binding/`: eleven pages whose DOM follows the Data (`b01`–`b11`);
-- `controllers/`: twenty-three pages with formulas, controllers, named logic, events, the
-  end-to-end story, `dataRpc` calls to the endpoints of the page, `remote` fragments and
-  `dataRemote` values (`c01`–`c23`). Later lessons introduce topics, authored references, native ask,
-  parent/child messages, plain HTML buttons and delayed Gramlot clicks. The package
-  requires the current core release; each lesson states which features it uses.
-
-- `components/`: thirty-four lessons for inputs, labelbox, formlet, group copy,
-  command buttons and field validation (`w01`–`w25`), with compact controls.
-- `layout/`: eight container lessons (`l01`–`l08`), with live splitters, drawers,
-  nested layouts, selection and closing events, fourteen tab presentations,
-  a guided drawer tour and a lazy carousel with retained live previews.
+| Family | Lessons |
+| --- | ---: |
+| [Fundamentals](src/gramlot_examples/pages/00-html_svg/) | 5 |
+| [Fields and input widgets](src/gramlot_examples/pages/01-inputs/) | 32 |
+| [Uploader](src/gramlot_examples/pages/01-uploader/) | 3 |
+| [Data and bindings](src/gramlot_examples/pages/02-binding/) | 12 |
+| [Logic, actions and events](src/gramlot_examples/pages/03-controllers/) | 16 |
+| [RPC and data exchange](src/gramlot_examples/pages/04-rpc/) | 7 |
+| [Containers and layout](src/gramlot_examples/pages/05-containers/) | 15 |
+| [Grid](src/gramlot_examples/pages/05-grid/) | 19 |
+| [Charts](src/gramlot_examples/pages/05-charts/) | 3 |
+| [Menus and toolbars](src/gramlot_examples/pages/05-menus/) | 14 |
+| [Editors](src/gramlot_examples/pages/06-editors/) | 6 |
+| [Tools](src/gramlot_examples/pages/07-tools/) | 2 |
+| [Composition and reuse](src/gramlot_examples/pages/08-composition/) | 2 |
+| [Grouplets](src/gramlot_examples/pages/09-grouplets/) | 6 |
+| [Real-time](src/gramlot_examples/pages/10-realtime/) | 2 |
 
 Each `NN_name.js` exports `Page`, and `Logic` when the page names client methods; the
 Python page `NN_name.py` takes that `Logic` from the module beside it.

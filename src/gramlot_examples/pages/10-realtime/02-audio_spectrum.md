@@ -13,6 +13,8 @@ Press **Stop** to release the microphone. HTTPS or localhost is required.
 
 ## Follow the code
 
+`02-audio_spectrum_data.tytx` sets the initial stopped state, the spectrum floor and the series options for both charts.
+
 `main()` declares the controls and chart panels. `audioAnalyser` owns microphone
 capture and publishes its outputs through bindings. The charts read the same
 Data paths; the example does not draw samples with application DOM code.

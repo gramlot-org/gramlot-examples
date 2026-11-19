@@ -8,9 +8,6 @@ export class Page extends BasePage {
         const main_content = root.main({datapath:'stream', max_width:'1400px', margin:'20px auto', padding:'16px'});
         main_content.h1('Sine waves in streaming');
         main_content.p('600 samples per curve. Change the update rate, pause, or compare engines using the chart settings.');
-        for (const [key, value] of Object.entries({running:true, sample:0, time:0, measuredRate:0, measuredTicks:0, measuredAt:0})) {
-            main_content.dataSetter({destination_path:'.' + key, value});
-        }
         const bar = main_content.div({display:'flex', align_items:'center', gap:'12px', flex_wrap:'wrap', white_space:'nowrap', margin_bottom:'12px'});
         const rate = bar.select({value:'^.rate', default:'30', lbl:'Updates / second', lbl_position:'L', id:'stream-rate', width:'80px'});
         for (const hz of [2, 10, 30, 60]) rate.option(String(hz), {value:String(hz)});
@@ -18,15 +15,6 @@ export class Page extends BasePage {
         bar.button('Reset', {id:'stream-reset'}).dataController({func:'reset'});
         bar.span('^.measuredRate', {mask:'Observed updates/s: {}', id:'stream-observed'});
         bar.span('^.sample', {mask:'New samples: {}', id:'stream-samples'});
-        const rows = new Bag();
-        for (let sample = -599; sample <= 0; sample++) rows.setItem(`r${sample}`, null, curves(sample / 60));
-        const config = new Bag({engine:'uplot', chartType:'line', captionField:'seconds', drawer:'close'});
-        for (const [name, color] of [['signal', '#5470c6'], ['reference', '#ee6666']]) {
-            config.setItem(`seriesOptions.${name}`, new Bag({caption:name[0].toUpperCase() + name.slice(1), color, axis:'left', selected:true}));
-        }
-        config.setItem('seriesOptions.seconds', new Bag({caption:'Seconds', color:'#3ba272', axis:'left', selected:false}));
-        main_content.dataSetter({destination_path:'.rows', value:rows});
-        main_content.dataSetter({destination_path:'.config', value:config});
         main_content.chartPane({storepath:'.rows', configpath:'.config', rowMode:'attributes', id:'stream-pane', height:'600px'});
         main_content.dataFormula({result_path:'.interval', formula:'running ? 1 / Number(rate) : 0', running:'^.running', rate:'^.rate', _init:true});
         main_content.dataController({func:'restartMeasurement', rate:'^.rate', running:'^.running'});
