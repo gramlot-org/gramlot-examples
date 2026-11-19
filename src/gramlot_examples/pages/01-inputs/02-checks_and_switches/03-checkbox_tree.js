@@ -8,7 +8,7 @@ export class Page extends BasePage {
         options.setItem('documents.blocked', null, {checked:'disabled:off'});
         root.dataSetter({destination_path:'options', value:options});
         root.dataRemote({destination_path:'options.documents.catalog', method:'catalog_children', cacheTime:-1});
-        root.checkBoxText({values:'^options', value:'^selected', hierarchical:true,
+        root.checkBoxText({values:'^options', value:'^selected', hierarchical:true, eagerCheck:true,
             popup:true, lbl:'Documents', id:'hierarchy'});
         root.button('Clear', {action:"this.SET('selected', null)", id:'clear'});
         root.code('^selected', {id:'selected-paths'});

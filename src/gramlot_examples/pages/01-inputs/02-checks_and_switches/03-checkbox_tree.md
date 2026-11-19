@@ -1,9 +1,10 @@
 # Hierarchical choices
 
-Open **Documents** and check the **documents** branch. Expand **documents**, then **catalog**, to load the remote branch and inspect the
-result: **fixed** stays checked, **blocked** stays unchecked, and the two remote
-catalogue entries become checked when they arrive. **Clear** clears the editable
-selection; it does not change either disabled node.
+Open **Documents** and check the **documents** branch while it is collapsed.
+The click loads **catalog** and selects **guide** and **reference**. Their paths
+appear immediately below the control. Expand the branch to see both checks;
+**fixed** stays checked and **blocked** stays unchecked. Click the branch again
+to clear the editable leaves together.
 
 ## Why these lines
 
@@ -12,12 +13,12 @@ selection; it does not change either disabled node.
 - `dataSetter` installs that Bag in Data. `dataRemote` adds a lazy resolver at
   `options.documents.catalog`; `cacheTime=-1` retains its result after loading.
 - `hierarchical=True` makes `checkBoxText` reuse the existing checkbox tree,
-  observing this Bag directly. It does not copy the data or implement another
+  observing this Bag directly. `eagerCheck=True` loads unresolved descendants on a check. It does not copy the data or implement another
   propagation mechanism. `checkChildren=True` is already the default.
 - `popup=True` puts that tree in a popup. Omit it for an inline tree. Selecting
   several entries leaves the popup open; Escape closes it.
 - `value="^selected"` stores a comma-separated string of paths. The `code` line
-  shows the value, including the transition from a pending branch to its leaves.
+  shows the value, including the leaf paths while the branch is closed.
   An empty selection is `null`. Fixed disabled states remain in the options Bag
   and are not added to the editable selection.
 - The endpoint returns only the two children. Loading a branch and applying its

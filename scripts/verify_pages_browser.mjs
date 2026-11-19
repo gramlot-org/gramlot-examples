@@ -197,25 +197,48 @@ const input = async (page, selector, value, event = 'input') => page.locator(sel
     (element, args) => { element.value = args.value; element.dispatchEvent(new Event(args.event, {bubbles: true})); }, {value, event});
 Object.assign(LOGIC, {
     async 'checkbox-tree'(page) {
-        const host=page.locator('#hierarchy');await host.locator('input.summary').click();
- const tree=host.locator('gramlot-tree');
- await tree.locator('[data-path="documents"] > .row > input').click();
- await tree.locator('[data-path="documents"] > .row > .expander').click();
- await tree.locator('[data-path="documents.catalog"] > .row > .expander').click();
- await page.waitForFunction(()=>document.querySelector('#selected-paths').textContent.includes('documents.catalog.guide'));
- assert.equal(await tree.locator('[data-path="documents.fixed"] > .row > input').isChecked(),true);
- assert.equal(await tree.locator('[data-path="documents.fixed"] > .row > input').isDisabled(),true);
- assert.equal(await tree.locator('[data-path="documents.blocked"] > .row > input').isChecked(),false);
- assert.equal(await tree.locator('[data-path="documents.blocked"] > .row > input').isDisabled(),true);
- assert.equal(await page.locator('#selected-paths').textContent(),'documents.catalog.guide,documents.catalog.reference');
- const identity=await tree.elementHandle();
- await tree.locator('[data-path="documents"] > .row > input').press('Escape');
- await page.locator('#clear').click();
- await host.locator('input.summary').click();
- assert.equal(await tree.evaluate((el,old)=>el===old,identity),true);
- assert.equal(await tree.locator('[data-path="documents.fixed"] > .row > input').isChecked(),true);
- assert.equal(await page.locator('#selected-paths').textContent(),'');
+        const host = page.locator('#hierarchy');
+        await host.locator('input.summary').click();
+        const tree = host.locator('gramlot-tree');
+        const row = path => tree.locator(`[data-path="${path}"]`);
+        const check = path => row(path).locator(':scope > .row > input');
+        const documents = 'documents';
+        const catalog = 'documents.catalog';
+        const guide = catalog + '.guide';
+        const reference = catalog + '.reference';
+        const both = [guide, reference].join(',');
+        const selected = value => page.waitForFunction(expected => gramlot.data.getItem('selected') === expected, value);
 
+        await check(documents).click();
+        await selected(both);
+        assert.equal(await page.locator('#selected-paths').textContent(), both);
+        assert.equal(await row(documents).getAttribute('aria-expanded'), 'false');
+        await check(documents).click();
+        await selected(null);
+        await check(documents).click();
+        await selected(both);
+
+        await row(documents).locator(':scope > .row > .expander').click();
+        await row(catalog).locator(':scope > .row > .expander').click();
+        assert.equal(await check(guide).isChecked(), true);
+        assert.equal(await check(reference).isChecked(), true);
+        assert.equal(await check(catalog).isChecked(), true);
+        await check(guide).click();
+        await selected(reference);
+        assert.equal(await check(catalog).evaluate(input => input.indeterminate), true);
+        assert.equal(await check('documents.fixed').isDisabled(), true);
+        assert.equal(await check('documents.blocked').isDisabled(), true);
+        assert.equal(await check('documents.blocked').isChecked(), false);
+
+        const identity = await tree.elementHandle();
+        await check(documents).press('Escape');
+        await page.locator('#clear').click();
+        await host.locator('input.summary').click();
+        assert.equal(await tree.evaluate((element, previous) => element === previous, identity), true);
+        assert.equal(await check('documents.fixed').isChecked(), true);
+        assert.equal(await check(catalog).isChecked(), false);
+        assert.equal(await check(catalog).evaluate(input => input.indeterminate), false);
+        assert.equal(await page.locator('#selected-paths').textContent(), '');
     },
     async e01(page) {
         assert.equal(await page.getByRole('heading', {name:'Hello, Gramlot!'}).count(), 1);
