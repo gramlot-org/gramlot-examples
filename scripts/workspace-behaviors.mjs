@@ -35,8 +35,17 @@ export const workspaceBehaviors = {
     async 'tray-form-editor'(page) {
         const button = name => page.getByRole('button', {name, exact:true});
         const sheet = page.locator('#form-sheet');
+        await page.getByLabel('Autosnap').check();
+        await page.getByLabel('Grid (px)').fill('16');
+        await page.getByLabel('Grid (px)').blur();
+        await button('Field palette').click();
         for (const title of ['Text', 'Number', 'Checkbox', 'Dropdown', 'Slider', 'Date', 'Date and time']) {
-            await button(title).click();
+            await page.getByRole('tab', {name:'Objects'}).click();
+            if (title === 'Text') {
+                await button(title).dragTo(sheet, {targetPosition:{x:85,y:77}});
+            } else {
+                await button(title).click();
+            }
             if (title === 'Dropdown') {
                 await button('Add field').click();
                 await page.getByText('Enter one distinct option per line.').waitFor();
@@ -48,14 +57,33 @@ export const workspaceBehaviors = {
                 await page.getByLabel('Initial value').fill('35');
             }
             await button('Add field').click();
+            await page.getByRole('tabpanel', {name:'Properties'}).waitFor();
+            if (title === 'Text') {
+                assert.deepEqual(await page.evaluate(() => ['left','top'].map(axis =>
+                    gramlot.data.getItem('formEditor.layout.field_1.' + axis))), [80,80]);
+                assert.equal(await button('Layer for Text').isVisible(), false);
+                assert.equal(await button('Zoom for Text').isVisible(), false);
+            }
+            if (title === 'Dropdown') {
+                await page.getByRole('textbox', {name:'Options (one per line)'}).fill('Home\nOffice\nStudio');
+                await button('Apply options').click();
+                assert.equal(await sheet.locator('select option').count(), 3);
+            }
             await sheet.getByRole('group', {name:title, exact:true}).locator('input, select').waitFor();
         }
+        await page.getByRole('spinbutton', {name:'Layer', exact:true}).fill('8');
+        await page.getByRole('spinbutton', {name:'Layer', exact:true}).blur();
+        assert.equal(await page.evaluate(() => gramlot.data.getItem('formEditor.layout.field_7.layer')), 8);
+        await button('Field palette').click();
         const width = () => page.evaluate(() => gramlot.data.getItem('formEditor.layout.field_1.width'));
         const originalWidth = await width();
+        await sheet.getByRole('group', {name:'Text', exact:true}).locator('.label-box > label').click();
+        assert.equal(await page.getByRole('tab', {name:'Properties'}).getAttribute('aria-selected'), 'true');
         await button('Resize Text').press('ArrowRight');
         assert.ok(await width() > originalWidth);
-        await page.getByLabel('Try form').check();
+        await page.getByLabel('Mode', {exact:true}).selectOption('use');
         assert.equal(await button('Remove Text').isVisible(), false);
+        assert.equal(await page.getByLabel('Autosnap').isVisible(), false);
         const field = title => sheet.getByRole('group', {name:title, exact:true}).locator('input, select');
         assert.equal(await field('Slider').inputValue(), '35');
         await field('Text').fill('Test');
@@ -69,7 +97,7 @@ export const workspaceBehaviors = {
         assert.deepEqual(await page.evaluate(() => Array.from({length:7}, (_, i) =>
             gramlot.data.getItem('formEditor.layout.field_' + (i + 1) + '.value'))),
             ['Test', 12, true, 'Office', 40, '2026-11-20', '2026-11-20T15:45']);
-        await page.getByLabel('Try form').uncheck();
+        await page.getByLabel('Mode', {exact:true}).selectOption('edit');
         const file = page.locator('input[type=file]');
         await file.setInputFiles({name:'sheet.png', mimeType:'image/png', buffer:Buffer.from(
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6p8AAAAASUVORK5CYII=', 'base64')});

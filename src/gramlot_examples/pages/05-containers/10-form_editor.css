@@ -1,0 +1,9 @@
+#form-sheet > [data-tray-block][data-selected] {
+    outline: 1px solid #dd8200;
+    outline-offset: -1px;
+}
+
+#form-sheet > [data-tray-block]:not([data-selected]) .tray-rotate,
+#form-sheet > [data-tray-block]:not([data-selected]) .tray-resize {
+    display: none;
+}
