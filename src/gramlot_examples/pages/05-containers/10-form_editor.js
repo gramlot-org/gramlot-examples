@@ -22,7 +22,7 @@ export class Page extends BasePage {
         const sheet = viewport.div({position: "relative", width: "794px", height: "1123px", background: "white"});
         sheet.img({src: "^.imageUrl", visible: "^.backgroundKind:={} === 'image'", alt: "", position: "absolute", width: "100%", height: "100%", object_fit: "contain", pointer_events: "none"});
         sheet.iframe({src: "^.pdfUrl", visible: "^.backgroundKind:={} === 'pdf'", title: "PDF background", tabindex: "-1", position: "absolute", width: "100%", height: "100%", border: "0", pointer_events: "none"});
-        sheet.trayPane({nodeId: "formSheet", id: "form-sheet", storepath: ".layout", dropTypes:"app/form-field", dropEffect:"copy", dropTargetCb:"acceptField", onDrop:"dropField", locked: "^.preview", autoSnap:"^.autoSnap", showSettings:false, gridVisible: "^.showGrid", gridStep: "^.step", width: "100%", height: "100%", background: "transparent"});
+        sheet.formTrayPane({nodeId: "formSheet", id: "form-sheet", storepath: ".layout", dropTypes:"app/form-field", dropEffect:"copy", dropTargetCb:"acceptField", onDrop:"dropField", locked: "^.preview", autoSnap:"^.autoSnap", gridVisible: "^.showGrid", gridStep: "^.step", width: "100%", height: "100%", background: "transparent"});
         editor.dataFormula({result_path:".showGrid", formula:"grid && !preview", grid:"^.grid", preview:"^.preview", _init:true});
         editor.dataFormula({result_path: ".step", formula: "Number.isInteger(size) && size > 0 ? size : 0", size: "^.gridSize", _init: true});
         this.palette(editor);
