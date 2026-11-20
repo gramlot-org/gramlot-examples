@@ -6,8 +6,8 @@ class Page(BasePage):
     def main(self, root):
         editor = root.main(datapath="formEditor", padding="12px", class_="example-page stack")
         frame = editor.framePane(height="max(580px, 84vh)")
-        bar = frame.top.menu(presentation="bar", height="48px")
-        tools = bar.contentPane(display="flex", align_items="center", gap="12px", padding="0 8px")
+        tools = frame.top.div(role="toolbar", aria_label="Form editor", display="flex",
+                              flex_wrap="wrap", align_items="center", gap="8px", padding="6px 8px")
         mode = tools.select(lbl="Mode", value="^.mode", lbl_position="L")
         mode.option("Edit", value="edit")
         mode.option("Use", value="use")
@@ -18,7 +18,7 @@ class Page(BasePage):
         edit_tools = tools.div(display="contents", visible="^.preview:=!{}")
         edit_tools.input(type="checkbox", lbl="Autosnap", value="^.autoSnap")
         edit_tools.input(type="number", lbl="Grid (px)", min=1, max=100, step=1,
-                    value="^.gridSize")
+                    value="^.gridSize", width="5em")
         tools.input(type="file", accept="image/png,image/jpeg,image/webp,application/pdf",
                     lbl="Background", connect_onchange="pickBackground", visible="^.preview:=!{}")
         edit_tools.button("Clear background", visible="^.backgroundKind:=!!{}").dataController(func="clearBackground")

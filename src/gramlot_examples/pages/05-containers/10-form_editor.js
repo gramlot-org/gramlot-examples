@@ -4,8 +4,8 @@ export class Page extends BasePage {
     main(root) {
         const editor = root.main({datapath: "formEditor", padding: "12px", class: "example-page stack"});
         const frame = editor.framePane({height: "max(580px, 84vh)"});
-        const bar = frame.top.menu({presentation: "bar", height: "48px"});
-        const tools = bar.contentPane({display: "flex", align_items: "center", gap: "12px", padding: "0 8px"});
+        const tools = frame.top.div({role:"toolbar", aria_label:"Form editor", display:"flex",
+            flex_wrap:"wrap", align_items:"center", gap:"8px", padding:"6px 8px"});
         const mode = tools.select({lbl: "Mode", value: "^.mode", lbl_position: "L"});
         mode.option("Edit", {value: "edit"});
         mode.option("Use", {value: "use"});
@@ -13,7 +13,7 @@ export class Page extends BasePage {
         tools.button("▦", {aria_label: "Toggle grid", title: "Toggle grid", visible: "^.preview:=!{}", action: "this.SET('.grid', !this.GET('.grid'))"});
         const edit_tools = tools.div({display:"contents", visible:"^.preview:=!{}"});
         edit_tools.input({type:"checkbox", lbl:"Autosnap", value:"^.autoSnap"});
-        edit_tools.input({type: "number", lbl: "Grid (px)", min: 1, max: 100, step: 1, value: "^.gridSize"});
+        edit_tools.input({type: "number", lbl: "Grid (px)", min: 1, max: 100, step: 1, value: "^.gridSize", width:"5em"});
         tools.input({type: "file", accept: "image/png,image/jpeg,image/webp,application/pdf", lbl: "Background", connect_onchange: "pickBackground", visible: "^.preview:=!{}"});
         edit_tools.button("Clear background", {visible: "^.backgroundKind:=!!{}"}).dataController({func: "clearBackground"});
         tools.span("^.fileError", {role: "alert"});

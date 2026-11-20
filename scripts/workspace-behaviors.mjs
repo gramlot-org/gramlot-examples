@@ -35,6 +35,12 @@ export const workspaceBehaviors = {
     async 'tray-form-editor'(page) {
         const button = name => page.getByRole('button', {name, exact:true});
         const sheet = page.locator('#form-sheet');
+        const viewport = page.viewportSize();
+        await page.setViewportSize({width:660, height:875});
+        await button('Field palette').click();
+        await page.getByRole('button', {name:'Text', exact:true}).waitFor();
+        await button('Close window').click();
+        await page.setViewportSize(viewport);
         await page.getByLabel('Autosnap').check();
         await page.getByLabel('Grid (px)').fill('16');
         await page.getByLabel('Grid (px)').blur();
