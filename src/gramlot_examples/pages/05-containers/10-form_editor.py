@@ -25,7 +25,7 @@ class Page(BasePage):
         tools.span("^.fileError", role="alert")
         editor.dataController(func="changeMode", mode="^.mode", _init=True)
         viewport = frame.center.div(overflow="auto", height="100%", border="1px solid var(--gramlot-border)")
-        sheet = viewport.div(position="relative", width="794px", height="1123px", background="white")
+        sheet = viewport.div(position="relative", width="794px", height="1123px", background="var(--gramlot-surface, Canvas)")
         sheet.img(src="^.imageUrl",
                   visible="^.backgroundKind:={} === 'image'", alt="", position="absolute",
                   width="100%", height="100%", object_fit="contain", pointer_events="none")

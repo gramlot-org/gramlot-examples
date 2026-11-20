@@ -19,7 +19,7 @@ export class Page extends BasePage {
         tools.span("^.fileError", {role: "alert"});
         editor.dataController({func: "changeMode", mode: "^.mode", _init: true});
         const viewport = frame.center.div({overflow: "auto", height: "100%", border: "1px solid var(--gramlot-border)"});
-        const sheet = viewport.div({position: "relative", width: "794px", height: "1123px", background: "white"});
+        const sheet = viewport.div({position: "relative", width: "794px", height: "1123px", background: "var(--gramlot-surface, Canvas)"});
         sheet.img({src: "^.imageUrl", visible: "^.backgroundKind:={} === 'image'", alt: "", position: "absolute", width: "100%", height: "100%", object_fit: "contain", pointer_events: "none"});
         sheet.iframe({src: "^.pdfUrl", visible: "^.backgroundKind:={} === 'pdf'", title: "PDF background", tabindex: "-1", position: "absolute", width: "100%", height: "100%", border: "0", pointer_events: "none"});
         sheet.formTrayPane({nodeId: "formSheet", id: "form-sheet", storepath: ".layout", dropTypes:"app/form-field", dropEffect:"copy", dropTargetCb:"acceptField", onDrop:"dropField", locked: "^.preview", autoSnap:"^.autoSnap", gridVisible: "^.showGrid", gridStep: "^.step", width: "100%", height: "100%", background: "transparent"});
