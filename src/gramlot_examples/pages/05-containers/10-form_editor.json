@@ -1,0 +1,7 @@
+{
+  "key": "tray-form-editor",
+  "title": "Form editor",
+  "description": "Choose fields, configure them and arrange a fillable form on a fixed image or PDF background.",
+  "tags": ["tray", "forms", "inputs", "layout"],
+  "order": 15
+}

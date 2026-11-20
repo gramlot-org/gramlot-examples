@@ -33,6 +33,8 @@ The same lessons run in the Python, JavaScript and offline galleries. Code shows
 
 **Gallery tray** starts empty. Pick a lesson in its toolbar and add it as an independent live card at reduced zoom. This complements **Tray workspace**, which composes widgets directly in the same page and demonstrates layout snapshots.
 
+[Form editor](10-form_editor.md) lets you add and arrange individual fields on a sheet. Choose a background, configure the fields and select **Try form** to fill them in.
+
 ## Gesture values and visual transforms
 
 [Move, rotate and zoom a card](09-transform_pane.md) distinguishes the gesture surface from the child that displays its transform. Compare pointer movement with numeric Data edits and reset the pose without losing the note.

@@ -32,6 +32,53 @@ async function theme(page) {
     assert.ok(await page.locator('#theme-tabs table:visible tbody tr').count() > 0);
 }
 export const workspaceBehaviors = {
+    async 'tray-form-editor'(page) {
+        const button = name => page.getByRole('button', {name, exact:true});
+        const sheet = page.locator('#form-sheet');
+        for (const title of ['Text', 'Number', 'Checkbox', 'Dropdown', 'Slider', 'Date', 'Date and time']) {
+            await button(title).click();
+            if (title === 'Dropdown') {
+                await button('Add field').click();
+                await page.getByText('Enter one distinct option per line.').waitFor();
+                await page.getByLabel('Options (one per line)').fill('Home\nOffice');
+            }
+            if (title === 'Slider') {
+                await page.getByLabel('Maximum').fill('80');
+                await page.getByLabel('Step', {exact:true}).fill('5');
+                await page.getByLabel('Initial value').fill('35');
+            }
+            await button('Add field').click();
+            await sheet.getByRole('group', {name:title, exact:true}).locator('input, select').waitFor();
+        }
+        const width = () => page.evaluate(() => gramlot.data.getItem('formEditor.layout.field_1.width'));
+        const originalWidth = await width();
+        await button('Resize Text').press('ArrowRight');
+        assert.ok(await width() > originalWidth);
+        await page.getByLabel('Try form').check();
+        assert.equal(await button('Remove Text').isVisible(), false);
+        const field = title => sheet.getByRole('group', {name:title, exact:true}).locator('input, select');
+        assert.equal(await field('Slider').inputValue(), '35');
+        await field('Text').fill('Test');
+        await field('Number').fill('12');
+        await field('Checkbox').check();
+        await field('Dropdown').selectOption('Office');
+        await field('Slider').press('ArrowRight');
+        await field('Date').fill('2026-11-20');
+        await field('Date and time').fill('2026-11-20T15:45');
+        await field('Date and time').blur();
+        assert.deepEqual(await page.evaluate(() => Array.from({length:7}, (_, i) =>
+            gramlot.data.getItem('formEditor.layout.field_' + (i + 1) + '.value'))),
+            ['Test', 12, true, 'Office', 40, '2026-11-20', '2026-11-20T15:45']);
+        await page.getByLabel('Try form').uncheck();
+        const file = page.locator('input[type=file]');
+        await file.setInputFiles({name:'sheet.png', mimeType:'image/png', buffer:Buffer.from(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6p8AAAAASUVORK5CYII=', 'base64')});
+        await page.waitForFunction(() => document.querySelector('main img')?.naturalWidth === 1);
+        await button('Clear background').click();
+        assert.equal(await page.locator('main img').isVisible(), false);
+        await button('Remove Text').click();
+        await page.waitForFunction(() => !gramlot.data.getNode('formEditor.layout.field_1'));
+    },
     async 'gallery-tray'(page) {
   await page.locator('#tray-example').waitFor();
   assert.equal(await page.locator('#gallery-tray iframe').count(),0);

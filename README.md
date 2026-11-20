@@ -58,7 +58,7 @@ Choose [packaged or source-checkout updates](docs/010-gallery.md#ge-010-050). A 
 
 ## Pages
 
-The [common catalog](src/gramlot_examples/catalog.json) contains 144 lessons in 15 families. Each lesson has a Python page, a JavaScript page and a same-name Markdown guide.
+The [common catalog](src/gramlot_examples/catalog.json) contains 145 lessons in 15 families. Each lesson has a Python page, a JavaScript page and a same-name Markdown guide.
 
 | Family | Lessons |
 | --- | ---: |
@@ -68,7 +68,7 @@ The [common catalog](src/gramlot_examples/catalog.json) contains 144 lessons in 
 | [Data and bindings](src/gramlot_examples/pages/02-binding/) | 12 |
 | [Logic, actions and events](src/gramlot_examples/pages/03-controllers/) | 16 |
 | [RPC and data exchange](src/gramlot_examples/pages/04-rpc/) | 7 |
-| [Containers and layout](src/gramlot_examples/pages/05-containers/) | 15 |
+| [Containers and layout](src/gramlot_examples/pages/05-containers/) | 16 |
 | [Grid](src/gramlot_examples/pages/05-grid/) | 19 |
 | [Charts](src/gramlot_examples/pages/05-charts/) | 3 |
 | [Menus and toolbars](src/gramlot_examples/pages/05-menus/) | 14 |
