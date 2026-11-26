@@ -1,0 +1,7 @@
+{
+  "key": "tab-bar",
+  "title": "Detach and dock a tab",
+  "description": "Drag a draft out of a compact tab bar, dock it with your edits intact, and find overflow tabs in the » menu.",
+  "tags": ["containers", "tabs", "tabBar", "detach", "dock", "overflow", "badge"],
+  "order": 15
+}

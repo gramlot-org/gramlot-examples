@@ -36,3 +36,5 @@ The same lessons run in the Python, JavaScript and offline galleries. Code shows
 ## Gesture values and visual transforms
 
 [Move, rotate and zoom a card](09-transform_pane.md) distinguishes the gesture surface from the child that displays its transform. Compare pointer movement with numeric Data edits and reset the pose without losing the note.
+
+[Detach and dock a tab](10-tab_bar.md) uses the compact IndexPage tab bar. Try moving a draft into a floating window, docking it again and selecting another panel from the overflow menu.

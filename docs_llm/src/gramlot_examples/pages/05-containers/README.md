@@ -32,3 +32,5 @@ The same lessons run in the Python, JavaScript and offline galleries. Code shows
 ## Live pages on a tray
 
 **Gallery tray** starts empty. Pick a lesson in its toolbar and add it as an independent live card at reduced zoom. This complements **Tray workspace**, which composes widgets directly in the same page and demonstrates layout snapshots.
+
+[Detach and dock a tab](10-tab_bar.md) demonstrates the IndexPage tab bar, detach/dock lifecycle, overflow and badge bindings.
