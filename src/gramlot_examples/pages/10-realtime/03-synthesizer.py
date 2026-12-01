@@ -1,4 +1,4 @@
-"""A polyphonic synthesizer: Page in Python, Logic in 03-synthesizer_aux.js beside it."""
+"""A polyphonic synthesizer: Page in Python, Logic in 03-synthesizer.js beside it."""
 
 from urllib.parse import quote
 
@@ -46,7 +46,7 @@ class Page(BasePage):
         self.scope_drawer(border.contentPane(region="bottom", height=250, splitter=True, minSize=180, maxSize=480,
                                              drawer="close", drawer_label="Scope", class_="scope-drawer",
                                              datapath=".scope"))
-        # The handlers only call the shared Logic (03-synthesizer_aux.js), the same for the three languages.
+        # The handlers only call the shared Logic (in 03-synthesizer.js), the same for the three languages.
         stage = border.contentPane(region="center", class_="stage", tabindex=0,
                                    connect_onkeydown="gramlot.logic.computerKey(this, event, true)",
                                    connect_onkeyup="gramlot.logic.computerKey(this, event, false)")

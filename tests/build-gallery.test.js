@@ -33,15 +33,16 @@ test('JavaScript lessons expose their available Python and Rust page sources', (
                     assert.equal(version?.files[0].content, readFileSync(path, 'utf8'), lesson.key);
                     const filenames = version.files.map(file => file.name);
                     assert.equal(new Set(filenames).size, filenames.length, lesson.key);
-                    if (['menu-10', 'menu-14'].includes(lesson.key)) {
-                        const logic = version.files.find(file => file.name === 'logic.js');
-                        assert.equal(logic?.language, 'JavaScript', lesson.key);
-                        assert.match(logic.content, /export class Logic/);
-                        assert.match(logic.content, /form\.accept\(\)/);
-                    }
                 } else {
                     assert.equal(version, undefined, lesson.key);
                 }
+            }
+            if (['menu-10', 'menu-14'].includes(lesson.key)) {
+                // The Logic is one shared entry after the languages, not a file of each language.
+                const logic = versions.filter(item => item.shared && item.language === 'Logic');
+                assert.equal(logic.length, 1, lesson.key);
+                assert.match(logic[0].files[0].content, /export class Logic/);
+                assert.match(logic[0].files[0].content, /form\.accept\(\)/);
             }
         }
     }
@@ -50,7 +51,7 @@ test('JavaScript lessons expose their available Python and Rust page sources', (
 test('common gallery', () => {
     const gallery = buildGallery();
     assert.deepEqual(gallery.families.map(({key}) => key), ['html_svg', 'components', 'uploader', 'binding', 'controllers', 'rpc', 'layout', 'grid', 'charts', 'presentation', 'menus', 'editors', 'tools', 'composition', 'grouplets', 'realtime']);
-    assert.equal(Object.keys(gallery.routes).length, 184);
+    assert.equal(Object.keys(gallery.routes).length, 185);
     for (const key of ['rotary-knob', 'star-rating', 'boxes', 'toolbar-icon-catalogue']) {
         assert.ok(gallery.routes[key], key);
     }

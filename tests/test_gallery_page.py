@@ -34,7 +34,8 @@ class GalleryPageTests(unittest.TestCase):
         def language_titles(example):
             builder = page.source_builder("main", collections=GRAMMARS)
             page.code_panel(builder.root, example)
-            return [node.attr["title"] for node in builder.source.nodes]
+            # The shared Logic and CSS tabs sit at the end of the bar; they are not language versions.
+            return [node.attr["title"] for node in builder.source.nodes if node.attr.get("tab_align") != "end"]
 
         self.assertEqual(language_titles(drawers), ["Python", "JavaScript", "Rust"])
         with TemporaryDirectory() as directory:
@@ -46,20 +47,19 @@ class GalleryPageTests(unittest.TestCase):
             module.write_text("export class Page extends BasePage {}")
             self.assertEqual(language_titles(example), ["Python", "JavaScript"])
 
-    def test_rust_comparison_includes_the_document_editor_logic_once(self):
+    def test_document_editor_logic_is_one_shared_tab(self):
         page = Page()
         for key in ("menu-10", "menu-14"):
             with self.subTest(key=key):
                 builder = page.source_builder("main", collections=GRAMMARS)
                 page.code_panel(builder.root, page.gallery_item(key))
-                rust = next(n for n in builder.source.nodes if n.attr["title"] == "Rust")
-                body = rust.value.nodes[0]
-                files = next(n for n in body.value.nodes if n.node_tag == "tabContainer")
-                self.assertEqual([n.attr["title"] for n in files.value.nodes],
-                                 [page.gallery_item(key)["folder"] + ".rs", "logic.js"])
-                logic = files.value.nodes[1].value.nodes[0].value.nodes[0]
-                self.assertEqual(logic.attr["class_"], "language-javascript")
-                self.assertIn("form.accept()", logic.value)
+                titles = [n.attr["title"] for n in builder.source.nodes]
+                self.assertEqual(titles.count("Logic"), 1)
+                logic = next(n for n in builder.source.nodes if n.attr["title"] == "Logic")
+                self.assertEqual(logic.attr["tab_align"], "end")
+                code = logic.value.nodes[0].value.nodes[0]
+                self.assertEqual(code.attr["class_"], "language-javascript")
+                self.assertIn("form.accept()", code.value)
 
     def test_visual_source_is_a_full_page_tool(self):
         page = Page()

@@ -1,4 +1,4 @@
-// A polyphonic synthesizer: Page in Rust, Logic in 03-synthesizer_aux.js beside it.
+// A polyphonic synthesizer: Page in Rust, Logic in 03-synthesizer.js beside it.
 use gramlot_rust_server::{
     kw,
     recipe::{El, Pane},
@@ -60,7 +60,7 @@ pub fn main() -> Vec<El> {
     }));
     let mut stage = border.contentPane(kw! {
         region: "center", class: "stage", tabindex: 0,
-        // The handlers only call the shared Logic (03-synthesizer_aux.js), the same for the three languages.
+        // The handlers only call the shared Logic (in 03-synthesizer.js), the same for the three languages.
         connect_onkeydown: "gramlot.logic.computerKey(this, event, true)",
         connect_onkeyup: "gramlot.logic.computerKey(this, event, false)",
     });

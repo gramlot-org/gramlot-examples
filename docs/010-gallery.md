@@ -102,7 +102,6 @@ Gallery filters are data. The `filters.json` beside a `catalog.json` is a list o
   {"label": "All"},
   {"label": "Plain", "requires": []},
   {"label": "Server", "any": ["endpoint"]},
-  {"label": "Python server", "any": ["python"]},
   {"label": "DB", "any": ["db"]},
   {"label": "Kajenn/Asqueel", "any": ["asqueel"]}
 ]

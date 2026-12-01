@@ -36,8 +36,8 @@ No handler changes the DOM classes.
 
 ## One Logic for three pages
 
-The JavaScript, Python and Rust files declare only the Page. The browser behaviour is in one module,
-`03-synthesizer_aux.js`, which all three use. In **Code** it is the shared **Logic** tab.
+The JavaScript, Python and Rust files declare the same Page. The browser behaviour is the `Logic`
+class of `03-synthesizer.js`, which all three use. In **Code** it is the shared **Logic** tab.
 
 The key and mouse handlers are one line and call a Logic method, for example
 `connect_onpointerdown="gramlot.logic.keyboardPress(this, event)"`. `this` is the Source node, so the

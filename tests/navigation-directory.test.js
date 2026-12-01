@@ -218,13 +218,13 @@ test('a page whose metadata says catalogued: false keeps its route but is not li
     assert.ok(buildGallery({catalogs}).routes['pages/95-hidden/03-support']);
 });
 
-test('the Advanced catalogue has twelve native lessons with the same database routes as navigation', () => {
+test('the Advanced catalogue has sixteen native lessons with the same database routes as navigation', () => {
     const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
     const manifest = JSON.parse(readFileSync(join(root, 'advanced_gallery/catalogs.json')));
     const catalogs = manifest.map(pair => pair.map(path => join(root, path)));
     const {families, routes} = buildGallery({catalogs});
     const keys = families.flatMap(family => family.examples.map(lesson => lesson.key));
-    assert.equal(keys.length, 12);
+    assert.equal(keys.length, 16);
     assert.equal(new Set(keys).size, keys.length);
     for (const family of families) for (const lesson of family.examples) {
         const route = routes[lesson.key];

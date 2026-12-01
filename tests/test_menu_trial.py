@@ -57,6 +57,9 @@ class MenuTrialTests(unittest.IsolatedAsyncioTestCase):
                 if key in ('menu-02', 'menu-03'):
                     self.assertIn('tabContainer', wire)
                     self.assertIn('menuline', wire)
+                elif key == 'menu-11':
+                    # The theme comparison uses inline actions, so no command needs a frame target.
+                    self.assertIn('menuline', wire)
                 else:
                     self.assertIn('frameTarget', wire)
                 self.assertIn('framePane', wire)

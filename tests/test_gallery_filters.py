@@ -39,7 +39,7 @@ class GalleryFilterTests(unittest.TestCase):
 
     def test_declared_filters_each_match_a_lesson(self):
         gallery = build_gallery(ENVIRONMENTS)
-        labels = ["All", "Plain", "Server", "Python server", "DB", "Kajenn/Asqueel", "AI (LLM)"]
+        labels = ["All", "Plain", "Server", "DB", "Kajenn/Asqueel", "AI (LLM)"]
         self.assertEqual([rule["label"] for rule in gallery["filters"]], labels)
         self.assertEqual([rule["label"] for rule in available_filters(gallery)], labels)
         self.assertEqual([rule["label"] for rule in available_filters(build_gallery())], ["All", "Plain", "Server"])
@@ -67,7 +67,7 @@ class GalleryFilterTests(unittest.TestCase):
         declare([{"label": "Django", "any": ["django"]}])
         merged = merge_filters([PACKAGE / "catalog.json", catalog])
         self.assertEqual([rule["label"] for rule in merged],
-                         ["All", "Plain", "Server", "Python server", "DB", "Kajenn/Asqueel", "Django"])
+                         ["All", "Plain", "Server", "DB", "Kajenn/Asqueel", "Django"])
         declare([{"label": "Server", "any": ["other"]}])
         with self.assertRaisesRegex(ValueError, "Conflicting definitions"):
             merge_filters([PACKAGE / "catalog.json", catalog])
@@ -101,9 +101,8 @@ class GalleryFilterTests(unittest.TestCase):
                          ["base-asqueel", "base-asqueel-05", "base-asqueel-06", "base-asqueel-03", "asqueel-only-01", "chart-reports"])
         # The common and the Python Real-time folders are one folder of the tree.
         self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS)),
-                         ["chart-reports-04", "system-monitor-02", "system-monitor-01"])
-        self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS, "Python server")), ["system-monitor-01"])
-        self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS, "Plain")), ["chart-reports-04", "system-monitor-02"])
+                         ["chart-reports-04", "system-monitor-02", "realtime-03", "system-monitor-01"])
+        self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS, "Plain")), ["chart-reports-04", "system-monitor-02", "realtime-03"])
 
     def test_ai_catalogue_filter_and_requirements(self):
         catalog = PACKAGE / "trials" / "ai" / "catalog.json"

@@ -43,6 +43,8 @@ async function mount(family, example, {hold = null} = {}) {
     dom.window.HTMLDialogElement.prototype.show = function () { this.open = true; };
     dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+    // A Logic module runs in the Node global scope; browsers give it localStorage as a global.
+    globalThis.localStorage = dom.window.localStorage;
 
     // A page module that names no client method exports no Logic.
     const {Logic} = await import(pathToFileURL(buildGallery().routes[example.key].logic));

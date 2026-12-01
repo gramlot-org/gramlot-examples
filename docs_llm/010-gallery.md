@@ -67,8 +67,7 @@ or `{"label", "any": [...]}` or `{"label"}`:
   `"any": [...]` = lessons whose `requires` intersects the list;
 - `label` required, unique per file; one of `requires` / `any` per rule.
 
-The common catalogue ships `All`, `Plain` (`requires: []`), `Server` (`endpoint`), `Python server`
-(`python`), `DB` (`db`), `Kajenn/Asqueel` (`asqueel`). An environment adds filters with a
+The common catalogue ships `All`, `Plain` (`requires: []`), `Server` (`endpoint`), `DB` (`db`), `Kajenn/Asqueel` (`asqueel`). An environment adds filters with a
 `filters.json` beside its `catalog.json` (the `ai` catalogue: `AI (LLM)`, `any: ["llm"]`, §955); the same label in two files must be identical or
 `build_gallery` raises. `build_gallery` / `buildGallery` return `filters`; `available_filters(gallery)` /
 `availableFilters(gallery)` keep the rules matching at least one catalogued lesson;

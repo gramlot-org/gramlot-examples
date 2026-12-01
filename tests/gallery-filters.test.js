@@ -32,7 +32,7 @@ test('a lesson that uses an endpoint, dataRpc, remote or dataRemote requires "en
 
 test('filters.json beside the common catalogue is valid and every filter matches a lesson', () => {
     const {filters} = buildGallery();
-    assert.deepEqual(filters.map(rule => rule.label), ['All', 'Plain', 'Server', 'Python server', 'DB', 'Kajenn/Asqueel']);
+    assert.deepEqual(filters.map(rule => rule.label), ['All', 'Plain', 'Server', 'DB', 'Kajenn/Asqueel']);
     assert.deepEqual(availableFilters({families: allFamilies(), filters}).map(rule => rule.label), filters.map(rule => rule.label));
     assert.deepEqual(availableFilters(buildGallery()).map(rule => rule.label), ['All', 'Plain', 'Server']);
 });
@@ -60,7 +60,7 @@ test('filters.json shape errors and environment filters', t => {
     }
     declare([{label: 'Django', any: ['django']}]);
     assert.deepEqual(mergeFilters([join(root, 'catalog.json'), catalog]).map(rule => rule.label),
-        ['All', 'Plain', 'Server', 'Python server', 'DB', 'Kajenn/Asqueel', 'Django']);
+        ['All', 'Plain', 'Server', 'DB', 'Kajenn/Asqueel', 'Django']);
     declare([{label: 'Server', any: ['other']}]);
     assert.throws(() => mergeFilters([join(root, 'catalog.json'), catalog]), /Conflicting definitions/);
 });
