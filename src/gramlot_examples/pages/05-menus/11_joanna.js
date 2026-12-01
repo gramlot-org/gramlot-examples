@@ -1,17 +1,14 @@
-import {PreviewPage} from '../../trials/menu/theme_preview.js';
+import {Page as BasePage} from '@gramlot/gramlot/page';
 
-export class Page extends PreviewPage {
-    static profile = "Joanna";
-    static density = "32px controls / 14px text";
-    static css = ["/themes/gramlot-compact/theme.css", "/themes/joanna/theme.css"];
+export class Page extends BasePage {
+    main(root) {
+        const frame = root.framePane({datapath:'preview', height:'18rem', max_width:'40rem'});
+        const bar = frame.top.menu({presentation:'bar', aria_label:'Customer commands'});
+        bar.menuline({caption:'Save locally', icon:'save', disabled:'^.locked',
+            action:"this.SET('.saved', this.GET('.name'))"});
+        const fields = frame.center.formlet({columns:1});
+        fields.textbox({value:'^.name', lbl:'Customer', live:true, id:'theme-name'});
+        fields.checkbox({value:'^.locked', lbl:'Disable Save'});
+        fields.div('^.saved', {lbl:'Last saved name', id:'theme-saved'});
+    }
 }
-
-export class Logic {
-    save(node) { node.SET('preview.notice', `Saved locally: ${node.GET('preview.name')}`); }
-    reset(node) { node.SET('preview.name', 'North studio'); node.SET('preview.notice', 'Draft reset'); }
-    toggleDetails(node) { node.SET('preview.details', !node.GET('preview.details')); }
-    openDialog(node) { node.SET('preview.open', true); }
-    openFloating(node) { node.SET('preview.floating', true); }
-    closeWindow(node, message) { node.SET(message.parameters.path, false); }
-}
-

@@ -11,7 +11,7 @@ export class Page extends BasePage {
         const pane = root.div({class: 'example-page stack', datapath: 'story'});
         pane.h1('^.settings.caption', {id: 'caption'});
         pane.h2('1. Calculate locally');
-        const work = pane.div({class: 'grid order-workbench'});
+        const work = pane.formlet({col_min_width: "22rem"});
         this.order_fields(work);
         this.local_result(work);
         this.freeze_exercise(pane);
@@ -21,30 +21,20 @@ export class Page extends BasePage {
 
     order_fields(pane) {
 
-        const form = pane.form({class: 'card stack', nodeId: 'form'});
-        form.html_label('Caption', {for: 'caption-field'});
-        form.input({default: "A first caption", value: '^.settings.caption', live: '^.live', id: 'caption-field'});
-        const row = form.div();
-        row.input({default: false, type: 'checkbox', value: '^.live', id: 'live'});
-        row.html_label('live', {for: 'live'});
-        form.html_label('Quantity', {for: 'quantity'});
-        form.input({type: 'number', min: 0, value: '^.quantity', default: 2, id: 'quantity'});
-        const sizes = form.fieldset();
-        sizes.legend('Size');
-        for (const [key, label] of [['small', 'Small'], ['large', 'Large']]) {
-            sizes.input({type: 'radio', group: 'size', value: `^.size.${key}`, id: key});
-            sizes.html_label(label, {for: key});
-        }
-        const gift = form.div();
-        gift.input({type: 'checkbox', value: '^.gift', id: 'gift'});
-        gift.html_label('Gift wrap', {for: 'gift'});
+        const form = pane.formlet({class: "card", nodeId: "form"});
+        form.textbox({lbl: "Caption", id: "caption-field", live: "^.live", default: "A first caption", value: "^.settings.caption"});
+        form.checkbox({label: "Live editing", default: false, id: "live", value: "^.live"});
+        form.numberTextBox({lbl: "Quantity", min: 0, dtype: "L", id: "quantity", default: 2, value: "^.quantity"});
+        form.radioButton({label: "Small", group: "size", id: "small", value: "^.size.small"});
+        form.radioButton({label: "Large", group: "size", id: "large", value: "^.size.large"});
+        form.checkbox({label: "Gift wrap", id: "gift", value: "^.gift"});
     }
 
     local_result(pane) {
         const result = pane.section({class: 'card stack'});
         result.p('^.total', {id: 'total', mask: 'Local total: {}'});
         // Optional: the same local total also drives an SVG projection.
-        const drawing = result.svg({viewBox: '0 0 200 200', role: 'img', aria_label: 'Total as a circle', class: 'example-art'});
+        const drawing = result.svg({viewBox: '0 0 200 200', role: 'img', aria_label: 'Total as a circle', class: 'example-art order-preview'});
         drawing.circle({cx: 100, cy: 100, r: '^.radius', fill: '^.color', id: 'circle'});
         result.button('Press, also with Shift', {id: 'press'}).dataController({func: 'press'});
         result.p('^.presses', {id: 'presses'});
@@ -61,9 +51,9 @@ export class Page extends BasePage {
         later.h2('2. Pause presentation updates');
         const notes = later.ul({nodeId: 'notes', id: 'notes'});
         for (const text of ['This branch can be frozen', 'This note can be removed under freeze']) notes.li(text);
-        const actions = later.div({class: 'actions'});
+        const actions = later.menu({presentation: 'bar'});
         for (const [label, method] of [['Freeze', 'freeze'], ['Remove a note', 'removeNote'], ['Thaw', 'thaw']]) {
-            actions.button(label, {id: method}).dataController({func: method});
+            actions.menuline({caption: label, id: method, action: method});
         }
     }
 
@@ -76,10 +66,10 @@ export class Page extends BasePage {
             large: '=.size.large', gift: '=.gift',
             _onResult: "this.SET('.quote_error', null)",
             _onError: "this.SET('.quote_error', error.code + ': ' + error.message)"});
-        const facts = quotes.dl();
+        const facts = quotes.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, key, elementId] of [['Server quote', 'quote', 'quote'],
             ['Request error', 'quote_error', 'quote-error']]) {
-            facts.dt(label); facts.dd(`^.${key}`, {id: elementId});
+            facts.div(`^.${key}`, {lbl: label, id: elementId});
         }
     }
 

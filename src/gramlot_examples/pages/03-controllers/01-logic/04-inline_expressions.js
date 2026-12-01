@@ -4,17 +4,11 @@ export class Page extends BasePage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'player'});
-        const form = pane.form({class: 'card stack'});
-        for (const [label, key] of [['First name', 'first'], ['Last name', 'last']]) {
-            form.html_label(label, {for: key});
-            form.input({value: `^.${key}`, live: true, id: key});
-        }
-        form.html_label('Score', {for: 'score'});
-        form.input({type: 'range', min: 0, max: 100, value: '^.score', live: true, id: 'score'});
-        const row = form.div();
-        row.input({type: 'checkbox', value: '^.accepted', id: 'accepted'});
-        row.html_label('I accept the rules', {for: 'accepted'});
-
+        const form = pane.formlet({class: "card", col_min_width: "14rem"});
+        form.textbox({lbl: "First name", id: "first", live: true, value: "^.first"});
+        form.textbox({lbl: "Last name", id: "last", live: true, value: "^.last"});
+        form.horizontalSlider({lbl: "Score", min: 0, max: 100, live: true, id: "score", value: "^.score"});
+        form.checkbox({label: "I accept the rules", id: "accepted", value: "^.accepted"});
         const result = pane.section({class: 'card stack'});
         result.h2("==first + ' ' + last", {first: '^.first', last: '^.last', id: 'full-name'});
         result.p("==score >= 50 ? 'Passed' : 'Not yet'", {score: '^.score', id: 'verdict',

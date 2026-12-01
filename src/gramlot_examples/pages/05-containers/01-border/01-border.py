@@ -24,5 +24,4 @@ class Page(BasePage):
         fields = center.formlet(columns=1, max_width="22rem", gap="12px")
         fields.textbox(id="customer-name", value="^customer.name", lbl="Name (2–8 characters)", validate_len="2:8", width="100%")
         fields.textBoxArea(value="^customer.notes", lbl="Notes", rows=3, width="100%")
-        center.p("Accepted name:")
-        center.p("^customer.name", id="accepted-name")
+        center.p("^customer.name", lbl="Accepted name", id="accepted-name")

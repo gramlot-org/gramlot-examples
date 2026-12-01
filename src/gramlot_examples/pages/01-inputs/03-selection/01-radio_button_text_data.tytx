@@ -1,1 +1,1 @@
-{"rows":[[[],"shipping",null,"standard",{}],[[],"alternative",null,"pickup",{}]]}::X
+{"rows":[[[],"delivery",null,"::X",{}],[["delivery"],"method",null,"standard",{}],[["delivery"],"box",null,true,{}],[["delivery"],"pouch",null,false,{}]]}::X

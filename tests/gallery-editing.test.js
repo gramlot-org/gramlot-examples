@@ -22,7 +22,7 @@ class Trial(Page):
 b = GramlotBuilder(collections=[json.loads(entry.verify()[entry.grammar]) for entry in (*standard_collections(), *collections())])
 for key in ['first', 'second', 'readonly']:
     b.root.iframe(id='frame-' + key, src='pages/' + key)
-    Trial().code_panel(b.root.tabContainer(), dict(key=key, logic=None))
+    Trial().python_source(b.root.contentPane(), key)
 print(b.to_tytx())
 `], {encoding:'utf8'}).trim();
 const tick = () => new Promise(resolve => setTimeout(resolve, 20));

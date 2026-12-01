@@ -1,21 +1,6 @@
 """Local microphone analysis feeding shared chart stores."""
 
-from urllib.parse import quote
-
-from genro_bag import Bag
-from gramlot import Page as BasePage
-
-# SVG images use the shared toolbar's iconSrc contract.
-PLAY_ICON = "data:image/svg+xml," + quote(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-    '<path fill="#7c899c" d="M7 4v16l14-8z"/></svg>',
-    safe="",
-)
-STOP_ICON = "data:image/svg+xml," + quote(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-    '<path fill="#7c899c" d="M5 5h14v14H5z"/></svg>',
-    safe="",
-)
+from gramlot import IndexPage, Page as BasePage
 
 
 class Page(BasePage):
@@ -27,13 +12,11 @@ class Page(BasePage):
         main_content.p(
             "Local Web Audio analysis. Press Play to request microphone access. No recording, speaker playback, server upload or WebSocket audio transmission."
         )
-        main_content.dataSetter(".running", False)
-        main_content.dataSetter(".minimumDb", -100)
         bar = main_content.menu(presentation="bar", aria_label="Audio controls",
-                        labelPosition="tooltip", iconSize=20, padding="4px 8px")
-        bar.menuline(caption="Play", tooltip="Start microphone", iconSrc=PLAY_ICON,
+                        labelPosition="tooltip", icon_size=20, padding="4px 8px")
+        bar.menuline(caption="Play", tooltip="Start microphone", icon="play",
                      disabled="^.running", action="this.SET('.running', true)")
-        bar.menuline(caption="Stop", tooltip="Stop microphone", iconSrc=STOP_ICON,
+        bar.menuline(caption="Stop", tooltip="Stop microphone", icon="stop",
                      disabled="^.running:={} === false", action="this.SET('.running', false)")
         controls = bar.menuline(group=True, gap="8px")
         self.number_choice(controls.div(datapath=".fftSize"), "FFT size", 1024,
@@ -66,7 +49,6 @@ class Page(BasePage):
 
     def signal_chart(self, pane, title, coordinate, measure, minimum, maximum):
         pane.h3(title)
-        pane.dataSetter(".options", Bag({measure: Bag(dict(color="#5470c6", axis="left"))}))
         pane.chartView(storepath=".samples", rowMode="samples", engine="uplot",
                        chartType="line", captionField=coordinate, valueFields=measure,
                        sampleStep="^.step", sampleMin=minimum, sampleMax=maximum,

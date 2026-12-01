@@ -79,7 +79,7 @@ export function mountGallery(renderer, root, inspector) {
         }
         settings.update(entry && !entry.loading && entry.code ? (state.getItem('multipage') ? entry.key : 'single') : null);
         if (entry && !entry.loading) markFeatureExampleSeen(state, entry.key);
-        presentation.update(entries,active);inspector.update(entries,active);mobile.update(entries,active);guide?.update(entries,active);
+        inspector.update(entries,active);mobile.update(entries,active);guide?.update(entries,active);
     },prepare,{state:'galleryIndex',async createEntry(entry){
         if (!state.getItem('multipage')) { await single.ensure(); return; }
         const key=entry.node.attr.key??entry.pane.label;
@@ -108,9 +108,4 @@ export function mountGallery(renderer, root, inspector) {
     });
     renderer.onDispose(root,()=>multipage.close());
     return {dispose(){filter.dispose();multipage.close();progress.dispose();closeFeatureView();guide?.dispose();content.dispose();settings.dispose();presentation.dispose();index.dispose();mobile.dispose();}};
-}
-
-/** Toolbar actions change the same Source drawers as their built-in handles. */
-export function toggleGalleryPanel(builder, nodeId, statePath) {
-    builder.nodeById(nodeId).setAttr({drawer: builder.data.getItem(statePath) ? 'close' : true});
 }

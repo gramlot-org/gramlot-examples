@@ -18,10 +18,9 @@ export class Page extends BasePage {
         reserve.dataRpc({method: 'reserve', result_path: '.reserved', item: '=.item', _onError: SHOW_ERROR});
         const cancel = calls.button('Cancel the order (auth)', {id: 'cancel'});
         cancel.dataRpc({method: 'cancel', result_path: '.reserved', item: '=.item', _onError: SHOW_ERROR});
-        const facts = calls.dl();
+        const facts = calls.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, key] of [['Item', 'item'], ['Reserved', 'reserved'], ['Error', 'error']]) {
-            facts.dt(label);
-            facts.dd(`^.${key}`, {id: key});
+            facts.div(`^.${key}`, {lbl: label, id: key});
         }
 
         const auth = pane.section({class: 'card stack'});

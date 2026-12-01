@@ -1,22 +1,11 @@
 import {Bag} from '@gramlot/gramlot';
+import guides from '../feature-guides.json' with {type:'json'};
 import features from '../features.json' with {type:'json'};
 import {GalleryState} from './gallery-state.js';
 
-const entries = features.flatMap(group => group.features);
+const groups = [...features, ...Object.values(guides).flatMap(guide => guide.groups)];
+const entries = groups.flatMap(group => group.features);
 const states = new Set(['new', 'seen', 'tried']);
-
-/** A new navigation Bag of the feature groups; once in Data it is read at its address. */
-function featureTreeBag() {
-    const tree = new Bag();
-    for (const group of features) {
-        const children = new Bag();
-        for (const feature of group.features) {
-            children.setItem(feature.id, null, {caption:feature.label, feature:feature.id});
-        }
-        tree.setItem(group.id, children, {caption:group.title});
-    }
-    return tree;
-}
 
 /** Data owns progress. Session storage only keeps its reload snapshot. */
 export function mountFeatureProgress(renderer, root, state) {
@@ -37,7 +26,7 @@ export function mountFeatureProgress(renderer, root, state) {
     for (const feature of entries) {
         if (progress().getNode(feature.id) !== null && saved !== null && states.has(saved[feature.id])) progress().setItem(feature.id, saved[feature.id]);
     }
-    state.setItem('featureTree', featureTreeBag());
+    const activeGroups = groups.filter(group => state.getItem('featureTree').getNode(group.id) !== null);
     const featureTree = () => state.getItem('featureTree');
     state.setItem('featureSelected', 'welcome');
     const selection = state.watch('featureSelection', () => {
@@ -48,14 +37,16 @@ export function mountFeatureProgress(renderer, root, state) {
         const counts = {new:0, seen:0, tried:0};
         const tree = featureTree();
         for (const node of progress().getNodes()) if (states.has(node.value)) counts[node.value]++;
-        for (const group of features) {
+        for (const group of activeGroups) {
             let seen = 0, available = 0;
             for (const feature of group.features) {
+                const leaf = tree.getNode(`${group.id}.${feature.id}`);
+                if (leaf === null) continue;
                 const value = progress().getItem(feature.id);
                 const known = states.has(value);
                 if (known) available++;
                 if (value === 'seen' || value === 'tried') seen++;
-                tree.getNode(`${group.id}.${feature.id}`).setAttr({
+                leaf.setAttr({
                     caption:feature.label + (value === 'tried' ? ' ✓' : ''),
                     labelClass:value === 'tried' ? 'feature-tried' : value === 'seen' ? 'feature-seen' : 'feature-new',
                 });
@@ -101,15 +92,16 @@ export async function openFeatureExample(root, key) {
     const example = state.getItem('featureExamples').getNode(key);
     if (example === null) throw new Error(`Example is not available in this gallery: ${key}`);
     state.setItem('featureRequest', key);
-    const {url} = example.attr;
+    const {family, group, lessonPath} = example.attr;
     // Families sit at the root or inside a group of groups.json; a group's directory is not a path.
     async function find(nodes, prefix) {
         for (const node of nodes) {
             const path = prefix ? `${prefix}.${node.label}` : node.label;
             if (node.attr.key === key) return path;
             if (!node.attr.category) continue;
-            const group = String(node.attr.url).startsWith('groups/');
-            if (!group && node.attr.directory !== undefined && !url.startsWith('pages/' + node.attr.directory + '/')) continue;
+            const {directory} = node.attr;
+            if (directory !== undefined && directory !== group && directory !== family &&
+                !lessonPath?.startsWith(directory + '/')) continue;
             node.getValue(); // RemoteResolver returns the cached value and starts loading.
             if (node.resolver !== null) await node.resolver.loading;
             if (index.disposed) return null;

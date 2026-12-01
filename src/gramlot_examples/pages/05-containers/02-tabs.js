@@ -40,8 +40,8 @@ export class Page extends BasePage {
             live: true, width: '14rem', max_width: '100%'});
         controls.filteringSelect({default: "crimson", id: 'tabs-badge-color', value: '^.badgeColor', lbl: 'Badge color',
             values: 'crimson:Crimson,seagreen:Green,royalblue:Blue'});
-        controls.filteringSelect({default: "✉", id: 'tabs-icon', value: '^.notesIcon', lbl: 'Notes icon',
-            values: '✉:Envelope,●:Dot,★:Star'});
+        controls.filteringSelect({default: "document", id: 'tabs-icon', value: '^.notesIcon', lbl: 'Notes icon',
+            values: 'document:Document,info:Info,bookmark:Bookmark'});
         controls.checkbox({default: false, id: 'tabs-lock', value: '^.locked', label: 'Prevent closing Notes',
             mode: 'switch'});
     }
@@ -58,11 +58,10 @@ export class Page extends BasePage {
     }
 
     customer_panel(tabs) {
-        const customer = tabs.contentPane({id: 'customer-panel', pageName: 'customer', title: 'Customer', icon: '👤', padding: '12px'});
+        const customer = tabs.contentPane({id: 'customer-panel', pageName: 'customer', title: 'Customer', icon: 'user', padding: '12px'});
         customer.textbox({id: 'tabs-name', value: '^.name', lbl: 'Name (2–20)', validate_len: '2:20', live: true,
             width: '15rem'});
-        customer.p('The accepted Data value:');
-        customer.p('^.name', { id: 'tabs-accepted' });
+        customer.p('^.name', {lbl: 'The accepted Data value', id: 'tabs-accepted'});
     }
 
     notes_panel(tabs) {
@@ -74,7 +73,7 @@ export class Page extends BasePage {
     }
 
     nested_panel(tabs) {
-        const nested = tabs.borderContainer({id: 'tabs-border', pageName: 'layout', title: 'Nested border', icon: '▦'});
+        const nested = tabs.borderContainer({id: 'tabs-border', pageName: 'layout', title: 'Nested border', icon: 'table'});
         nested
             .contentPane({region: 'left', width: '100px', splitter: true, drawer: true, drawer_label: 'Tools',
             padding: '10px', background: 'var(--gramlot-surface-subtle, #eef1f5)'})
@@ -169,7 +168,7 @@ export class Page extends BasePage {
             max_width: '15rem',
             live: true,
         });
-        const messages = tabs.contentPane({pageName: 'messages', title: 'Messages', icon: '✉', badge: '^.unread',
+        const messages = tabs.contentPane({pageName: 'messages', title: 'Messages', icon: 'document', badge: '^.unread',
             badge_color: '^.badgeColor', padding: '12px'});
         messages.textBoxArea({value: '^.variantMessage', lbl: 'Message', rows: 2, width: '100%', live: true});
         const activity = tabs.contentPane({ pageName: 'activity', title: 'Activity', padding: '12px' });

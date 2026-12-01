@@ -1,0 +1,12 @@
+{
+  "key": "tutorial-04",
+  "title": "Browse the customer directory",
+  "description": "Select a customer in a local grid and inspect the billing city in a separately bound detail form.",
+  "tags": [
+    "tutorial",
+    "grid",
+    "selection"
+  ],
+  "presentation": "content",
+  "order": 4
+}

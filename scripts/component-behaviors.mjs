@@ -1,5 +1,6 @@
 /** One observable interaction per component lesson for the cross-language CI harness. */
 import assert from 'node:assert/strict';
+import {widgetLessonsBehaviors} from './widget-lessons-behaviors.mjs';
 
 const data = (page, path) => page.evaluate(path => window.gramlot.data.getItem(path), path);
 const edit = async (page, selector, value) => {
@@ -17,7 +18,7 @@ const slider = async page => {
     await field.press('Home');
     for (let step = 0; step < 13; step++) await field.press('ArrowUp');
     await field.press('Tab');
-    assert.equal(await data(page, 'level'), 65);
+    assert.equal(await data(page, 'sliders.level'), 65);
     assert.equal(await page.locator('#level-copy input').inputValue(), '65');
 };
 const booleanMirror = (first, second) => async page => {
@@ -65,8 +66,10 @@ export const componentBehaviors = {
     w02: booleanMirror('newsletter', 'newsletter-copy'),
     async w03(page) {
         await page.locator('#shipping input[value="express"]').check();
-        assert.equal(await data(page, 'shipping'), 'express');
-        assert.equal(await page.locator('#alternative input[value="pickup"]').isChecked(), true);
+        await page.locator('#pouch input').check();
+        assert.equal(await data(page, 'delivery.method'), 'express');
+        assert.equal(await data(page, 'delivery.box'), false);
+        assert.equal(await data(page, 'delivery.pouch'), true);
     },
     w04: mirroredText('notes', 'textarea', 'Two\nlines'),
     w05: mirroredText('secret', 'input', 'new-sample'),
@@ -83,7 +86,6 @@ export const componentBehaviors = {
         assert.equal(await page.locator('#color-copy input').inputValue(), '#ff8800');
     },
     w08: slider,
-    w09: slider,
     async w10(page) {
         await edit(page, '#amount input', '45,50');
         assert.equal(await data(page, 'amount'), 45.5);
@@ -166,17 +168,16 @@ export const componentBehaviors = {
     async w22(page) {
         await page.locator('#command-confirm button').click();
         await page.locator('dialog button[type=submit]').click();
-        assert.equal(await data(page, 'result'), 'Confirmed');
-    },
-    async w23(page) {
+        assert.equal(await data(page, 'commands.result'), 'Confirmed');
+        await page.getByRole('tab', {name: 'Toggle', exact: true}).click();
+
         await page.locator('#toggle-command button').click();
-        assert.equal(await data(page, 'enabled'), true);
+        assert.equal(await data(page, 'toggle.enabled'), true);
         assert.equal(await page.locator('#toggle-checkbox input').isChecked(), true);
-    },
-    async w24(page) {
+        await page.getByRole('tab', {name: 'Dropdown', exact: true}).click();
         await page.locator('#export-command .arrow').click();
         await page.locator('#export-pdf button').click({modifiers: ['Shift']});
-        assert.equal(await data(page, 'result'), 'PDF export');
+        assert.equal(await data(page, 'export.result'), 'PDF export');
         assert.equal(await page.locator('#export-command .split').innerText(), 'Export PDF');
     },
     async w25(page) {
@@ -197,7 +198,7 @@ Object.assign(componentBehaviors, {
         await check('Documents').click();
         await tree.getByRole('button', {name: 'Expand Documents', exact: true}).click();
         assert.equal(await check('Notes').isChecked(), true);
-        await tree.getByRole('button', {name: 'Expand Catalog (lazy)', exact: true}).click();
+        await tree.getByRole('button', {name: 'Expand Catalog', exact: true}).click();
         await check('guide').waitFor();
         assert.equal(await check('guide').isChecked(), true);
         await page.getByRole('button', {name: 'Clear checks', exact: true}).click();
@@ -212,6 +213,13 @@ Object.assign(componentBehaviors, {
         assert.equal(await data(page, 'treeDemo.selection'), 'documents.notes');
         await page.locator('#tree-hide-values input').check();
         assert.equal(await data(page, 'treeDemo.hideValues'), true);
+        for (const [tab, check] of [['Row styles', 'w27'], ['Labels and icons', 'w28'],
+                ['Drag and drop', 'w29'], ['Checkboxes', 'tree-checkboxes']]) {
+            await page.getByRole('tab', {name: tab, exact: true}).click();
+            await componentBehaviors[check](page);
+        }
+        await page.getByRole('tab', {name: 'Row actions', exact: true}).click();
+        await widgetLessonsBehaviors['tree-row-actions'](page, selector => page.locator(selector).textContent());
     },
     async w27(page) {
         const tree = page.locator('#styled-tree');

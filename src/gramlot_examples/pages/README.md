@@ -23,7 +23,7 @@ learning prerequisites, not the release chronology.
 | [Real-time](10-realtime/README.md) | Streaming samples and microphone analysis in Data and charts (a demo, listed under Real-time, server and AI demos). |
 
 The navigation groups these topics at its root: Fundamentals, Fields and inputs, Data, logic
-and RPC, Layout and menus, Grid, Charts, Editors and tools, Composition, then the demos.
+and RPC, Containers and layout, Icons and toolbars, Grid, Charts, Editors and tools, Composition, then the demos.
 
 Each lesson says what to observe and provides complete Python and JavaScript
 source. Start with its small example, change one value, then compare the visible
@@ -44,7 +44,7 @@ JavaScript handlers; it does not provide a secret store or database connection.
 ## Use the gallery
 
 Choose a lesson in the navigation tree. **Example** shows the running page;
-**Explanation** describes what to try. **Code** shows the authoring source; its internal handle detaches it into a floating window.
+**Explanation** describes what to try. **Code** shows the authoring source. Drag its tab label out of the strip to read the source in a floating window.
 In **Settings**, choose Theme, Colors and Color mode independently. Compact,
 Mimi and Joanna provide different densities; color changes do not discard Data.
 

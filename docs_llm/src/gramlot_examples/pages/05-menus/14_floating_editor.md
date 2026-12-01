@@ -47,7 +47,7 @@ summary outside the floating window provides observable evidence of commit versu
 
 
 The editor overrides the trial registry's text icons with example-owned SVG images
-through iconSrc: outlined Save, circular Reset, Cancel and Details share a 24-unit
+through icon: outlined Save, circular Reset, Cancel and Details share a 24-unit
 viewBox and 1.8-unit stroke. Cancel has its own cross icon rather than reusing the
 undo symbol. These are image resources, not injected SVG markup; registered command
 identity and handlers are unchanged. The submenu uses the same vectors as the bar.

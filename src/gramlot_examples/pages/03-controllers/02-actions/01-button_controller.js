@@ -12,10 +12,9 @@ export class Page extends BasePage {
         nested.h2('A controller nested in the button');
         const button = nested.button('Press me, also with Shift or Alt', {id: 'press'});
         button.dataController({script: `this.SET('.clicks', button_counter); this.SET('.keys', ${KEYS})`});
-        const facts = nested.dl();
+        const facts = nested.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, key] of [['button_counter', 'clicks'], ['Modifier keys', 'keys']]) {
-            facts.dt(label);
-            facts.dd(`^.${key}`, {id: key});
+            facts.div(`^.${key}`, {lbl: label, id: key});
         }
 
         const fired = pane.section({class: 'card stack'});

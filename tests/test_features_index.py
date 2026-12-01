@@ -31,8 +31,30 @@ def test_feature_index_declares_optional_links_in_page_data():
                 if node.attr.get('id') == 'feature-behavior_grid_cached_fetch')
     assert any(node.node_tag == 'button' and node.value == 'Cached rows'
                for node in walk(card.value))
-    unavailable = next(node for node in nodes
-                       if node.attr.get('id') == 'feature-behavior_grid_jsonl')
-    assert any(node.value == 'Not available in this gallery environment'
-               for node in walk(unavailable.value))
-    assert not any(node.node_tag == 'button' for node in walk(unavailable.value))
+    assert not any(node.attr.get('id') == 'feature-behavior_grid_jsonl' for node in nodes)
+
+
+def test_specialist_start_links_and_tasks_use_their_own_catalogues():
+    from pathlib import Path
+
+    from gramlot_examples.gallery.features import GUIDES
+
+    root = Path(__file__).resolve().parents[1] / 'src/gramlot_examples'
+    page = Page()
+    grammars = [json.loads(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
+    for gallery in ('chart_gallery', 'advanced_gallery', 'asqueel_gallery'):
+        examples = {}
+        for catalog_file, pages in json.loads((root / gallery / 'catalogs.json').read_text()):
+            for group in json.loads((root / catalog_file).read_text())['families']:
+                for example in group['examples']:
+                    examples[example['key']] = {
+                        'family': group['key'], 'title': example['title'], 'url': pages + '/' + example['folder']}
+        builder = page.source_builder('main', collections=grammars)
+        feature_index(builder.root, examples, gallery)
+        nodes = list(walk(builder.source))
+        guide = GUIDES[gallery]
+        assert any(n.node_tag == 'h2' and n.value == guide['title'] for n in nodes)
+        links = [n.value for n in nodes if n.node_tag == 'button']
+        assert links[:len(guide['start'])] == [examples[key]['title'] for key in guide['start']]
+        assert set(links) == {example['title'] for example in examples.values()}
+        assert not any(n.attr.get('id') == 'feature-component_menu' for n in nodes)

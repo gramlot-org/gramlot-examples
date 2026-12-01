@@ -1,0 +1,19 @@
+{
+  "IMAGE_TOOL": {
+    "name": "generate_image",
+    "description": "Generate and display one new image when the user asks to draw or create an image. The app chooses the user-selected OpenAI model. No image editing or pixel inspection.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "A self-contained image description, up to 8000 characters."
+        }
+      },
+      "required": [
+        "prompt"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

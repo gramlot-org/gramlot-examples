@@ -1,33 +1,19 @@
 from gramlot import Page as BasePage
 
-CHOICES = (
-    ("Class", "tone", ("card", "card status status--success", "card status status--warning")),
-    ("Font size", "size", ("1rem", "1.5rem", "2rem")),
-    ("Corners (rounded)", "radius", ("0", "8px", "24px")),
-)
-
-
 class Page(BasePage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="look")
 
-        work = pane.div(class_="grid lesson-workbench")
-        controls = work.form(class_="card stack")
-        for label, key in (("visible", "show"), ("hidden", "hide")):
-            row = controls.div()
-            row.input(type="checkbox", value=f"^.{key}", id=key)
-            row.html_label(label, for_=key)
-        for label, key in (("Text color", "color"), ("Background color", "background")):
-            controls.html_label(label, for_=key)
-            controls.input(type="color", value=f"^.{key}", id=key)
-        for label, key, options in CHOICES:
-            controls.html_label(label, for_=key)
-            select = controls.select(value=f"^.{key}", id=key)
-            for option in options:
-                select.option(option, value=option)
-        controls.html_label("style", for_="style")
-        controls.input(value="^.style", id="style", default='border: 4px dashed #ffc400')
-
+        work = pane.formlet(col_min_width="22rem")
+        controls = work.formlet(class_="card")
+        controls.checkbox(label="visible", id="show", value="^.show")
+        controls.checkbox(label="hidden", id="hide", value="^.hide")
+        controls.colorpicker(lbl="Text color", id="color", value="^.color")
+        controls.colorpicker(lbl="Background color", id="background", value="^.background")
+        controls.filteringSelect(lbl="Class", values="card,card status status--success,card status status--warning", id="tone", value="^.tone")
+        controls.filteringSelect(lbl="Font size", values="1rem,1.5rem,2rem", id="size", value="^.size")
+        controls.filteringSelect(lbl="Corners (rounded)", values="0,8px,24px", id="radius", value="^.radius")
+        controls.textbox(lbl="Style", default="border: 4px dashed #ffc400", id="style", value="^.style")
         stage = work.div(class_="stack")
         stage.div("A styled box", id="box", class_="^.tone", style="^.style",
                   color="^.color", background_color="^.background", font_size="^.size",

@@ -12,10 +12,9 @@ class Page(BasePage):
 
         result = pane.section(class_="card stack")
         result.h2("Quote")
-        facts = result.dl()
+        facts = result.formlet(columns=2, col_min_width="12rem")
         for label, key in (("Total", "total"), ("Status", "status")):
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=key)
+            facts.div(f"^.{key}", lbl=label, id=key)
 
         pane.dataRpc("quote", result_path=".total", quantity="^.quantity", _delay=500, _init=True,
                      _onCalling="this.SET('.status', 'Asking the server for ' + quantity)",

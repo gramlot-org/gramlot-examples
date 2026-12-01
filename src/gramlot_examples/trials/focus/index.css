@@ -1,0 +1,79 @@
+/* Base candidate for the focus review page. Popup surfaces share the root tokens. */
+:root:has(#focus-lab) {
+    color-scheme: light;
+    --gramlot-background: #f3f4f5;
+    --gramlot-surface: #fff;
+    --gramlot-surface-subtle: #eff1f3;
+    --gramlot-ink: #202830;
+    --gramlot-text-secondary: #53606b;
+    --gramlot-border: #d3d9de;
+    --gramlot-border-control: #86939d;
+    --gramlot-action: #205e83;
+    --gramlot-action-hover: #154867;
+    --gramlot-focus-ring: #216b99;
+    --gramlot-selected: #dcecf5;
+    --gramlot-success: #23714f;
+    --gramlot-warning: #855612;
+    --gramlot-error: #ae344a;
+    --gramlot-error-background: #fcedef;
+    --gramlot-formlet-gap: 1.1rem 1.4rem;
+    --gramlot-field-height: 34px;
+    --gramlot-field-padding: .3rem .6rem;
+    --gramlot-field-font-size: 1rem;
+    --gramlot-radius-sm: 5px;
+    --gramlot-radius: 7px;
+    --gramlot-font-ui: Inter, system-ui, sans-serif;
+    --gramlot-field-background: var(--gramlot-surface);
+    --gramlot-field-readonly-background: var(--gramlot-surface-subtle);
+    --gramlot-header-background: var(--gramlot-surface-subtle);
+    --gramlot-header-color: var(--gramlot-ink);
+    --gramlot-shadow: 0 2px 8px rgb(14 27 39 / 9%);
+}
+:root:has(#focus-lab.dark) {
+    color-scheme: dark;
+    --gramlot-background: #181b1e;
+    --gramlot-surface: #21262a;
+    --gramlot-surface-subtle: #2b3136;
+    --gramlot-ink: #e9edf0;
+    --gramlot-text-secondary: #afbbc3;
+    --gramlot-border: #39434a;
+    --gramlot-border-control: #77858f;
+    --gramlot-selected: #284453;
+    --gramlot-action: #8fc6e1;
+    --gramlot-action-hover: #b5ddf1;
+    --gramlot-focus-ring: #87c9ec;
+    --gramlot-success: #8dd3ab;
+    --gramlot-warning: #dfb276;
+    --gramlot-error: #f3a6af;
+    --gramlot-error-background: #482e35;
+    --gramlot-shadow: 0 2px 8px rgb(0 0 0 / 16%);
+}
+#focus-lab { max-inline-size: 79rem; margin-inline: auto; padding: clamp(1rem, 3vw, 3rem); }
+.lab-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.lab-heading h1 { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 620; margin: 0 0 .45rem; }
+.lab-heading p, .specimen > p { color: var(--gramlot-text-secondary); margin: 0; }
+.lab-nav { display: flex; gap: .5rem 1.6rem; flex-wrap: wrap; padding: 1rem 0; margin-block: .9rem 1.5rem; border-block-end: 1px solid var(--gramlot-border); }
+.lab-nav a { padding: .3rem .15rem; color: var(--gramlot-action); text-decoration: underline; text-underline-offset: .23em; }
+.lab-family { display: grid; gap: .85rem; margin-block-end: 1.25rem; min-width: 0; scroll-margin: 1rem; }
+.specimen { min-width: 0; padding: clamp(.95rem, 2vw, 1.5rem); background: var(--gramlot-surface); border: 1px solid var(--gramlot-border); border-radius: var(--gramlot-radius); }
+.specimen > h2 { font-size: 1.12rem; letter-spacing: -.015em; margin: 0 0 1rem; }
+.specimen > p { margin-block: -.4rem 1rem; }
+.specimen > * { min-inline-size: 0; max-inline-size: 100%; }
+#specialists .specimen { display: grid; gap: .8rem; }
+#specialists h2, #specialists p { margin: 0; }
+#focus-lab :where(a, button, input, select, textarea, summary, [tabindex], [contenteditable=true]):focus-visible {
+    outline: 1px solid var(--gramlot-focus-ring); outline-offset: -1px;
+}
+#focus-lab :where(input, select, textarea, button):focus-visible { outline-offset: -2px; }
+#focus-lab :where(a, summary, input[type=checkbox], input[type=radio], input[type=range]):focus-visible {
+    outline-offset: 3px;
+}
+#focus-lab :where(a, summary, input[type=checkbox], input[type=range]):focus-visible { border-radius: 4px; }
+#focus-lab input[type=radio]:focus-visible { border-radius: 50%; }
+@media (max-width: 38rem) {
+    #focus-lab { padding: .85rem; }
+    .lab-header { gap: .6rem; }
+}
+.lab-family, #specialists .specimen { grid-template-columns: minmax(0, 1fr); }
+#specialists gramlot-terminal { contain: inline-size; overflow: hidden; }
+#specialists :is(gramlot-uploader, gramlot-attachment-manager) { overflow-x: auto; }

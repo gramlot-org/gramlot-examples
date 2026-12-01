@@ -1,0 +1,7 @@
+{
+  "key": "database-selection",
+  "title": "DB Selection",
+  "order": 1,
+  "catalog": "asqueel-catalog.json",
+  "group": "database-demos"
+}

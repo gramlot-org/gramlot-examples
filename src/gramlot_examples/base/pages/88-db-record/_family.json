@@ -1,0 +1,7 @@
+{
+  "key": "database-record",
+  "title": "DB Record",
+  "order": 2,
+  "catalog": "asqueel-catalog.json",
+  "group": "database-demos"
+}

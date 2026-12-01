@@ -97,3 +97,35 @@ gridBehaviors['grid-10'] = async page => {
     assert.equal(await title.inputValue(), original);
     assert.ok(await page.locator('#grid-editing-demo td[data-field=description]').count() > 0);
 };
+
+gridBehaviors['grid-selection'] = async page => {
+    await page.locator('tr[data-row=r2] td[data-field=description]').click();
+    await page.waitForFunction(() => gramlot.data.getItem('sample.id') === 'r2');
+};
+gridBehaviors['grid-row-formulas'] = async page => {
+    await page.locator('tr[data-row=r1] td[data-field=gross]').waitFor();
+    assert.equal(await page.evaluate(() => Number(gramlot.data.getItem('sample.rows').getNode('r1').getAttr('gross')).toFixed(3)), '219.356');
+};
+gridBehaviors['grid-numbering'] = async page => {
+    const positions = page.locator('tbody td[data-field=position]');
+    await positions.first().waitFor();
+    assert.deepEqual(await positions.allTextContents(), ['1','2','3','4','5','6','7','8']);
+};
+gridBehaviors['grid-footer-totals'] = async page => {
+    await page.waitForFunction(() => Number(gramlot.data.getItem('sample.totalize.total')) === 1972.5);
+    assert.equal(await page.evaluate(() => Number(gramlot.data.getItem('sample.totalize.quantity'))), 31);
+};
+gridBehaviors['grid-row-tools'] = async page => {
+    const rows = page.locator('gramlot-grid tbody tr[data-row]');
+    await rows.first().waitFor();
+    const before = await rows.count();
+    await page.getByRole('button', {name:/^(New row|Nuova riga)$/}).click();
+    await rows.nth(before).waitFor();
+    assert.equal(await rows.count(), before + 1);
+};
+gridBehaviors['grid-toolbar-tools'] = async page => {
+    await page.getByRole('searchbox', {name:'Filter rows'}).fill('Oak desk');
+    await page.waitForFunction(() => document.querySelector('gramlot-grid').shadowRoot.querySelectorAll('tbody tr[data-row]').length === 1);
+    assert.match(await page.locator('gramlot-grid tbody').innerText(), /Oak desk/);
+    await page.getByRole('button', {name:'Print', exact:true}).waitFor();
+};

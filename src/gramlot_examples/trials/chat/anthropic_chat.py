@@ -1,5 +1,6 @@
 """Example-local Anthropic client; conversation history remains in PageStore."""
 from functools import lru_cache
+from pathlib import Path
 from dataclasses import dataclass
 import anthropic
 import base64
@@ -20,10 +21,8 @@ class ChatReply:
     warning: str = ''
 
 
-IMAGE_TOOL = dict(name='generate_image',
-    description='Generate and display one new image when the user asks to draw or create an image. The app chooses the user-selected OpenAI model. No image editing or pixel inspection.',
-    input_schema=dict(type='object', properties=dict(prompt=dict(type='string', description='A self-contained image description, up to 8000 characters.')),
-                      required=['prompt'], additionalProperties=False))
+_TOOLS = json.loads(Path(__file__).with_suffix(".tools.json").read_text(encoding="utf-8"))
+IMAGE_TOOL = _TOOLS["IMAGE_TOOL"]
 
 
 class AnthropicChat:

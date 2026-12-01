@@ -6,8 +6,8 @@ class Page(BasePage):
 
     def main(self, root):
         main_content = root.main(datapath="maker", class_="color-maker")
-        header = main_content.div(class_="maker-header")
-        icon = header.button(aria_label="Open color palette", title="Open color palette",
+        header = main_content.menu(presentation="bar", class_="maker-header")
+        icon = header.menuline(group=True).button(aria_label="Open color palette", title="Open color palette",
                              action="this.SET('.paletteOpen', true)").svg(viewBox="0 0 24 24", width=22, height=22,
                              fill="none", stroke="currentColor", stroke_width=1.7)
         icon.path(d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.6-3.2 1.5 1.5 0 0 1 1.2-2.4H18a4 4 0 0 0 4-4C22 7 17.5 3 12 3Z")
@@ -19,9 +19,9 @@ class Page(BasePage):
     def palette(self, pane):
         window = pane.floatingPane(title="Color palette", open="^.paletteOpen", width="320px", height="550px",
                                    resizable=False, collapsible=False)
-        bar = window.frame.top.div(class_="maker-palette-bar", selected="^.selected", default_selected="background")
-        bar.span("^.selected", mask="Selected: {}")
-        bar.button("Random", action="for (const channel of ['red', 'green', 'blue']) this.SET('.' + this.GET('.selected') + '.' + channel, Math.floor(Math.random() * 256));")
+        bar = window.frame.top.menu(presentation="bar", class_="maker-palette-bar", selected="^.selected", default_selected="background")
+        bar.menuline(group=True).span("^.selected", mask="Selected: {}")
+        bar.menuline(group=True).button("Random", action="for (const channel of ['red', 'green', 'blue']) this.SET('.' + this.GET('.selected') + '.' + channel, Math.floor(Math.random() * 256));")
         controls = window.frame.center.div(class_="maker-controls")
         for name, title, rgb in (("background", "Background", (242, 184, 110)),
                                  ("ink", "Text", (49, 47, 78)),
@@ -36,11 +36,11 @@ class Page(BasePage):
         heading = pane.div(class_="maker-panel-heading")
         heading.h2(title)
         heading.span(class_="maker-swatch", background_color="^.rgb", aria_hidden="true")
+        fields = pane.formlet(columns="minmax(0, 1fr) auto", lbl_position="L", lbl_width="3rem")
         for channel, label, initial in zip(("red", "green", "blue"), ("Red", "Green", "Blue"), rgb):
-            row = pane.div(class_=f"maker-channel maker-{channel}")
-            row.horizontalSlider(value=f"^.{channel}", lbl=label, lbl_position="L", lbl_width="3rem",
+            fields.horizontalSlider(value=f"^.{channel}", lbl=label,
                                  min=0, max=255, step=1, live=True, default=initial)
-            row.span(f"^.{channel}", class_="maker-value")
+            fields.span(f"^.{channel}", class_="maker-value")
         pane.dataFormula(".rgb", "'rgb(' + red + ', ' + green + ', ' + blue + ')'",
                          red="^.red", green="^.green", blue="^.blue", _init=True)
         pane.code("^.rgb", class_="maker-code")

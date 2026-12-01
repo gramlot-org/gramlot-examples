@@ -5,7 +5,7 @@ from gramlot import Page as BasePage
 class Page(BasePage):
 
     def main(self, root):
-        pane = root.div(style="padding:24px;display:grid;gap:16px")
+        pane = root.contentPane(class_="stack", padding="24px", gap="16px")
         pane.a("Open a connected customer window", href="./02_customer_lookup",
                target="_blank", rel="opener", id="open-family-window")
         pane.h2("Direct iframe")

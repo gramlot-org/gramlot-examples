@@ -1,35 +1,15 @@
-from urllib.parse import quote
-
 from gramlot import Page as BasePage
 
 
-# Example-owned vector images, rendered by the existing iconSrc contract.
-def svg_icon(drawing):
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
-           'fill="none" stroke="#7c899c" stroke-width="1.8" '
-           'stroke-linecap="round" stroke-linejoin="round">' + drawing + '</svg>')
-    return "data:image/svg+xml," + quote(svg, safe="")
-
-
-ICONS = {
-    "save": svg_icon('<path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v6h9V3M7 21v-8h10v8M13 5v2"/>'),
-    "reset": svg_icon('<path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6"/>'),
-    "cancel": svg_icon('<circle cx="12" cy="12" r="9"/><path d="m8.5 8.5 7 7m0-7-7 7"/>'),
-    "details": svg_icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m4-11h4m-4 6h4"/>'),
-}
-
-
 class Page(BasePage):
-    css = ("/themes/gramlot-compact/theme.css",)
-
     def main(self, root):
         main_content = root.main(padding="20px", max_width="900px", margin="auto")
-        main_content.button("Open floating editor", action="openEditor", id="open-editor")
-        main_content.html_label("Background note", for_="background-note", display="block", margin_top="var(--gramlot-space-3)")
-        main_content.input(value="^editor.background", live=True, id="background-note", width="100%")
+        main_content.button("Open floating editor", action="this.SET('editor.open', true)", id="open-editor")
+        main_content.textbox(lbl="Background note", value="^editor.background", live=True, id="background-note")
         main_content.p("^editor.background", role="status", id="background-result")
         self.saved_document(main_content)
         window = root.floatingPane(title="Floating document editor", open="^editor.open", beforeClose="discardOnClose",
+                             form=True, datapath="editor.draft",
                              movable=True, resizable=True, collapsible=True, collapsed="^editor.collapsed",
                              maximizable=True, maximized="^editor.maximized", width="620px", height="380px",
                              id="editor-window")
@@ -49,39 +29,36 @@ class Page(BasePage):
 
     def side_tools(self, frame):
         frame.left.set_attr(dict(width="44px", background="var(--gramlot-surface-subtle)", border_right="1px solid var(--gramlot-border)"))
-        tools = frame.left.menu(presentation="bar", orientation="vertical", labelPosition="tooltip", iconSize=20)
-        tools.menuline("documenti:toggleDetails", caption="Details", iconSrc=ICONS["details"], checked="^editor.details")
-        tools.menuline("documenti:undo", caption="Reset draft", iconSrc=ICONS["reset"], parameters=dict(close=False))
+        tools = frame.left.menu(presentation="bar", orientation="vertical", labelPosition="tooltip", icon_size=20)
+        tools.menuline("documenti:toggleDetails", caption="Details", checked="^editor.details")
+        tools.menuline("documenti:undo", caption="Reset draft", parameters=dict(close=False))
         tools.spacer(flex=1)
-        tools.menuline("documenti:save", iconSrc=ICONS["save"])
+        tools.menuline("documenti:save")
 
     def top_toolbar(self, frame):
-        toolbar = frame.top.menu(presentation="bar", padding="2px 6px", iconSize=18, background="var(--gramlot-surface-subtle)", border_bottom="1px solid var(--gramlot-border-control)", id="editor-toolbar")
+        toolbar = frame.top.menu(presentation="bar", padding="2px 6px", icon_size=18, background="var(--gramlot-surface-subtle)", border_bottom="1px solid var(--gramlot-border-control)", id="editor-toolbar")
         self.draft_commands(toolbar)
         toolbar.spacer(flex=1)
         commands = toolbar.menuline(caption="Document").menu()
         self.draft_commands(commands)
 
     def draft_commands(self, menu):
-        menu.menuline("documenti:undo", caption="Reset draft", iconSrc=ICONS["reset"], parameters=dict(close=False))
-        menu.menuline("documenti:toggleDetails", caption="Details", iconSrc=ICONS["details"], checked="^editor.details")
+        menu.menuline("documenti:undo", caption="Reset draft", parameters=dict(close=False))
+        menu.menuline("documenti:toggleDetails", caption="Details", checked="^editor.details")
 
     def draft_fields(self, frame):
         center = frame.center.contentPane(frameTarget=True, node_label="document_editor", padding="var(--gramlot-space-4)", overflow="auto",
                                           selfsubscribe_save="save", selfsubscribe_undo="undo",
                                           selfsubscribe_toggleDetails="toggleDetails")
-        center.html_label("Title (required)", for_="editor-title", display="block", margin_bottom="4px")
-        center.input(value="^editor.draft.title", live=True, id="editor-title", width="100%", box_sizing="border-box")
-        center.html_label("Notes", for_="editor-notes", display="block", margin_top="var(--gramlot-space-3)", margin_bottom="4px")
-        center.textarea(value="^editor.draft.notes", live=True, rows=4, id="editor-notes", width="100%", box_sizing="border-box")
-        details = center.div(hidden="^editor.details:=!{}", margin_top="var(--gramlot-space-3)")
-        details.html_label("Author", for_="editor-author", display="block", margin_bottom="4px")
-        details.input(value="^editor.draft.author", live=True, id="editor-author", width="100%", box_sizing="border-box")
-        center.p("^editor.error", role="alert", id="editor-error", color="var(--gramlot-error, #b22)")
+        fields = center.formlet(columns=1)
+        fields.textbox(lbl="Title (required)", value="^.title", validate_notnull=True,
+                       validate_regex=r"\S", validate_regex_error="Enter a title.", id="editor-title")
+        fields.textBoxArea(lbl="Notes", value="^.notes", rows=4, id="editor-notes")
+        fields.textbox(lbl="Author", value="^.author", hidden="^editor.details:=!{}", id="editor-author")
 
     def footer(self, frame):
-        footer = frame.bottom.menu(presentation="bar", padding="2px 8px", iconSize=18, background="var(--gramlot-surface-subtle)", border_top="1px solid var(--gramlot-border-control)", id="editor-footer")
+        footer = frame.bottom.menu(presentation="bar", padding="2px 8px", icon_size=18, background="var(--gramlot-surface-subtle)", border_top="1px solid var(--gramlot-border-control)", id="editor-footer")
         footer.spacer(flex=1)
         actions = footer.menuline(group=True)
-        actions.menuline("documenti:undo", caption="Cancel", iconSrc=ICONS["cancel"], parameters=dict(close=True), id="editor-cancel")
-        actions.menuline("documenti:save", caption="Save", iconSrc=ICONS["save"], id="editor-save")
+        actions.menuline("documenti:undo", caption="Cancel", parameters=dict(close=True), id="editor-cancel")
+        actions.menuline("documenti:save", caption="Save", id="editor-save")

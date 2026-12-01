@@ -33,7 +33,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await (await galleryRow(page, 'l04')).click();
     await page.waitForFunction(() => gramlot.data.getItem("galleryGuide.available") === true);
     const frame = page.frameLocator("#frame-l04");
-    const read = (path) => page.evaluate((path2) => document.querySelector("#frame-l04").contentWindow.gramlot.data.getItem(path2), path);
+    const read = (path) => page.evaluate((path2) => document.querySelector("#frame-l04").contentWindow.gramlot.data.getItem(`workspace.${path2}`), path);
     const get = (key) => page.evaluate((key2) => gramlot.data.getItem(`galleryGuide.${key2}`), key);
     const click = (name2) => page.locator(`#gallery-guide-${name2}`).click();
     const identity = await page.locator("#frame-l04").evaluateHandle((f) => f.contentDocument);
@@ -57,7 +57,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await click("stop");
     await click("play");
     await click("pause");
-    await page.evaluate(() => document.querySelector("#frame-l04").contentWindow.gramlot.data.setItem("drawerFilters", "close"));
+    await page.evaluate(() => document.querySelector("#frame-l04").contentWindow.gramlot.data.setItem("workspace.drawerFilters", "close"));
     await click("play");
     assert.equal(await read("drawerFilters"), "close");
     await page.locator("#preview-l04").getByRole("tab", { name: "Explanation", exact: true }).click();

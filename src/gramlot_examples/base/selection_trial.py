@@ -13,14 +13,13 @@ COLUMNS = ('$id,@invoice_id.@customer_id.account_name AS customer_name,'
            '@product_id.description AS description,$quantity,$unit_price,$tot_price')
 
 
-def read_records(database, limit):
+def read_records(db, limit):
     if not isinstance(limit, str) or limit not in tuple(str(n) for n in ROW_LIMITS):
         raise ValueError('Choose one of the declared record limits')
-    with database.database.session() as session:
-        started = perf_counter()
-        records = session.table('invc.invoice_row').query(
-            columns=COLUMNS, order_by='$id', limit=int(limit)).fetch()
-        query_ms = (perf_counter() - started) * 1000
+    started = perf_counter()
+    records = db.table('invc.invoice_row').query(
+        columns=COLUMNS, order_by='$id', limit=int(limit)).fetch()
+    query_ms = (perf_counter() - started) * 1000
     return records, query_ms
 
 
@@ -102,5 +101,5 @@ class SelectionTrialPage(BasePage):
 
     @endpoint
     def load_trial_rows(self, limit):
-        records, query_ms = read_records(self.database, limit)
+        records, query_ms = read_records(self.db("invoices"), limit)
         return SelectionTrialRows((dict(record.items()) for record in records), int(limit), query_ms)

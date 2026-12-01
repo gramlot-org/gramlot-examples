@@ -59,10 +59,10 @@ class Page(BasePage):
 
     def header(self, pane):
         pane.h2(self.title, margin='0 0 8px')
-        bar = pane.menu(presentation='bar', label='Sampling controls', iconSize=20,
+        bar = pane.menu(presentation='bar', label='Sampling controls', icon_size=20,
                         labelPosition='tooltip', padding='4px 8px', background='var(--gramlot-surface-subtle)')
         for caption, running in [('Play', True), ('Stop', False)]:
-            bar.menuline(caption=caption, tooltip=f'{caption} sampling', iconSrc=ICONS[caption],
+            bar.menuline(caption=caption, tooltip=f'{caption} sampling', icon=ICONS[caption],
                          disabled='^.control.running' if running else '^.control.running:={} === false', action=f"this.SET('.control.running', {str(running).lower()})")
         controls = bar.menuline(group=True, gap='8px')
         controls.span('Tick every')

@@ -25,12 +25,11 @@ for(const url of process.argv.slice(2))for(const engine of [chromium,webkit]){
  assert.equal(requests.filter(x=>x.includes('navigation_section')).length,2);
  await tree.locator('[data-path="html_svg.01-html_basics.e01"] > .row').click();
  await page.frameLocator('#frame-e01').getByRole('heading',{name:'Hello, Gramlot!'}).waitFor();
- await tree.locator('[data-path="fields-inputs"] > .row > button').click();
- await tree.locator('[data-path="fields-inputs.components"] > .row > button').click();
- await tree.locator('[data-path="fields-inputs.components.09-tree"] > .row > button').click();
- await tree.locator('[data-path="fields-inputs.components.09-tree.w26"]').waitFor();
+ await tree.locator('[data-path="components"] > .row > button').click();
+ await tree.locator('[data-path="components.09-tree"] > .row > button').click();
+ await tree.locator('[data-path="components.09-tree.w26"]').waitFor();
  assert.equal(await tree.locator('[data-path="html_svg"]').getAttribute('aria-expanded'),'false');
- await tree.locator('[data-path="fields-inputs.components.09-tree.w26"] > .row').click();
+ await tree.locator('[data-path="components.09-tree.w26"] > .row').click();
  const frame=page.frameLocator('#frame-w26');await frame.locator('#example-tree').waitFor();
  await frame.locator('#tree-select-notes').click();
  await page.locator('#preview-w26').getByRole('tab',{name:'Code',exact:true}).click();
@@ -43,7 +42,7 @@ for(const url of process.argv.slice(2))for(const engine of [chromium,webkit]){
  await page.screenshot({path:`/tmp/frame-gallery-${engine.name()}.png`});
  await page.setViewportSize({width:390,height:844});
  await page.locator('#gallery-navigation-button button').click();await tree.waitFor({state:'visible'});
- await tree.locator('[data-path="fields-inputs.components.09-tree.w26"] > .row').click();
+ await tree.locator('[data-path="components.09-tree.w26"] > .row').click();
  await frame.locator('#example-tree').waitFor({state:'visible'});
  assert.deepEqual(errors,[]);console.log('PASS',url,engine.name(),'frame hooks, URL tabs, nested resolvers/index pages, gallery code/inspector/settings, mobile drawers');
  }catch(error){console.log('ERRORS',errors);await page.screenshot({path:'/tmp/frame-gallery-failure.png'});throw error;}finally{await browser.close();}

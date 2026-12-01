@@ -54,7 +54,7 @@ export function resolveSourceFiles(root, names) {
         }
         const path = realpathSync(join(root, name));
         const rel = relative(root, path);
-        if (!rel || rel.startsWith(`..${sep}`) || isAbsolute(rel) || !statSync(path).isFile() || !['.py', '.js'].includes(extname(path))) {
+        if (!rel || rel.startsWith(`..${sep}`) || isAbsolute(rel) || !statSync(path).isFile() || !['.py', '.js', '.rs'].includes(extname(path))) {
             throw new Error(`Invalid sourceFiles path: ${name}`);
         }
         return path;
@@ -198,6 +198,7 @@ export function buildGallery({catalogs = []} = {}) {
         ...['gramlot-horizontal-primary', 'gramlot-horizontal-inverse'].map(name =>
             [`/assets/branding/svg/${name}.svg`, resolve(`@gramlot/gramlot/assets/branding/svg/${name}.svg`)]),
         ['/assets/branding/app-icon.png', resolve('@gramlot/gramlot/assets/branding/app-icon.png')],
+        ['/gallery/asqueel.svg', join(gallery, 'asqueel.svg')],
         ['/gallery/gallery.css', join(gallery, 'gallery.css')],
         ...['page.py', 'page.js'].filter(name => existsSync(join(gallery, name)))
             .map(name => [`/gallery/${name}`, join(gallery, name)]),
@@ -220,10 +221,10 @@ export function buildGallery({catalogs = []} = {}) {
     for (const family of families) {
         const folder = family.path;
         for (const example of family.examples) {
-            const page = join(folder, `${example.folder}.js`);
+            const page = example.requires?.includes('python') ? join(gallery, 'python-lesson.js') : join(folder, `${example.folder}.js`);
             if (!existsSync(page)) throw new Error(`Missing page: ${page}`);
             const stylesheet = join(folder, `${example.folder}.css`);
-            const logic = [join(folder, `${example.folder}_aux.js`), page].find(path => existsSync(path));
+            const logic = example.requires?.includes('python') ? null : [join(folder, `${example.folder}_aux.js`), page].find(path => existsSync(path));
             routes[example.key] = {page, stylesheet: existsSync(stylesheet) ? stylesheet : null, logic, url: `pages/${family.folder}/${example.folder}`};
             if (Object.hasOwn(example, 'presentation')) routes[example.key].presentation = example.presentation;
             if (Object.hasOwn(example, 'sourceFiles')) {
@@ -258,7 +259,7 @@ export function buildGallery({catalogs = []} = {}) {
         }
     };
     visit(commonPages,'pages');
-    for(const family of families)if(!family.path.startsWith(join(commonPages)+sep))visit(family.path,`pages/${family.folder}`);
+    for(const family of families)if(!family.catalogOnly&&!family.path.startsWith(join(commonPages)+sep))visit(family.path,`pages/${family.folder}`);
     for (const route of Object.values(routes)) {
         const data = route.page.slice(0, -3) + '_data.tytx';
         route.data = existsSync(data) ? data : null;
@@ -291,14 +292,14 @@ export function directoryIndex(folder) {
  * Read one numbered filesystem level, without exposing its own index.
  *
  * `filter` is the label of a declared filter. With one, only the lessons it matches are listed and
- * a directory without a matching lesson below it is omitted. `null` lists everything. The root
- * lists the groups of `groups.json` in order, then the families without `group`; a group lists its
- * families. No directory holds a single entry: a directory whose listing has one entry is replaced
- * by that entry, at every level, after the environment and the filter.
+ * a directory without a matching lesson below it is omitted. `null` lists everything.
+ * Base presents its families directly in group order. Other groups list their families.
+ * At every level a directory with a single visible entry is replaced by that entry.
  */
-export function navigationDirectory(directory = '', catalogs = [], filter = null) {
+export function navigationDirectory(directory = '', catalogs = [], filter = null, extension = '.js') {
     const [[commonCatalog, commonPages], environments] = galleryCatalogs(catalogs);
     const families = readCatalog(commonCatalog, commonPages, true);
+    const baseFolders = new Set(commonCatalog === join(PACKAGE, 'catalog.json') ? families.map(family => family.folder) : []);
     for (const [catalog, pages] of environments) families.push(...readCatalog(catalog, pages, false));
     let rule = null;
     if (filter !== null && filter !== undefined) {
@@ -309,7 +310,7 @@ export function navigationDirectory(directory = '', catalogs = [], filter = null
     const groups = readGroups();
     const byFolder = checkGroups(families, groups);
     const listing = path => path === '' || groups.some(group => group.key === path)
-        ? navigationRoot(path, families, rule, groups, byFolder, commonPages) : navigationLevel(path, families, rule, commonPages);
+        ? navigationRoot(path, families, rule, groups, byFolder, commonPages, extension, baseFolders) : navigationLevel(path, families, rule, commonPages, extension);
     const bag = new Bag();
     for (let node of listing(directory).getNodes()) {
         while (node.attr.directory !== undefined) {
@@ -323,32 +324,36 @@ export function navigationDirectory(directory = '', catalogs = [], filter = null
 }
 
 /** The root level grouped by `groups`, or the families of the group `directory`. */
-function navigationRoot(directory, families, rule, groups, byFolder, pages) {
+function navigationRoot(directory, families, rule, groups, byFolder, pages, extension, baseFolders) {
     const members = new Map(groups.map(group => [group.key, []]));
-    const ungrouped = [];
-    for (const node of navigationLevel('', families, rule, pages).getNodes()) {
-        const group = byFolder.get(node.attr.directory);
-        (group ? members.get(group) : ungrouped).push(node);
+    const roots = navigationLevel('', families, rule, pages, extension).getNodes();
+    const visible = new Map(roots.map(node => [node.attr.directory, node]));
+    for (const [folder, group] of byFolder) {
+        if (visible.has(folder)) members.get(group).push(visible.get(folder));
     }
+    const ungrouped = roots.filter(node => !byFolder.has(node.attr.directory));
     const bag = new Bag();
     for (const group of groups) {
         const nodes = members.get(group.key);
-        if (directory) {
-            if (group.key === directory) for (const node of nodes) bag.setItem(node.label, null, {...node.attr});
-        } else if (nodes.length) bag.setItem(group.key, null, {title: group.title, category: true, directory: group.key,
+        if (directory === group.key || (!directory && nodes.every(node => baseFolders.has(node.attr.directory)))) {
+            for (const node of nodes) bag.setItem(node.label, null, {...node.attr});
+        } else if (!directory && nodes.length) bag.setItem(group.key, null, {title: group.title, category: true, directory: group.key,
             url: `groups/${group.key}`, markdown: `# ${group.title}\n\n${group.description}\n`});
     }
     if (!directory) for (const node of ungrouped) bag.setItem(node.label, null, {...node.attr});
     return bag;
 }
 
-function navigationLevel(directory, families, rule, pages) {
+function navigationLevel(directory, families, rule, pages, extension) {
     // Families sharing a folder are listed under the key of the first one.
     const groups = new Map();
     for (const family of families) if (!groups.has(family.folder)) groups.set(family.folder, family);
     const parts = directory ? directory.split('/') : [];
     if (parts.some(part => !/^[A-Za-z0-9_-]+$/.test(part))) throw new Error('Invalid navigation directory');
-    const roots = families.filter(family => parts.length && family.folder === parts[0]).map(family => family.path);
+    const active = families.filter(family => parts.length && family.folder === parts[0]);
+    const roots = active.map(family => family.path);
+    const listed = active.length && active.every(family => family.catalogOnly)
+        ? new Set(active.flatMap(family => family.examples.map(example => example.folder))) : null;
     const suffix = roots.length ? parts.slice(1) : parts;
     const folders = [];
     for (const boundary of roots.length ? roots : [pages]) {
@@ -365,18 +370,25 @@ function navigationLevel(directory, families, rule, pages) {
     for (const [name, path] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
         if (name.startsWith('.') || name.startsWith('_') || lstatSync(path).isSymbolicLink()) continue;
         const childPath = [...parts, name].join('/');
+        if (listed) {
+            const entry = [...suffix, basename(name, extname(name))].join('/');
+            if (statSync(path).isDirectory() ? ![...listed].some(folder => folder.startsWith(entry + '/')) : !listed.has(entry)) continue;
+        }
         if (statSync(path).isDirectory()) {
             const descriptor = join(path, '00-index.json');
             if (existsSync(descriptor) && JSON.parse(readFileSync(descriptor,'utf8')).navigation === false) continue;
             const index = directoryIndex(path);
-            if (rule && navigationLevel(childPath, families, rule, pages).length === 0) continue;
+            if (rule && navigationLevel(childPath, families, rule, pages, extension).length === 0) continue;
             const attrs = {title: pageTitle(index), category: true, directory: childPath, url: `pages/${childPath}/00-index`};
             if (extname(index) === '.md') attrs.markdown = readFileSync(index, 'utf8');
             bag.setItem(!parts.length && groups.has(name) ? groups.get(name).key : name, null, attrs);
-        } else if (extname(path) === '.js' && basename(name, '.js') !== '00-index' && !name.endsWith('_aux.js')) {
-            const stem = basename(name, '.js');
+        } else {
+            const suffix = extname(path);
+            const stem = basename(name, suffix);
+            if (stem === '00-index' || stem.endsWith('_aux')) continue;
             const example = families.filter(family => family.folder === parts[0]).flatMap(family => family.examples).find(item => item.folder === [...parts.slice(1), stem].join('/'));
-            const metadata = path.slice(0,-3) + '.json';
+            if (suffix !== (example?.requires?.includes('python') ? '.py' : extension)) continue;
+            const metadata = path.slice(0,-suffix.length) + '.json';
             const descriptor = existsSync(metadata) ? JSON.parse(readFileSync(metadata,'utf8')) : null;
             if (descriptor?.navigation === false || descriptor?.catalogued === false) continue;
             const requires = (example ?? descriptor)?.requires;

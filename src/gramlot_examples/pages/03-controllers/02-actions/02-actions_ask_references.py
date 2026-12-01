@@ -4,8 +4,7 @@ from gramlot import Page as BasePage
 class Page(BasePage):
     def main(self, root):
         main_content = root.main(class_="example-page stack", datapath="buttons")
-        main_content.html_label("Ask before running", for_="confirm-needed")
-        main_content.input(id="confirm-needed", type="checkbox", value="^.confirm")
+        main_content.checkbox(lbl="Ask before running", id="confirm-needed", value="^.confirm")
         main_content.button("Run action", id="action", name="=.name",
                             action="this.SET('.result', 'Hello ' + name)")
         main_content.button("Ask for a name", id="action-ask", name="=.name",
@@ -14,9 +13,10 @@ class Page(BasePage):
         main_content.button("Conditional action", id="conditional-action", name="=.name", confirm_needed="=.confirm",
                             action="this.SET('.result', 'Hello ' + name)", ask="Send this greeting?",
                             _ask_if="confirm_needed")
+        main_content.formlet().textbox(lbl="Recipient", value="^.name", live=True)
         main_content.button("Conditional controller", id="conditional-controller").dataController(
             func="greet", name="=.name", confirm_needed="=.confirm",
-            _ask="Send this greeting?", _ask_if="confirm_needed")
+            _ask=dict(title="Greeting for {name}", msg="Send a greeting to {name}?", _if="confirm_needed"))
         main_content.button("Conditional fields", id="conditional-fields", name="=.name", confirm_needed="=.confirm",
                             action="this.SET('.result', 'Hello ' + name)",
                             ask=dict(title="Greeting", _if="confirm_needed", fields=[dict(name="name", lbl="Name")]))

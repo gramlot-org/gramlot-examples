@@ -1,0 +1,16 @@
+{
+  "key": "toolbar-icon-catalogue",
+  "title": "Icons",
+  "description": "Choose a shared icon, use it on a heading and a button, and explore the complete toolbar catalogue.",
+  "tags": [
+    "icons",
+    "SVG",
+    "toolbar",
+    "catalogue",
+    "size",
+    "color",
+    "opacity",
+    "badge"
+  ],
+  "order": 3
+}

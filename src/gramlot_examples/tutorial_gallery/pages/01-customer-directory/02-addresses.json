@@ -1,0 +1,12 @@
+{
+  "key": "tutorial-02",
+  "title": "Reuse an address form",
+  "description": "Change a shipping city while a second instance of the same form keeps its billing city.",
+  "tags": [
+    "tutorial",
+    "formlet",
+    "datapath"
+  ],
+  "presentation": "content",
+  "order": 2
+}

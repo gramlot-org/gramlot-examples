@@ -12,5 +12,6 @@
     "state",
     "button"
   ],
-  "order": 21
+  "order": 21,
+  "catalogued": false
 }

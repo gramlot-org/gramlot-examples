@@ -1,0 +1,22 @@
+[
+  [
+    "asqueel_gallery/catalog.json",
+    "asqueel_gallery/pages"
+  ],
+  [
+    "base/asqueel-catalog.json",
+    "base/pages"
+  ],
+  [
+    "base/invoice-relations-catalog.json",
+    "base/pages"
+  ],
+  [
+    "base/cached-trial-catalog.json",
+    "base/pages"
+  ],
+  [
+    "base/chart-reports-catalog.json",
+    "base/pages"
+  ]
+]

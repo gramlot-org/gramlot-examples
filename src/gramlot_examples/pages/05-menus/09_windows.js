@@ -25,7 +25,7 @@ export class Page extends BasePage {
     contents(window, kind) {
 
         const frame = window.frame;
-        const bar = frame.top.menu({presentation: "bar", iconSize: 22, padding: "4px"});
+        const bar = frame.top.menu({presentation: "bar", icon_size: 22, padding: "4px"});
         bar.menuline("documenti:save", {parameters: {window: kind}});
         bar.menuline({caption: "Actions"}).menu().menuline("documenti:save", {parameters: {window: kind}});
         bar.spacer({flex: 1});

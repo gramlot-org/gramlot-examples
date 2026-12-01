@@ -1,7 +1,7 @@
 {
   "key": "w08",
-  "title": "Horizontal slider: range and steps",
-  "description": "Move a slider or use its arrow keys. The other slider follows in steps of five; Options lets you compare live and committed updates.",
+  "title": "Sliders",
+  "description": "Adjust one level horizontally or vertically. Compare stepped, live and committed changes, track thickness and thumb values.",
   "tags": [
     "fields",
     "input",

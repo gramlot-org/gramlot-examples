@@ -30,7 +30,7 @@ devices depend on the browser and operating system.
 
 ## Read beside the live example
 
-Use the detach icon in Example, Explanation or Code to arrange floating panels
+Drag the Example, Explanation or Code tab label out of the strip to arrange floating panels
 side by side. Close a floating window to return its panel to the tab.
 
 ## One node per snapshot

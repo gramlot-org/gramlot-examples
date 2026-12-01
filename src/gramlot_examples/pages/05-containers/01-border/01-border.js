@@ -58,7 +58,6 @@ export class Page extends BasePage {
             width: '100%',
         });
         fields.textBoxArea({ value: '^customer.notes', lbl: 'Notes', rows: 3, width: '100%' });
-        center.p('Accepted name:');
-        center.p('^customer.name', { id: 'accepted-name' });
+        center.p('^customer.name', {lbl: 'Accepted name', id: 'accepted-name'});
     }
 }

@@ -1,4 +1,4 @@
-import {highlightCode, logicSource} from './code-highlight.js';
+import {highlightCode} from './code-highlight.js';
 import {renderReadme} from './markdown.js';
 
 /** Load teaching content when its actual panel is visible, retaining it in Source. */
@@ -18,14 +18,10 @@ export function mountGalleryContent(renderer, root) {
             return;
         }
         const code = byId(`code-${key}`);
-        code.textContent = node(code).value;
-        highlightCode(code);
-        const logic = byId(`logic-${key}`);
-        if (logic) {
-            const source = logicSource(node(logic).value);
-            node(byId(`logic-panel-${key}`)).setAttr({hidden: source === null});
-            logic.textContent = source ?? '';
-            if (source !== null) highlightCode(logic);
+        const panel = code.closest('.gallery-source-tabs');
+        for (const listing of panel.querySelectorAll('pre > code')) {
+            listing.textContent = node(listing).value;
+            highlightCode(listing);
         }
     }
 
@@ -48,6 +44,10 @@ export function mountGalleryContent(renderer, root) {
         try {
             const mounted = await request;
             if (disposed || !current() || !mounted) return;
+            if (entry.view === 'code') {
+                const nativePanel = node(byId(`code-panel-${entry.key}`));
+                target.setAttr({selectedPage:nativePanel.attr.pageName});
+            }
             await format(entry);
             if (!current()) return;
             observer.unobserve(entry.element);
@@ -85,8 +85,10 @@ export function mountGalleryContent(renderer, root) {
                 delete target._internal.galleryContentRequest;
                 for (const child of target.value.getNodes()) target.value.popNode(child.label);
                 const body = target.builder.wrapSource(target);
-                if (view === 'code') body.contentPane({title:'Code'}).p('Loading code…', {role:'status'});
-                else body.p('Loading explanation…', {role:'status'});
+                if (view === 'code') {
+                    target.setAttr({selectedPage:null});
+                    body.contentPane({title:'Code'}).p('Loading code…', {role:'status'});
+                } else body.p('Loading explanation…', {role:'status'});
             }
         },
         observe(key, panelKey=key) {

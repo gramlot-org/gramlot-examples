@@ -12,10 +12,9 @@ class Page(BasePage):
         nested.h2("A controller nested in the button")
         button = nested.button("Press me, also with Shift or Alt", id="press")
         button.dataController(f"this.SET('.clicks', button_counter); this.SET('.keys', {KEYS})")
-        facts = nested.dl()
+        facts = nested.formlet(columns=2, col_min_width="12rem")
         for label, key in (("button_counter", "clicks"), ("Modifier keys", "keys")):
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=key)
+            facts.div(f"^.{key}", lbl=label, id=key)
 
         fired = pane.section(class_="card stack")
         fired.h2("fire and fire_<name>")

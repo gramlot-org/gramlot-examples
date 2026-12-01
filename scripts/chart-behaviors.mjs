@@ -30,3 +30,12 @@ export const chartBehaviors = Object.fromEntries([
  'chart-bars','chart-trends','chart-shares','chart-points','grid-charts',
  'chart-bars-3d','chart-surface','chart-territories'
 ].map(key => [key, page => verifyChart(page, key)]));
+
+chartBehaviors['chart-reports-04'] = async page => {
+    await page.locator('#stream-rate').selectOption('10');
+    await page.waitForFunction(() => gramlot.data.getItem('stream.rate') === '10');
+};
+chartBehaviors['system-monitor-02'] = async page => {
+    await page.getByLabel('FFT size', {exact:true}).selectOption('2048');
+    await page.waitForFunction(() => gramlot.data.getItem('audio.fftSize.value') === 2048);
+};

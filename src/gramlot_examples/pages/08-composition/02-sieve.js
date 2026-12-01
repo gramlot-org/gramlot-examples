@@ -14,16 +14,17 @@ export class Page extends BasePage {
     }
 
     controls(pane) {
-        const bar = pane.div({class: 'sieve-controls'});
+        const bar = pane.menu({presentation:'bar'});
         for (const [caption, method, disabled] of [['Start', 'start', '^.running:=!!{} || {done}'],
                                                  ['Pause', 'pause', '^.running:=!{}'],
                                                  ['Step', 'step', '^.running:=!!{} || {done}'],
                                                  ['Reset', 'reset', false]]) {
-            bar.button(caption, {id: `sieve-${method}`, disabled, done: '^.done'}).dataController({func: method});
+            bar.menuline({caption, id:`sieve-${method}`, disabled, done:'^.done', action:method});
         }
-        bar.horizontalSlider({value: '^.delay', lbl: 'Seconds per step', min: 0.05, max: 1, step: 0.05,
+        const speed = bar.menuline({group:true});
+        speed.horizontalSlider({value: '^.delay', lbl: 'Seconds per step', min: 0.05, max: 1, step: 0.05,
             default: 0.25, live: true, class: 'sieve-speed'});
-        bar.span('^.delay', {mask: '{} s', class: 'sieve-speed-value'});
+        speed.span('^.delay', {mask: '{} s', class: 'sieve-speed-value'});
         const facts = pane.div({class: 'sieve-facts'});
         facts.span('^.prime', {mask: 'Current prime: {}', visible: '^.prime:={} > 0'});
         facts.span('Current prime: —', {visible: '^.prime:=!{}'});

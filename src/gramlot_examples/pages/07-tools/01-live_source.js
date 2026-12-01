@@ -20,13 +20,13 @@ export class Page extends BasePage {
     }
 
     action_button(root, title, action) {
-        root.html_button(title, {type: 'button', connect_onclick: ACTIONS[action]});
+        root.menuline({caption:title, action:ACTIONS[action]});
     }
 
     workspace(main_content) {
         const work = main_content.section({node_label: 'work', class: 'card stack'});
         work.h2('Build a list live');
-        const toolbar = work.div({class: 'live-toolbar'});
+        const toolbar = work.menu({presentation:'bar'});
         for (const [title, action] of [['Add item', 'add'], ['Remove last', 'remove'], ['Clear list', 'clear'], ['Change heading', 'rename']]) {
             this.action_button(toolbar, title, action);
         }
@@ -41,7 +41,7 @@ export class Page extends BasePage {
         const scene = motion.svg({node_label: 'scene', viewBox: '0 0 320 100', role: 'img', aria_label: 'A circle moving from side to side'});
         scene.line({x1: 30, y1: 50, x2: 290, y2: 50, stroke: 'var(--gramlot-action)', stroke_width: 2});
         scene.circle({node_label: 'ball', cx: 160, cy: 50, r: 16, fill: 'var(--gramlot-action)'});
-        const toolbar = motion.div({class: 'live-toolbar'});
+        const toolbar = motion.menu({presentation:'bar'});
         this.action_button(toolbar, 'Change ball color', 'color');
         this.action_button(toolbar, 'Remove animation', 'stop');
     }

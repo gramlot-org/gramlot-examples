@@ -15,15 +15,15 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
             try {
                 await page.goto(url);
                 await page.waitForFunction(() => window.gramlot?.state === 'started');
-                assert.equal(await page.locator('#customer-name').inputValue(), 'Ada Lovelace');
-                assert.equal(await page.locator('#accent').inputValue(), '#2563eb');
-                assert.equal(await page.locator('#draft-name').inputValue(), '');
-                await page.locator('#draft-name').fill('Manual draft');
+                assert.equal(await page.locator('#customer-name input').inputValue(), 'Ada Lovelace');
+                assert.equal(await page.locator('#accent input').inputValue(), '#2563eb');
+                assert.equal(await page.locator('#draft-name input').inputValue(), '');
+                await page.locator('#draft-name input').fill('Manual draft');
                 assert.equal(await page.locator('#draft-preview').textContent(), 'Manual draft');
                 await page.locator('#fill-sample').click();
-                assert.equal(await page.locator('#draft-name').inputValue(), 'Ada Lovelace');
-                assert.equal(await page.locator('#draft-city').inputValue(), '');
-                await page.waitForFunction(() => document.getElementById('draft-city').value === 'London');
+                assert.equal(await page.locator('#draft-name input').inputValue(), 'Ada Lovelace');
+                assert.equal(await page.locator('#draft-city input').inputValue(), '');
+                await page.waitForFunction(() => document.getElementById('draft-city').control.value === 'London');
                 const copied = await page.evaluate(() => {
                     const data = window.gramlot.data;
                     return {independent: data.getItem('draft') !== data.getItem('customer'),
@@ -31,24 +31,24 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
                         caption: data.getNode('draft.name').getAttr('caption')};
                 });
                 assert.deepEqual(copied, {independent: true, credit: '1250.5', caption: 'Customer name'});
-                await page.locator('#draft-name').fill('Grace Hopper');
-                assert.equal(await page.locator('#customer-name').inputValue(), 'Ada Lovelace');
+                await page.locator('#draft-name input').fill('Grace Hopper');
+                assert.equal(await page.locator('#customer-name input').inputValue(), 'Ada Lovelace');
                 await page.locator('#clear-draft').click();
-                assert.equal(await page.locator('#draft-name').inputValue(), '');
+                assert.equal(await page.locator('#draft-name input').inputValue(), '');
                 await page.locator('#fill-sample').click();
                 assert.equal(await page.locator('#draft-preview').textContent(), 'Ada Lovelace');
                 await page.locator('#clear-draft').click();
                 await page.waitForTimeout(400);
-                assert.equal(await page.locator('#draft-city').inputValue(), '', 'Clear cancels the pending field');
+                assert.equal(await page.locator('#draft-city input').inputValue(), '', 'Clear cancels the pending field');
                 await page.locator('#fill-sample').click();
                 await page.waitForTimeout(100);
                 await page.evaluate(() => gramlot.data.setItem('customer.city', 'Paris'));
                 await page.locator('#fill-sample').click();
                 await page.evaluate(() => gramlot.data.setItem('customer.city', 'Rome'));
-                await page.waitForFunction(() => document.getElementById('draft-city').value === 'Paris');
+                await page.waitForFunction(() => document.getElementById('draft-city').control.value === 'Paris');
                 await page.reload();
                 await page.waitForFunction(() => window.gramlot?.state === 'started');
-                assert.equal(await page.locator('#draft-name').inputValue(), '');
+                assert.equal(await page.locator('#draft-name input').inputValue(), '');
                 assert.deepEqual(errors, []);
                 console.log(`${name} ${url}: initial Bag, defaults, manual editing, paced fill, independent snapshot, cancellation, restart and reload passed`);
             } finally {

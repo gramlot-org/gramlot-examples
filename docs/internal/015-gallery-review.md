@@ -943,7 +943,7 @@ horizontal overflow; the grid probe retains 1008px width. Preview is on port
 
 ### Optional single preview — 2026-11-05
 
-Multipage defaults to enabled. Disabled mode reuses the existing lesson shell
+Single-page mode is the default as of 2026-11-30. It reuses the existing lesson shell
 constructor, iframe and teaching tab container while keeping IndexPage navigation.
 Mode changes close prior panels and reopen the current choice; example state is
 discarded on navigation in single-page mode as explicitly approved by the owner.
@@ -1005,3 +1005,94 @@ every example's absolute paths have been eliminated.
 Authoring rule: contextualize the Source container with datapath, then use fixed
 relative paths in the reusable helper. Never reconstruct a block's context in
 each binding. Explain intentional shared/server-owned absolute paths.
+
+<a id="ge-015-170"></a>
+
+## 170 · Native component use in Base, Advanced and Chart, 2026-11-29
+
+The reference rule is GC-095 §170 in the Gramlot core manual. The inventory
+covers the catalogues reachable in the local 0.4 preview. All three servers
+listed the same 144 Base and 16 Chart lessons. Advanced listed ten on Python
+and five on JavaScript and Rust. The navigation-only Features item is reviewed
+below. A key is counted once per gallery, regardless of the number of source
+languages. The focus trial is a separate review page.
+
+| Area | Evidence | Review decision |
+| --- | --- | --- |
+| Workspace | `gallery/workspace.py` and `workspace.js` use a `framePane`, a bar menu and a bound `stackContainer`. Each gallery has a named content pane. | Reuse this composition for switching between workspaces. |
+| Preferences | Core `IndexPage.settings` groups labelled controls in a `formlet`. | Use the same component for multi-field review pages. |
+| Tree search | The index binds an HTML search input to the tree's native `searchText`. Core `searchBox` owns a grid collection filter. | Keep the tree binding. Review the shared clear button and local focus styling against the text control contract. |
+| Features | `gallery/features.py` and `.js` use a native tree and stack. The surrounding split and progress colours are implemented by `.feature-layout` and `.feature-tree` in gallery CSS. | Use the shared semantic success colour for progress. Check the split at narrow widths when moving it to a native layout. |
+| Code | Native language tabs and CodeMirror coexist with a separate Highlight.js listing that constructs line spans in `gallery/browser/code-highlight.js`. | Check language modes, line numbers, copying and scrolling before unifying the read-only viewer. |
+| Focus trial | `trials/focus/fields.py` now groups fields using six adaptive formlets. Labelbox associates the 20 HTML field labels with the controls. Bars host the actual command widgets. | Verified in Chromium and WebKit at 1280 and 390 px, including focus and Data across a theme change. |
+
+The [Base inventory](015-base-components.tsv) and [Advanced and Chart inventory](015-specialist-components.tsv)
+record findings per lesson. Source review identifies component use and likely
+rework. Browser evidence is attributed only to the interactions exercised.
+
+Six Chart lessons place a native frameGrid and chart in two fixed-minimum
+columns that overflow a 390 px viewport. Treemap and Sunburst repeat the
+branch selector and each renders ten branch grids, nine hidden. Use a shared
+hierarchy editor and evaluate the native stack for branch selection. Keep the
+shared Data path for charts and their grid. The five grid-to-chart lessons
+provide examples of the native composition.
+
+The State and customer lesson already binds two native dbSelect fields.
+Group them with a formlet. The two PageStore lessons with manually paired
+number fields need the same treatment while preserving their server bindings.
+Remove local focus styles from the chat examples after checking the same
+keyboard interactions against the common theme.
+
+Base has twenty confirmed defects. Another 27 lessons need a decision after
+review of their layout, initial Data or theme handling. Of the other lessons,
+87 use a native component for their central feature, six teach HTML or SVG,
+two teach browser behaviour and one teaches dataSetter. Drawers is a separate
+scope decision. Its handle publishes a change event. The component writes
+back the size, while a controller is needed to mirror open state into Data.
+A Base lesson that only teaches hiding a pane and retaining its field values
+can omit that mirror.
+
+Across Advanced and Chart the inventory records 14 lessons for rework, six
+reference compositions and six partial or pending verdicts. On Base, the
+dialog and floating editor are priority cases. Their client Logic copies
+draft fields and validates the title. Compare them with the formState lesson
+and the native field validators. The gallery's Logic excerpt also drops the
+copyFields helper that these editors call.
+
+<a id="ge-015-175"></a>
+
+## 175 · Corrections to the 34 lessons and Drawers, 2026-11-29
+
+The last column of the two inventories records the correction for every
+flagged lesson. The earlier findings remain the review baseline. This pass
+covers 20 Base lessons, five Advanced lessons and nine Chart lessons, plus
+Drawers as the Base reference.
+
+In Drawers, the five panes share a workspace Data context. Four native handles
+control the layout. The guide can request a layout through the declared drawer
+bindings. The lesson has no handle controllers. Chromium and WebKit exercised
+all four handles on the Python, Node and Rust galleries, including a note
+edited while Output was closed, a retained field after switching tabs, the
+active Code language and all eight guide steps.
+
+The two editors use formState to validate, accept and restore drafts. Browser
+checks covered save, cancellation, whitespace-only titles and Escape on all
+three hosts. The nine Chart lessons were checked at 390 and 1100 px on every
+host, including a grid edit retained after reflow. The native selectors and
+two PageStore lessons were exercised on all three hosts against the real
+database or page socket. Echo and AI have Python and Rust pages. The Node
+catalogue does not mount a JavaScript Page for either chat. Tests of the
+configured AI interface used local providers with no external model calls.
+
+The Code viewer includes the shared client Logic when Rust is opened as a
+comparison language. A file-content check covered 36 combinations for the two
+editors, Treemap and Sunburst across the three hosts and three language tabs.
+Each version showed its own helpers exactly once. The fourteen revised Base
+field and command lessons also passed 42 mobile checks at 390 px across the
+three servers.
+
+The complete examples suites ran locally. Python passed 166 tests. The Node
+suite passed 440 of 442. The setter policy check still flags the microphone
+lesson (system-monitor-02). The Source parity check still finds a Python and
+JavaScript difference in visual_source. Both lessons are outside the 34.
+The gallery documentation build checked 144 lessons and all local links.

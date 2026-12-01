@@ -5,10 +5,10 @@ import {chromium, expect} from '@playwright/test';
 const base=`${process.argv[2]}/gallery`;
 const browser=await chromium.launch({headless:true});
 const errors=[];
-async function open(path) {
+async function open(path, mount = 'gallery') {
     const page=await browser.newPage({viewport:{width:1440,height:1000}});
     page.on('pageerror', error=>errors.push(error.message));
-    const response=await page.goto(`${base}${path}`);
+    const response=await page.goto(`${process.argv[2]}/${mount}${path}`);
     assert.equal(response.status(),200);
     try {
         await page.waitForFunction(()=>window.gramlot?.state==='started');
@@ -19,7 +19,7 @@ async function open(path) {
     return page;
 }
 try {
-    let page=await open('/');
+    let page=await open('/catalogue','asqueel_gallery');
     await page.getByRole('treeitem').first().waitFor();
     await page.getByPlaceholder('Search examples').fill('cached invoice');
     await page.locator('#gallery-navigation-tree').getByText('Asqueel only · cached invoice rows',{exact:true}).waitFor();
@@ -43,7 +43,7 @@ try {
     await page.waitForFunction(()=>gramlot.data.getItem('invoice_rows.selection.count')===100);
     console.log('PASS',new URL(page.url()).pathname);
     await page.close();
-    page=await open('/pages/84-cached-selection/01-invoice_rows');
+    page=await open('/pages/84-cached-selection/01-invoice_rows','asqueel_gallery');
     await page.locator('#trial-mode').filter({hasText:'cachedFetch'}).waitFor({timeout:60000});
     assert.equal(await page.evaluate(()=>gramlot.data.getItem('trial.selection.count')),1000);
     assert.equal(await page.evaluate(()=>gramlot.data.getItem('trial.selection.resident')),200);

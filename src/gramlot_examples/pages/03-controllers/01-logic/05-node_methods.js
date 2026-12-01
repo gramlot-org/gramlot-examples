@@ -11,17 +11,16 @@ export class Page extends BasePage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'methods'});
-        const actions = pane.div({class: 'actions'});
-        for (const [label, key, script] of ACTIONS) actions.button(label, {action: script, id: key});
+        const actions = pane.menu({presentation: 'bar'});
+        for (const [label, key, script] of ACTIONS) actions.menuline({caption: label, action: script, id: key});
 
         const result = pane.section({class: 'card stack'});
-        const facts = result.dl();
+        const facts = result.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, pointer, key] of [['value (^.value)', '^.value', 'value'],
             ['Changes notified', '^.notified', 'notified'],
             ['Pings received', '^.pings', 'pings'],
             ['Last ping', '^.last', 'last']]) {
-            facts.dt(label);
-            facts.dd(pointer, {id: key});
+            facts.div(pointer, {lbl: label, id: key});
         }
         result.button('GET value', {action: "this.SET('.read', this.GET('.value'))", id: 'get'});
         result.p('^.read', {id: 'read', class: 'muted'});

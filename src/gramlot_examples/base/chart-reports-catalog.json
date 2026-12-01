@@ -22,6 +22,14 @@
             "db",
             "asqueel"
           ],
+          "sourceFiles": [
+            "chart_report.py",
+            "chart_report.js",
+            "chart_report.rs",
+            "report_data.js",
+            "report_data.rs",
+            "database.rs"
+          ],
           "folder": "sales"
         },
         {
@@ -38,6 +46,11 @@
             "endpoint",
             "db",
             "asqueel"
+          ],
+          "sourceFiles": [
+            "report_data.js",
+            "report_data.rs",
+            "database.rs"
           ],
           "folder": "australian_timeline"
         },
@@ -57,6 +70,11 @@
             "db",
             "asqueel"
           ],
+          "sourceFiles": [
+            "report_data.js",
+            "report_data.rs",
+            "database.rs"
+          ],
           "folder": "australian_geography"
         },
         {
@@ -70,6 +88,11 @@
           ],
           "requires": [
             "endpoint"
+          ],
+          "sourceFiles": [
+            "chart_report.py",
+            "chart_report.js",
+            "chart_report.rs"
           ],
           "folder": "attributes"
         },
@@ -85,6 +108,11 @@
           "requires": [
             "endpoint"
           ],
+          "sourceFiles": [
+            "chart_report.py",
+            "chart_report.js",
+            "chart_report.rs"
+          ],
           "folder": "values"
         },
         {
@@ -96,6 +124,7 @@
             "time",
             "animation"
           ],
+          "requires": [],
           "folder": "time_snapshots"
         }
       ]

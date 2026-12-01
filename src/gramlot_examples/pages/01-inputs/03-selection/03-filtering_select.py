@@ -11,5 +11,4 @@ class Page(BasePage):
         fields = main_content.formlet(class_="card stack", width="100%", max_width="24rem")
         fields.filteringSelect(id="choice", value="^choice", values="^choices", lbl="Delivery", readonly="^locked", box_c_width="16rem", placeholder="Type part of a caption")
         fields.filteringSelect(id="choice-copy", value="^choice", values="^choices", lbl="Same choice", readonly="^locked", box_c_width="16rem")
-        main_content.p("Selected code:")
-        main_content.p("^choice", id="choice-value")
+        main_content.p("^choice", lbl="Selected code", id="choice-value")

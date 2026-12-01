@@ -1,0 +1,20 @@
+{
+  "key": "base-asqueel-05",
+  "title": "Customers by state",
+  "description": "Choose a state to read up to 25 customers.",
+  "tags": [
+    "postgresql",
+    "asqueel",
+    "db-selection"
+  ],
+  "requires": [
+    "endpoint",
+    "db",
+    "asqueel"
+  ],
+  "order": 0,
+  "sourceFiles": [
+    "database.rs",
+    "db_select.rs"
+  ]
+}

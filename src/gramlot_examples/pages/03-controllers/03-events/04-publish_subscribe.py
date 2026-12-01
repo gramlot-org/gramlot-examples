@@ -4,8 +4,7 @@ from gramlot import Page as BasePage
 class Page(BasePage):
     def main(self, root):
         main_content = root.main(class_="example-page stack", datapath="messages")
-        main_content.html_label("Message", for_="message")
-        main_content.input(id="message", value="^.text", live=True)
+        main_content.textbox(lbl="Message", id="message", value="^.text", live=True)
         main_content.button("Direct controller", id="direct").dataController(func="save", text="=.text")
         main_content.button("Publish", id="publish").dataController(func="publishMessage", text="=.text")
         main_content.dataController(func="save", subscribe_saved=True)

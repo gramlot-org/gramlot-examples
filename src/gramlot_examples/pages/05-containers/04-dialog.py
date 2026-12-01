@@ -21,10 +21,10 @@ class Page(BasePage):
                                   movable=True, resizable=True, collapsible=True, maximizable=True)
         window.frame.left.set_attr(dict(width="44px", background="var(--gramlot-surface-subtle)",
                                         border_right="1px solid var(--gramlot-border)"))
-        stages = window.frame.left.menu(presentation="bar", orientation="vertical", labelPosition="tooltip", iconSize=20)
+        stages = window.frame.left.menu(presentation="bar", orientation="vertical", labelPosition="tooltip", icon_size=20)
         for stage, drawing in STAGES.items():
             icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7c899c" stroke-width="1.8"><path d="' + drawing + '"/></svg>'
-            stages.menuline(caption=stage.title(), tooltip=stage.title(), iconSrc="data:image/svg+xml," + quote(icon, safe=""),
+            stages.menuline(caption=stage.title(), tooltip=stage.title(), icon="data:image/svg+xml," + quote(icon, safe=""),
                             checked=f"^.stage:={{}} === '{stage}'", action=f"this.SET('.stage', '{stage}')")
         toolbar = window.frame.top.menu(presentation="bar", padding="3px 6px",
                                        background="var(--gramlot-surface-subtle)")

@@ -1,0 +1,60 @@
+{
+  "common": true,
+  "families": [
+    {
+      "key": "tutorial-customers",
+      "title": "Build a customer directory",
+      "folder": "01-customer-directory",
+      "examples": [
+        {
+          "key": "tutorial-01",
+          "title": "Make a name update a greeting",
+          "description": "Type a customer name and watch a greeting follow the same Data while you type.",
+          "tags": [
+            "tutorial",
+            "textbox",
+            "binding"
+          ],
+          "presentation": "content",
+          "folder": "01-customer_name"
+        },
+        {
+          "key": "tutorial-02",
+          "title": "Reuse an address form",
+          "description": "Change a shipping city while a second instance of the same form keeps its billing city.",
+          "tags": [
+            "tutorial",
+            "formlet",
+            "datapath"
+          ],
+          "presentation": "content",
+          "folder": "02-addresses"
+        },
+        {
+          "key": "tutorial-03",
+          "title": "Keep a summary within reach",
+          "description": "Copy the shipping city to billing on demand. Hide the summary, edit the shipping city and predict which values will change.",
+          "tags": [
+            "tutorial",
+            "menu",
+            "drawer"
+          ],
+          "presentation": "content",
+          "folder": "03-customer_drawer"
+        },
+        {
+          "key": "tutorial-04",
+          "title": "Browse the customer directory",
+          "description": "Select a customer in a local grid and inspect the billing city in a separately bound detail form.",
+          "tags": [
+            "tutorial",
+            "grid",
+            "selection"
+          ],
+          "presentation": "content",
+          "folder": "04-customer_list"
+        }
+      ]
+    }
+  ]
+}

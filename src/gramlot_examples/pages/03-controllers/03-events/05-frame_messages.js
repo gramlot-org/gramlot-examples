@@ -3,8 +3,7 @@ import {Page as BasePage} from '@gramlot/gramlot/page';
 export class Page extends BasePage {
     main(root) {
         const main_content = root.main({class: 'example-page stack', datapath: 'frames'});
-        main_content.html_label('Message', {for: 'message'});
-        main_content.input({id: 'message', value: '^.text', live: true});
+        main_content.textbox({lbl: 'Message', id: 'message', value: '^.text', live: true});
         const parent = main_content.section({hidden: '^.child', class: 'stack'});
         const frame = parent.iframe({id: 'detail', title: 'Child page', src: '^.frame_url', class: 'frame-preview'});
         parent.button('Send to child', {id: 'send-child'}).dataController({func: 'sendChild', target: frame, text: '=.text'});

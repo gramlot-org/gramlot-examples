@@ -46,10 +46,10 @@ button through ui.toolbar and explicitly sizes its custom composer.top region.
 
 The shared editor grows from 44px to 180px, with a 44px bottom toolbar. **+** adds
 images, PDF and UTF-8 text/code to a draft attachment Bag, with preview/removal.
-Files travel through the same request binder only when sent. The hook can inspect
+Selection uploads files in 256 KiB blocks. Send carries the completed references through the request binder. The hook can inspect
 `self.request_attachments`; this provider-free example echoes text and shows
 submitted attachment names/image thumbnails, without interpreting their content.
-Limits: five files, 2 MiB per image/PDF, 1 MiB per text file, 4 MiB total.
+Each draft accepts up to five files.
 
 For the shared gallery, pass this catalog.json and its pages directory to the
 Python host gallery command with WebSocket enabled. The AI trial is opt-in.

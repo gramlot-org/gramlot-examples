@@ -1,0 +1,20 @@
+{
+  "key": "base-asqueel-06",
+  "title": "Customer record",
+  "description": "Look up one customer and inspect the address and state.",
+  "tags": [
+    "postgresql",
+    "asqueel",
+    "db-record"
+  ],
+  "requires": [
+    "endpoint",
+    "db",
+    "asqueel"
+  ],
+  "order": 0,
+  "sourceFiles": [
+    "database.rs",
+    "db_select.rs"
+  ]
+}

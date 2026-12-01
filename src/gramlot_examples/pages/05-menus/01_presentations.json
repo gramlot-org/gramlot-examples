@@ -1,15 +1,15 @@
 {
   "key": "menu-02",
-  "title": "Menu presentations",
-  "description": "One hierarchy with icons, separators, checked and disabled, reused in four presentations plus exact opening modifiers.",
+  "title": "Menus",
+  "description": "Open document commands by click or context, navigate nested choices and bind checked, hidden and disabled states.",
   "tags": [
     "menus",
-    "toolbars",
-    "one",
-    "hierarchical",
-    "menu",
-    "four",
-    "presentations"
+    "popup",
+    "context",
+    "submenu",
+    "checked",
+    "hidden",
+    "disabled"
   ],
   "order": 0
 }

@@ -6,13 +6,21 @@ export function nativeApplication(window) {
         ['ios', 'android'].includes(window.Capacitor.getPlatform());
 }
 
+// A mobile browser can explore examples without claiming native device capabilities.
+export function mobileBrowser(window) {
+    const navigator = window.navigator;
+    return navigator.userAgentData?.mobile === true ||
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 export async function mountGalleryModules(page, root, {load = url => import(url)} = {}) {
     const window = page.src.renderer.destination.ownerDocument.defaultView;
     const state = new GalleryState(root.rootBuilder);
     const native = nativeApplication(window);
     state.setItem('nativeApplication', native);
     if (!state.getItem('modules')) return;
-    const visible = () => native || state.getItem('showMobileExamples') === true;
+    const visible = () => native || mobileBrowser(window) || state.getItem('showMobileExamples') === true;
     let disposed = false;
     let registration = null;
     let pending;

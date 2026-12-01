@@ -42,7 +42,8 @@ class MenuTrialTests(unittest.IsolatedAsyncioTestCase):
         from gramlot_examples import build_gallery
         chapter = Path(gramlot_examples.__file__).parent / 'pages/05-menus'
         gallery = build_gallery()
-        keys = [f'menu-{i:02d}' for i in range(1, 15)]
+        menus = next(family for family in gallery['families'] if family['key'] == 'menus')
+        keys = [lesson['key'] for lesson in menus['examples']]
         for key in keys:
             with self.subTest(key=key):
                 path = gallery['routes'][key]['page']
@@ -53,7 +54,11 @@ class MenuTrialTests(unittest.IsolatedAsyncioTestCase):
                     contentType='source', name='main', params={}))))
                 self.assertNotIn('error', reply)
                 wire = to_tytx(reply['value'])
-                self.assertIn('frameTarget', wire)
+                if key in ('menu-02', 'menu-03'):
+                    self.assertIn('tabContainer', wire)
+                    self.assertIn('menuline', wire)
+                else:
+                    self.assertIn('frameTarget', wire)
                 self.assertIn('framePane', wire)
                 self.assertTrue(path.with_suffix('.md').is_file())
                 self.assertTrue(path.with_suffix('.js').is_file())

@@ -21,10 +21,9 @@ export class Page extends BasePage {
         const rules = card.div('Waiting for the server', {id: 'rules'});
         rules.remote('rules', {category: '^.category', _cachedRemote: true, _onRemote: ON_REMOTE});
 
-        const facts = pane.dl();
+        const facts = pane.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, key] of [['Mounted fragments', 'mounts'], ['Status', 'status']]) {
-            facts.dt(label);
-            facts.dd(`^${key}`, {id: key});
+            facts.div(`^${key}`, {lbl: label, id: key});
         }
 
     }

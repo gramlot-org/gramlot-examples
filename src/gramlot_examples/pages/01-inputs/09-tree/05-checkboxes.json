@@ -12,5 +12,6 @@
   "requires": [
     "endpoint"
   ],
-  "order": 28
+  "order": 28,
+  "catalogued": false
 }

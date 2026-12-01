@@ -3,7 +3,7 @@
   "families": [
     {
       "key": "base-asqueel",
-      "title": "Asqueel selectors",
+      "title": "DB Select",
       "group": "database-demos",
       "folder": "81-asqueel",
       "examples": [
@@ -22,6 +22,10 @@
             "endpoint",
             "db",
             "asqueel"
+          ],
+          "sourceFiles": [
+            "database.rs",
+            "db_select.rs"
           ],
           "folder": "01-state_customers"
         },
@@ -42,13 +46,73 @@
             "db",
             "asqueel"
           ],
+          "sourceFiles": [
+            "database.rs",
+            "db_select.rs"
+          ],
           "folder": "02-checkbox_customers"
         }
       ]
     },
     {
+      "key": "database-selection",
+      "title": "DB Selection",
+      "group": "database-demos",
+      "folder": "87-db-selection",
+      "examples": [
+        {
+          "key": "base-asqueel-05",
+          "title": "Customers by state",
+          "description": "Choose a state to read up to 25 customers.",
+          "tags": [
+            "postgresql",
+            "asqueel",
+            "db-selection"
+          ],
+          "requires": [
+            "endpoint",
+            "db",
+            "asqueel"
+          ],
+          "sourceFiles": [
+            "database.rs",
+            "db_select.rs"
+          ],
+          "folder": "01-customer_list"
+        }
+      ]
+    },
+    {
+      "key": "database-record",
+      "title": "DB Record",
+      "group": "database-demos",
+      "folder": "88-db-record",
+      "examples": [
+        {
+          "key": "base-asqueel-06",
+          "title": "Customer record",
+          "description": "Look up one customer and inspect the address and state.",
+          "tags": [
+            "postgresql",
+            "asqueel",
+            "db-record"
+          ],
+          "requires": [
+            "endpoint",
+            "db",
+            "asqueel"
+          ],
+          "sourceFiles": [
+            "database.rs",
+            "db_select.rs"
+          ],
+          "folder": "01-customer_record"
+        }
+      ]
+    },
+    {
       "key": "base-db-grid",
-      "title": "Grid · Database",
+      "title": "Grid",
       "group": "database-demos",
       "folder": "82-grid-database",
       "examples": [
@@ -68,6 +132,10 @@
             "endpoint",
             "db",
             "asqueel"
+          ],
+          "sourceFiles": [
+            "database.rs",
+            "selection_trial.py"
           ],
           "folder": "02-invoice_rows"
         }

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Validate already-running gallery images without changing the containers or database.
+set -eu
+if [ "$#" -ne 3 ]; then
+    echo "Usage: $0 PYTHON_ORIGIN NODE_ORIGIN RUST_ORIGIN" >&2
+    exit 2
+fi
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+scripts="$here/../../../scripts"
+"${PYTHON:-python3}" "$scripts/verify_postgres_gallery_parity.py" \
+    "${1%/}/advanced_gallery" "${2%/}/advanced_gallery" "${3%/}/advanced_gallery"
+node "$scripts/verify_gallery_workspace_navigation.mjs" "$@"
+node "$scripts/verify_base_gallery_parity.mjs" "$@"
+node "$scripts/verify_advanced_gallery_parity.mjs" "$@"
+node "$scripts/verify_customer_record_confirmation.mjs" "$@"
+node "$scripts/verify_asqueel_gallery.mjs" "$@"
+node "$scripts/verify_asqueel_trees.mjs" "$@"
+node "$scripts/verify_chart_gallery_parity.mjs" "$@"
+node "$scripts/verify_pagestore_gallery_parity.mjs" "Python=$1" "JavaScript=$2" "Rust=$3"

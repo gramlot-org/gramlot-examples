@@ -30,7 +30,7 @@ devices depend on the browser and operating system.
 
 ## Read beside the live example
 
-Use the detach icon in Example, Explanation or Code to arrange floating panels
+Drag the Example, Explanation or Code tab label out of the strip to arrange floating panels
 side by side. Close a floating window to return its panel to the tab.
 
 ## One node per snapshot
@@ -44,8 +44,9 @@ their component and renderer instances. An empty array means no samples yet.
 selects the shared array input. X is the sample index multiplied by `sampleStep`:
 1000 / sample rate gives milliseconds; sample rate / FFT size gives hertz.
 The formulas run before rendering (`_init=True`), providing a step of 1 until
-capture supplies a sample rate. No sample initializer is needed: before the
-first frame, the charts show “No data to display” without creating Data nodes. Spectrum values below the configured floor, including silence, become
+capture supplies a sample rate. The shared Data file sets the initial stopped state, spectrum floor and series
+options for all three servers. Until the analyser publishes its first frame,
+the charts show “No data to display”. Spectrum values below the configured floor, including silence, become
 −100 dB. Series options remain a small configuration Bag, separate from samples.
 The example uses `chartView` directly: the row-based ChartPane configurator is
 not applicable to these signal snapshots.

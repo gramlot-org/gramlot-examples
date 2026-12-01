@@ -2,6 +2,8 @@
 
 **Try this:** Run an action directly, then with confirmation. Cancel a question to leave the result unchanged; the reference examples pass an existing Source or DOM object.
 
+Enter a name in **Recipient**, enable **Ask before running** and choose **Conditional controller**. Both the title and the question use that name. Confirm to show the greeting, or cancel to keep the previous result.
+
 The same greeting runs immediately, after a question, or after collecting a name. Switch **Ask before running** off and on to see when the question appears. Then pass a paragraph to a controller as a Source reference or as a DOM reference.
 
 **Uses:** Source, Data, buttons, inline actions, named controllers, native ask and local references. No endpoints or cross-frame references. This revisits the earlier button lesson with the 0.2.18 additions.

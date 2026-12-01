@@ -1,9 +1,28 @@
 # The gallery package
 
+Gallery contributions follow the Gramlot authoring guide, **GC-095 §170**,
+in the core repository (`docs/public/095-writing-pages.md`). Review the
+surrounding layout, commands and bindings as well as the feature being taught.
+
 For using the gallery, start with the [learning path](https://gramlot-examples.readthedocs.io/en/latest/lessons/index.html).
 For API lookup, use the [widget reference](https://gramlot.readthedocs.io/en/latest/docs/public/345-widget-reference.html).
 This package guide also retains dated engineering and delivery records below;
 those records describe their stated revision, not current API guarantees.
+
+
+The workspace opens **Tutorial**, a four-step customer directory. **Base** is the component reference, **Chart** groups chart examples, and **Advanced** covers RPC, PostgreSQL, PageStore and AI integrations. Its three Asqueel lessons compare a flat invoice query, a tree of model relations and a tree of customer records. See [Using the gallery](030-using-the-gallery.md) for the learning sequence.
+
+The rail selects a retained pane in the workspace's central stack. Inspector and Settings act on the active gallery. Use Navigation to open the tree; search finds lessons within that gallery. The rail moves to the bottom on narrow portrait screens. Direct entries are `/tutorial_gallery/`, `/gallery/` (Base), `/chart_gallery/` and `/advanced_gallery/`. The former `/asqueel_gallery/` workspace entry opens Advanced.
+
+In Code, the native server language opens first. Switch tabs to compare the available implementations. Python, JavaScript and Rust use the same ordered catalogues. In Advanced, Echo works without AI provider credentials; the provider-backed assistants require server configuration.
+
+The ordered catalogue is `src/gramlot_examples/advanced_gallery/catalogs.json`.
+With all three servers running, execute the following from the examples repository.
+Pass the Python, JavaScript and Rust origins in that order.
+
+```sh
+node scripts/verify_advanced_gallery_parity.mjs http://localhost:8093 http://localhost:8094 http://localhost:8095
+```
 
 
 <!-- Document ID: GE-010 -->
@@ -71,7 +90,7 @@ A static export whose `navigation_section` ignores `filter` lists everything.
 ## 013 · Groups at the root of the navigation
 
 Root groups: `groups.json` (beside the common `catalog.json`) lists `key`, `title`, `description`
-in order: Fundamentals, Fields and inputs, Data, logic and RPC, Layout and menus, Grid, Charts,
+in order: Fundamentals, Fields and inputs, Data, logic and RPC, Containers and layout, Icons and toolbars, Grid, Charts,
 Editors and tools, Composition (tutorials), Database demos, Real-time, server and AI demos (demos).
 A family joins one with `"group"` in `_family.json` (copied into `catalog.json`; hand-written
 catalogues carry it). Families without `group` follow the groups. Unknown group, two families of
@@ -113,8 +132,10 @@ Python gallery (`deploy/galleries/public_database.py`) does not stage it. Local 
   `filters.json` (All), `pages/` = introduction + `01-simple` (`chart-shares`,
   `chart-points`), `02-3d` (`chart-bars-3d`, `chart-surface`), `03-maps`
   (`chart-territories`), each with a Markdown folder page.
-- Hosted chart gallery adds `base/chart-types-catalog.json` (`"public": false`, so not in the
-  main gallery; Python pages only, so not in the JavaScript chart gallery).
+- All three hosts consume `chart_gallery/catalogs.json`. The second entry
+  adds eleven native Python, JavaScript and Rust lessons from `base/pages/86-chart-types`.
+  Each of the sixteen lessons opens the running language in Code. Tab order is Python,
+  JavaScript, Rust. Initial Data is shared across language versions.
 - Main Charts family keeps `chart-bars`, `chart-trends`, `grid-charts`; its folder page links
   `/chart_gallery/`, the chart gallery introduction links `/gallery/`.
 
@@ -125,7 +146,7 @@ Python gallery (`deploy/galleries/public_database.py`) does not stage it. Local 
 The documentation gallery has a separate common catalogue and a prepared `/documentation_gallery/`
 mount, with deployment pending. The examples manual builds serverless static exports
 of the name, single-triangle and multiple-triangle pages under `documentation/` for
-embedding without a hosted gallery session. A lesson's `sourceFiles` is a non-empty list of distinct `.py`/`.js` paths
+embedding without a hosted gallery session. A lesson's `sourceFiles` is a non-empty list of distinct `.py`/`.js`/`.rs` paths
 relative to the catalogue directory; paths must resolve inside it. The Code panel
 shows files in the current language as separate read-only tabs; the Page's existing
 editing contract is unchanged. JS helper modules are served for imports. The triangle
@@ -1489,10 +1510,7 @@ See [Native mobile modules](020-mobile-modules.md) for the separate Capacitor ca
 ## 395 · Code as a detachable third tab
 
 Each lesson now has **Example · Explanation · Code**. Code loads on first use and
-retains the selected Python/JavaScript/Logic file. Open **Code**, then drag the
-small icon inside the panel to place it in a floating window, or click/activate
-it from the keyboard. The outer tab has no detach icon; the handle is visible
-only while Code is open.
+retains the selected source file. Code opens with the language of the running gallery selected. It also shows the other available Python, JavaScript and Rust implementations of the lesson. Companion Logic belongs with the implementation that uses it. Switching languages changes the listing and preserves the running example and its data. Drag the **Code** tab label out of the strip to open the editor in a floating window. From the keyboard, focus **Code** and press **Shift+Enter**.
 The example becomes visible underneath. Move or resize the floating as needed;
 closing it returns to Code in the same lesson. The editor and the running example
 remain mounted, including drafts and Data. Remote Edit still controls saving on
@@ -1671,13 +1689,11 @@ no package publication or hosted-gallery deployment was performed.
 <a id="ge-010-955"></a>
 ## 955 · AI catalogue (LLM) — 2026-11-06
 
-Optional catalogue `trials/ai/catalog.json` (environment `ai`, family `93-ai`):
-`ai-01` AI chat with images (Anthropic text + OpenAI images, moved from
-`trials/chat/pages/index.py`) and `ai-02` Visual editor with assistant (presentation
-`tool`, GE-040 §030). Both: `"requires": ["endpoint", "python", "llm"]`. Its
-`filters.json` adds `{"label": "AI (LLM)", "any": ["llm"]}`. JavaScript galleries and
-the serverless export read only the common catalogue: no AI lesson, no AI filter.
-SDKs: extra `gramlot-examples[chat]`.
+The Advanced catalogue includes **AI chat with images** (`ai-01`) and
+**Visual editor with assistant** (`ai-02`) on Python, JavaScript and Rust.
+Both use `endpoint` and `llm`. See GE-040 section 030 for the editor.
+The serverless export uses the Base catalogue. Python installs the provider
+SDKs through `gramlot-examples[chat]`.
 
 Server environment only (`trials/ai/environment.py`):
 

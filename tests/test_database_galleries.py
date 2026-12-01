@@ -10,6 +10,29 @@ from gramlot_examples.gallery.collections import collections
 from gramlot.collection import standard_collections
 
 
+@pytest.mark.parametrize(("route", "endpoint", "field", "target"), [
+    ("87-db-selection/01-customer_list", "load_customers", "selection-state", "customer-list-grid"),
+    ("88-db-record/01-customer_record", "load_customer", "record-customer", "record-name"),
+    ("89-invoice-relations/01-invoice_relations", "load_invoice_relations", "relations-customer", "invoice-relations-grid"),
+])
+def test_read_only_lessons_use_native_selection_and_clear_empty_results(route, endpoint, field, target):
+    pages = Path(str(files("gramlot_examples"))) / "base/pages"
+    server = GramlotFileServer(pages, collections=collections())
+    cls = server.resolve_page(route)
+    page = cls()
+    builder = page.source_builder("main")
+    server._load_collections(builder, server.page_collections(cls))
+    page.main(builder.root)
+    wire = builder.to_tytx()
+    for token in ("dbSelect", "dataRpc", endpoint, field, target):
+        assert token in wire
+    empty = getattr(page, endpoint)(None)
+    if endpoint == "load_customer":
+        assert len(empty) == 0
+    else:
+        assert empty["count"] == len(empty["rows"]) == 0
+
+
 @pytest.mark.parametrize(('name', 'key'), [('base', 'base-01')])
 def test_database_page_builds_with_environment_collections(name, key):
     root = Path(str(files('gramlot_examples'))) / name

@@ -1,23 +1,14 @@
 import {Page as BasePage} from '@gramlot/gramlot/page';
-function svg_icon(drawing) {
-
-    const svg = (("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#7c899c\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">" + drawing) + "</svg>");
-    return ("data:image/svg+xml," + encodeURIComponent(svg));
-}
-const ICONS = {"save": svg_icon("<path d=\"M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z\"/><path d=\"M7 3v6h9V3M7 21v-8h10v8M13 5v2\"/>"), "reset": svg_icon("<path d=\"M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6\"/>"), "cancel": svg_icon("<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8.5 8.5 7 7m0-7-7 7\"/>"), "details": svg_icon("<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16m4-11h4m-4 6h4\"/>")};
-
 export class Page extends BasePage {
-    static css = ["/themes/gramlot-compact/theme.css"];
 
     main(root) {
 
         const main_content = root.main({padding: "20px", max_width: "900px", margin: "auto"});
-        main_content.button("Open floating editor", {action: "openEditor", id: "open-editor"});
-        main_content.html_label("Background note", {for: "background-note", display: "block", margin_top: "var(--gramlot-space-3)"});
-        main_content.input({value: "^editor.background", live: true, id: "background-note", width: "100%"});
+        main_content.button("Open floating editor", {action: "this.SET('editor.open', true)", id: "open-editor"});
+        main_content.textbox({lbl:"Background note", value:"^editor.background", live:true, id:"background-note"});
         main_content.p("^editor.background", {role: "status", id: "background-result"});
         this.saved_document(main_content);
-        const window = root.floatingPane({title: "Floating document editor", open: "^editor.open", beforeClose: "discardOnClose", movable: true, resizable: true, collapsible: true, collapsed: "^editor.collapsed", maximizable: true, maximized: "^editor.maximized", width: "620px", height: "380px", id: "editor-window"});
+        const window = root.floatingPane({title: "Floating document editor", open: "^editor.open", beforeClose: "discardOnClose", form: true, datapath: "editor.draft", movable: true, resizable: true, collapsible: true, collapsed: "^editor.collapsed", maximizable: true, maximized: "^editor.maximized", width: "620px", height: "380px", id: "editor-window"});
         const frame = window.frame;
         this.side_tools(frame);
         this.top_toolbar(frame);
@@ -37,15 +28,15 @@ export class Page extends BasePage {
 
     side_tools(frame) {
         frame.left.setAttr({width:'44px', background:'var(--gramlot-surface-subtle)', border_right:'1px solid var(--gramlot-border)'});
-        const tools = frame.left.menu({presentation:'bar', orientation:'vertical', labelPosition:'tooltip', iconSize:20});
-        tools.menuline('documenti:toggleDetails', {caption:'Details', iconSrc:ICONS.details, checked:'^editor.details'});
-        tools.menuline('documenti:undo', {caption:'Reset draft', iconSrc:ICONS.reset, parameters:{close:false}});
+        const tools = frame.left.menu({presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:20});
+        tools.menuline('documenti:toggleDetails', {caption:'Details', checked:'^editor.details'});
+        tools.menuline('documenti:undo', {caption:'Reset draft', parameters:{close:false}});
         tools.spacer({flex:1});
-        tools.menuline('documenti:save', {iconSrc:ICONS.save});
+        tools.menuline('documenti:save');
     }
 
     top_toolbar(frame) {
-        const toolbar = frame.top.menu({presentation: "bar", padding: "2px 6px", iconSize: 18, background: "var(--gramlot-surface-subtle)", border_bottom: "1px solid var(--gramlot-border-control)", id: "editor-toolbar"});
+        const toolbar = frame.top.menu({presentation: "bar", padding: "2px 6px", icon_size: 18, background: "var(--gramlot-surface-subtle)", border_bottom: "1px solid var(--gramlot-border-control)", id: "editor-toolbar"});
         this.draft_commands(toolbar);
         toolbar.spacer({flex: 1});
         const commands = toolbar.menuline({caption: "Document"}).menu();
@@ -53,67 +44,49 @@ export class Page extends BasePage {
     }
 
     draft_commands(menu) {
-        menu.menuline("documenti:undo", {caption: "Reset draft", iconSrc: ICONS["reset"], parameters: {close: false}});
-        menu.menuline("documenti:toggleDetails", {caption: "Details", iconSrc: ICONS["details"], checked: "^editor.details"});
+        menu.menuline("documenti:undo", {caption: "Reset draft", parameters: {close: false}});
+        menu.menuline("documenti:toggleDetails", {caption: "Details", checked: "^editor.details"});
     }
 
     draft_fields(frame) {
         const center = frame.center.contentPane({frameTarget: true, node_label: "document_editor", padding: "var(--gramlot-space-4)", overflow: "auto", selfsubscribe_save: "save", selfsubscribe_undo: "undo", selfsubscribe_toggleDetails: "toggleDetails"});
-        center.html_label("Title (required)", {for: "editor-title", display: "block", margin_bottom: "4px"});
-        center.input({value: "^editor.draft.title", live: true, id: "editor-title", width: "100%", box_sizing: "border-box"});
-        center.html_label("Notes", {for: "editor-notes", display: "block", margin_top: "var(--gramlot-space-3)", margin_bottom: "4px"});
-        center.textarea({value: "^editor.draft.notes", live: true, rows: 4, id: "editor-notes", width: "100%", box_sizing: "border-box"});
-        const details = center.div({hidden: "^editor.details:=!{}", margin_top: "var(--gramlot-space-3)"});
-        details.html_label("Author", {for: "editor-author", display: "block", margin_bottom: "4px"});
-        details.input({value: "^editor.draft.author", live: true, id: "editor-author", width: "100%", box_sizing: "border-box"});
-        center.p("^editor.error", {role: "alert", id: "editor-error", color: "var(--gramlot-error, #b22)"});
+        const fields = center.formlet({columns:1});
+        fields.textbox({lbl:"Title (required)", value:"^.title", validate_notnull:true,
+            validate_regex:"\\S", validate_regex_error:"Enter a title.", id:"editor-title"});
+        fields.textBoxArea({lbl:"Notes", value:"^.notes", rows:4, id:"editor-notes"});
+        fields.textbox({lbl:"Author", value:"^.author", hidden:"^editor.details:=!{}", id:"editor-author"});
     }
 
     footer(frame) {
-        const footer = frame.bottom.menu({presentation: "bar", padding: "2px 8px", iconSize: 18, background: "var(--gramlot-surface-subtle)", border_top: "1px solid var(--gramlot-border-control)", id: "editor-footer"});
+        const footer = frame.bottom.menu({presentation: "bar", padding: "2px 8px", icon_size: 18, background: "var(--gramlot-surface-subtle)", border_top: "1px solid var(--gramlot-border-control)", id: "editor-footer"});
         footer.spacer({flex: 1});
         const actions = footer.menuline({group: true});
-        actions.menuline("documenti:undo", {caption: "Cancel", iconSrc: ICONS["cancel"], parameters: {close: true}, id: "editor-cancel"});
-        actions.menuline("documenti:save", {caption: "Save", iconSrc: ICONS["save"], id: "editor-save"});
+        actions.menuline("documenti:undo", {caption: "Cancel", parameters: {close: true}, id: "editor-cancel"});
+        actions.menuline("documenti:save", {caption: "Save", id: "editor-save"});
     }
 
 }
 
 /** Page-local editing behavior; all state is in Data and commands target the frame center. */
-const fields = ['title', 'author', 'notes'];
-function copyFields(node, from, to) {
-    for (const field of fields) node.SET(`editor.${to}.${field}`, node.GET(`editor.${from}.${field}`));
-}
 export class Logic {
-    openEditor(node) {
-        copyFields(node, 'saved', 'draft');
-        node.SET('editor.error', '');
-        node.SET('editor.open', true);
-    }
-    save(node) {
-        const title = node.GET('editor.draft.title').trim();
-        if (!title) {
-            node.SET('editor.error', 'Enter a title before saving. The floating window remains open.');
-            return;
-        }
-        node.SET('editor.draft.title', title);
-        copyFields(node, 'draft', 'saved');
-        node.SET('editor.error', '');
-        node.SET('editor.notice', `Saved “${title}” in page Data. Reopen to continue editing.`);
+    async save(node) {
+        const form = node.formState;
+        if (!await form.validate() || !form.accept()) return;
+        node.SET('editor.saved', form.data.deepcopy());
+        node.SET('editor.notice', 'Saved in page Data.');
         node.SET('editor.open', false);
     }
     undo(node, message) {
-        copyFields(node, 'saved', 'draft');
-        node.SET('editor.error', '');
-        node.SET('editor.notice', message.parameters.close ? 'Cancelled: the saved document is unchanged.' : 'Draft reset to the last saved values.');
+        node.formState.restore();
+        node.SET('editor.notice', 'Draft restored to the saved document.');
         if (message.parameters.close) node.SET('editor.open', false);
     }
-    toggleDetails(node) { node.SET('editor.details', !node.GET('editor.details')); }
+    toggleDetails(node) {
+        node.SET('editor.details', !node.GET('editor.details'));
+    }
     discardOnClose(node) {
-        copyFields(node, 'saved', 'draft');
-        node.SET('editor.error', '');
-        node.SET('editor.notice', 'Cancelled: the saved document is unchanged.');
+        node.formState.restore();
+        node.SET('editor.notice', 'Draft discarded.');
         return true;
     }
 }
-

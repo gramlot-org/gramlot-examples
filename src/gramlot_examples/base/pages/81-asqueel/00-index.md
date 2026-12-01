@@ -1,4 +1,4 @@
-# Asqueel selectors
+# DB Select
 
 Choose a state, then search its customers. Change the state after selecting a
 customer to compare a required condition with a weak preference.

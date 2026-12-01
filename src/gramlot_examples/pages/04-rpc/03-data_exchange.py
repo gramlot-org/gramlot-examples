@@ -4,18 +4,15 @@ from gramlot import Page as BasePage
 class Page(BasePage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="exchange")
-        form = pane.section(class_="card stack", datapath=".record")
-        form.html_label("Name", for_="name")
-        form.input(value="^.name", id="name")
-        form.html_label("Seats", for_="seats")
-        form.input(type="number", value="^.seats", id="seats")
-        form.html_label("Confirmed", for_="confirmed")
-        form.input(type="checkbox", value="^.confirmed", id="confirmed")
-        actions = pane.div(class_="actions")
+        form = pane.formlet(class_="card", col_min_width="14rem", datapath=".record")
+        form.textbox(lbl="Name", id="name", value="^.name")
+        form.numberTextBox(lbl="Seats", id="seats", dtype="L", value="^.seats")
+        form.checkbox(label="Confirmed", id="confirmed", value="^.confirmed")
+        actions = pane.menu(presentation="bar")
         for label, method in (("Inspect types", "inspect"), ("Save TYTX", "save"),
                               ("Restore TYTX", "restore"), ("Export JSON", "exportJson"),
                               ("Export XML", "exportXml"), ("Preview email text", "previewMail")):
-            actions.button(label, type="button", id=method).dataController(func=method)
+            actions.menuline(caption=label, id=method, action=method)
         pane.p("^.status", id="status")
         pane.pre("^.types", id="types")
         pane.pre("^.mail", id="mail")

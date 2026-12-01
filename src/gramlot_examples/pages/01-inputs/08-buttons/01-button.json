@@ -1,7 +1,7 @@
 {
   "key": "w22",
-  "title": "Buttons: icons, labels and commands",
-  "description": "Confirm the first command, then click the delayed command several times quickly. Its result reports one execution for the burst of clicks.",
+  "title": "Buttons",
+  "description": "Run a command, share a toggle state and choose a default from a split button.",
   "tags": [
     "fields",
     "input",

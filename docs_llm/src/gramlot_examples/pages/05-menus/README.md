@@ -1,20 +1,7 @@
 # Menus and toolbars
 
-A slotbar is the visible first level of a menu. Start with these three lessons:
+[Menus](01_presentations.md) covers opening gestures, a classic menu bar, nested choices and shared command states. [Toolbars and slotbars](02_toolbar.md) covers placement, spacing, a search field and responsive submenus.
 
-1. [One menu, four presentations](01_presentations.md): reuse one hierarchy as a popup, horizontal bar, vertical bar and context menu.
-2. [Toolbar groups and overflow](02_toolbar.md): keep controls together, use spacers and make priorities observable by resizing.
-3. [Live states](05_live_states.md): bind checked, disabled and hidden to Data.
+For delivery to a workspace, open [Frame regions and commands](06_frame_pane.md). For dynamic content, open [Resolver menus](07_resolver.md). The [complete workspace](08_workspace.md) brings those parts together.
 
-Then choose the behavior you need: [vertical icons](03_vertical_toolbar.md),
-[classic menu bar](04_menu_bar.md), [frame recipients](06_frame_pane.md),
-[resolver content](07_resolver.md) or a [complete workspace](08_workspace.md).
-
-For composition, compare [dialog and floating](09_windows.md), then inspect the
-[dialog editor](10_dialog_editor.md) and [floating editor](14_floating_editor.md).
-The three theme pages are optional visual comparisons, not three new APIs.
-
-Read `main` as a contents list, then the named method for the behavior you are
-trying. Helpers compose ordinary Source; browser Logic changes Data. Each lesson
-has Python and JavaScript sources and a sample TYTX Bag. Save and Export here
-show local command delivery, not server persistence or file downloads.
+The [Icons](../00-presentation/03-icons.md) lesson includes the SVG catalogue. For window composition, compare [window commands](09_windows.md), the [dialog editor](10_dialog_editor.md) and the [floating editor](14_floating_editor.md).

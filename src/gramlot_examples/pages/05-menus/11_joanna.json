@@ -1,13 +1,14 @@
 {
   "key": "menu-11",
-  "title": "Joanna appearance review",
-  "description": "32px controls / 14px text — forms, tabs, menus, table and windows.",
+  "title": "Compare workspace themes",
+  "description": "Edit a customer, keep the form open and change theme in Gallery Settings. Compare density, focus, toolbar commands and the retained draft.",
   "tags": [
     "menus",
     "toolbars",
-    "joanna",
-    "appearance",
-    "review"
+    "themes",
+    "density",
+    "palette",
+    "focus"
   ],
   "order": 10
 }

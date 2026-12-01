@@ -9,8 +9,7 @@ class Page(BasePage):
     def main(self, root):
         pane = root.main(datapath='gauges', padding='12px 20px')
         self.controls(pane.formlet(class_='card stack', width='100%', max_width='32rem'))
-        self.gauges(pane.div(class_='gauge-row', display='grid', gap='12px', margin_top='12px',
-                             grid_template_columns='repeat(auto-fit, minmax(220px, 1fr))'))
+        self.gauges(pane.formlet(class_='gauge-row', col_min_width='220px', gap='12px', margin_top='12px'))
         self.attribute_gauge(pane.div(margin_top='12px', max_width='32rem'))
 
     def controls(self, form):
@@ -33,7 +32,6 @@ class Page(BasePage):
 
     def attribute_gauge(self, cell):
         # The value is the attribute `percent` of the Data node `.cpu`, not the value of the node.
-        cell.dataSetter('.cpu', None, percent=38)
         cell.horizontalSlider(id='cpu', value='^.cpu?percent', lbl='CPU attribute', min=0, max=100, step=1, live=True)
         cell.div(height='240px').gauge('^.cpu?percent', mask='{} %', thresholds='^.thresholds',
                                        presentation='^.presentation', caption='CPU (attribute form)')

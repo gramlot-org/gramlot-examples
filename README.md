@@ -14,7 +14,20 @@ npm install @gramlot/gramlot-examples
 
 Current release: 0.3.46.
 
-## Run the gallery locally
+## Try the local candidate on three servers
+
+The 0.4.0 candidate includes Docker galleries for Python, JavaScript (Node)
+and Rust. The workspace opens Tutorial, where four lessons build a customer
+directory. Use Base as the component reference, Chart for plotting, and
+Advanced for server calls, database controls and Asqueel invoice relations. The three servers share the catalogue order. Open **Code** to see
+the available implementations, starting with the language of the running server.
+
+The [local Docker guide](deploy/galleries/local/README.md) includes the build
+commands, PostgreSQL fixture and editing options. Python supports saving from
+Code when remote editing is enabled. Node has a separate Visual Editor. On
+Rust, edit the source file and rebuild the gallery to try the change.
+
+## Run the Python gallery locally
 
 Clone the examples to keep an editable copy. Install Python 3.11 or newer,
 Git and Node.js 22 or newer with npm, then run (macOS/Linux):
@@ -43,7 +56,7 @@ Without the option, example sources remain read-only.
 Database examples may require additional services and configuration.
 
 [Documentation and learning sequence](https://gramlot-examples.readthedocs.io/en/latest/)
-include every lesson, its Python and JavaScript source, and the gallery guide.
+cover the published examples and their gallery guide.
 To run the examples, choose the [Python server](https://gramlot-py-server.readthedocs.io/en/latest/),
 [Node.js/Bun server](https://gramlot-js-server.readthedocs.io/en/latest/010-tutorial.html)
 or [serverless exporter](https://gramlot-js-server.readthedocs.io/en/latest/135-serverless-tutorial.html).
@@ -83,8 +96,8 @@ Python page `NN_name.py` takes that `Logic` from the module beside it.
 
 The gallery page lists the families and opens each example beside its README and
 source. `build_gallery` (Python) and `buildGallery` (JavaScript) return its routes and
-static assets; each environment (`gramlot-py-server`, `gramlot-js-server`) serves the
-gallery with its own server and can add its own catalogue. Guide:
+static assets. The Rust candidate compiles the native page implementations and
+serves them alongside the shared gallery shell. Guide:
 [GE-010](https://github.com/gramlot-org/gramlot-examples/blob/main/docs/010-gallery.md).
 
 ```sh

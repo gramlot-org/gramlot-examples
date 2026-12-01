@@ -101,14 +101,18 @@ class UpdaterTests(unittest.TestCase):
             services=json.loads(u.compose_file(slot,'py','js'))['services']
             self.assertEqual(services['python']['ports'],[f'127.0.0.1:{19182+slot*2}:8080'])
             self.assertTrue(services['node']['read_only'])
-    def test_database_access_is_confined_to_python(self):
+    def test_database_services_have_separate_credentials_and_private_connections(self):
         compose=json.loads(u.compose_file(0,'py','js'))
         py, js=compose['services']['python'],compose['services']['node']
         self.assertEqual(py['environment']['PGUSER'],'gramlot_gallery')
         self.assertNotIn('PGPASSWORD',py['environment'])
         self.assertTrue(py['volumes'][0].endswith('/postgres.pgpass:ro'))
-        self.assertNotIn('volumes',js)
-        self.assertNotIn('networks',js)
+        self.assertEqual(js['networks'], ['default', 'database'])
+        self.assertEqual(js['environment'], {
+            'PGHOST': 'gramlot-demo-db', 'PGDATABASE': 'test_invoice_pg_xl',
+            'PGUSER': 'gramlot_node_reader', 'PGPASSFILE': '/run/secrets/postgres.pgpass',
+        })
+        self.assertEqual(js['volumes'], [f'{u.ROOT}/secrets/node-postgres.pgpass:/run/secrets/postgres.pgpass:ro'])
         self.assertEqual(compose['networks']['database'],{'external':True,'name':'gramlot-demo-db'})
     def test_llm_environment_is_optional_and_python_only(self):
         compose=json.loads(u.compose_file(0,'py','js'))
@@ -116,7 +120,7 @@ class UpdaterTests(unittest.TestCase):
         self.assertEqual(py['env_file'],[{'path':'/etc/gramlot-galleries/llm.env','required':False}])
         self.assertNotIn('env_file',js)
         self.assertFalse(any('API_KEY' in name for name in py['environment']))
-        self.assertNotIn('environment',js)
+        self.assertFalse(any('API_KEY' in name for name in js['environment']))
     def test_python_image_carries_no_llm_credentials(self):
         # The repository name first; the server installs the same recipe as automation/Dockerfile.python.
         here=Path(__file__).parent

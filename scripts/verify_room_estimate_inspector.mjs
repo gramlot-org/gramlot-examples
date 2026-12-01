@@ -8,9 +8,9 @@ for(const engine of [chromium,webkit]) {
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.GRAMLOT_GALLERY_URL || 'http://127.0.0.1:8265/');
  const tree=page.locator('#gallery-navigation-tree');
- for(const path of ['data-logic-rpc','data-logic-rpc.controllers','data-logic-rpc.controllers.04-complete_examples'])
+ for(const path of ['controllers','controllers.04-complete_examples'])
   await tree.locator(`[data-path="${path}"] > .row > button`).click();
- await tree.locator('[data-path="data-logic-rpc.controllers.04-complete_examples.c23"] > .row').click();
+ await tree.locator('[data-path="controllers.04-complete_examples.c23"] > .row').click();
  const frame=page.frameLocator('#frame-c23');await frame.locator('#guests input').waitFor();
  await page.locator('#gallery-navigation-button button').click();
  // Presentation for the recording; no application Source, Data or behavior is altered.

@@ -1,7 +1,7 @@
 {
   "key": "w26",
-  "title": "Browse hierarchical Data with a tree",
-  "description": "Expand Catalog to request its children, then select a row. Add or rename a document and watch the tree follow changes in its Bag.",
+  "title": "Tree",
+  "description": "Browse a Bag, customize its rows and compare selection, checks, drag and row actions.",
   "tags": [
     "fields",
     "input",
@@ -10,9 +10,6 @@
     "hierarchical",
     "tree",
     "basics"
-  ],
-  "requires": [
-    "endpoint"
   ],
   "order": 24
 }

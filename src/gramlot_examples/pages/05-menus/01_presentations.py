@@ -3,61 +3,52 @@ from gramlot import Page as BasePage
 
 class Page(BasePage):
     def main(self, root):
-        main_content = root.main(padding="20px")
-        controls = main_content.div(display="flex", gap="24px", flex_wrap="wrap", margin_bottom="14px")
-        controls.checkbox(value="^document.locked", label="Disable Save in every menu", lbl="Shared disabled state")
-        controls.checkbox(value="^document.details", label="Details checked in every menu", lbl="Shared checked state")
-        cards = main_content.div(display="grid", grid_template_columns="repeat(auto-fit, minmax(min(100%, 33rem), 1fr))", gap="18px")
-        self.example(cards, "popup", "1. Popup menu",
-            "Click inside the document area to open the menu. Export opens to the side; Other formats adds a second submenu. Choosing a command closes the popup.")
-        self.example(cards, "horizontal", "2. Horizontal menu bar",
-            "The first level stays visible in a row. Click Export to open its submenu. Uncheck Disable Save above to enable Save here and in the other examples.")
-        self.example(cards, "vertical", "3. Vertical menu bar",
-            "The same first level stays visible in a column. Export opens beside the bar. Details has a live checkmark; Undo is disabled because this example has no undo history.")
-        self.example(cards, "context", "4. Context menu",
-            "Right-click inside the document area, or focus it and press Shift+F10. The same menu opens at the pointer. Escape closes it; selecting a command updates the result.")
-        main_content.h2("Opening with modifiers")
-        frame = main_content.framePane(height="145px", border="1px solid var(--gramlot-border-control)")
-        area = self.document(frame, "modified")
-        area.p("Shift+click here", font_weight="bold")
-        self.document_menu(area.menu(modifiers="Shift"))
+        pane = root.contentPane(datapath="document")
+        tabs = pane.tabContainer(height="25rem")
+        self.opening(tabs.contentPane(title="Open a menu", pageName="opening"))
+        self.hierarchy(tabs.contentPane(title="Menu hierarchy", pageName="hierarchy"))
+        self.states(tabs.contentPane(title="Command states", pageName="states"))
+        pane.p("^.result", role="status", mask="Last command: {}")
 
-    def example(self, parent, mode, title, explanation):
-        card = parent.div(padding="14px", border="1px solid var(--gramlot-border-control)", border_radius="8px")
-        card.h2(title, margin_top="0", font_size="1.15rem")
-        card.p(explanation, min_height="4.5em")
-        frame = card.framePane(height="230px", background="var(--gramlot-field-background)")
-        area = self.document(frame, mode)
-        if mode == "horizontal":
-            menu = frame.top.menu(presentation="bar", orientation="horizontal", padding="6px", id="horizontal-menu")
-        elif mode == "vertical":
-            frame.left.set_attr(dict(width="170px"))
-            menu = frame.left.menu(presentation="bar", orientation="vertical", padding="6px", width="100%", id="vertical-menu")
-        elif mode == "popup":
-            area.p("Click anywhere in this document", font_weight="bold")
-            menu = area.menu(modifiers="*", id="popup-menu")
-        else:
-            area.p("Right-click this document", font_weight="bold")
-            menu = area.menu(id="context-menu")
-        self.document_menu(menu)
+    def opening(self, pane):
+        plain = pane.contentPane(lbl="Click", tabindex=0, padding="12px", id="popup-document")
+        plain.p("Open document commands")
+        self.commands(plain.menu(modifiers="*", id="popup-menu"))
+        context = pane.contentPane(lbl="Right-click or Shift+F10", tabindex=0, padding="12px", id="context-document")
+        context.p("Open the context menu")
+        self.commands(context.menu(id="context-menu"))
+        modified = pane.contentPane(lbl="Shift+click", tabindex=0, padding="12px")
+        modified.p("Open with a modifier")
+        self.commands(modified.menu(modifiers="Shift"))
 
-    def document(self, frame, name):
-        area = frame.center.contentPane(frameTarget=True, node_label=name + "_document",
-            id=name + "-document", tabindex=0, padding="14px",
-            selfsubscribe_save="save", selfsubscribe_toggleDetails="toggleDetails",
-            selfsubscribe_export="exportDocument")
-        area.h3("Document 42", margin_top="0")
-        area.p("Details are visible", hidden="^document.details:=!{}")
-        area.p("^document.result", role="status", overflow_wrap="anywhere")
-        return area
+    def hierarchy(self, pane):
+        frame = pane.framePane(height="100%")
+        bar = frame.menu(region="top", presentation="bar", aria_label="Document menu")
+        file_menu = bar.menuline(caption="File", id="file-menu-trigger").menu(id="file-popup")
+        self.commands(file_menu)
+        export_menu = file_menu.menuline(caption="Export", icon="export").menu()
+        export_menu.menuline(caption="PDF", action="this.SET('.result', 'PDF')")
+        image = export_menu.menuline(caption="Image").menu()
+        image.menuline(caption="PNG", action="this.SET('.result', 'PNG')")
+        view = bar.menuline(caption="View").menu()
+        self.details(view)
+        frame.contentPane(region="center").p("Document preview", hidden="^.details:=!{}")
 
-    def document_menu(self, menu):
-        menu.menuline("documenti:save", disabled="^document.locked", parameters=dict(id="^document.id"))
-        menu.menuline("documenti:toggleDetails", checked="^document.details")
-        menu.menuline("documenti:undo", disabled=True)
+    def states(self, pane):
+        form = pane.formlet(columns=1)
+        form.checkbox(label="Lock document", value="^.locked")
+        form.checkbox(label="Hide Copy", value="^.hidden")
+        form.checkbox(label="Show details", value="^.details")
+        bar = pane.menu(presentation="bar", id="states-toolbar", aria_label="Document commands")
+        self.commands(bar)
+        pane.p("Document details", hidden="^.details:=!{}", id="states-details")
+
+    def commands(self, menu):
+        menu.menuline(caption="Save", icon="save", disabled="^.locked", action="this.SET('.result', 'Saved')")
+        menu.menuline(caption="Copy", icon="copy", hidden="^.hidden", action="this.SET('.result', 'Copied')")
         menu.menuline("-")
-        export = menu.menuline(caption="Export", icon="↓").menu()
-        export.menuline("documenti:export", caption="PDF", parameters=dict(id="^document.id", format="PDF"))
-        export.menuline("-")
-        other = export.menuline(caption="Other formats", icon="▤").menu()
-        other.menuline("documenti:export", caption="CSV", parameters=dict(id="^document.id", format="CSV"))
+        self.details(menu)
+
+    def details(self, menu):
+        menu.menuline(caption="Details", icon="eye", checked="^.details",
+                      action="this.SET('.details', !this.GET('.details'))")

@@ -1,35 +1,20 @@
 import {Page as BasePage} from '@gramlot/gramlot/page';
 
-const CHOICES = [
-    ['Class', 'tone', ['card', 'card status status--success', 'card status status--warning']],
-    ['Font size', 'size', ['1rem', '1.5rem', '2rem']],
-    ['Corners (rounded)', 'radius', ['0', '8px', '24px']],
-];
-
 export class Page extends BasePage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'look'});
 
-        const work = pane.div({class: 'grid lesson-workbench'});
-        const controls = work.form({class: 'card stack'});
-        for (const [label, key] of [['visible', 'show'], ['hidden', 'hide']]) {
-            const row = controls.div();
-            row.input({type: 'checkbox', value: `^.${key}`, id: key});
-            row.html_label(label, {for: key});
-        }
-        for (const [label, key] of [['Text color', 'color'], ['Background color', 'background']]) {
-            controls.html_label(label, {for: key});
-            controls.input({type: 'color', value: `^.${key}`, id: key});
-        }
-        for (const [label, key, options] of CHOICES) {
-            controls.html_label(label, {for: key});
-            const select = controls.select({value: `^.${key}`, id: key});
-            for (const option of options) select.option(option, {value: option});
-        }
-        controls.html_label('style', {for: 'style'});
-        controls.input({default: "border: 4px dashed #ffc400", value: '^.style', id: 'style'});
-
+        const work = pane.formlet({col_min_width: "22rem"});
+        const controls = work.formlet({class: "card"});
+        controls.checkbox({label: "visible", id: "show", value: "^.show"});
+        controls.checkbox({label: "hidden", id: "hide", value: "^.hide"});
+        controls.colorpicker({lbl: "Text color", id: "color", value: "^.color"});
+        controls.colorpicker({lbl: "Background color", id: "background", value: "^.background"});
+        controls.filteringSelect({lbl: "Class", values: "card,card status status--success,card status status--warning", id: "tone", value: "^.tone"});
+        controls.filteringSelect({lbl: "Font size", values: "1rem,1.5rem,2rem", id: "size", value: "^.size"});
+        controls.filteringSelect({lbl: "Corners (rounded)", values: "0,8px,24px", id: "radius", value: "^.radius"});
+        controls.textbox({lbl: "Style", default: "border: 4px dashed #ffc400", id: "style", value: "^.style"});
         const stage = work.div({class: 'stack'});
         stage.div('A styled box', {default_rounded: "8px", default_font_size: "1.5rem", default_class: "card", default_background_color: "#456bc4", default_color: "#ffffff", default_hidden: false, default_visible: true, id: 'box', class: '^.tone', style: '^.style',
             color: '^.color', background_color: '^.background', font_size: '^.size',
