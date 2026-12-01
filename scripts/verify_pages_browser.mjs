@@ -564,6 +564,32 @@ LOGIC.c23 = async (page, text) => {
     assert.equal(await text('#summary'), 'Stay estimate: €567');
 };
 
+// The Synthesizer writes notes and sounds to Data; the check reads Data and needs no audio device.
+LOGIC['realtime-03'] = async page => {
+    const data = path => page.evaluate(path => gramlot.data.getItem(path), path);
+    assert.equal(await data('keyboard.preset'), 'Init saw');
+    const key = page.locator('#key-A4');
+    const box = await key.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    assert.equal(await data('keyboard.note'), 'A4');
+    assert.equal(await data('keyboard.midi'), 69);
+    assert.ok(await data('keyboard.held.n69') > 0);
+    assert.equal(await key.getAttribute('class'), 'key white on');
+    await page.mouse.up();
+    assert.equal(await data('keyboard.held.n69'), null);
+    await page.locator('.stage').focus();
+    await page.keyboard.down('a');
+    assert.equal(await data('keyboard.note'), 'C4');
+    assert.equal(await data('keyboard.held.n60'), 100);
+    await page.keyboard.up('a');
+    assert.equal(await data('keyboard.held.n60'), null);
+    await page.locator('#sound-search input').fill('Acid');
+    await page.locator('#sound-library').getByText('Acid', {exact:true}).click();
+    assert.equal(await data('keyboard.preset'), 'Acid');
+    assert.equal(await data('keyboard.synth.cutoff'), 600);
+};
+
 Object.assign(LOGIC, chartBehaviors, releaseBehaviors, componentBehaviors, layoutBehaviors, workspaceBehaviors, groupletBehaviors, gridBehaviors, toolBehaviors, widgetLessonsBehaviors);
 
 const missingChecks = families.flatMap(family => family.examples)
