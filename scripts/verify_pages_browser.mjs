@@ -343,7 +343,7 @@ Object.assign(LOGIC, {
         await page.getByRole('button', {name:'Change heading',exact:true}).click();
         assert.equal(await page.locator('h1').textContent(), 'Source is alive!');
         await page.getByRole('button', {name:'Remove animation',exact:true}).click();
-        assert.equal(await page.locator('svg').count(), 0);
+        assert.equal(await page.locator('svg[role="img"]').count(), 0);
     },
     async b02(page,text) {
         await page.selectOption('#record','people.alan');

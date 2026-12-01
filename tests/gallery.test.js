@@ -63,6 +63,8 @@ function fixture(logic = 'export class Logic { total(kwargs) { return "<b>"; } }
     document.defaultView.HTMLElement.prototype.scrollIntoView = function () {};
     document.defaultView.HTMLElement.prototype.showPopover = function () {};
     document.defaultView.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} };
+    // No layout engine, so no running CSS transition or animation (as the core layout-window helper).
+    window.Element.prototype.getAnimations = () => [];
     const observers = new Set();
     document.defaultView.IntersectionObserver = class {
         targets = new Set();

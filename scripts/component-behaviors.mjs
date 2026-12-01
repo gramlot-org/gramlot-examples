@@ -45,8 +45,8 @@ export const componentBehaviors = {
         await page.waitForFunction(() => document.querySelector('gramlot-html-preview').frame.srcdoc.includes('Verified HTML'));
         assert.equal(await page.locator('gramlot-html-preview iframe').getAttribute('sandbox'), '');
         await page.getByRole('tab', {name:'Rich text', exact:true}).click();
-        await page.frameLocator('gramlot-html-editor iframe').locator('body').waitFor({state:'visible'});
-        assert.match(await page.frameLocator('gramlot-html-editor iframe').locator('body').textContent(), /Verified HTML/);
+        await page.frameLocator('gramlot-html-editor-canvas iframe').locator('body').waitFor({state:'visible'});
+        assert.match(await page.frameLocator('gramlot-html-editor-canvas iframe').locator('body').textContent(), /Verified HTML/);
     },
     async markdown_editor(page) {
         await page.locator('gramlot-code-mirror .cm-content').fill('# Verified Markdown');
