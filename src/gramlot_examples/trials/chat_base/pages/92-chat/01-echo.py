@@ -8,6 +8,7 @@ class Page(BasePage):
 
     def main(self, root):
         ui = ChatPane(root, datapath='chat', height='100dvh', id='base-chat')
+        ui.frame.top.set_attr(height='44px')
         top = ui.frame.top.menu(presentation='bar', aria_label='Conversation commands')
         top.menuline(group=True).strong('Gramlot chat')
         top.spacer(flex=1)

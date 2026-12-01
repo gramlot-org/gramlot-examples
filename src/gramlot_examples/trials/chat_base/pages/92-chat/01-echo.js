@@ -3,6 +3,7 @@ import {Bag, ChatPageStore, ChatPane, Page as BasePage} from '@gramlot/gramlot/p
 export class Page extends BasePage {
     main(root) {
         const ui = new ChatPane(root, {datapath:'chat', height:'100dvh', id:'base-chat'});
+        ui.frame.top.setAttr({height:'44px'});
         const top = ui.frame.top.menu({presentation:'bar', aria_label:'Conversation commands'});
         top.menuline({group:true}).strong('Gramlot chat');
         top.spacer({flex:1});
