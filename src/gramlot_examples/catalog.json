@@ -2,7 +2,7 @@
   "families": [
     {
       "key": "html_svg",
-      "title": "Fundamentals",
+      "title": "HTML and SVG basics",
       "group": "fundamentals",
       "folder": "00-html_svg",
       "examples": [
@@ -54,22 +54,6 @@
           "folder": "01-html_basics/03-lists"
         },
         {
-          "key": "e06",
-          "title": "Labels and boxes",
-          "description": "Give native HTML elements a shared Labelbox, and distinguish native buttons from components.",
-          "tags": [
-            "html",
-            "native",
-            "label",
-            "labelbox",
-            "lbl",
-            "box",
-            "button"
-          ],
-          "presentation": "content",
-          "folder": "02-native_controls/01-forms"
-        },
-        {
           "key": "e08",
           "title": "HTML and SVG",
           "description": "Declare a small SVG drawing inside the same Source tree as HTML.",
@@ -109,36 +93,30 @@
         },
         {
           "key": "w02",
-          "title": "Checkbox: a boolean value",
-          "description": "Toggle either newsletter checkbox. Both views and the subscription message follow one boolean; Options lets you disable editing.",
+          "title": "Boolean fields: checkbox or switch",
+          "description": "Change the same email preference with a checkbox or a switch. Compare the stored boolean, then try read-only and disabled states.",
           "tags": [
             "fields",
-            "input",
-            "widgets",
-            "checkbox",
             "boolean",
-            "value",
-            "checks",
-            "switches"
+            "checkbox",
+            "switch",
+            "readonly",
+            "disabled"
           ],
           "presentation": "content",
           "folder": "02-checks_and_switches/01-checkbox"
         },
         {
           "key": "w03",
-          "title": "Radio group: choose one value",
-          "description": "Choose a delivery option and compare the stored code below. The alternative group is independent; changing one group leaves the other untouched.",
+          "title": "Single choice: one code or individual flags",
+          "description": "Choose a delivery method, then choose packaging. Compare a group that stores one code with individual radios that store exclusive booleans.",
           "tags": [
             "fields",
-            "input",
-            "widgets",
-            "radio",
-            "group",
-            "one",
-            "value",
             "selection",
-            "button",
-            "text"
+            "radioButtonText",
+            "radioButton",
+            "code",
+            "boolean"
           ],
           "presentation": "content",
           "folder": "03-selection/01-radio_button_text"
@@ -175,23 +153,6 @@
           "folder": "01-text/03-passwordbox"
         },
         {
-          "key": "w06",
-          "title": "Individual radio buttons",
-          "description": "Select Standard, Express and Pick up in turn. Their booleans are exclusive within one group; the independent choice belongs to another group.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "individual",
-            "radio",
-            "buttons",
-            "selection",
-            "button"
-          ],
-          "presentation": "content",
-          "folder": "03-selection/02-radio_button"
-        },
-        {
           "key": "w07",
           "title": "Choose and bind a color",
           "description": "Choose a color and compare both pickers with the swatch. All three read the same color value.",
@@ -208,8 +169,8 @@
         },
         {
           "key": "w08",
-          "title": "Horizontal slider: range and steps",
-          "description": "Move a slider or use its arrow keys. The other slider follows in steps of five; Options lets you compare live and committed updates.",
+          "title": "Sliders",
+          "description": "Adjust one level horizontally or vertically. Compare stepped, live and committed changes, track thickness and thumb values.",
           "tags": [
             "fields",
             "input",
@@ -223,24 +184,6 @@
           ],
           "presentation": "content",
           "folder": "05-numbers_and_sliders/01-horizontal_slider"
-        },
-        {
-          "key": "w09",
-          "title": "Vertical slider",
-          "description": "Move the vertical slider from bottom to top. The horizontal slider and numeric readout follow the same value from 0 to 100.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "vertical",
-            "slider",
-            "orientation",
-            "values",
-            "numbers",
-            "sliders"
-          ],
-          "presentation": "content",
-          "folder": "05-numbers_and_sliders/02-vertical_slider"
         },
         {
           "key": "w10",
@@ -421,24 +364,9 @@
           "folder": "07-forms_and_validation/02-formlet"
         },
         {
-          "key": "w21",
-          "title": "Show a boolean as a switch",
-          "description": "Click the switch or focus it and press Space. The ordinary checkbox follows the same boolean; compare read-only and disabled behavior.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "boolean",
-            "switch",
-            "checks",
-            "switches"
-          ],
-          "folder": "02-checks_and_switches/03-switch"
-        },
-        {
           "key": "w22",
-          "title": "Buttons: icons, labels and commands",
-          "description": "Confirm the first command, then click the delayed command several times quickly. Its result reports one execution for the burst of clicks.",
+          "title": "Buttons",
+          "description": "Run a command, share a toggle state and choose a default from a split button.",
           "tags": [
             "fields",
             "input",
@@ -450,38 +378,6 @@
             "button"
           ],
           "folder": "08-buttons/01-button"
-        },
-        {
-          "key": "w23",
-          "title": "Toggle buttons and selection state",
-          "description": "Toggle Enabled and compare its checkbox. Then try Read only and Disabled: the command's state and whether you can edit it are separate concerns.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "toggle",
-            "buttons",
-            "selection",
-            "state",
-            "button"
-          ],
-          "folder": "08-buttons/02-toggle_button"
-        },
-        {
-          "key": "w24",
-          "title": "Dropdown buttons and command menus",
-          "description": "Open Export and choose CSV. Repeat with Shift held: the command also becomes the main action. The unavailable item cannot execute.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "dropdown",
-            "buttons",
-            "command",
-            "menus",
-            "button"
-          ],
-          "folder": "08-buttons/03-dropdown_button"
         },
         {
           "key": "w25",
@@ -505,8 +401,8 @@
         },
         {
           "key": "w26",
-          "title": "Browse hierarchical Data with a tree",
-          "description": "Expand Catalog to request its children, then select a row. Add or rename a document and watch the tree follow changes in its Bag.",
+          "title": "Tree",
+          "description": "Browse a Bag, customize its rows and compare selection, checks, drag and row actions.",
           "tags": [
             "fields",
             "input",
@@ -516,76 +412,7 @@
             "tree",
             "basics"
           ],
-          "requires": [
-            "endpoint"
-          ],
           "folder": "09-tree/01-basics"
-        },
-        {
-          "key": "w27",
-          "title": "Customize tree labels and row styles",
-          "description": "Select Notes and rename it. The caption changes while its node key and selected path remain stable.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "customize",
-            "tree",
-            "labels",
-            "row",
-            "styles",
-            "classes"
-          ],
-          "folder": "09-tree/02-labels_and_classes"
-        },
-        {
-          "key": "w28",
-          "title": "Tree icons and computed captions",
-          "description": "Expand Documents in both trees and toggle the rich caption. Both read the same Bag; the named callbacks choose different labels and icons.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "tree",
-            "icons",
-            "computed",
-            "captions",
-            "callbacks"
-          ],
-          "folder": "09-tree/03-callbacks_and_icons"
-        },
-        {
-          "key": "w29",
-          "title": "Copy tree nodes with drag and drop",
-          "description": "Drag a document onto Inbox or Projects, then expand that folder. A copy appears there and the original stays put; Locked archive rejects the drop.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "copy",
-            "tree",
-            "nodes",
-            "drag",
-            "drop",
-            "internal"
-          ],
-          "folder": "09-tree/04-internal_drag"
-        },
-        {
-          "key": "tree-checkboxes",
-          "title": "Tree checkboxes",
-          "description": "Check Documents, then expand Catalog: lazy children inherit the check. Locked items keep their state; Checked paths shows the binding.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "tree",
-            "checkboxes"
-          ],
-          "requires": [
-            "endpoint"
-          ],
-          "folder": "09-tree/05-checkboxes"
         },
         {
           "key": "form-state",
@@ -606,20 +433,6 @@
           "folder": "07-forms_and_validation/05-form_state"
         },
         {
-          "key": "tree-row-actions",
-          "title": "Tree row actions",
-          "description": "Act on a tree row without changing selection; compare the selected and acted-on paths.",
-          "tags": [
-            "fields",
-            "input",
-            "widgets",
-            "tree",
-            "row",
-            "actions"
-          ],
-          "folder": "09-tree/06-row_actions"
-        },
-        {
           "key": "checkbox-tree",
           "title": "Hierarchical choices",
           "description": "Choose a branch: lazy children inherit its check, while disabled nodes keep their state.",
@@ -637,6 +450,34 @@
           ],
           "component": "checkBoxText",
           "folder": "02-checks_and_switches/03-checkbox_tree"
+        },
+        {
+          "key": "rotary-knob",
+          "title": "Rotary knob and slider",
+          "description": "Set a precise level with either control and compare the slider styles.",
+          "tags": [
+            "knob",
+            "slider",
+            "range",
+            "step",
+            "binding",
+            "thin",
+            "value"
+          ],
+          "folder": "05-numbers_and_sliders/04-rotary_knob"
+        },
+        {
+          "key": "star-rating",
+          "title": "Adjustable star rating",
+          "description": "Rate an item and change the number of stars while keeping the vote in range.",
+          "tags": [
+            "rating",
+            "stars",
+            "slider",
+            "range",
+            "binding"
+          ],
+          "folder": "05-numbers_and_sliders/05-star_rating"
         }
       ]
     },
@@ -1795,80 +1636,92 @@
       ]
     },
     {
+      "key": "presentation",
+      "title": "Labels, boxes and icons",
+      "group": "fundamentals",
+      "folder": "00-presentation",
+      "examples": [
+        {
+          "key": "e06",
+          "title": "Labels",
+          "description": "Move the captions of two fields together and keep the values you entered.",
+          "tags": [
+            "lbl",
+            "labels",
+            "position",
+            "formlet",
+            "alignment"
+          ],
+          "presentation": "content",
+          "folder": "01-labels"
+        },
+        {
+          "key": "boxes",
+          "title": "Boxes",
+          "description": "Change the width, padding and surface around a summary and see which part moves.",
+          "tags": [
+            "box",
+            "padding",
+            "width",
+            "surface",
+            "labelbox"
+          ],
+          "presentation": "content",
+          "folder": "02-boxes"
+        },
+        {
+          "key": "toolbar-icon-catalogue",
+          "title": "Icons",
+          "description": "Choose a shared icon, use it on a heading and a button, and explore the complete toolbar catalogue.",
+          "tags": [
+            "icons",
+            "SVG",
+            "toolbar",
+            "catalogue",
+            "size",
+            "color",
+            "opacity",
+            "badge"
+          ],
+          "folder": "03-icons"
+        }
+      ]
+    },
+    {
       "key": "menus",
       "title": "Menus and toolbars",
-      "group": "layout-menus",
+      "group": "icons-toolbars",
       "folder": "05-menus",
       "examples": [
         {
           "key": "menu-02",
-          "title": "Menu presentations",
-          "description": "One hierarchy with icons, separators, checked and disabled, reused in four presentations plus exact opening modifiers.",
+          "title": "Menus",
+          "description": "Open document commands by click or context, navigate nested choices and bind checked, hidden and disabled states.",
           "tags": [
             "menus",
-            "toolbars",
-            "one",
-            "hierarchical",
-            "menu",
-            "four",
-            "presentations"
+            "popup",
+            "context",
+            "submenu",
+            "checked",
+            "hidden",
+            "disabled"
           ],
           "folder": "01_presentations"
         },
         {
           "key": "menu-03",
-          "title": "Toolbar groups and overflow",
-          "description": "Compact toolbar, retained search, indivisible groups, priority overflow and scrolling.",
+          "title": "Toolbars and slotbars",
+          "description": "Place two toolbars on a frame, keep a search field in a slot and see which submenu collapses first.",
           "tags": [
-            "menus",
-            "toolbars",
             "toolbar",
-            "groups",
-            "priority",
-            "overflow"
+            "menu",
+            "slotbar",
+            "placement",
+            "spacing",
+            "overflow",
+            "priority"
           ],
           "folder": "02_toolbar"
-        },
-        {
-          "key": "menu-07",
-          "title": "Vertical icon toolbar",
-          "description": "Large icons, tooltip, selected state, separators and priority overflow in a narrow rail.",
-          "tags": [
-            "menus",
-            "toolbars",
-            "vertical",
-            "icon",
-            "toolbar"
-          ],
-          "folder": "03_vertical_toolbar"
-        },
-        {
-          "key": "menu-08",
-          "title": "Classic menu bar and hierarchy",
-          "description": "Named top-level menus, nested side-opening submenus, checked and disabled entries.",
-          "tags": [
-            "menus",
-            "toolbars",
-            "classic",
-            "menu",
-            "bar",
-            "hierarchy"
-          ],
-          "folder": "04_menu_bar"
-        },
-        {
-          "key": "menu-04",
-          "title": "Reactive menu states",
-          "description": "Shared checked, disabled and hidden bindings in popup and toolbar.",
-          "tags": [
-            "menus",
-            "toolbars",
-            "reactive",
-            "menu",
-            "states",
-            "live"
-          ],
-          "folder": "05_live_states"
         },
         {
           "key": "menu-05",
@@ -1945,42 +1798,17 @@
         },
         {
           "key": "menu-11",
-          "title": "Joanna appearance review",
-          "description": "32px controls / 14px text — forms, tabs, menus, table and windows.",
+          "title": "Compare workspace themes",
+          "description": "Edit a customer, keep the form open and change theme in Gallery Settings. Compare density, focus, toolbar commands and the retained draft.",
           "tags": [
             "menus",
             "toolbars",
-            "joanna",
-            "appearance",
-            "review"
+            "themes",
+            "density",
+            "palette",
+            "focus"
           ],
           "folder": "11_joanna"
-        },
-        {
-          "key": "menu-12",
-          "title": "Compact appearance review",
-          "description": "28px controls / 13px text — forms, tabs, menus, table and windows.",
-          "tags": [
-            "menus",
-            "toolbars",
-            "compact",
-            "appearance",
-            "review"
-          ],
-          "folder": "12_compact"
-        },
-        {
-          "key": "menu-13",
-          "title": "Mimi appearance review",
-          "description": "24px controls / 12.5px text — forms, tabs, menus, table and windows.",
-          "tags": [
-            "menus",
-            "toolbars",
-            "mimi",
-            "appearance",
-            "review"
-          ],
-          "folder": "13_mimi"
         },
         {
           "key": "menu-14",
@@ -2137,13 +1965,14 @@
         },
         {
           "key": "sieve",
-          "title": "Prime sieve",
+          "title": "Sieve of Eratosthenes",
           "description": "Press Step to discover 2, then again to cross out 4. Start animates the same operation; Pause preserves progress and Reset restores the grid while keeping the chosen speed.",
           "tags": [
             "composition",
             "reuse",
             "sieve",
-            "eratosthenes",
+            "prime sieve",
+            "crivello di Eratostene",
             "animate",
             "reactive"
           ],
@@ -2299,6 +2128,21 @@
             "uplot"
           ],
           "folder": "02-audio_spectrum"
+        },
+        {
+          "key": "realtime-03",
+          "title": "Synthesizer",
+          "description": "Play a polyphonic Web Audio synthesizer with knobs, a sound library and live scopes.",
+          "tags": [
+            "audio",
+            "synthesizer",
+            "knob",
+            "keyboard",
+            "tree",
+            "drawer",
+            "uplot"
+          ],
+          "folder": "03-synthesizer"
         }
       ]
     }
