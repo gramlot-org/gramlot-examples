@@ -13,5 +13,10 @@
     "db",
     "asqueel"
   ],
-  "order": 1
+  "order": 1,
+  "sourceFiles": [
+    "report_data.js",
+    "report_data.rs",
+    "database.rs"
+  ]
 }

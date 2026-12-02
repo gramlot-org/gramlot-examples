@@ -1,13 +1,13 @@
-"""The introduction page of the chart gallery."""
 from gramlot import Page as BasePage
+from gramlot_examples.gallery.workspace import gallery_link
 
 
 class Page(BasePage):
     title = 'Chart gallery'
 
     def main(self, root):
-        main_content = root.main(padding="24px", class_="gallery-directory-page")
-        main_content.h1(self.title)
-        main_content.p('Chart types and chart engines, each beside an editable grid on the same Data. Start with Value and chart types: gauges, funnel, radar, parallel coordinates, heatmap, sankey, candlestick, boxplot, treemap and sunburst. Continue with simple charts, 3D charts and maps. Select a section title for an introduction; expand its arrow to choose a working example.')
-        main_content.h2('Charts with grids')
-        main_content.p('The lessons that connect charts to grids, and the live reports, are in the Charts section of the main gallery. ').a('Open the gallery', href='/gallery/', target='_top')
+        pane = root.main(padding="24px", class_="gallery-directory-page")
+        pane.h1(self.title)
+        pane.p('Choose a chart by the question you want to answer. For a share of a total, open Pie and donut. For a relationship between two numeric measurements, open Scatter points.')
+        pane.p('For a distribution, try Boxplot. To follow a flow, try Sankey. If a chart is empty after changing its data, open When a chart cannot be drawn to see how to identify a missing field.')
+        gallery_link(pane, "See charts connected to grids in Base", current="chart_gallery", target="gallery")

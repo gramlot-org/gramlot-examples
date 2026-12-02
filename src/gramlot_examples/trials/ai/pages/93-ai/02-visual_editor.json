@@ -12,9 +12,10 @@
   ],
   "requires": [
     "endpoint",
-    "python",
     "llm"
   ],
   "order": 1,
-  "presentation": "tool"
+  "sourceFiles": [
+    "providers.js"
+  ]
 }

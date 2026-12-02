@@ -18,15 +18,14 @@ export class Page extends BasePage {
 
         const summary = work.section({class: 'card stack'});
         summary.h2('The Data');
-        const facts = summary.dl();
+        const facts = summary.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, pointer, key] of [['Customer', '^.customer', 'out-customer'],
             ['Quantity', '^.quantity', 'out-quantity'],
             ['Note', '^.note', 'out-note'],
             ['Price', '^.price', 'out-price'],
             ['Currency (price?currency)', '^.price?currency', 'out-currency'],
             ['Shipping city', '^.shipping.city', 'out-city']]) {
-            facts.dt(label);
-            facts.dd(pointer, {id: key});
+            facts.div(pointer, {lbl: label, id: key});
         }
 
         pane.dataSetter({destination_path: '.customer', value: 'Ada Lovelace'});

@@ -1,0 +1,15 @@
+{
+  "key": "realtime-03",
+  "title": "Synthesizer",
+  "description": "Play a polyphonic Web Audio synthesizer with knobs, a sound library and live scopes.",
+  "tags": [
+    "audio",
+    "synthesizer",
+    "knob",
+    "keyboard",
+    "tree",
+    "drawer",
+    "uplot"
+  ],
+  "order": 2
+}

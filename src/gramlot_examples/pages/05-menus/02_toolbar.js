@@ -3,144 +3,61 @@ import {Page as BasePage} from '@gramlot/gramlot/page';
 export class Page extends BasePage {
 
     main(root) {
-
-        const main_content = root.main({padding: "24px", max_width: "1200px", margin: "auto"});
-        this.button_styles(main_content);
-        this.ordered_overflow(main_content);
-        this.moving_input(main_content);
-        this.retained_groups(main_content);
-        this.vertical_overflow(main_content);
-
+        const pane = root.contentPane({datapath: "toolbar"});
+        const tabs = pane.tabContainer({height: "28rem"});
+        this.placement(tabs.contentPane({title: "Placement", pageName: "placement"}));
+        this.spacing(tabs.contentPane({title: "Spacing and widgets", pageName: "spacing"}));
+        this.overflow(tabs.contentPane({title: "Responsive submenus", pageName: "overflow"}));
+        pane.p("^.selected", {mask: "Last command: {}", role: "status"});
     }
 
-    button_styles(main_content) {
-        main_content.h2("Three toolbar button styles");
-        const previews = main_content.div({display: "grid", grid_template_columns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: "14px", margin_bottom: "24px"});
-        for (const [mode, title] of [["beside", "Icon + label"], ["below", "Small label below"], ["tooltip", "Icon + tooltip"]]) {
-            const card = previews.div({border: "1px solid var(--gramlot-border)", border_radius: "8px", padding: "12px", min_width: "0"});
-            card.h3(title, {margin: "0 0 12px"});
-            const preview_frame = card.framePane({height: "140px"});
-            const preview_bar = preview_frame.top.menu({presentation: "bar", labelPosition: mode, iconSize: 28, id: `style-${mode}`});
-            preview_bar.menuline("documenti:save", {parameters: {id: 42}, disabled: "^document.locked", id: `style-${mode}-save`});
-            preview_bar.menuline("documenti:undo");
-            preview_bar.menuline("documenti:toggleDetails", {checked: "^document.details"});
-            this.recipient(preview_frame, `style_${mode}_editor`);
-        }
+    placement(pane) {
+        const controls = pane.formlet({columns: 2});
+        controls.filteringSelect({lbl: "First toolbar", value: "^.first", values: "top:Top,bottom:Bottom,left:Left,right:Right"});
+        controls.filteringSelect({lbl: "Second toolbar", value: "^.second", values: "top:Top,bottom:Bottom,left:Left,right:Right"});
+        controls.radioButtonText({lbl: "Command labels", value: "^.labels", cols: 3, values: "tooltip:Tooltip,beside:Beside,below:Below"});
+        const frame = pane.framePane({height: "15rem"});
+        const first = frame.menu({region: "^.first", presentation: "bar", aria_label: "Documents", class: "gramlot-toolbar-graphite", labelPosition: "^.labels"});
+        this.command(first, "Open", "open");
+        this.command(first, "Save", "save");
+        const second = frame.menu({region: "^.second", presentation: "bar", aria_label: "Navigation", class: "gramlot-toolbar-graphite", labelPosition: "^.labels"});
+        this.command(second, "Home", "home");
+        const tools = second.menuline({caption: "Tools", icon: "settings"}).menu();
+        this.command(tools, "Settings", "settings");
+        frame.contentPane({region: "center"}).p("^.selected", {mask: "Workspace: {}"});
     }
 
-    ordered_overflow(main_content) {
-        main_content.h2("1. Make the toolbar narrower");
-        this.width_controls(main_content);
-        const shell = main_content.div({width: "^toolbar.width:={} + 'px'", max_width: "100%", border: "1px solid var(--gramlot-border)", border_radius: "8px", overflow: "hidden", id: "responsive-frame"});
-        const frame = shell.framePane({height: "245px"});
-        frame.top.setAttr({background: "var(--gramlot-field-background)", padding: "6px"});
-        this.ordered_bar(frame);
-        this.recipient(frame, "document_editor");
-        main_content.div().strong("Query: ");
-        main_content.p("^document.query", {id: "query-result", min_height: "22px", margin: "0 0 20px"});
-    }
-
-    width_controls(main_content) {
-        const controls = main_content.div({display: "flex", align_items: "center", gap: "12px", flex_wrap: "wrap", margin: "12px 0"});
-        controls.input({type: "range", min: 280, max: 1080, step: 20, value: "^toolbar.width", live: true, id: "toolbar-width", lbl: "Toolbar width", width: "280px"});
-        controls.span("^toolbar.width", {min_width: "40px"});
-        controls.span("px");
-        controls.input({type: "checkbox", value: "^document.locked", id: "toolbar-lock", lbl: "Disable Save"});
-    }
-
-    ordered_bar(frame) {
-        const bar = frame.top.menu({presentation: "bar", id: "responsive-toolbar"});
-        const title = bar.menuline({group: true, id: "title-group"});
-        title.span("Documents", {font_weight: "600", padding: "0 8px"});
-        title.span("42", {opacity: "0.65"});
-        bar.spacer({size: 12});
-        const editing = bar.menuline({group: true, id: "editing-group"});
-        editing.menuline("documenti:save", {labelPosition: "tooltip", tooltip: "Save document", parameters: {id: 42}, disabled: "^document.locked", id: "toolbar-save"});
-        editing.menuline("documenti:undo", {labelPosition: "tooltip", tooltip: "Undo", id: "toolbar-undo"});
-        bar.menuline("documenti:toggleDetails", {checked: "^document.details", id: "toolbar-details"});
-        this.export_group(bar, "export-group");
+    spacing(pane) {
+        const frame = pane.framePane({height: "16rem"});
+        const bar = frame.menu({region: "top", presentation: "bar", aria_label: "Document tools", class: "gramlot-toolbar-graphite", labelPosition: "tooltip"});
+        this.command(bar, "New", "new");
+        bar.menuline("-");
+        this.command(bar, "Open", "open");
+        bar.spacer({size: 16});
+        this.command(bar, "Save", "save");
         bar.spacer({flex: 1});
-        const search = bar.menuline({group: true, id: "search-group"});
-        search.span("⌕", {font_size: "22px", aria_hidden: true});
-        search.input({value: "^document.query", live: true, placeholder: "Search documents", lbl: "Search documents", width: "190px", id: "toolbar-search"});
+        const slot = bar.menuline({group: true});
+        slot.textbox({value: "^.query", live: true, lbl: "Find", id: "toolbar-search"});
+        frame.contentPane({region: "center"}).p("^.query", {mask: "Search: {}", id: "query-result"});
     }
 
-    moving_input(main_content) {
-        main_content.h2("2. An input can move into the menu too");
-        const second_shell = main_content.div({width: "^toolbar.width:={} + 'px'", max_width: "100%", border: "1px solid var(--gramlot-border)", border_radius: "8px", padding: "6px", box_sizing: "border-box"});
-        const second_frame = second_shell.framePane({height: "150px"});
-        const second = second_frame.top.menu({presentation: "bar", id: "input-toolbar"});
-        const fixed = second.menuline({group: true});
-        fixed.span("Recent documents", {font_weight: "600", padding: "0 8px", white_space: "nowrap"});
-        fixed.menuline("documenti:save", {parameters: {id: 42}});
-        second.spacer({flex: 1});
-        const moving = second.menuline({group: true, id: "moving-search-group"});
-        moving.input({value: "^document.query", live: true, placeholder: "Same query", lbl: "Movable search", width: "220px", id: "moving-search"});
-        this.recipient(second_frame, "secondary_editor");
+    overflow(pane) {
+        const form = pane.formlet({columns: 1});
+        form.horizontalSlider({lbl: "Available width", value: "^.width", min: 140, max: 760, step: 10, live: true, showValue: true});
+        const frame = pane.framePane({width: "^.width:={} + 'px'", max_width: "100%", height: "14rem"});
+        const bar = frame.menu({region: "top", presentation: "bar", aria_label: "Responsive commands", class: "gramlot-toolbar-graphite", labelPosition: "beside"});
+        const files = bar.menuline({caption: "Files", icon: "folder", expandInBar: 10}).menu();
+        this.command(files, "Open", "open");
+        this.command(files, "Save", "save");
+        this.command(files, "Print", "print");
+        const editing = bar.menuline({caption: "Editing", icon: "edit", expandInBar: 20}).menu();
+        this.command(editing, "Copy", "copy");
+        this.command(editing, "Cut", "cut");
+        this.command(editing, "Paste", "paste");
+        frame.contentPane({region: "center"}).p("^.selected", {mask: "Selected: {}"});
     }
 
-    retained_groups(main_content) {
-        main_content.h2("3. Groups move together in declaration order");
-        const scroll_shell = main_content.div({width: "400px", max_width: "100%", border: "1px solid var(--gramlot-border)", border_radius: "8px", padding: "6px", box_sizing: "border-box"});
-        const scroll_frame = scroll_shell.framePane({height: "130px"});
-        const retained = scroll_frame.top.menu({presentation: "bar", id: "scroll-toolbar"});
-        for (const [index, caption] of ["Inbox", "Archive", "Shared documents"].entries()) {
-            const group = retained.menuline({group: true});
-            group.menuline("documenti:save", {caption: caption, parameters: {id: index}, white_space: "nowrap"});
-            group.menuline("documenti:undo", {labelPosition: "tooltip", tooltip: "Undo"});
-        }
-        retained.menuline({group: true}).input({value: "^document.query", live: true, placeholder: "Search", lbl: "Retained search", width: "190px"});
-        this.recipient(scroll_frame, "retained_editor");
-    }
-
-    vertical_overflow(main_content) {
-        main_content.h2("4. The same policy on a vertical toolbar");
-        main_content.input({type: "range", min: 80, max: 300, step: 20, value: "^toolbar.height", live: true, lbl: "Vertical toolbar height", id: "toolbar-height", width: "260px"});
-        const vertical_frame = main_content.framePane({height: "330px", border: "1px solid var(--gramlot-border)", border_radius: "8px", margin_top: "10px"});
-        vertical_frame.left.setAttr({width: "190px", padding: "6px"});
-        const vertical = vertical_frame.left.menu({presentation: "bar", orientation: "vertical", height: "^toolbar.height:={} + 'px'", width: "178px", id: "vertical-toolbar"});
-        vertical.menuline({group: true}).strong("Folders", {padding: "8px"});
-        for (const [index, caption] of ["Inbox", "Archive", "Shared"].entries()) {
-            const group = vertical.menuline({group: true, id: `folder-group-${index}`});
-            group.menuline("documenti:save", {caption: caption, parameters: {id: index}});
-            group.menuline("documenti:undo", {caption: "Undo"});
-        }
-        this.recipient(vertical_frame, "vertical_editor");
-    }
-
-    export_group(bar, identity) {
-
-        const group = bar.menuline({group: true, id: identity});
-        group.menuline("documenti:save", {caption: "Copy", icon: "⧉", parameters: {id: 42}});
-        const exportMenu = group.menuline({caption: "Export", icon: "↓"}).menu();
-        exportMenu.menuline("documenti:export", {caption: "PDF", parameters: {id: 42, format: "PDF"}});
-        exportMenu.menuline("-");
-        exportMenu.menuline("documenti:export", {caption: "CSV", parameters: {id: 42, format: "CSV"}});
-    }
-
-    recipient(frame, name) {
-
-        const center = frame.center.contentPane({frameTarget: true, node_label: name, selfsubscribe_save: "save", selfsubscribe_undo: "undo", selfsubscribe_toggleDetails: "toggleDetails", selfsubscribe_export: "exportDocument", padding: "16px"});
-        center.p("^document.result", {role: "status", margin: "0 0 8px"});
-        center.p("Document details are visible", {hidden: "^document.details:=!{}", margin: "0", opacity: "0.7"});
-    }
-
-}
-
-/** Example business behavior: commands update Data through their Source recipient. */
-export class Logic {
-    save(node, message) {
-        node.SET('document.result', `Received ${message.command} for document ${message.parameters.id}; sender ${message.sender.label}; target ${message.target.label}`);
-    }
-    undo(node) {
-        node.SET('document.title', 'Working document');
-        node.SET('document.result', 'Undo received by the central content');
-    }
-    toggleDetails(node) {
-        node.SET('document.details', !node.GET('document.details'));
-    }
-    exportDocument(node, message) {
-        node.SET('document.result', `Export ${message.parameters.format} for document ${message.parameters.id}`);
+    command(menu, caption, icon) {
+        menu.menuline({caption: caption, icon: icon, checked: `^.selected:={} === '${caption}'`, action: `this.SET('.selected', '${caption}')`});
     }
 }
-

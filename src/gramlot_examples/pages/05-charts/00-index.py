@@ -1,4 +1,5 @@
 from gramlot import Page as BasePage
+from gramlot_examples.gallery.workspace import gallery_link
 
 
 class Page(BasePage):
@@ -14,4 +15,5 @@ class Page(BasePage):
         root.h2('Read and experiment')
         root.p('Open the chart icon in the toolbar, then Chart settings. Filter the grid or change the input values. Code contains only the declarations; Explanation describes each choice and the adjacent TYTX supplies sample data. No database is required.')
         root.h2('Chart gallery')
-        root.p('Pie and donut, scatter points, 3D charts, maps and the chart types (gauges, funnel, radar, heatmap, sankey and more) are in the chart gallery. ').a('Open the chart gallery', href='/chart_gallery/', target='_top')
+        links = root.p('Pie and donut, scatter points, 3D charts, maps and the chart types (gauges, funnel, radar, heatmap, sankey and more) are in the chart gallery. ')
+        gallery_link(links, 'Open the chart gallery', current="gallery", target="chart_gallery")

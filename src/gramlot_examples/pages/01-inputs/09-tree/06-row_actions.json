@@ -10,5 +10,6 @@
     "row",
     "actions"
   ],
-  "order": 30
+  "order": 30,
+  "catalogued": false
 }

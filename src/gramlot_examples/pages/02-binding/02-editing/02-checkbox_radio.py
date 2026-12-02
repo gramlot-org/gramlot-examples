@@ -24,7 +24,6 @@ class Page(BasePage):
 
         values = work.section(class_="card stack")
         values.h2("The Data")
-        facts = values.dl()
+        facts = values.formlet(columns=2, col_min_width="12rem")
         for key in ("newsletter", "invoice", "plan.basic", "plan.plus", "plan.team"):
-            facts.dt(key)
-            facts.dd(f"^.{key}", id=f"out-{key.replace('.', '-')}")
+            facts.div(f"^.{key}", lbl=key, id=f"out-{key.replace('.', '-')}")

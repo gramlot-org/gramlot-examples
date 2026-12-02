@@ -9,11 +9,10 @@ export class Page extends BasePage {
         form.input({type: 'number', value: '^.price', live: true, id: 'price'});
 
         const result = pane.section({class: 'card stack'});
-        const facts = result.dl();
+        const facts = result.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, key] of [["Final price (func='finalPrice')", 'final'], ["Changes seen (func='countChange')", 'changes'],
             ['Last reason', 'reason']]) {
-            facts.dt(label);
-            facts.dd(`^.${key}`, {id: key});
+            facts.div(`^.${key}`, {lbl: label, id: key});
         }
 
         pane.dataFormula({result_path: '.final', func: 'finalPrice', price: '^.price', threshold: 100, _init: true});

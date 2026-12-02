@@ -1,0 +1,12 @@
+{
+  "key": "tutorial-03",
+  "title": "Keep a summary within reach",
+  "description": "Copy the shipping city to billing on demand. Hide the summary, edit the shipping city and predict which values will change.",
+  "tags": [
+    "tutorial",
+    "menu",
+    "drawer"
+  ],
+  "presentation": "content",
+  "order": 3
+}

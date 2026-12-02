@@ -4,10 +4,10 @@ from gramlot import Page as BasePage
 class Page(BasePage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="lifecycle")
-        actions = pane.div(class_="actions")
+        actions = pane.menu(presentation="bar")
         for label, method in (("Freeze", "freeze"), ("Thaw", "thaw"),
                               ("Inspect Source and DOM", "inspect"), ("Remove branch", "remove")):
-            actions.button(label, id=method, type="button").dataController(func=method)
+            actions.menuline(caption=label, id=method, action=method)
         for label, key in (("Hook trace", "trace"), ("Data ticks", "ticks"), ("Lookup", "lookup")):
             pane.h2(label)
             pane.p(f"^.{key}", id=key)

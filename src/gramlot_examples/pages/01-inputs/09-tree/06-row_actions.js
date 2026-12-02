@@ -15,17 +15,14 @@ export class Page extends BasePage {
             class: 'row-actions-demo-tree'
         });
         const actions = tree.rowActions({position: 'end', actionState: 'presentRowAction'});
-        actions.button({icon: 'i', rowAction: 'inspect', action: 'inspectRow', id: 'inspect-row'});
+        actions.button({icon: 'info', rowAction: 'inspect', action: 'inspectRow', id: 'inspect-row'});
         const more = actions.dropDownButton('More', {action: 'inspectRow', id: 'row-more'});
         more.menu().menuline({caption: 'Record row path', code: 'record'}).dataController({func: 'recordRow'});
 
-        const results = content.dl();
-        results.dt('Selected path');
-        results.dd().code('^.selected', {id: 'selected-row-path'});
-        results.dt('Last acted-on path');
-        results.dd().code('^.acted', {id: 'acted-row-path'});
-        results.dt('Last action');
-        results.dd('^.message', {id: 'row-action-message'});
+        const results = content.formlet({columns: 3, col_min_width: '10rem'});
+        results.code('^.selected', {lbl: 'Selected path', id: 'selected-row-path'});
+        results.code('^.acted', {lbl: 'Last acted-on path', id: 'acted-row-path'});
+        results.div('^.message', {lbl: 'Last action', id: 'row-action-message'});
     }
 }
 
@@ -35,7 +32,7 @@ export class Logic {
         const checklist = action === 'inspect' && mode === 'checklist';
         return {
             hidden: action === 'inspect' && mode === 'menu',
-            icon: checklist ? '✓' : 'i',
+            icon: checklist ? 'confirm' : 'info',
             title: checklist ? 'Inspect checklist' : 'Inspect row'
         };
     }

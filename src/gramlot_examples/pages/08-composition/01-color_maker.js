@@ -5,8 +5,8 @@ export class Page extends BasePage {
 
     main(root) {
         const main_content = root.main({datapath: 'maker', class: 'color-maker'});
-        const header = main_content.div({class: 'maker-header'});
-        const icon = header.button({aria_label: 'Open color palette', title: 'Open color palette',
+        const header = main_content.menu({presentation:'bar', class:'maker-header'});
+        const icon = header.menuline({group:true}).button({aria_label: 'Open color palette', title: 'Open color palette',
             action: "this.SET('.paletteOpen', true)"}).svg({viewBox: '0 0 24 24', width: 22, height: 22,
             fill: 'none', stroke: 'currentColor', stroke_width: 1.7});
         icon.path({d: 'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.6-3.2 1.5 1.5 0 0 1 1.2-2.4H18a4 4 0 0 0 4-4C22 7 17.5 3 12 3Z'});
@@ -18,9 +18,9 @@ export class Page extends BasePage {
     palette(pane) {
         const window = pane.floatingPane({title: 'Color palette', open: '^.paletteOpen', width: '320px', height: '550px',
             resizable: false, collapsible: false});
-        const bar = window.frame.top.div({class: 'maker-palette-bar', selected: '^.selected', default_selected: 'background'});
-        bar.span('^.selected', {mask: 'Selected: {}'});
-        bar.button('Random', {action: "for (const channel of ['red', 'green', 'blue']) this.SET('.' + this.GET('.selected') + '.' + channel, Math.floor(Math.random() * 256));"});
+        const bar = window.frame.top.menu({presentation:'bar', class:'maker-palette-bar', selected: '^.selected', default_selected: 'background'});
+        bar.menuline({group:true}).span('^.selected', {mask: 'Selected: {}'});
+        bar.menuline({group:true}).button('Random', {action: "for (const channel of ['red', 'green', 'blue']) this.SET('.' + this.GET('.selected') + '.' + channel, Math.floor(Math.random() * 256));"});
         const controls = window.frame.center.div({class: 'maker-controls'});
         for (const [name, title, rgb] of [['background', 'Background', [242, 184, 110]],
                                         ['ink', 'Text', [49, 47, 78]],
@@ -37,11 +37,11 @@ export class Page extends BasePage {
         const heading = pane.div({class: 'maker-panel-heading'});
         heading.h2(title);
         heading.span({class: 'maker-swatch', background_color: '^.rgb', aria_hidden: 'true'});
+        const fields = pane.formlet({columns:'minmax(0, 1fr) auto', lbl_position:'L', lbl_width:'3rem'});
         for (const [i, channel] of ['red', 'green', 'blue'].entries()) {
-            const row = pane.div({class: `maker-channel maker-${channel}`});
-            row.horizontalSlider({value: `^.${channel}`, lbl: ['Red', 'Green', 'Blue'][i], lbl_position: 'L', lbl_width: '3rem',
+            fields.horizontalSlider({value: `^.${channel}`, lbl: ['Red', 'Green', 'Blue'][i],
                 min: 0, max: 255, step: 1, live: true, default: rgb[i]});
-            row.span(`^.${channel}`, {class: 'maker-value'});
+            fields.span(`^.${channel}`, {class: 'maker-value'});
         }
         pane.dataFormula({result_path: '.rgb', formula: "'rgb(' + red + ', ' + green + ', ' + blue + ')'",
             red: '^.red', green: '^.green', blue: '^.blue', _init: true});

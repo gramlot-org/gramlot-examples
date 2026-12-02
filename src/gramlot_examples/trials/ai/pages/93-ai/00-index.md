@@ -1,6 +1,6 @@
 # AI assistants
 
-These lessons call large language models from the Python server. The chat talks
+These lessons call large language models from the gallery server. The chat talks
 with an Anthropic model and draws images with OpenAI. The visual editor gains a
 chat that edits its Source in validated steps.
 

@@ -4,115 +4,87 @@ export class Page extends BasePage {
     static devices = ['desktop', 'tablet', 'phone'];
 
     main(root) {
-        const main_content = root.main({
-            class: 'example-page stack',
-            height: '100dvh',
-            box_sizing: 'border-box',
-            display: 'flex',
-            flex_direction: 'column',
-            overflow: 'hidden',
-        });
-        const canvas = main_content.div({class: 'layout-canvas'});
-        const border = canvas.borderContainer({
-            id: 'handles-demo',
+        const main_content = root.main({class: 'layout-canvas'});
+        const border = main_content.borderContainer({
+            id: 'handles-demo', datapath: 'workspace',
             height: '100%',
-            min_height: 0,
-            flex: '1',
             max_width: '64rem',
-            border: '1px solid var(--gramlot-border-control, #aaa)',
+            border: '1px solid var(--gramlot-border-control)',
             rounded: 12,
         });
-        const surface = 'var(--gramlot-surface-subtle, #eef1f5)';
-        const search = border.contentPane({default_drawer: true,
+        const surface = 'var(--gramlot-surface-subtle)';
+        const search = border.contentPane({
             region: 'top',
-            nodeId: 'drawerSearch',
             height: '80px',
             splitter: true,
-            drawer: '^drawerSearch',
-            drawer_icon: '⌕',
+            drawer: '^.drawerSearch',
+            drawer_icon: 'search',
             drawer_label: 'Search',
-            drawer_title: 'Search',
-            drawer_minimize: true,
             minSize: 36,
             padding: '10px',
             background: surface,
         });
-        search.textbox({default: "",
-            value: '^search',
+        search.textbox({
+            value: '^.search',
             lbl: 'Search customers',
             placeholder: 'Type a name',
-            width: '100%',
-            max_width: '20rem',
         });
-        const filters = border.contentPane({default_width: "180px", default_drawer: true,
+        const filters = border.contentPane({
             region: 'left',
-            nodeId: 'drawerFilters',
-            width: '^filtersWidth',
+            width: '^.filtersWidth',
             splitter: true,
-            drawer: '^drawerFilters',
+            drawer: '^.drawerFilters',
             drawer_label: 'Filters',
-            drawer_title: 'Filters',
             minSize: 70,
             padding: '10px',
             background: surface,
         });
         filters.h3('Filters');
-        filters.checkbox({ value: '^active', label: 'Active only', mode: 'switch' });
-        filters.radioButtonText({
-            value: '^delivery',
+        const choices = filters.formlet({columns: 1});
+        choices.checkbox({ value: '^.active', label: 'Active only', mode: 'switch' });
+        choices.radioButtonText({
+            value: '^.delivery',
             values: 'standard:Standard,express:Express,pickup:Pick up',
             cols: 1,
         });
-        const details = border.contentPane({default_drawer: "close",
+        const details = border.contentPane({
             region: 'right',
-            nodeId: 'drawerDetails',
-            width: '180px',
+            width: 'min(180px, 30vw)',
             splitter: true,
-            drawer: '^drawerDetails',
+            drawer: '^.drawerDetails',
             drawer_label: 'Details',
-            drawer_title: 'Details',
-            drawer_minimize: true,
             minSize: 70,
             padding: '10px',
             background: surface,
         });
         details.h3('Customer details');
-        details.textbox({ value: '^customer', lbl: 'Customer', width: '100%' });
+        details.textbox({ value: '^.customer', lbl: 'Customer', width: '100%' });
         border
-            .contentPane({default_drawer: true,
+            .contentPane({
                 region: 'bottom',
-                nodeId: 'drawerOutput',
                 height: '64px',
                 splitter: true,
-                drawer: '^drawerOutput',
+                drawer: '^.drawerOutput',
                 drawer_label: 'Output',
-                drawer_title: 'Output',
                 minSize: 36,
                 padding: '10px',
                 background: surface,
             })
-            .p('^note', { mask: 'Shared note: {}' });
+            .p('^.note', { mask: 'Shared note: {}' });
         const center = border.contentPane({
             region: 'center',
             padding: '16px',
-            background: 'var(--gramlot-surface, #fff)',
+            background: 'var(--gramlot-surface)',
         });
         center.h2('Customer workspace');
-        center.p('^customer', { mask: 'Customer: {}' });
-        center.p('^delivery', { mask: 'Delivery: {}' });
+        center.p('^.customer', { mask: 'Customer: {}' });
+        center.p('^.delivery', { mask: 'Delivery: {}' });
         center.textbox({
             id: 'handles-note',
-            value: '^note',
+            value: '^.note',
             lbl: 'Retained value',
             width: '100%',
             max_width: '18rem',
         });
-        for (const title of ['Search', 'Filters', 'Details', 'Output']) {
-            main_content.dataController({
-                script: "this.SET(path, open ? true : 'close')",
-                path: `drawer${title}`,
-                ...{ [`subscribe_drawer${title}_closable_change`]: true },
-            });
-        }
     }
 }

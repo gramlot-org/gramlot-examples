@@ -21,8 +21,10 @@
           ],
           "requires": [
             "endpoint",
-            "python",
             "llm"
+          ],
+          "sourceFiles": [
+            "providers.js"
           ],
           "folder": "01-chat"
         },
@@ -40,10 +42,11 @@
           ],
           "requires": [
             "endpoint",
-            "python",
             "llm"
           ],
-          "presentation": "tool",
+          "sourceFiles": [
+            "providers.js"
+          ],
           "folder": "02-visual_editor"
         }
       ]

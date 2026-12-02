@@ -75,7 +75,10 @@ async function playground(browser, base) {
     assert.deepEqual(await page.evaluate(() => {
         const source = window.gramlot.src.source;
         const motion = source.getItem('main.main_content.motion').getNodes();
-        const handlers = [...document.querySelectorAll('button')].map(button => window.gramlot.dom.getBaseSourceNode(button).getAttr('connect_onclick'));
+        const handlers = ['work', 'motion'].flatMap(section => {
+            const toolbar = source.getItem('main.main_content.' + section).getNodes().find(node => node.nodeTag === 'menu');
+            return toolbar.value.getNodes().map(command => command.getAttr('action'));
+        });
         return {scripts: document.querySelectorAll('script:not([src]):not([type])').length,
             controller: motion.filter(node => node.nodeTag === 'dataController').map(node => [node.getAttr('func'), node.getAttr('_timing')]),
             globals: handlers.filter(code => /window\.gramlot/.test(code)).length, handlers: handlers.length};
@@ -102,7 +105,7 @@ async function playground(browser, base) {
     assert.equal(await page.locator('circle').getAttribute('fill'), 'var(--gramlot-warning)');
     assert.equal(await page.evaluate(() => window.activeTimers.size), 1);
     await page.getByRole('button', {name: 'Remove animation', exact: true}).click();
-    assert.equal(await page.locator('svg').count(), 0);
+    assert.equal(await page.locator('svg[aria-label="A circle moving from side to side"]').count(), 0);
     assert.equal(await page.evaluate(() => window.activeTimers.size), 0);
     await page.reload();
     await started(page, errors);

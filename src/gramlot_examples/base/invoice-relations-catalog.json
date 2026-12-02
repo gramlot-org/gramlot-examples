@@ -1,0 +1,72 @@
+{
+  "environment": "asqueel-relations",
+  "families": [
+    {
+      "key": "invoice-model",
+      "title": "Asqueel · Invoice relations",
+      "folder": "89-invoice-relations",
+      "examples": [
+        {
+          "key": "asqueel-relations-01",
+          "title": "Follow invoice relations",
+          "description": "Follow invoice lines to their invoice, customer and product.",
+          "tags": [
+            "postgresql",
+            "asqueel",
+            "invoice-relations"
+          ],
+          "requires": [
+            "endpoint",
+            "db",
+            "asqueel"
+          ],
+          "sourceFiles": [
+            "database.rs",
+            "db_select.rs"
+          ],
+          "folder": "01-invoice_relations"
+        },
+        {
+          "key": "asqueel-relations-02",
+          "title": "Explore the invoice model",
+          "description": "Inspect customer fields and expand the relations to invoices, invoice lines and products.",
+          "tags": [
+            "asqueel",
+            "tree",
+            "invoice",
+            "model"
+          ],
+          "requires": [
+            "endpoint",
+            "db",
+            "asqueel"
+          ],
+          "sourceFiles": [
+            "database.rs"
+          ],
+          "folder": "02-model_tree"
+        },
+        {
+          "key": "asqueel-relations-03",
+          "title": "Browse customer invoices",
+          "description": "Expand a customer and an invoice to inspect its lines and products.",
+          "tags": [
+            "asqueel",
+            "tree",
+            "invoice",
+            "records"
+          ],
+          "requires": [
+            "endpoint",
+            "db",
+            "asqueel"
+          ],
+          "sourceFiles": [
+            "database.rs"
+          ],
+          "folder": "03-customer_invoices"
+        }
+      ]
+    }
+  ]
+}

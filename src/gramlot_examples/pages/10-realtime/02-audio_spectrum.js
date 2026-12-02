@@ -1,10 +1,4 @@
-import {Bag, Page as BasePage} from '@gramlot/gramlot/page';
-
-// SVG images use the shared toolbar's iconSrc contract.
-const PLAY_ICON = 'data:image/svg+xml,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#7c899c" d="M7 4v16l14-8z"/></svg>');
-const STOP_ICON = 'data:image/svg+xml,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#7c899c" d="M5 5h14v14H5z"/></svg>');
+import {IndexPage, Page as BasePage} from '@gramlot/gramlot/page';
 
 export class Page extends BasePage {
     static title = 'Microphone · waveform and spectrum';
@@ -12,11 +6,9 @@ export class Page extends BasePage {
         const main_content = root.main({datapath:'audio', max_width:'1400px', margin:'16px auto', padding:'16px'});
         main_content.h1(this.constructor.title);
         main_content.p('Local Web Audio analysis. Press Play to request microphone access. No recording, speaker playback, server upload or WebSocket audio transmission.');
-        main_content.dataSetter({destination_path:'.running', value:false});
-        main_content.dataSetter({destination_path:'.minimumDb', value:-100});
-        const bar = main_content.menu({presentation:'bar', aria_label:'Audio controls', labelPosition:'tooltip', iconSize:20, padding:'4px 8px'});
-        bar.menuline({caption:'Play', tooltip:'Start microphone', iconSrc:PLAY_ICON, disabled:'^.running', action:"this.SET('.running', true)"});
-        bar.menuline({caption:'Stop', tooltip:'Stop microphone', iconSrc:STOP_ICON, disabled:'^.running:={} === false', action:"this.SET('.running', false)"});
+        const bar = main_content.menu({presentation:'bar', aria_label:'Audio controls', labelPosition:'tooltip', icon_size:20, padding:'4px 8px'});
+        bar.menuline({caption:'Play', tooltip:'Start microphone', icon:'play', disabled:'^.running', action:"this.SET('.running', true)"});
+        bar.menuline({caption:'Stop', tooltip:'Stop microphone', icon:'stop', disabled:'^.running:={} === false', action:"this.SET('.running', false)"});
         const controls = bar.menuline({group:true, gap:'8px'});
         this.numberChoice(controls.div({datapath:'.fftSize'}), 'FFT size', 1024, [256, 512, 1024, 2048, 4096, 8192]);
         this.numberChoice(controls.div({datapath:'.frameRate'}), 'Updates / second', 20, [5, 10, 20, 30]);
@@ -41,7 +33,6 @@ export class Page extends BasePage {
     }
     signalChart(pane, title, coordinate, measure, minimum, maximum) {
         pane.h3(title);
-        pane.dataSetter({destination_path:'.options', value:new Bag({[measure]: new Bag({color:'#5470c6', axis:'left'})})});
         pane.chartView({storepath:'.samples', rowMode:'samples', engine:'uplot', chartType:'line', captionField:coordinate,
             valueFields:measure, sampleStep:'^.step', sampleMin:minimum, sampleMax:maximum, seriesOptions:'^.options', height:'300px'});
     }

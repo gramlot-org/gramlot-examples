@@ -1,0 +1,47 @@
+<gramlot>
+  <main>
+    <div class_="order-panel" datapath=".order">
+      <dataSetter destination_path=".confirmed" value="false::B" />
+      <dataSetter destination_path=".vat" value="22::L" />
+      <dataSetter destination_path=".customer.shipping" value="standard" />
+      <dataSetter destination_path=".items.rows" value="{&quot;rows&quot;:[[[],&quot;r1&quot;,null,&quot;::X&quot;,{}],[[&quot;r1&quot;],&quot;product&quot;,null,&quot;Notebook&quot;,{}],[[&quot;r1&quot;],&quot;quantity&quot;,null,2,{}],[[&quot;r1&quot;],&quot;price&quot;,null,4.5,{}],[[],&quot;r2&quot;,null,&quot;::X&quot;,{}],[[&quot;r2&quot;],&quot;product&quot;,null,&quot;Pen&quot;,{}],[[&quot;r2&quot;],&quot;quantity&quot;,null,10,{}],[[&quot;r2&quot;],&quot;price&quot;,null,1.2,{}],[[],&quot;r3&quot;,null,&quot;::X&quot;,{}],[[&quot;r3&quot;],&quot;product&quot;,null,&quot;Folder&quot;,{}],[[&quot;r3&quot;],&quot;quantity&quot;,null,3,{}],[[&quot;r3&quot;],&quot;price&quot;,null,2.75,{}]]}::X" />
+      <tabContainer height="320px">
+        <contentPane node_label="customer" title="Customer" padding="12px">
+          <formlet columns="2::L">
+            <textbox value="^.customer.name" lbl="Name" validate_notnull="true::B" validate_notnull_error="The name is required." disabled="^.confirmed" />
+            <textbox value="^.customer.email" lbl="Email" validate_email="true::B" disabled="^.confirmed" />
+            <dateTextBox value="^.customer.delivery" lbl="Delivery date" disabled="^.confirmed" />
+            <filteringSelect value="^.customer.shipping" lbl="Shipping" disabled="^.confirmed" values="standard:Standard,express:Express,pickup:Pickup" />
+            <textBoxArea value="^.customer.notes" lbl="Notes" rows="2::L" disabled="^.confirmed" />
+          </formlet>
+        </contentPane>
+        <contentPane node_label="items" title="Items">
+          <frameGrid datapath=".items" storepath=".rows" rowMode="values" footer="true::B" selectionMode="multi" addrow="true::B" addrow_defaults="{&quot;quantity&quot;:1,&quot;price&quot;:0}::JS" delrow="true::B" height="270px">
+            <grid>
+              <struct>
+                <column field="product" name="Product" width="150px" edit="true::B" />
+                <column field="quantity" name="Qty" dtype="L" width="70px" edit="true::B" />
+                <column field="price" name="Price" dtype="N" format="0.00" width="90px" edit="true::B" />
+                <column field="total" name="Total" dtype="N" format="0.00" width="100px" formula="quantity * price" calculated="true::B" totalize="true::B" />
+              </struct>
+            </grid>
+          </frameGrid>
+        </contentPane>
+        <contentPane node_label="summary" title="Summary" padding="12px">
+          <dataFormula result_path=".summary.rows" formula="rows.getNodes().length" rows="^.items.rows" _onBuilt="true::B" />
+          <dataFormula result_path=".summary.gross" formula="Math.round(total * (1 + vat / 100) * 100) / 100" total="^.items.totalize.total" vat="^.vat" _onBuilt="true::B" />
+          <formlet columns="2::L">
+            <span lbl="Customer">^.customer.name</span>
+            <span lbl="Rows">^.summary.rows</span>
+            <span lbl="Total">^.items.totalize.total</span>
+            <numberTextBox value="^.vat" lbl="VAT %" disabled="^.confirmed" />
+            <span lbl="Gross">^.summary.gross</span>
+            <span lbl="Confirmed">^.confirmed</span>
+          </formlet>
+          <button disabled="^.confirmed">Confirm<dataController func="confirmOrder" />
+          </button>
+        </contentPane>
+      </tabContainer>
+    </div>
+  </main>
+</gramlot>

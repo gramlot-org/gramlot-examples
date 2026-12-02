@@ -4,16 +4,11 @@ from gramlot import Page as BasePage
 class Page(BasePage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="player")
-        form = pane.form(class_="card stack")
-        for label, key in (("First name", "first"), ("Last name", "last")):
-            form.html_label(label, for_=key)
-            form.input(value=f"^.{key}", live=True, id=key)
-        form.html_label("Score", for_="score")
-        form.input(type="range", min=0, max=100, value="^.score", live=True, id="score")
-        row = form.div()
-        row.input(type="checkbox", value="^.accepted", id="accepted")
-        row.html_label("I accept the rules", for_="accepted")
-
+        form = pane.formlet(class_="card", col_min_width="14rem")
+        form.textbox(lbl="First name", id="first", live=True, value="^.first")
+        form.textbox(lbl="Last name", id="last", live=True, value="^.last")
+        form.horizontalSlider(lbl="Score", min=0, max=100, live=True, id="score", value="^.score")
+        form.checkbox(label="I accept the rules", id="accepted", value="^.accepted")
         result = pane.section(class_="card stack")
         result.h2("==first + ' ' + last", first="^.first", last="^.last", id="full-name")
         result.p("==score >= 50 ? 'Passed' : 'Not yet'", score="^.score", id="verdict",

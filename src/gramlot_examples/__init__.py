@@ -54,7 +54,7 @@ def resolve_source_files(root, names):
         if not name or "\\" in name or Path(name).is_absolute() or ".." in Path(name).parts:
             raise ValueError("sourceFiles paths must be relative to the catalogue directory")
         path = (root / name).resolve(strict=True)
-        if not path.is_relative_to(root) or not path.is_file() or path.suffix not in (".py", ".js"):
+        if not path.is_relative_to(root) or not path.is_file() or path.suffix not in (".py", ".js", ".rs"):
             raise ValueError(f"Invalid sourceFiles path: {name}")
         result.append(path)
     return result
@@ -167,6 +167,18 @@ def available_filters(gallery):
     return [rule for rule in gallery["filters"] if any(filter_matches(rule, requires) for requires in lessons)]
 
 
+def lesson_logic(page):
+    """Only send the browser a companion or a lesson module exporting browser Logic."""
+    companion = page.with_name(page.stem + "_aux.js")
+    if companion.is_file():
+        return companion
+    module = page.with_suffix(".js")
+    if module.is_file() and re.search(r"^export\s+(?:class\s+Logic\b|\{[^}]*\bLogic\b[^}]*\})",
+                                      module.read_text(), re.MULTILINE):
+        return module
+    return None
+
+
 def build_gallery(catalogs=()):
     """Return the families, routes, static assets and filters of the common gallery plus ``catalogs``.
 
@@ -199,6 +211,7 @@ def build_gallery(catalogs=()):
         *((f"/assets/branding/svg/{name}.svg", resources / "assets" / "branding" / "svg" / f"{name}.svg")
           for name in ("gramlot-horizontal-primary", "gramlot-horizontal-inverse")),
         ("/assets/branding/app-icon.png", resources / "assets" / "branding" / "app-icon.png"),
+        ("/gallery/asqueel.svg", gallery / "asqueel.svg"),
         ("/gallery/gallery.css", gallery / "gallery.css"),
         *((f"/gallery/{name}", gallery / name) for name in ("page.py", "page.js") if (gallery / name).is_file()),
     ]
@@ -218,8 +231,7 @@ def build_gallery(catalogs=()):
             if not page.is_file():
                 raise FileNotFoundError(f"Missing page: {page}")
             stylesheet = folder / f"{example['folder']}.css"
-            logic = next((path for path in (folder / f"{example['folder']}_aux.js",
-                                            folder / f"{example['folder']}.js") if path.is_file()), None)
+            logic = lesson_logic(page)
             routes[example["key"]] = {"page": page,
                                       "stylesheet": stylesheet if stylesheet.is_file() else None,
                                       "logic": logic, "url": f"pages/{family['folder']}/{example['folder']}"}
@@ -239,7 +251,7 @@ def build_gallery(catalogs=()):
     # Stage additional filesystem pages, including directory indexes, under their own paths.
     known = {route["page"].resolve() for route in routes.values()}
     roots = [(common_pages, "pages")]
-    roots.extend((family["path"], f"pages/{family['folder']}") for family in families if not family["path"].resolve().is_relative_to(common_pages.resolve()))
+    roots.extend((family["path"], f"pages/{family['folder']}") for family in families if not family.get("catalogOnly") and not family["path"].resolve().is_relative_to(common_pages.resolve()))
     for base, prefix in roots:
         for page in sorted(base.rglob("*.py")):
             if page.is_symlink() or page.resolve() in known or page.name.startswith("_"):
@@ -287,12 +299,12 @@ def navigation_directory(directory="", catalogs=(), filter=None):
 
     ``filter`` is the label of a declared filter. With one, only the lessons it matches are listed
     and a directory without a matching lesson below it is omitted. ``None`` lists everything.
-    The root lists the groups of ``groups.json`` in order, then the families without ``group``; a group
-    lists its families. No directory holds a single entry: a directory whose listing has one entry is
-    replaced by that entry, at every level, after the environment and the filter.
+    The Base root presents its families directly in group order. Other groups list their families.
+    At every level a directory with a single visible entry is replaced by that entry.
     """
     (common_catalog, common_pages), catalogs = gallery_catalogs(catalogs)
     families = read_catalog(common_catalog, common_pages, common=True)
+    base_folders = {family["folder"] for family in families} if common_catalog == PACKAGE / "catalog.json" else set()
     for catalog, pages in catalogs:
         families.extend(read_catalog(catalog, pages, common=False))
     rule = None
@@ -309,7 +321,7 @@ def navigation_directory(directory="", catalogs=(), filter=None):
 
     def listing(path):
         if path == "" or path in keys:
-            return navigation_root(path, families, rule, groups, by_folder, common_pages)
+            return navigation_root(path, families, rule, groups, by_folder, common_pages, base_folders)
         return navigation_level(path, families, rule, common_pages)
 
     from genro_bag import Bag
@@ -324,22 +336,23 @@ def navigation_directory(directory="", catalogs=(), filter=None):
     return result
 
 
-def navigation_root(directory, families, rule, groups, by_folder, pages):
+def navigation_root(directory, families, rule, groups, by_folder, pages, base_folders):
     """The root level grouped by ``groups``, or the families of the group ``directory``."""
     from genro_bag import Bag
     members = {group["key"]: [] for group in groups}
-    ungrouped = []
-    for node in navigation_level("", families, rule, pages).get_nodes():
-        group = by_folder.get(node.attr.get("directory"))
-        (members[group] if group else ungrouped).append(node)
+    roots = navigation_level("", families, rule, pages).get_nodes()
+    visible = {node.attr.get("directory"): node for node in roots}
+    for folder, group in by_folder.items():
+        if folder in visible:
+            members[group].append(visible[folder])
+    ungrouped = [node for node in roots if node.attr.get("directory") not in by_folder]
     result = Bag()
     for group in groups:
         nodes = members[group["key"]]
-        if directory:
-            if group["key"] == directory:
-                for node in nodes:
-                    result.set_item(node.label, None, **node.attr)
-        elif nodes:
+        if directory == group["key"] or (not directory and all(node.attr["directory"] in base_folders for node in nodes)):
+            for node in nodes:
+                result.set_item(node.label, None, **node.attr)
+        elif not directory and nodes:
             result.set_item(group["key"], None, title=group["title"], category=True, directory=group["key"],
                             url=f"groups/{group['key']}",
                             markdown=f"# {group['title']}\n\n{group['description']}\n")
@@ -357,7 +370,10 @@ def navigation_level(directory, families, rule, pages):
     parts = directory.split("/") if directory else []
     if any(not re.fullmatch(r"[A-Za-z0-9_-]+", part) for part in parts):
         raise ValueError("Invalid navigation directory")
-    roots = [family["path"] for family in families if parts and family["folder"] == parts[0]]
+    active = [family for family in families if parts and family["folder"] == parts[0]]
+    roots = [family["path"] for family in active]
+    listed = ({item["folder"] for family in active for item in family["examples"]}
+              if active and all(family.get("catalogOnly") for family in active) else None)
     suffix = parts[1:] if roots else parts
     folders = []
     for boundary in roots or [pages]:
@@ -376,6 +392,13 @@ def navigation_level(directory, families, rule, pages):
         if name.startswith((".", "_")) or child.is_symlink():
             continue
         relative = "/".join([*parts, name])
+        if listed is not None:
+            entry = "/".join([*suffix, child.stem])
+            if child.is_dir():
+                if not any(path.startswith(entry + "/") for path in listed):
+                    continue
+            elif entry not in listed:
+                continue
         if child.is_dir():
             index_metadata = child / "00-index.json"
             if index_metadata.is_file() and json.loads(index_metadata.read_text()).get("navigation") is False:

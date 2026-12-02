@@ -45,7 +45,7 @@ class NavigationDirectoryTests(unittest.TestCase):
             assert node.attr["url"] == gallery["routes"][node.label]["url"]
             route = gallery["routes"][node.label]
             assert route["page"].parent.name == "01-border"
-            assert route["logic"].is_file()
+            assert route["logic"] is None  # Each border lesson exports a Page with no separate browser Logic.
             for suffix in (".py", ".js", ".md"):
                 url = f"/pages/05-containers/01-border/{route['page'].stem}{suffix}"
                 assert gallery["assets"][url]["file"].is_file()
@@ -79,11 +79,14 @@ class NavigationDirectoryTests(unittest.TestCase):
 
 
     def test_numbered_siblings_and_markdown_index(self):
-        assert [n.label for n in navigation_directory().nodes] == ["html_svg", "fields-inputs", "data-logic-rpc", "layout-menus", "grid", "charts", "editors-tools", "composition-reuse", "realtime"]
-        assert [n.label for n in navigation_directory("data-logic-rpc").nodes] == ["binding", "controllers", "rpc"]
+        assert [n.label for n in navigation_directory().nodes] == ["html_svg", "presentation", "components", "uploader", "binding", "controllers", "rpc", "layout", "menus", "grid", "charts", "editors", "tools", "composition", "grouplets", "realtime"]
+        for key in ("binding", "controllers", "rpc"):
+            attrs = navigation_directory().get_node(key).attr
+            assert attrs["url"] == f"pages/{attrs['directory']}/00-index"
+            assert attrs["markdown"].startswith("# " + attrs["title"])
         branch = navigation_directory("00-html_svg")
-        # 02-native_controls and 03-svg hold one lesson each: the tree shows the lesson, not a folder around it.
-        assert [n.label for n in branch.nodes] == ["01-html_basics", "e06", "e08"]
+        # 03-svg holds one lesson: the tree shows the lesson, not a folder around it.
+        assert [n.label for n in branch.nodes] == ["01-html_basics", "e08"]
         assert branch.get_node("07-markdown_index") is None
 
 

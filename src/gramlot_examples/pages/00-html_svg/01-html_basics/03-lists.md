@@ -33,8 +33,7 @@ light and dark mode. Change a style value and reload to compare the result.
 
 ## Compare the example and code side by side
 
-Example, Explanation and Code each have a detach icon inside their panel.
-Use it to open the panel in a floating window. Move the window by its title bar
+Drag the Example, Explanation or Code tab label out of the strip to open that panel in a floating window. Move the window by its title bar
 and resize it from its corner to arrange the example beside these instructions
 or its code.
 

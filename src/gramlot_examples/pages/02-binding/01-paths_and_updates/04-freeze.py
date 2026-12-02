@@ -4,10 +4,10 @@ from gramlot import Page as BasePage
 class Page(BasePage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="board")
-        actions = pane.div(class_="actions")
+        actions = pane.menu(presentation="bar")
         for label, method in (("Freeze", "freeze"), ("Increment Data count", "add"),
                               ("Remove last item", "removeLast"), ("Thaw", "thaw")):
-            actions.button(label, id=method).dataController(func=method)
+            actions.menuline(caption=label, id=method, action=method)
         pane.p("^.frozen", id="frozen", mask="Structural updates frozen: {}", class_="muted")
 
         board = pane.section(nodeId="board", class_="card stack")

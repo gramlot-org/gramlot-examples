@@ -27,14 +27,12 @@ export class Page extends BasePage {
 
         const values = grid.section({class: 'card stack'});
         values.h2('The Data');
-        const facts = values.dl();
+        const facts = values.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, key] of FIELDS) {
-            facts.dt(label);
-            facts.dd(`^.${key}`, {id: `out-${key}`});
+            facts.div(`^.${key}`, {lbl: label, id: `out-${key}`});
         }
         for (const [label, key] of [['Note', 'note'], ['Size', 'size'], ['Topics', 'topics']]) {
-            facts.dt(label);
-            facts.dd(`^.${key}`, {id: `out-${key}`});
+            facts.div(`^.${key}`, {lbl: label, id: `out-${key}`});
         }
 
     }

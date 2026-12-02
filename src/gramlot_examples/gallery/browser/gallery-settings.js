@@ -1,4 +1,4 @@
-import {THEME_READY} from './theme-messages.js';
+export const SETTINGS_READY = 'gallery:settings-ready';
 
 export const SETTINGS_SET = 'gallery:settings-set';
 export const LABEL_POSITIONS = new Set(['example', 'TL', 'TC', 'TR', 'L', 'R', 'BL', 'BC', 'BR']);
@@ -12,16 +12,16 @@ export function mountGallerySettings(renderer, root, state) {
     try { saved = window.localStorage.getItem(key); }
     catch (error) { if (error.name !== 'SecurityError') throw error; }
     state.setItem('labelPosition', LABEL_POSITIONS.has(saved) ? saved : 'example');
-    const multipageKey = `${key}:multipage`;
-    let multipage = true;
-    try { multipage = window.localStorage.getItem(multipageKey) !== 'false'; }
-    catch (error) { if (error.name !== 'SecurityError') throw error; }
-    state.setItem('multipage', multipage);
-    const viewKey = `${key}:keepLessonView`;
-    let keepLessonView = true;
-    try { keepLessonView = window.localStorage.getItem(viewKey) !== 'false'; }
-    catch (error) { if (error.name !== 'SecurityError') throw error; }
-    state.setItem('keepLessonView', keepLessonView);
+    const defaults = {multipage:false, keepLessonView:true, autoCollapse:true};
+    for (const [name, initial] of Object.entries(defaults)) {
+        let enabled = initial;
+        try {
+            const stored = window.localStorage.getItem(`${key}:${name}`);
+            if (stored !== null) enabled = stored === 'true';
+        }
+        catch (error) { if (error.name !== 'SecurityError') throw error; }
+        state.setItem(name, enabled);
+    }
     state.setItem('lessonView', 'example');
     state.setItem('lessonKey', null);
     const mobileKey = `${key}:showMobileExamples`;
@@ -38,36 +38,31 @@ export function mountGallerySettings(renderer, root, state) {
         for (const frame of frames()) if (frame.hasAttribute('src')) send(frame);
     };
     const message = event => {
-        if (event.origin !== (window.location.protocol === 'file:' ? 'null' : window.location.origin) || event.data?.type !== THEME_READY) return;
+        if (event.origin !== (window.location.protocol === 'file:' ? 'null' : window.location.origin) || event.data?.type !== SETTINGS_READY) return;
         const frame = frames().find(item => item.contentWindow === event.source);
         if (frame) send(frame);
     };
-    state.subscribe('gallery-label-position', {any: event => {
-        if (event.node.label === 'labelPosition') change();
-        if (event.node === state.getNode('multipage')) {
-            try { window.localStorage.setItem(multipageKey, String(state.getItem('multipage'))); }
-            catch (error) { if (!['SecurityError', 'QuotaExceededError'].includes(error.name)) throw error; }
-        }
-        if (event.node === state.getNode('keepLessonView')) {
-            try { window.localStorage.setItem(viewKey, String(state.getItem('keepLessonView'))); }
-            catch (error) { if (!['SecurityError', 'QuotaExceededError'].includes(error.name)) throw error; }
-        }
-        const lessonKey = state.getItem('lessonKey');
-        if (lessonKey != null && event.node === state.getNode(`lessonViews.${lessonKey}`)) {
-            const view = event.node.value;
+    const remember = (name, storageKey) => state.watch(name, () => {
+        try { window.localStorage.setItem(storageKey, String(state.getItem(name))); }
+        catch (error) { if (!['SecurityError', 'QuotaExceededError'].includes(error.name)) throw error; }
+    });
+    const registrations = [
+        state.watch('labelPosition', change),
+        ...Object.keys(defaults).map(name => remember(name, `${key}:${name}`)),
+        // A lesson's own view is a child of lessonViews; only the current lesson drives lessonView.
+        state.watch('lessonViews', event => {
+            const lessonKey = state.getItem('lessonKey');
+            if (lessonKey == null || event.path !== state.address(`lessonViews.${lessonKey}`)) return;
+            const view = state.getItem(`lessonViews.${lessonKey}`);
             if (['example', 'explanation', 'code'].includes(view)) state.setItem('lessonView', view);
-        }
-        if (event.node === state.getNode('showMobileExamples')) {
-            try { window.localStorage.setItem(mobileKey, String(state.getItem('showMobileExamples'))); }
-            catch (error) { if (!['SecurityError', 'QuotaExceededError'].includes(error.name)) throw error; }
-        }
-    }});
+        }),
+        remember('showMobileExamples', mobileKey)];
     window.addEventListener('message', message);
     let disposed = false;
     const dispose = () => {
         if (disposed) return;
         disposed = true;
-        state.unsubscribe('gallery-label-position', {any:true});
+        for (const registration of registrations) registration.close();
         window.removeEventListener('message', message);
     };
     renderer.onDispose(root, dispose);
@@ -112,6 +107,7 @@ export function mountFrameSettings(renderer, owner) {
         }
     };
     window.addEventListener('message', message);
+    window.parent.postMessage({type:SETTINGS_READY}, window.location.protocol === 'file:' ? '*' : window.location.origin);
     renderer.onDispose(owner, () => {
         window.removeEventListener('message', message);
         for (const [node, attrs] of originals) if (renderer.records.has(node)) node.setAttr(attrs);

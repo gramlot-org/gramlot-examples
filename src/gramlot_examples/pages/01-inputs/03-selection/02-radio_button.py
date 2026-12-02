@@ -13,7 +13,6 @@ class Page(BasePage):
                                disabled="^locked")
         fields.radioButton(id="independent", value="^independent", group="other", label="Independent choice",
                            lbl="Another group", disabled="^locked")
-        facts = root.dl()
+        facts = root.formlet(columns=2, col_min_width="12rem")
         for code in ("standard", "express", "pickup", "independent"):
-            facts.dt(code)
-            facts.dd(f"^{code}", id=f"{code}-value")
+            facts.div(f"^{code}", lbl=code, id=f"{code}-value")

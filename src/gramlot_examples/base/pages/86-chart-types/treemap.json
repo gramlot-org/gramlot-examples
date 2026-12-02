@@ -8,5 +8,10 @@
     "treemap",
     "frameGrid"
   ],
-  "order": 8
+  "order": 8,
+  "sourceFiles": [
+    "chart_branch_editor.py",
+    "chart_branch_editor.js",
+    "chart_branch_editor.rs"
+  ]
 }

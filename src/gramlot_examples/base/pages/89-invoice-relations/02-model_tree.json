@@ -1,0 +1,20 @@
+{
+  "key": "asqueel-relations-02",
+  "title": "Explore the invoice model",
+  "description": "Inspect customer fields and expand the relations to invoices, invoice lines and products.",
+  "tags": [
+    "asqueel",
+    "tree",
+    "invoice",
+    "model"
+  ],
+  "requires": [
+    "endpoint",
+    "db",
+    "asqueel"
+  ],
+  "order": 1,
+  "sourceFiles": [
+    "database.rs"
+  ]
+}

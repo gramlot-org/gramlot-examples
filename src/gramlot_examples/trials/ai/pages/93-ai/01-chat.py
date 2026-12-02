@@ -71,7 +71,11 @@ class PageStore(ChatPageStore):
         except ValueError as error:
             raise ChatError(str(error)) from None
         context = self.data.get_item('providerContext')
-        attachments = self.request_attachments
+        refs = self.request_attachment_refs
+        def resolve_files(refs):
+            if sum(item.value.get_item('size') for item in refs) > 24*1024*1024:
+                raise ChatError('The attachments exceed the model context budget.')
+            return self.attachment_contents(refs)
         image, warning = None, ''
 
         def generate_image(prompt):
@@ -84,14 +88,20 @@ class PageStore(ChatPageStore):
         command, _, prompt = text.strip().partition(' ')
         self.usage.count_message()
         if command == '/image':
-            if len(attachments):
+            if refs:
                 raise ChatError('Use a chat message to read attachments. /image creates a new image without editing attachments.')
             image = generate_image(prompt)
             response = f'Generated image: {prompt}'
         else:
             self.feedback('Thinking with Anthropic…')
-            result = get_provider().answer(text, context, model=model, effort=effort,
-                                          system=system, generate_image=generate_image, attachments=attachments)
+            history = Bag()
+            for turn in context:
+                content = turn.value
+                if isinstance(content, Bag):
+                    content = user_content(content.get_item('text'), resolve_files(content.get_item('attachments')))
+                history.set_item(turn.label, content, _attributes=turn.attr)
+            result = get_provider().answer(text, history, model=model, effort=effort,
+                                          system=system, generate_image=generate_image, attachments=resolve_files(refs))
             response, image, warning = result.text, result.image, result.warning
         if not isinstance(response, str):
             raise TypeError('The responder must return text')
@@ -99,12 +109,12 @@ class PageStore(ChatPageStore):
         if image is not None:
             builder = GramlotBuilder()
             builder.root.div('=='+json.dumps(response), white_space='pre-wrap')
-            builder.root.img(src='data:image/png;base64,'+image, alt='Generated image',
+            builder.root.img(src=self.image_url(image), alt='Generated image',
                              width='100%', max_width='640px', height='auto', border_radius='14px')
             answer = builder.source
         else:
             answer = response
-        context.set_item('m_'+uuid4().hex, user_content(text, attachments), _attributes=dict(role='user'))
+        context.set_item('m_'+uuid4().hex, Bag(dict(text=text, attachments=refs)) if refs else user_content(text, refs), _attributes=dict(role='user'))
         context.set_item('m_'+uuid4().hex, response, _attributes=dict(role='assistant'))
         self.data.set_item('turns', self.data.get_item('turns') + 1)
         self.data.set_item('notice', warning)

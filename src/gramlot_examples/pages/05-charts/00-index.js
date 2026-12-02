@@ -1,5 +1,7 @@
 import {Page as BasePage} from '@gramlot/gramlot/page';
 
+import {galleryLink} from '@gramlot/gramlot-examples/gallery/workspace.js';
+
 export class Page extends BasePage {
     main(root) {
         root.h1("Charts");
@@ -13,6 +15,7 @@ export class Page extends BasePage {
         root.h2("Read and experiment");
         root.p("Open the chart icon in the toolbar, then Chart settings. Filter the grid or change the input values. Code contains only the declarations; Explanation describes each choice and the adjacent TYTX supplies sample data. No database is required.");
         root.h2("Chart gallery");
-        root.p("Pie and donut, scatter points, 3D charts, maps and the chart types (gauges, funnel, radar, heatmap, sankey and more) are in the chart gallery. ").a("Open the chart gallery", {href: "/chart_gallery/", target: "_top"});
+        const links = root.p("Pie and donut, scatter points, 3D charts, maps and the chart types (gauges, funnel, radar, heatmap, sankey and more) are in the chart gallery. ");
+        galleryLink(links, 'Open the chart gallery', {current:'gallery', target:'chart_gallery'});
     }
 }

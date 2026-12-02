@@ -332,6 +332,40 @@ WebSocket check remains strict. A missing/ambiguous default gateway stops startu
 of spoofed forwarding from another container address.
 
 
+### Node PostgreSQL access
+
+The Node container connects to `gramlot-demo-db` on the private Docker network.
+Compose sets `PGDATABASE=test_invoice_pg_xl` and `PGUSER=gramlot_node_reader`.
+Local runs without `PGDATABASE` use `gramlot_base_asqueel`. The Node image
+installs Asqueel JS, whose PostgreSQL adapter supplies the `pg` driver.
+
+Before the first public rollout, provision the login once as a database
+administrator in `psql` connected to `test_invoice_pg_xl`:
+
+```sql
+CREATE ROLE gramlot_node_reader LOGIN;
+GRANT CONNECT ON DATABASE test_invoice_pg_xl TO gramlot_node_reader;
+GRANT USAGE ON SCHEMA invc TO gramlot_node_reader;
+GRANT SELECT ON TABLE invc.invc_state, invc.invc_customer, invc.invc_invoice,
+    invc.invc_product, invc.invc_invoice_row TO gramlot_node_reader;
+ALTER ROLE gramlot_node_reader IN DATABASE test_invoice_pg_xl
+    SET default_transaction_read_only = on;
+```
+
+Set its password using the interactive `\password gramlot_node_reader` command.
+Put the corresponding single entry in
+`/opt/gramlot-galleries/secrets/node-postgres.pgpass` on the deployment host.
+Use host `gramlot-demo-db`, port `5432`, database `test_invoice_pg_xl` and
+user `gramlot_node_reader`. The file must be owned by the Node container user
+(UID 1000) with mode 0600. Compose mounts it read-only at
+`/run/secrets/postgres.pgpass`. The Python service keeps its own credential
+for its cache and editable-record examples.
+
+The candidate check runs `node /app/verify-node-database.mjs` in the Node
+container. It verifies the target database, reader identity, transaction mode,
+table and column privileges, and reads through the native selectors and the
+joined invoice-row query.
+
 ## Public PageStore, database and Chat lessons (2026-11-02)
 
 The Python host also stages the packaged `page_store`, `kajenn_db` and `chat_base`
@@ -454,30 +488,37 @@ container; the lessons then show the not-configured message. Revoke the keys in 
 two consoles when they are no longer used.
 
 
-## Two galleries and the tab page (2026-11-07)
+## Hosted gallery navigation
 
-Owner decisions, 2026-11-07: `/gallery` is the main gallery and `/chart_gallery` a dedicated
-chart gallery, on both hosts; `/` answers with a Gramlot page with two tabs, **Gallery** and
-**Chart gallery**, each an iframe on `/gallery/` and `/chart_gallery/`; the direct URLs stay
-valid. The Charts folder page of the main gallery links `/chart_gallery/`; the chart gallery
-links back to `/gallery/`. Catalogue and pages: GE-010 section 017.
+The home page opens **Tutorial**. Select **Tutorial**, **Base**, **Chart** or **Advanced** on the rail to open its pane. Each catalogue opens on first selection and keeps
+its lesson tabs and drafts while the workspace is open. The four entry
+URLs below open the same workspace at the chosen catalogue.
+
+Run `node scripts/verify_gallery_switcher.mjs http://127.0.0.1:8000/` against
+the Python site to check the selector and retained edits. The companion
+`scripts/verify_index_themes.mjs` checks appearance across galleries, lesson
+frames and separate browser tabs on either host. Set `BROWSER=webkit` for
+WebKit or `CHROME` to a Chromium executable.
 
 | URL | Python host (`serve-mobile.py`, Kajenn) | Node host (`serve-node.mjs`) |
 | --- | --- | --- |
+| `/tutorial_gallery/` | Four steps to build a customer directory | The same four native JavaScript lessons |
 | `/gallery/` | application `gallery`, mount `gallery`: public catalogues, trials, mobile module, PageStore WebSocket | `startGallery` with `mountPath: '/gallery'` |
-| `/chart_gallery/` | application `chart_gallery`, mount `chart_gallery`: chart gallery catalogue and the chart types | `startGallery` with `mountPath: '/chart_gallery'` and the chart gallery catalogue |
-| `/` | application `tab_page`, empty mount: `tab_page/index.py` | `startServer` on `tab_page/` (`index.js`) |
+| `/advanced_gallery/` | Five database basics, three Asqueel invoice relation lessons, four PageStore lessons, Echo and two AI lessons | The same fifteen lessons using `advanced_gallery/catalogs.json` |
+| `/chart_gallery/` | Chart gallery and chart types | The same sixteen lessons in JavaScript |
+| `/` | application `tab_page`, empty mount: `tab_page/index.py` | The same workspace page as `/tutorial_gallery/` |
 
-- Python: `galleries.py` stages the chart gallery and declares the three applications of one
+- Python: `galleries.py` stages the chart gallery and declares the applications of one
   Kajenn site. Kajenn gives a request to the application whose mount is its first path segment,
-  and every other request to the application at the site root. `gramlot_py_server.gallery.stage`
-  adds the Python tools catalogue to every gallery; `galleries.py` removes it from the catalogues
-  listed by the chart gallery index.
-- Node: `serve-node.mjs` starts the two galleries and the tab page on loopback ports and forwards
+  and every other request to the application at the site root. The Advanced index comes from the shared catalogue. Existing direct links
+  to the filesystem tools continue to open in their original mount.
+- Node: `serve-node.mjs` starts the Tutorial, Base, Chart and Advanced galleries, retains the earlier Asqueel mount for direct lesson links and serves standalone Documentation and the workspace home on loopback ports and forwards
   each request from port 8080 by its first path segment. It imports `startGallery` from the
   `gallery.mjs` module beside the exported `@gramlot/gramlot-js-server/node`.
-- The chart types family (`base/pages/86-chart-types`) has Python pages only: the Node chart
-  gallery lists Simple charts, 3D charts and Maps.
+- Python stages the Advanced and Asqueel database lessons with the same read-only Invoice selector service initialized by the public launcher against `test_invoice_pg_xl`.
+- On Node, the Advanced selectors and invoice grid read the public Invoice database through the dedicated reader described in **Node PostgreSQL access**.
+- Both Chart hosts read `chart_gallery/catalogs.json`. Its first catalogue contains the five
+  Simple charts, 3D charts and Maps lessons. Its second contains eleven chart types.
 - Each gallery serves its assets under its mount (`/gallery/assets/gramlot.js`,
   `/gallery/gallery/dist/frame.js`, `/chart_gallery/...`). The nginx asset rule matches
   `/gallery/` and `/chart_gallery/` followed by `assets`, `gallery` or `themes`, and the
@@ -503,8 +544,8 @@ Holding the updater lock, from a checkout of gramlot-examples on the server (`$R
 ```sh
 cd /opt/gramlot-galleries
 sudo flock update.lock sh -c '
-  for name in test_update.py serve-mobile.py galleries.py serve-node.mjs nginx.conf \
-              smoke.mjs asqueel-smoke.mjs Dockerfile.node; do
+  for name in update.py test_update.py serve-mobile.py galleries.py serve-node.mjs nginx.conf \
+              smoke.mjs asqueel-smoke.mjs verify-node-database.mjs Dockerfile.node; do
     install -m 644 "$0/deploy/galleries/$name" "automation/$name" || exit 1
   done &&
   install -m 644 "$0/deploy/galleries/Dockerfile.python" automation/Dockerfile.python &&

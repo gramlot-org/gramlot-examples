@@ -5,41 +5,25 @@ Document ID: **GE-030**.
 <a id="ge-030-005"></a>
 ## 005 · Choose one lesson
 
-Open the [Python site](https://gallery-py.gramlot.dev/) or the
-[JavaScript site](https://gallery-js.gramlot.dev/). Each site has two galleries:
+In the four-gallery workspace, start with **Tutorial** for a first application or open one of the three references for a specific task. Switch between them using the sidebar. Open Navigation to browse the tree or search for a lesson.
 
-- `/gallery/` is the main gallery: every lesson family, with the chart lessons that use a grid;
-- `/chart_gallery/` is the chart gallery: the chart types, simple charts, 3D charts and maps.
+| Gallery | When to open it |
+| --- | --- |
+| **Tutorial** | Build a customer directory in four independent steps. Edit a name, keep shipping and billing separate, hide a summary, then inspect the customer selected in a grid. |
+| **Base** | Look up a component, container or binding. For example, compare a boolean field's checkbox and switch presentations, or choose an immediate action, toggle or dropdown in Buttons. |
+| **Chart** | Choose a visual representation for your data. Use Scatter points for related numeric measurements, or Boxplot for distributions. |
+| **Advanced** | Query server data or share state. Use Asqueel's model tree to discover a relationship, then its customer tree to explore actual invoices and products. |
 
-The site root `/` is a page with two tabs, **Gallery** and **Chart gallery**; each tab shows one
-gallery. The direct URLs of the galleries work as well. The Charts folder page of the main
-gallery links the chart gallery; the introduction of the chart gallery links back. The chart
-types are Python pages: the JavaScript chart gallery does not list them. Earlier lesson URLs
-(`/pages/...`) redirect to the same lesson under `/gallery/`.
+Each tutorial lesson starts with its own local data. You can open a later lesson independently and compare its complete implementation in Code. The [teaching review](internal/045-gallery-learning-review.md) explains the learning sequence and what to try in the reference galleries.
 
-Use the navigation tree or its search field. Search includes branches not yet opened; clearing the field
-restores the tree. Choose a result to open its page in a retained tab.
-
-The **Show:** menu at the top of the navigation, above the logo, narrows the tree to the lessons that fit your
-environment: **All** lists everything, **Plain** the lessons that need nothing from the server,
-**Server** the lessons that call an endpoint, and so on for the other entries. The menu lists only
-the filters that match at least one lesson of the gallery you opened. Folders left empty
-disappear, a folder left with one entry shows that entry directly, and search works within the
-selected filter. The gallery remembers the choice in your
-browser.
-
-The root of the tree has tutorial groups first (Fundamentals, Fields and inputs, Data, logic and RPC, Layout and menus, Grid, Charts, Editors and tools, Composition), then the demos (Database demos; Real-time, server and AI demos). A gallery shows only the groups it can fill.
-
-Start with Fundamentals: HTML, Data, value and attribute bindings, styles, Labelboxes, SVG and inspection of Data and Source. Then continue with components, advanced bindings and Logic. Continue to RPC,
-containers, menus and composition as needed. The [learning path](../src/gramlot_examples/pages/README.md)
-links every topic; it is generated into the manual with the catalogue lessons.
+In **Tree → Row actions**, the results show the selected path, the path targeted by the latest action and the action itself. In **Code**, each readout binds its value and declares its own `lbl`. One `formlet` arranges the three results according to the available width.
 
 <a id="ge-030-010"></a>
 ## 010 · Read the three views
 
 - **Example:** interact with the running page. Follow the short instruction above it.
 - **Explanation:** understand the mechanism and expected result.
-- **Code:** read the Python or JavaScript declaration and any browser Logic.
+- **Code:** read the available Python, JavaScript and Rust implementations. The current server language is selected first.
 
 Use the handle inside Example, Explanation or Code to detach that panel into a
 floating window. Arrange the windows side by side to read while trying the example. Closing that
@@ -168,10 +152,21 @@ enabling a capability flag alone is insufficient.
 <a id="ge-030-050"></a>
 ## 050 · Lesson files and minimal code
 
+Start with a question the reader can answer by using the component. In Explanation, name the control to try, the change to look for and when that behavior is useful. For example, in Boxes, change Padding and then Width to see the difference between space inside the box and the space it occupies on the page.
+
+Give a component family one catalogue entry when its variants answer the same question. Keep small comparisons side by side. For longer examples use a native `tabContainer` with a named `contentPane` for each part. In each language keep the tab order in the source and identify each pane with a descriptive method name or a short section comment. Keep the complete source in Code. Use a separate lesson for a distinct task or prerequisite.
+
 Each lesson keeps its title, short description and search tags in an adjacent
 JSON descriptor. Its Markdown file explains what to try, what changes and why
 the declarations work. The catalogue is generated from those descriptors; it is
 not an independent source of truth. Python and JavaScript show the same lesson.
+
+Component overview lessons must cover the supported user-facing variants.
+For each, show an operable control and an observable result. Explain when to
+choose it in Explanation. Group related variants around one task and link a
+focused lesson when a variant needs a longer exercise. For Buttons, cover an
+immediate action, count, delay, icon, confirmation, toggle, disabled state and
+dropdown. Keep behavior and ordering aligned across the native sources.
 
 A content lesson can declare `"presentation": "content"` in JSON. The shared
 gallery wrapper then supplies spacing and the `example-page stack` presentation
@@ -236,8 +231,7 @@ aggiungere codice inutile.” The view preference is independent of the Multipag
 <a id="ge-030-065"></a>
 ## 065 · Multipage or one reusable preview
 
-**Settings → Multipage** is enabled by default. Each open lesson retains its
-own iframe and Data. Disable it to keep one shared lesson shell, its
+New visitors start in single-page mode. Enable **Settings → Multipage** to give each lesson its own iframe and Data. Single-page mode uses one shared lesson shell, its
 Example/Explanation/Code tabs and one preview iframe. Selecting another lesson
 changes the iframe URL and replaces its teaching content; unsaved example state
 is discarded. The selected teaching tab stays in place. The preference is saved
@@ -252,4 +246,4 @@ there is no second navigation implementation.
 
 Owner confirmation (2026-11-05): “aggiungi multipagina true di default […]
 contorno e tab restano, si riusa un solo iframe. Va bene perdere lo stato quando
-cambio esempio.” Multipage is enabled by default; single-page mode is optional.
+cambio esempio.” The default was revised on 2026-11-30: new visitors start in single-page mode and existing saved preferences take precedence.

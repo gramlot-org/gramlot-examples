@@ -9,7 +9,7 @@ class Page(BasePage):
         main_content = root.main(class_="example-page stack", padding="24px")
         main_content.h1(self.title)
         main_content.p('Run a command, toggle a state or choose an action from a dropdown. These examples distinguish the button presentation from the behavior it invokes.')
-        main_content.p('Expand this group in the navigation and choose a lesson. Each lesson includes a working example, an explanation and its source code.')
+        main_content.p('Open Buttons and switch between Actions and timing, Toggle and Dropdown.')
         lessons = main_content.ul()
         item = lessons.li()
         item.strong('Button commands')

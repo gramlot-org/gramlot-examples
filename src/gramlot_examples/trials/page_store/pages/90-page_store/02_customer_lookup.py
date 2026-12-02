@@ -6,22 +6,22 @@ from gramlot import Page as BasePage, PageStore as BasePageStore
 class Page(BasePage):
 
     def main(self, root):
-        pane = root.div(datapath="view", style="padding:24px;max-width:720px;display:grid;gap:12px")
-        pane.html_label("This page ID", for_="current-page-id")
-        pane.input(id="current-page-id", value=self.page_id, readonly=True)
+        pane = root.main(datapath="view", class_="stack", padding="24px", max_width="720px")
+        fields = pane.formlet(col_min_width="14rem")
+        fields.textbox(id="current-page-id", lbl="This page ID", value=self.page_id, readonly=True)
         pane.a("Open a connected copy", href="./02_customer_lookup", target="_blank",
                rel="opener", id="open-connected-copy")
         pane.dataBinder(".customer", "customer")
-        pane.html_label("Customer ID", for_="customer-key")
-        pane.input(id="customer-key", value="^.requested_pkey", placeholder="1 or 2")
+        fields.textbox(id="customer-key", lbl="Customer ID", value="^.requested_pkey", placeholder="1 or 2")
         pane.button("Load customer", id="load-customer", pkey="=.requested_pkey",
                     action="gramlot.publish({topic: 'load_customer', server: true}, {pkey});")
-        pane.div("Status: ").span("^.customer?status", id="customer-status")
-        pane.div("Loaded ID: ").span("^.customer?pkey", id="loaded-key")
-        pane.div("Name: ").span("^.customer.record.name", id="customer-name")
-        pane.div("Email: ").span("^.customer.record.email", id="customer-email")
-        pane.div("Error: ").span("^.customer.error", id="customer-error")
-        pane.div("Published by page: ").span("^.customer?sender_page_id", id="sender-page-id")
+        results = pane.formlet(columns=3, col_min_width="12rem")
+        results.div("^.customer?status", lbl="Status", id="customer-status")
+        results.div("^.customer?pkey", lbl="Loaded ID", id="loaded-key")
+        results.div("^.customer.record.name", lbl="Name", id="customer-name")
+        results.div("^.customer.record.email", lbl="Email", id="customer-email")
+        results.div("^.customer.error", lbl="Error", id="customer-error")
+        results.div("^.customer?sender_page_id", lbl="Published by page", id="sender-page-id")
         pane.dataController(
             """
             this.SET('.notification.record', record);
@@ -30,29 +30,30 @@ class Page(BasePage):
             """,
             subscribe_customer_loaded=True,
         )
-        pane.div("Server event — customer ID: ").span("^.notification.pkey", id="event-customer-key")
-        pane.div("Server event — name: ").span("^.notification.record.name", id="event-customer-name")
-        pane.div("Server event — PageStore ID: ").span("^.notification.sender", id="event-store-id")
+        events = pane.formlet(columns=3, col_min_width="12rem")
+        events.div("^.notification.pkey", lbl="Server event — customer ID", id="event-customer-key")
+        events.div("^.notification.record.name", lbl="Server event — name", id="event-customer-name")
+        events.div("^.notification.sender", lbl="Server event — PageStore ID", id="event-store-id")
         remote = pane.details(id="cross-page-controls")
         remote.summary("Publish to another page")
-        remote.html_label("Recipient page ID", for_="target-page-id")
-        remote.input(id="target-page-id", value="^.target_page_id")
+        recipient = remote.formlet(columns=1)
+        recipient.textbox(lbl="Recipient page ID", id="target-page-id", value="^.target_page_id")
         remote.button(
             "Load on recipient page", id="load-on-recipient",
             pkey="=.requested_pkey", targetPageId="^.target_page_id",
             disabled="==!targetPageId",
             action="""
-                gramlot.data.setItem('view.delivery', 'Sending');
+                this.SET('.delivery', 'Sending');
                 gramlot.publish(
                     {topic: 'load_customer', server: true, pageId: targetPageId},
                     {pkey}
                 ).then(
-                    () => gramlot.data.setItem('view.delivery', 'Accepted'),
-                    error => gramlot.data.setItem('view.delivery', error.code + ': ' + error.message)
+                    () => this.SET('.delivery', 'Accepted'),
+                    error => this.SET('.delivery', error.code + ': ' + error.message)
                 );
             """,
         )
-        remote.div("Publication: ").span("^.delivery", id="delivery-status")
+        remote.div("^.delivery", lbl="Publication", id="delivery-status")
 
 
 class PageStore(BasePageStore):

@@ -1,0 +1,20 @@
+{
+  "key": "system-monitor-01",
+  "title": "System monitor",
+  "description": "Compose movable charts and grids over live Data Bags.",
+  "requires": [
+    "endpoint",
+    "pagestore"
+  ],
+  "tags": [
+    "psutil",
+    "CPU",
+    "memory",
+    "processes"
+  ],
+  "sourceFiles": [
+    "system_sampler.js",
+    "system_sampler.rs"
+  ],
+  "order": 1
+}

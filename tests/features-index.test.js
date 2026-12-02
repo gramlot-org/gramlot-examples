@@ -2,29 +2,40 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-import {Bag, NavigationResolver} from '@gramlot/gramlot';
+import {Bag, Gramlot, GramlotBuilder, NavigationResolver} from '@gramlot/gramlot';
+import guides from '../src/gramlot_examples/gallery/feature-guides.json' with {type:'json'};
+import {featureTree} from '../src/gramlot_examples/gallery/features.js';
 import features from '../src/gramlot_examples/gallery/features.json' with {type:'json'};
 import catalog from '../src/gramlot_examples/catalog.json' with {type:'json'};
 import {mountFeatureProgress, markFeatureExampleSeen, openFeatureExample} from '../src/gramlot_examples/gallery/browser/gallery-features.js';
+import {GalleryState} from '../src/gramlot_examples/gallery/browser/gallery-state.js';
 
 const optionalCatalogs = [...['asqueel', 'selection-trial', 'cached-trial'].map(name => `base/${name}-catalog.json`), 'chart_gallery/catalog.json']
     .map(name => JSON.parse(readFileSync(new URL(`../src/gramlot_examples/${name}`, import.meta.url))));
 const entries = features.flatMap(group => group.features);
+// A real page: the gallery state is reached by address in its Data. Disposing `mounted` also
+// disposes the page, so a later fixture can reuse the same window and its session storage.
 function fixture(window = new JSDOM('', {url:'https://gallery.test/'}).window, catalogs = [catalog]) {
-    const state = new Bag();
+    if (!window.document.getElementById('gramlot-root')) window.document.body.innerHTML = '<main id="gramlot-root"></main>';
+    const builder = new GramlotBuilder(); builder.root.div({id:'gallery'});
+    const app = new Gramlot({document:window.document, transport:false}); app.src.startSource(builder.source);
+    const root = app.src.renderer.elements.get(window.document.getElementById('gallery')).node;
+    root._internal.indexContext = {disposed:false};
     const links = new Bag();
     for (const source of catalogs) for (const family of source.families) for (const item of family.examples) {
-        links.setItem(item.key, null, {family:family.key, url:`pages/${family.folder}/${item.folder}`});
+        links.setItem(item.key, null, {family:family.key, group:family.group, lessonPath:`${family.folder}/${item.folder}`, url:`/mounted/advanced_gallery/pages/${family.folder}/${item.folder}`});
     }
-    state.setItem('featureExamples', links);
+    app.data.setItem('galleryIndex.featureExamples', links);
+    const groups = features.map(group => ({...group, features:group.features.filter(item =>
+        item.examples.some(key => links.getNode(key) !== null))})).filter(group => group.features.length);
+    app.data.setItem('galleryIndex.featureTree', featureTree(groups));
     const progress = new Bag();
     for (const feature of entries) if (feature.examples.some(key => links.getNode(key) !== null)) progress.setItem(feature.id, 'new');
-    state.setItem('featureProgress', progress);
-    const data = new Bag(); data.setItem('galleryIndex', state);
-    const root = {builder:{data}, indexContext:{disposed:false}};
-    const renderer = {destination:window.document.body, onDispose(){}};
-    const mounted = mountFeatureProgress(renderer, root, state);
-    return {window, state, progress, root, mounted};
+    app.data.setItem('galleryIndex.featureProgress', progress);
+    const state = new GalleryState(root.rootBuilder);
+    const owner = mountFeatureProgress(app.src.renderer, root, state);
+    const mounted = {dispose() { owner.dispose(); app.dispose(); }};
+    return {window, app, state, progress: app.data.getItem('galleryIndex.featureProgress'), root, mounted};
 }
 
 test('feature inventory references catalogue keys and keeps quarantined selectors out of the lesson path', () => {
@@ -95,11 +106,11 @@ test('feature links find a family inside a group of groups.json', async () => {
     const families = new Bag();
     families.setItem('other', new Bag(), {category:true, directory:'05-grid', url:'pages/05-grid/00-index'});
     families.setItem('menus', lessons, {category:true, directory:'05-menus', url:'pages/05-menus/00-index'});
-    navigation.setItem('layout-menus', families, {category:true, directory:'layout-menus', url:'groups/layout-menus'});
+    navigation.setItem('icons-toolbars', families, {category:true, directory:'icons-toolbars', url:'/mounted/groups/icons-toolbars'});
     navigation.setItem('features', null, {category:false, key:'features'});
     state.setItem('navigation', navigation);
     await openFeatureExample(root, 'menu-03');
-    assert.equal(state.getItem('navigationSelection'), 'layout-menus.menus.menu-03');
+    assert.equal(state.getItem('navigationSelection'), 'icons-toolbars.menus.menu-03');
     mounted.dispose();
 });
 
@@ -231,8 +242,21 @@ test('optional examples open from the host catalogue and unavailable progress is
     available.mounted.dispose();
     const common = fixture(window);
     assert.equal(common.progress.getItem('behavior_grid_cached_fetch'), null);
-    assert.equal(common.state.getItem('featureTree').getNode('grid_asqueel').attr.caption, 'Grid · Asqueel only');
+    assert.equal(common.state.getItem('featureTree').getNode('grid_asqueel'), null);
     await assert.rejects(openFeatureExample(common.root, 'asqueel-only-01'), /not available in this gallery/);
     assert.equal(common.state.getItem('navigationSelection'), null);
     common.mounted.dispose();
+});
+
+test('specialist task guides cover exactly the lessons in their respective catalogues', () => {
+    for (const name of ['tutorial_gallery','chart_gallery','advanced_gallery','asqueel_gallery']) {
+        const load = file => JSON.parse(readFileSync(new URL('../src/gramlot_examples/' + file, import.meta.url)));
+        const lessons = new Set(load(name + '/catalogs.json').flatMap(([catalog]) =>
+            load(catalog).families.flatMap(group => group.examples.map(item => item.key))));
+        const guide = guides[name];
+        const tasks = guide.groups.flatMap(group => group.features);
+        assert.deepEqual(new Set(tasks.flatMap(item => item.examples)), lessons);
+        assert.ok(guide.start.every(key => lessons.has(key)));
+        assert.equal(new Set(tasks.map(item => item.id)).size, tasks.length);
+    }
 });

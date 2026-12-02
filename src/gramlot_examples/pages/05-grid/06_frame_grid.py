@@ -33,7 +33,7 @@ class Page(BasePage):
 
     def bars(self, frame):
         top = frame.top.menu(presentation='bar', aria_label='Order commands', padding='4px 8px',
-                             labelPosition='tooltip', iconSize=20,
+                             labelPosition='tooltip', icon_size=20,
                              background='var(--gramlot-surface-subtle)')
         title = top.menuline(group=True, gap='10px')
         symbol = title.svg(viewBox='0 0 24 24', width=22, height=22, fill='none',

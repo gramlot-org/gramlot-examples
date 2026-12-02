@@ -1,0 +1,65 @@
+name: gramlot-gallery-local
+x-pg: &pg
+  PGHOST: ${GALLERY_PGHOST:-gramlot-04-postgres}
+  PGDATABASE: test_invoice_pg_xl
+  PGPASSFILE: /run/pgpass/postgres.pgpass
+services:
+  python:
+    image: gramlot-gallery-python:local
+    command: "python /app/serve-python.py ${GALLERY_PYTHON_EDIT_FLAG:-}"
+
+    pull_policy: never
+    ports: ["127.0.0.1:${GALLERY_PYTHON_PORT:-18093}:8080"]
+    environment:
+      <<: *pg
+      PGUSER: gramlot_python_reader
+    volumes: ["python-password:/run/pgpass:ro"]
+  node:
+    image: gramlot-gallery-node:local
+    pull_policy: never
+    ports: ["127.0.0.1:${GALLERY_NODE_PORT:-18094}:8080"]
+    environment:
+      <<: *pg
+      PGUSER: gramlot_node_reader
+    volumes: ["node-password:/run/pgpass:ro"]
+  rust:
+    image: gramlot-gallery-rust:local
+    pull_policy: never
+    ports: ["127.0.0.1:${GALLERY_RUST_PORT:-18095}:8080"]
+    volumes: ["rust-password:/run/pgpass:ro"]
+  fixture-pg:
+    profiles: ["fixture"]
+    image: postgres:17
+    environment:
+      POSTGRES_DB: test_invoice_pg_xl
+      POSTGRES_PASSWORD: synthetic-local-test
+      RESOURCE_PREFIX: ${GALLERY_RESOURCE_PREFIX:-gramlot-04-local}
+      EXTERNAL_RESOURCES: "${GALLERY_EXTERNAL_RESOURCES:-true}"
+    entrypoint: ["/bin/sh", "/fixture-entrypoint.sh"]
+    command: ["postgres"]
+    volumes:
+      - ./fixture-entrypoint.sh:/fixture-entrypoint.sh:ro
+      - ./fixture.sql:/docker-entrypoint-initdb.d/10-data.sql:ro
+      - ./fixture-readers.sql:/docker-entrypoint-initdb.d/20-readers.sql:ro
+      - python-password:/credentials/python
+      - node-password:/credentials/node
+      - rust-password:/credentials/rust
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "test_invoice_pg_xl"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+networks:
+  default:
+    external: ${GALLERY_EXTERNAL_RESOURCES:-true}
+    name: ${GALLERY_RESOURCE_PREFIX:-gramlot-04-local}
+volumes:
+  python-password:
+    external: ${GALLERY_EXTERNAL_RESOURCES:-true}
+    name: ${GALLERY_RESOURCE_PREFIX:-gramlot-04-local}-python-pgpass
+  node-password:
+    external: ${GALLERY_EXTERNAL_RESOURCES:-true}
+    name: ${GALLERY_RESOURCE_PREFIX:-gramlot-04-local}-node-pgpass
+  rust-password:
+    external: ${GALLERY_EXTERNAL_RESOURCES:-true}
+    name: ${GALLERY_RESOURCE_PREFIX:-gramlot-04-local}-rust-pgpass

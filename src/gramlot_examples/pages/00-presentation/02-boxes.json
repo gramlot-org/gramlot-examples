@@ -1,0 +1,14 @@
+{
+  "key": "boxes",
+  "title": "Boxes",
+  "description": "Change the width, padding and surface around a summary and see which part moves.",
+  "tags": [
+    "box",
+    "padding",
+    "width",
+    "surface",
+    "labelbox"
+  ],
+  "order": 2,
+  "presentation": "content"
+}

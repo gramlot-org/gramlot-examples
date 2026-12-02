@@ -3,8 +3,7 @@ import {Page as BasePage} from '@gramlot/gramlot/page';
 export class Page extends BasePage {
     main(root) {
         const main_content = root.main({class: 'example-page stack', datapath: 'messages'});
-        main_content.html_label('Message', {for: 'message'});
-        main_content.input({id: 'message', value: '^.text', live: true});
+        main_content.textbox({lbl: 'Message', id: 'message', value: '^.text', live: true});
         main_content.button('Direct controller', {id: 'direct'}).dataController({func: 'save', text: '=.text'});
         main_content.button('Publish', {id: 'publish'}).dataController({func: 'publishMessage', text: '=.text'});
         main_content.dataController({func: 'save', subscribe_saved: true});

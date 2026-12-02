@@ -15,5 +15,4 @@ class Page(BasePage):
         s.column('total', name='Total', dtype='N', format='0.00', width='120px', formula='quantity * price',
                  calculated=True, totalize=True, footer_format='0.00')
         summary = main_content.div(margin_top='12px')
-        summary.span('Order total: ')
-        summary.span('^.totalize.total', dtype='N', format='0.00', font_weight='600')
+        summary.span('^.totalize.total', lbl='Order total', dtype='N', format='0.00', font_weight='600')

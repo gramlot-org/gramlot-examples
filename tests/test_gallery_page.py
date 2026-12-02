@@ -2,6 +2,8 @@
 
 import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from gramlot_examples.gallery.page import Page
 from gramlot_examples.gallery.collections import collections
@@ -25,6 +27,40 @@ def sources(page):
 
 
 class GalleryPageTests(unittest.TestCase):
+    def test_code_languages_follow_the_files_of_each_lesson(self):
+        page = Page()
+        drawers = page.gallery_item("l04")
+
+        def language_titles(example):
+            builder = page.source_builder("main", collections=GRAMMARS)
+            page.code_panel(builder.root, example)
+            # The shared Logic and CSS tabs sit at the end of the bar; they are not language versions.
+            return [node.attr["title"] for node in builder.source.nodes if node.attr.get("tab_align") != "end"]
+
+        self.assertEqual(language_titles(drawers), ["Python", "JavaScript", "Rust"])
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            module = folder / "sample.js"
+            example = dict(drawers, path=folder, folder="sample", logic=module)
+            module.write_text("export class Logic { calculate() {} }")
+            self.assertEqual(language_titles(example), ["Python"])
+            module.write_text("export class Page extends BasePage {}")
+            self.assertEqual(language_titles(example), ["Python", "JavaScript"])
+
+    def test_document_editor_logic_is_one_shared_tab(self):
+        page = Page()
+        for key in ("menu-10", "menu-14"):
+            with self.subTest(key=key):
+                builder = page.source_builder("main", collections=GRAMMARS)
+                page.code_panel(builder.root, page.gallery_item(key))
+                titles = [n.attr["title"] for n in builder.source.nodes]
+                self.assertEqual(titles.count("Logic"), 1)
+                logic = next(n for n in builder.source.nodes if n.attr["title"] == "Logic")
+                self.assertEqual(logic.attr["tab_align"], "end")
+                code = logic.value.nodes[0].value.nodes[0]
+                self.assertEqual(code.attr["class_"], "language-javascript")
+                self.assertIn("form.accept()", code.value)
+
     def test_visual_source_is_a_full_page_tool(self):
         page = Page()
         builder = page.source_builder("main", collections=GRAMMARS)
@@ -35,12 +71,12 @@ class GalleryPageTests(unittest.TestCase):
         self.assertEqual(nodes[0].attr["class_"], "gallery-tool")
         self.assertEqual(nodes[0].attr["height"], "100%")
 
-    def test_footer_omits_serverless_download(self):
+    def test_settings_omit_serverless_download(self):
         for url in (None, "/downloads/gallery.zip"):
             page = Page()
             page.serverless_download_url = url
             builder = page.source_builder("main", collections=GRAMMARS)
-            page.footer(builder.root)
+            page.settings(builder.root)
             links = [node for node in builder.source.nodes if node.node_tag == "a"]
             self.assertEqual(links, [])
 
@@ -79,13 +115,14 @@ class GalleryPageTests(unittest.TestCase):
         appearance = controls["index-appearance"]
         color = controls["index-theme"]
         self.assertLess(nodes.index(appearance), nodes.index(color))
-        self.assertEqual(appearance.attr["value"], "^galleryIndex.appearance")
-        self.assertEqual(color.attr["value"], "^galleryIndex.theme")
+        self.assertEqual(controls["gallery-settings"].attr["datapath"], "galleryIndex")
+        self.assertEqual(appearance.attr["value"], "^.appearance")
+        self.assertEqual(color.attr["value"], "^.theme")
         self.assertEqual([choice.split(":")[0] for choice in appearance.attr["values"].split(",")], ["base", "compact", "mimi", "joanna", "mela"])
         self.assertEqual(controls["gallery-settings"].node_tag, "floatingPane")
-        self.assertEqual(controls["gallery-settings-form"].node_tag, "formlet")
+        self.assertEqual(appearance.parent_node.node_tag, "formlet")
         self.assertEqual(controls["index-sidebar"].attr["drawer_display"], "none")
-        self.assertEqual(controls["gallery-settings"].attr["open"], "^galleryIndex.settingsOpen")
+        self.assertEqual(controls["gallery-settings"].attr["open"], "^.settingsOpen")
         self.assertEqual(controls["gallery-toolbar-position"].attr["value"], "^galleryIndex.toolbarPosition")
         self.assertEqual(controls["gallery-toolbar-position"].attr["default"], "auto")
         self.assertEqual(controls["gallery-toolbar-position"].attr["values"], "auto:Automatic,left:Left,bottom:Bottom")
@@ -157,7 +194,7 @@ class GalleryPageTests(unittest.TestCase):
         self.assertEqual(rail.value.nodes[1].attr["flex"], 1)
         for name in ("navigation", "settings"):
             button = controls[f"gallery-{name}-button"]
-            self.assertTrue(button.attr["iconSrc"].startswith("data:image/svg+xml,"))
+            self.assertEqual(button.attr["icon"], name)
             self.assertNotIn("overflowable", button.attr)
 
 

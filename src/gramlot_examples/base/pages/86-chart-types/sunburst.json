@@ -8,5 +8,10 @@
     "sunburst",
     "frameGrid"
   ],
-  "order": 9
+  "order": 9,
+  "sourceFiles": [
+    "chart_branch_editor.py",
+    "chart_branch_editor.js",
+    "chart_branch_editor.rs"
+  ]
 }

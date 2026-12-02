@@ -39,7 +39,7 @@ class GalleryFilterTests(unittest.TestCase):
 
     def test_declared_filters_each_match_a_lesson(self):
         gallery = build_gallery(ENVIRONMENTS)
-        labels = ["All", "Plain", "Server", "Python server", "DB", "Kajenn/Asqueel", "AI (LLM)"]
+        labels = ["All", "Plain", "Server", "DB", "Kajenn/Asqueel", "AI (LLM)"]
         self.assertEqual([rule["label"] for rule in gallery["filters"]], labels)
         self.assertEqual([rule["label"] for rule in available_filters(gallery)], labels)
         self.assertEqual([rule["label"] for rule in available_filters(build_gallery())], ["All", "Plain", "Server"])
@@ -67,7 +67,7 @@ class GalleryFilterTests(unittest.TestCase):
         declare([{"label": "Django", "any": ["django"]}])
         merged = merge_filters([PACKAGE / "catalog.json", catalog])
         self.assertEqual([rule["label"] for rule in merged],
-                         ["All", "Plain", "Server", "Python server", "DB", "Kajenn/Asqueel", "Django"])
+                         ["All", "Plain", "Server", "DB", "Kajenn/Asqueel", "Django"])
         declare([{"label": "Server", "any": ["other"]}])
         with self.assertRaisesRegex(ValueError, "Conflicting definitions"):
             merge_filters([PACKAGE / "catalog.json", catalog])
@@ -86,8 +86,8 @@ class GalleryFilterTests(unittest.TestCase):
         self.assertEqual(labels(navigation_directory("04-rpc/01-server_calls", (), "Server")), ["c09", "c10", "c11"])
         self.assertNotIn("c09", labels(navigation_directory("04-rpc/01-server_calls", (), "Plain")))
         self.assertEqual(labels(navigation_directory("04-rpc/01-server_calls", (), "DB")), [])
-        self.assertNotIn("binding", labels(navigation_directory("data-logic-rpc", (), "Server")))
-        self.assertIn("binding", labels(navigation_directory("data-logic-rpc", (), "Plain")))
+        self.assertNotIn("binding", labels(navigation_directory("", (), "Server")))
+        self.assertIn("binding", labels(navigation_directory("", (), "Plain")))
         self.assertEqual(labels(navigation_directory("", (), "All")), labels(navigation_directory("")))
         self.assertEqual(navigation_directory("04-rpc/01-server_calls").get_node("c09").attr["requires"], ["endpoint"])
         with self.assertRaisesRegex(ValueError, "Unknown filter"):
@@ -98,12 +98,11 @@ class GalleryFilterTests(unittest.TestCase):
         self.assertEqual(labels(navigation_directory("", ENVIRONMENTS, "Kajenn/Asqueel"))[-1:], ["database-demos"])
         # Single-lesson families show their lesson in their place.
         self.assertEqual(labels(navigation_directory("database-demos", ENVIRONMENTS, "Kajenn/Asqueel")),
-                         ["base-asqueel", "base-asqueel-03", "asqueel-only-01", "chart-reports"])
+                         ["base-asqueel", "base-asqueel-05", "base-asqueel-06", "base-asqueel-03", "asqueel-only-01", "chart-reports"])
         # The common and the Python Real-time folders are one folder of the tree.
         self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS)),
-                         ["chart-reports-04", "system-monitor-02", "system-monitor-01"])
-        self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS, "Python server")), ["system-monitor-01"])
-        self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS, "Plain")), ["chart-reports-04", "system-monitor-02"])
+                         ["chart-reports-04", "system-monitor-02", "realtime-03", "system-monitor-01"])
+        self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS, "Plain")), ["chart-reports-04", "system-monitor-02", "realtime-03"])
 
     def test_ai_catalogue_filter_and_requirements(self):
         catalog = PACKAGE / "trials" / "ai" / "catalog.json"
@@ -114,14 +113,14 @@ class GalleryFilterTests(unittest.TestCase):
                    if "llm" in example.get("requires", [])]
         self.assertEqual([example["key"] for example in lessons], ["ai-01", "ai-02"])
         for example in lessons:
-            self.assertEqual(example["requires"], ["endpoint", "python", "llm"])
+            self.assertEqual(example["requires"], ["endpoint", "llm"])
         labels = lambda bag: [node.label for node in bag.nodes]
         self.assertEqual(labels(navigation_directory("", ENVIRONMENTS, "AI (LLM)")), ["ai-lessons"])
         self.assertEqual(labels(navigation_directory("93-ai", ENVIRONMENTS, "AI (LLM)")), ["ai-01", "ai-02"])
         self.assertEqual(labels(navigation_directory("93-ai", ENVIRONMENTS, "Plain")), [])
         # The group "server-demos" holds only the AI family under this filter: the tree shows the family.
         self.assertEqual(labels(navigation_directory("server-demos", ENVIRONMENTS, "AI (LLM)")), ["ai-lessons"])
-        # The common gallery, the one the JavaScript and serverless hosts build, has no AI lesson or filter.
+        # The common catalogue used by serverless exports has no AI lesson or filter.
         common = build_gallery()
         self.assertNotIn("AI (LLM)", [rule["label"] for rule in available_filters(common)])
 

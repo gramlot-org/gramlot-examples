@@ -1,9 +1,14 @@
 import hljs from 'highlight.js/lib/core';
 import python from 'highlight.js/lib/languages/python';
 import javascript from 'highlight.js/lib/languages/javascript';
+import css from 'highlight.js/lib/languages/css';
 
+import rust from 'highlight.js/lib/languages/rust';
+
+hljs.registerLanguage('rust', rust);
 hljs.registerLanguage('python', python);
 hljs.registerLanguage('javascript', javascript);
+hljs.registerLanguage('css', css);
 
 /**
  * Decorate the gallery's static source listing without executing its text: the language comes from
@@ -12,7 +17,7 @@ hljs.registerLanguage('javascript', javascript);
  */
 export function highlightCode(element) {
     const text = element.textContent;
-    const language = element.classList.contains('language-python') ? 'python' : 'javascript';
+    const language = element.className.match(/\blanguage-(python|javascript|rust|css)\b/)[1];
     const rows = lines(hljs.highlight(text, {language}).value);
     const closing = text.endsWith('\n') ? rows.pop() + '\n' : '';
     element.innerHTML = rows.map(row => `<span class="code-line">${row}</span>`).join('\n') + closing;
@@ -32,11 +37,4 @@ function lines(html) {
     });
 }
 
-/** The shared teaching modules that name client methods end with their exported Logic class (catalogue tests enforce this layout); a module without Logic, or with an empty one, has nothing to show. */
-export function logicSource(source) {
-    const declarations = [...source.matchAll(/^export class Logic\b/gm)];
-    if (declarations.length === 0) return null;
-    if (declarations.length > 1) throw new Error('Expected one final exported Logic class in the example module');
-    const text = source.slice(declarations[0].index).trim();
-    return /^export class Logic\s*\{\s*\}$/.test(text) ? null : text;
-}
+export {logicSource} from '../logic-source.js';

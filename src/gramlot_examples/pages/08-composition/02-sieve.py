@@ -14,15 +14,16 @@ class Page(BasePage):
         main_content.dataController(func="step", _timing="^.interval")
 
     def controls(self, pane):
-        bar = pane.div(class_="sieve-controls")
+        bar = pane.menu(presentation="bar")
         for caption, method, disabled in (("Start", "start", "^.running:=!!{} || {done}"),
                                           ("Pause", "pause", "^.running:=!{}"),
                                           ("Step", "step", "^.running:=!!{} || {done}"),
                                           ("Reset", "reset", False)):
-            bar.button(caption, id=f"sieve-{method}", disabled=disabled, done="^.done").dataController(func=method)
-        bar.horizontalSlider(value="^.delay", lbl="Seconds per step", min=0.05, max=1, step=0.05,
+            bar.menuline(caption=caption, id=f"sieve-{method}", disabled=disabled, done="^.done", action=method)
+        speed = bar.menuline(group=True)
+        speed.horizontalSlider(value="^.delay", lbl="Seconds per step", min=0.05, max=1, step=0.05,
                              default=0.25, live=True, class_="sieve-speed")
-        bar.span("^.delay", mask="{} s", class_="sieve-speed-value")
+        speed.span("^.delay", mask="{} s", class_="sieve-speed-value")
         facts = pane.div(class_="sieve-facts")
         facts.span("^.prime", mask="Current prime: {}", visible="^.prime:={} > 0")
         facts.span("Current prime: —", visible="^.prime:=!{}")

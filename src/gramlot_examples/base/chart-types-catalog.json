@@ -114,6 +114,11 @@
             "treemap",
             "frameGrid"
           ],
+          "sourceFiles": [
+            "chart_branch_editor.py",
+            "chart_branch_editor.js",
+            "chart_branch_editor.rs"
+          ],
           "folder": "treemap"
         },
         {
@@ -125,6 +130,11 @@
             "chartSunburst",
             "sunburst",
             "frameGrid"
+          ],
+          "sourceFiles": [
+            "chart_branch_editor.py",
+            "chart_branch_editor.js",
+            "chart_branch_editor.rs"
           ],
           "folder": "sunburst"
         },

@@ -6,12 +6,12 @@ export function mountGalleryInspector(renderer, root, destination = renderer.des
     const document = renderer.destination.ownerDocument;
     const window = document.defaultView;
     const button = document.getElementById('gallery-inspector');
-    const buttonNode = renderer.elements.get(button).node;
+    const buttonNode = button && renderer.elements.get(button).node;
     let entries = new Map(), active = null, palette = null, rootAgent = null;
     let docked = false, desktopVisible = false;
     const ready = new Set();
     const connections = new Map();
-    const buttonState = () => buttonNode.setAttr({disabled: false, checked: !!palette && !palette.hidden});
+    const buttonState = () => buttonNode?.setAttr({disabled: false, checked: !!palette && !palette.hidden});
     const close = () => {
         palette?.remove(); palette = null;
         for (const connection of connections.values()) connection.close();
@@ -81,13 +81,13 @@ export function mountGalleryInspector(renderer, root, destination = renderer.des
         entries = nextEntries; active = nextActive;
         sync(changed);
     };
-    button.addEventListener('click', toggle);
+    button?.addEventListener('click', toggle);
     window.addEventListener('message', receive);
     buttonState();
     renderer.onDispose(root, () => {
-        button.removeEventListener('click', toggle);
+        button?.removeEventListener('click', toggle);
         window.removeEventListener('message', receive);
         close(); ready.clear();
     });
-    return {update, setPresentation};
+    return {update, setPresentation, toggle};
 }

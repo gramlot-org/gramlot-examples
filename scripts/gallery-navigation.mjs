@@ -23,3 +23,19 @@ export async function galleryRow(page, key) {
     }
     return tree.locator(`[data-path="${path}"] > .row`);
 }
+
+/** Exercise both a caption match and metadata matches on a previously unopened branch. */
+export async function verifySieveSearch(catalogue) {
+    const search = catalogue.getByRole('searchbox');
+    const tree = catalogue.locator('#gallery-navigation-tree');
+    const caption = tree.locator('[data-path="composition.sieve"] > .row > .caption');
+    for (const query of ['Crivello', 'Eratostene', 'Prime sieve', 'Sieve of Eratosthenes']) {
+        await search.fill(query);
+        await caption.filter({hasText:'Sieve of Eratosthenes'}).waitFor();
+        // Wait for a confirmed empty result before testing the next term (search is debounced).
+        await search.fill('no-such-sieve-example');
+        await tree.getByText('No matches', {exact:true}).waitFor();
+    }
+    await search.fill('');
+    await tree.locator('.search-status').waitFor({state:'detached'});
+}

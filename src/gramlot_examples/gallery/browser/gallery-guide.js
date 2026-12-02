@@ -1,4 +1,4 @@
-import {THEME_READY} from './theme-messages.js';
+import {SETTINGS_READY} from './gallery-settings.js';
 
 /** A gallery lesson drives Data, never synthetic clicks or recorded publish traffic. */
 export class GuidedDemo {
@@ -126,25 +126,25 @@ export function mountGuidedDemo(renderer, root) {
     document.addEventListener('visibilitychange', hidden);
     const refreshTarget = () => {
         const example = frame?.contentWindow.gramlot;
-        player.target = example?.state === 'started' ? example.data : null;
+        player.target = example?.state === 'started' ? example.data.getItem('workspace') : null;
         player.set('available', active && player.target !== null);
     };
     const loaded = () => { player.stop(); refreshTarget(); };
     const ready = event => {
-        if (event.source !== frame?.contentWindow || event.data?.type !== THEME_READY ||
+        if (event.source !== frame?.contentWindow || event.data?.type !== SETTINGS_READY ||
             event.origin !== (window.location.protocol === 'file:' ? 'null' : window.location.origin)) return;
         refreshTarget();
     };
     window.addEventListener('message', ready);
-    data.subscribe('gallery-guide', {any: event => {
-        if (['galleryGuide.voice', 'galleryGuide.rate'].includes(event.pathlist.join('.'))) player.voiceChanged();
-    }});
+    const router = renderer.binding.router;
+    const voiceChanges = ['galleryGuide.voice', 'galleryGuide.rate'].map(path =>
+        router.register({path, recipient: {receive: () => player.voiceChanged()}}));
     const dispose = () => {
         if (disposed) return;
         disposed = true;
         player.cancel();
         for (const registration of registrations) runtime.unsubscribe(registration);
-        data.unsubscribe('gallery-guide', {any: true});
+        for (const registration of voiceChanges) registration.close();
         frame?.removeEventListener('load', loaded);
         document.removeEventListener('visibilitychange', hidden);
         window.removeEventListener('message', ready);

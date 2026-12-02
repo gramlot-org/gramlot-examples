@@ -18,10 +18,9 @@ class Page(BasePage):
         typing.html_label("Type here", for_="typing")
         typing.input(id="typing", connect_oninput="this.SET('.length', event.target.value.length)",
                      connect_onkeydown="this.SET('.key', event.key)")
-        facts = typing.dl()
+        facts = typing.formlet(columns=2, col_min_width="12rem")
         for label, key in (("Length", "length"), ("Last key", "key")):
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=key)
+            facts.div(f"^.{key}", lbl=label, id=key)
 
         hover = pane.section(class_="card stack")
         hover.h2("connect_onmouseover and connect_onmouseout")

@@ -93,7 +93,8 @@ test('browser opt-in does not allow foreign integration origins',async t=>{
 
 test('mobile visibility preference persists with gallery settings across reloads',async t=>{
     const {mountGallerySettings}=await import('../src/gramlot_examples/gallery/browser/gallery-settings.js');
-    const f=fixture(t,false);const state=f.app.data.getItem('galleryIndex');
+    const {GalleryState}=await import('../src/gramlot_examples/gallery/browser/gallery-state.js');
+    const f=fixture(t,false);const state=new GalleryState(f.root.rootBuilder);
     const key='gramlot.gallery.settings:/:showMobileExamples';
     f.window.localStorage.setItem('gramlot.gallery.settings:/','TL');
     const first=mountGallerySettings(f.app.src.renderer,f.root,state);
@@ -107,3 +108,13 @@ test('mobile visibility preference persists with gallery settings across reloads
     state.setItem('showMobileExamples',false);assert.equal(f.window.localStorage.getItem(key),'false');
     restored.dispose();
 });
+
+for (const userAgent of ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 'Mozilla/5.0 (Linux; Android 15)']) {
+    test('mobile browser exposes examples without pretending to be native: ' + userAgent, async t => {
+        const f = fixture(t, false, 'http://localhost/');
+        Object.defineProperty(f.window.navigator, 'userAgent', {value:userAgent});
+        await mountGalleryModules(f.app, f.root, {load:async () => ({installDeviceFrameHost:() => ({dispose(){}})})});
+        assert.equal(f.app.data.getItem('galleryIndex.nativeApplication'), false);
+        assert.equal(f.navigation.getNodes().length, 2);
+    });
+}

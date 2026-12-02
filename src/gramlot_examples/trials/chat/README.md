@@ -36,9 +36,7 @@ is historical PoC evidence and is no longer loaded by this page.
 
 The input starts as one line, grows to 180px, then scrolls internally. The toolbar
 stays 44px high. Use **+** for PNG/JPEG/WebP, PDF and UTF-8 text/code; images show
-thumbnails and every selected file can be removed before Send. Limits: 5 files,
-2 MiB per image/PDF, 1 MiB per text file, 4 MiB total. Files are sent only on Send;
-failed requests keep them. The PDF is read by Claude; no PDF viewer is included.
+thumbnails and every selected file can be removed before Send. Choose up to five files. Selection uploads their bytes in 256 KiB blocks. Send transmits the completed references. Failed messages retain them. The PDF is read by Claude; no PDF viewer is included.
 The server hook reads `self.request_attachments` and translates validated Data
 into provider content blocks. Those blocks remain available on later turns.
 Encoded history is limited to 24 MiB; start a new conversation when reached.

@@ -15,13 +15,10 @@ export class Page extends BasePage {
 
         const person = pane.section({datapath: 'person', formId: 'person', class: 'card stack'});
         person.h2('Symbolic and attribute pointers');
-        const facts = person.dl();
-        facts.dt('#settings.caption');
-        facts.dd('^#settings.caption', {id: 'symbolic'});
-        facts.dt('#FORM.name');
-        facts.dd('^#FORM.name', {id: 'form-name'});
-        facts.dt('.name?role');
-        facts.dd('^.name?role', {id: 'role'});
+        const facts = person.formlet({columns: 2, col_min_width: '12rem'});
+        facts.div('^#settings.caption', {lbl: '#settings.caption', id: 'symbolic'});
+        facts.div('^#FORM.name', {lbl: '#FORM.name', id: 'form-name'});
+        facts.div('^.name?role', {lbl: '.name?role', id: 'role'});
         person.html_label('Role', {for: 'role-field'});
         person.input({value: '^.name?role', id: 'role-field'});
 

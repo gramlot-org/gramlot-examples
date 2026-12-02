@@ -12,5 +12,4 @@ class Page(BasePage):
         fields.callbackSelect(id="choice", value="^choice", callback="searchChoices", lbl="Sample", readonly="^locked", box_c_width="18rem", placeholder="Try Sample 02 or value 7")
         fields.callbackSelect(id="choice-copy", value="^choice", callback="searchChoices", lbl="Same sample", readonly="^locked", box_c_width="18rem")
         main_content.dataController(func="createSamples", _onStart=True)
-        main_content.p("Selected code:")
-        main_content.p("^choice", id="choice-value")
+        main_content.p("^choice", lbl="Selected code", id="choice-value")

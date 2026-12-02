@@ -13,5 +13,4 @@ class Page(BasePage):
                   getIconClass="rowIcon", getLabelClass="rowClass", selectedLabelClass="selected-caption",
                   selectedPath="^.selection", id="rich-callback-tree", class_="callback-tree")
         main_content.button("Toggle rich Documents", id="toggle-rich", action="this.SET('.nodes.documents?rich', !this.GET('.nodes.documents?rich'))")
-        main_content.p("Selected path")
-        main_content.code("^.selection", id="callback-selection")
+        main_content.code("^.selection", lbl="Selected path", id="callback-selection")

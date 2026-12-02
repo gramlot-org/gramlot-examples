@@ -4,18 +4,16 @@ from gramlot import Page as BasePage
 class Page(BasePage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="order")
-        form = pane.form(class_="card stack")
-        for label, key in (("Price", "price"), ("Quantity", "quantity"), ("VAT rate", "vat")):
-            form.html_label(label, for_=key)
-            form.input(type="number", step="any", value=f"^.{key}", live=True, id=key)
-
+        form = pane.formlet(class_="card", col_min_width="14rem")
+        form.numberTextBox(lbl="Price", id="price", dtype="R", live=True, value="^.price")
+        form.numberTextBox(lbl="Quantity", id="quantity", dtype="R", live=True, value="^.quantity")
+        form.numberTextBox(lbl="VAT rate", id="vat", dtype="R", live=True, value="^.vat")
         result = pane.section(class_="card stack")
         result.h2("Results")
-        facts = result.dl()
+        facts = result.formlet(columns=2, col_min_width="12rem")
         for label, key in (("Total (price × quantity)", "total"), ("Gross (total × (1 + VAT), = vat)", "gross"),
                            ("Size (_if / _else)", "size")):
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=key)
+            facts.div(f"^.{key}", lbl=label, id=key)
 
         pane.dataFormula(".total", "price * quantity", price="^.price", quantity="^.quantity", _init=True)
         pane.dataFormula(".gross", "Math.round(total * (1 + vat) * 100) / 100", total="^.total", vat="=.vat",

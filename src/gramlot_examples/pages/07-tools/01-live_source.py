@@ -20,12 +20,12 @@ class Page(BasePage):
         self.motion(main_content)
 
     def action_button(self, root, title, action):
-        root.html_button(title, type="button", connect_onclick=ACTIONS[action])
+        root.menuline(caption=title, action=ACTIONS[action])
 
     def workspace(self, main_content):
         work = main_content.section(node_label="work", class_="card stack")
         work.h2("Build a list live")
-        toolbar = work.div(class_="live-toolbar")
+        toolbar = work.menu(presentation="bar")
         for title, action in (("Add item", "add"), ("Remove last", "remove"), ("Clear list", "clear"), ("Change heading", "rename")):
             self.action_button(toolbar, title, action)
         items = work.ul(node_label="items", class_="live-items")
@@ -39,6 +39,6 @@ class Page(BasePage):
         scene = motion.svg(node_label="scene", viewBox="0 0 320 100", role="img", aria_label="A circle moving from side to side")
         scene.line(x1=30, y1=50, x2=290, y2=50, stroke="var(--gramlot-action)", stroke_width=2)
         scene.circle(node_label="ball", cx=160, cy=50, r=16, fill="var(--gramlot-action)")
-        toolbar = motion.div(class_="live-toolbar")
+        toolbar = motion.menu(presentation="bar")
         self.action_button(toolbar, "Change ball color", "color")
         self.action_button(toolbar, "Remove animation", "stop")

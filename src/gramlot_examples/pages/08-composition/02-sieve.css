@@ -1,7 +1,6 @@
 .sieve-page { max-width: 760px; margin: auto; padding: clamp(12px, 3vw, 28px); }
 .sieve-page h1 { font-size: clamp(1.4rem, 3vw, 2rem); margin: 0 0 6px; letter-spacing: -.035em; }
 .sieve-page > .muted { margin: 0 0 18px; }
-.sieve-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 10px; border: 1px solid var(--gramlot-border); border-radius: 10px; background: var(--gramlot-surface); }
 .sieve-speed { flex: 1; min-width: 140px; }
 .sieve-speed-value { min-width: 4ch; font-size: .8rem; align-self: center; font-variant-numeric: tabular-nums; }
 .sieve-facts { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 12px 0 0; font-size: .8rem; font-variant-numeric: tabular-nums; }

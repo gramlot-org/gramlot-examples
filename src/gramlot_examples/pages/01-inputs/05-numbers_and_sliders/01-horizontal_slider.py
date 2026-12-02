@@ -3,14 +3,16 @@ from gramlot import Page as BasePage
 
 class Page(BasePage):
     def main(self, root):
-        options = root.details(max_width="24rem")
-        options.summary("Options · change the behavior")
-        controls = options.formlet(class_="stack", width="100%", max_width="24rem")
-        controls.checkbox(id="live", value="^live", lbl="Editing", label="Update while editing", default=True)
-        controls.checkbox(id="locked", value="^locked", lbl="State", label="Disable controls", default=False)
-        fields = root.formlet(class_="card stack", width="100%", max_width="24rem")
-        fields.horizontalSlider(id="level", value="^level", lbl="Level", min=0, max=100, step=5,
-                                live="^live", disabled="^locked", default=50)
-        fields.horizontalSlider(id="level-copy", value="^level", lbl="Same level", min=0, max=100, step=5,
-                                live="^live", disabled="^locked")
-        root.p("^level", id="level-value")
+        levels = root.contentPane(datapath="sliders")
+        options = levels.details()
+        options.summary("Options")
+        controls = options.formlet(columns=2, col_min_width="10rem", max_width="32rem")
+        controls.checkbox(id='live', value='^.live', label='Update while dragging', default=True)
+        controls.checkbox(id='locked', value='^.locked', label='Disable sliders', default=False)
+        controls.checkbox(id='thin', value='^.thin', label='Thin track', default=False)
+        controls.checkbox(id='showValue', value='^.showValue', label='Show value on thumb', default=True)
+
+        fields = levels.formlet(columns=2, col_min_width="8rem", max_width="32rem")
+        fields.horizontalSlider(id='level', value='^.level', lbl='Horizontal level', min=0, max=100, step=5, live='^.live', disabled='^.locked', thin='^.thin', showValue='^.showValue', default=50)
+        fields.verticalSlider(id='level-copy', value='^.level', lbl='Vertical level', min=0, max=100, step=5, live='^.live', disabled='^.locked', thin='^.thin', showValue='^.showValue')
+        levels.p("^.level", id="level-value", mask="Level: {}")

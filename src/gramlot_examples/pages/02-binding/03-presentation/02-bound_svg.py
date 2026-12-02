@@ -5,17 +5,12 @@ class Page(BasePage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="drawing")
 
-        work = pane.div(class_="grid lesson-workbench")
-        controls = work.form(class_="card stack")
-        controls.html_label("Radius", for_="radius")
-        controls.input(type="range", min=5, max=80, value="^.radius", live=True, id="radius", default=40)
-        controls.html_label("Circle fill", for_="fill")
-        controls.input(type="color", value="^.fill", id="fill", default='#ffc400')
-        controls.html_label("Bar width", for_="width")
-        controls.input(type="range", min=10, max=260, value="^.width", live=True, id="width", default=160)
-        controls.html_label("Bar fill", for_="bar")
-        controls.input(type="color", value="^.bar", id="bar", default='#456bc4')
-
+        work = pane.formlet(col_min_width="22rem")
+        controls = work.formlet(class_="card")
+        controls.horizontalSlider(lbl="Radius", min=5, max=80, live=True, default=40, id="radius", value="^.radius")
+        controls.colorpicker(lbl="Circle fill", default="#ffc400", id="fill", value="^.fill")
+        controls.horizontalSlider(lbl="Bar width", min=10, max=260, live=True, default=160, id="width", value="^.width")
+        controls.colorpicker(lbl="Bar fill", default="#456bc4", id="bar", value="^.bar")
         figure = work.figure(class_="card")
         art = figure.svg(viewBox="0 0 480 200", role="img", aria_label="A circle and a bar", class_="example-art")
         art.circle(cx=100, cy=100, r="^.radius", fill="^.fill", id="circle")

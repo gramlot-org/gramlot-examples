@@ -8,20 +8,7 @@ import {createRequire, register} from 'node:module';
 const directory = new URL('../src/gramlot_examples/gallery/', import.meta.url);
 const output = new URL('dist/', directory);
 await mkdir(output, {recursive: true});
-// Embed the canonical density stylesheet so hosted and file galleries share it
-// without extra runtime requests or a second authored copy of the theme rules.
 const require = createRequire(import.meta.url);
-const compactStyle = await readFile(require.resolve('@gramlot/gramlot/themes/gramlot-compact/theme.css'), 'utf8');
-const appearanceStyles = {base:'', compact:compactStyle};
-for (const name of ['mimi', 'joanna', 'mela']) {
-    appearanceStyles[name] = compactStyle + '\n' + await readFile(require.resolve(`@gramlot/gramlot/themes/${name}/theme.css`), 'utf8');
-}
-const paletteStyles = {default: ''};
-for (const name of ['compact', 'mimi', 'joanna']) {
-    paletteStyles[name] = await readFile(require.resolve(`@gramlot/gramlot/themes/palettes/${name}.css`), 'utf8');
-}
-await writeFile(new URL('theme-styles.js', output),
-    `// Generated from canonical Gramlot themes.\nexport const appearanceStyles = ${JSON.stringify(appearanceStyles)};\nexport const paletteStyles = ${JSON.stringify(paletteStyles)};\n`);
 const result = await build({
     entryPoints: {
         inspector: fileURLToPath(new URL('browser/inspector-entry.js', directory)),
@@ -41,6 +28,9 @@ const result = await build({
             export const Gramlot = window.gramlot.constructor;
             export const Bag = window.gramlot.data.constructor;
             export const GramlotBuilder = window.gramlot.src.builder.constructor;
+            // The inspector bridge exchanges Bags as TYTX text; the page's Bag class reads and writes it.
+            export const toTytx = bag => bag.toTytx('json');
+            export const fromTytx = text => Bag.fromTytx(text, 'json');
         `}));
     }}],
 });
@@ -53,7 +43,7 @@ const galleryResult = await build({entryPoints: [fileURLToPath(new URL('browser/
 Object.assign(result.metafile.inputs,galleryResult.metafile.inputs);
 // Copy prepared browser resources byte-for-byte to preserve their fingerprints. typst is outside the standard set
 // (gramlot-org/gramlot#84): its lesson declares it in Page.gramlots and the host serves it from the core.
-const collectionNames = ['inputs','layout','tree','grid','chat','editors','grouplets','uploads','charts','audio','menu-trial'];
+const collectionNames = ['inputs','layout','tree','grid','chat','editors','grouplets','uploads','charts','audio','selection_trial','menu-trial'];
 const artifacts = new Map(collectionNames.map(name => [name, name === 'menu-trial'
     ? fileURLToPath(new URL('../src/gramlot_examples/collections/menu_trial/', import.meta.url))
     : join(dirname(require.resolve('@gramlot/gramlot/runtime')), 'components', name)]));

@@ -1,16 +1,14 @@
 {
   "key": "w02",
-  "title": "Checkbox: a boolean value",
-  "description": "Toggle either newsletter checkbox. Both views and the subscription message follow one boolean; Options lets you disable editing.",
+  "title": "Boolean fields: checkbox or switch",
+  "description": "Change the same email preference with a checkbox or a switch. Compare the stored boolean, then try read-only and disabled states.",
   "tags": [
     "fields",
-    "input",
-    "widgets",
-    "checkbox",
     "boolean",
-    "value",
-    "checks",
-    "switches"
+    "checkbox",
+    "switch",
+    "readonly",
+    "disabled"
   ],
   "order": 1,
   "presentation": "content"

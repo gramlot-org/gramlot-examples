@@ -1,4 +1,5 @@
 """Asqueel only: materialized invoice selection and a bounded browser window."""
+from contextlib import closing
 from time import perf_counter
 from uuid import uuid4
 
@@ -142,7 +143,7 @@ class PageStore(BasePageStore):
             if not isinstance(seed, str) or not isinstance(sorted_by, str):
                 raise ValueError('Invalid selection criteria')
             criteria = sort_criteria(sorted_by)
-            with self.database.session() as session:
+            with closing(self.database.session()) as session:
                 table = session.table('invc.invoice_row')
                 changed = refresh or limit != self._limit
                 if changed:
@@ -172,7 +173,7 @@ class PageStore(BasePageStore):
     def close(self):
         try:
             if self._cached:
-                with self.database.session() as session:
+                with closing(self.database.session()) as session:
                     session.cleanup_cached_tables(owner=self._owner)
                 self._cached = False
             self._records = self._resident = None

@@ -21,14 +21,14 @@ export class PreviewPage extends BasePage {
         page.p("Profile links open a standalone preview. Gallery Settings let you combine theme, colors and light/dark independently. Save is local only.", {class: "muted"});
         page.a("Open gallery · Settings", {href: "/", target: "_top"});
         const frame = page.framePane({height: "360px", border: "1px solid var(--gramlot-border)", border_radius: "var(--gramlot-radius-lg)", overflow: "hidden"});
-        const bar = frame.top.menu({presentation: "bar", iconSize: 18, padding: "2px 4px", background: "var(--gramlot-surface-subtle)", border_bottom: "1px solid var(--gramlot-border)", id: "theme-toolbar"});
-        bar.menuline("documenti:save", {iconSrc: icon("M5 3h12l4 4v14H3V3h2ZM7 3v6h9V3M7 21v-8h10v8"), disabled: "^preview.locked"});
-        bar.menuline("documenti:undo", {iconSrc: icon("M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6")});
+        const bar = frame.top.menu({presentation: "bar", icon_size: 18, padding: "2px 4px", background: "var(--gramlot-surface-subtle)", border_bottom: "1px solid var(--gramlot-border)", id: "theme-toolbar"});
+        bar.menuline("documenti:save", {icon: icon("M5 3h12l4 4v14H3V3h2ZM7 3v6h9V3M7 21v-8h10v8"), disabled: "^preview.locked"});
+        bar.menuline("documenti:undo", {icon: icon("M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6")});
         bar.spacer({flex: 1});
         const menu = bar.menuline({caption: "View"}).menu();
         menu.menuline("documenti:toggleDetails", {caption: "Details", checked: "^preview.details"});
         menu.menuline("-");
-        menu.menuline("documenti:save", {disabled: "^preview.locked", iconSrc: icon("M5 3h12l4 4v14H3V3h2ZM7 3v6h9V3M7 21v-8h10v8")});
+        menu.menuline("documenti:save", {disabled: "^preview.locked", icon: icon("M5 3h12l4 4v14H3V3h2ZM7 3v6h9V3M7 21v-8h10v8")});
         const center = frame.center.contentPane({frameTarget: true, selfsubscribe_save: "save", selfsubscribe_undo: "reset", selfsubscribe_toggleDetails: "toggleDetails", overflow: "auto", padding: "var(--gramlot-space-4)"});
         const tabs = center.tabContainer({height: "100%", selectedPage: "^preview.selected", id: "theme-tabs"});
         const record = tabs.contentPane({title: "Record", pageName: "record", padding: "var(--gramlot-space-3)", overflow: "auto"});
@@ -68,7 +68,7 @@ export class PreviewPage extends BasePage {
                 row.td(value);
             }
         }
-        const footer = frame.bottom.menu({presentation: "bar", padding: "2px 4px", iconSize: 18, background: "var(--gramlot-surface-subtle)", border_top: "1px solid var(--gramlot-border)"});
+        const footer = frame.bottom.menu({presentation: "bar", padding: "2px 4px", icon_size: 18, background: "var(--gramlot-surface-subtle)", border_top: "1px solid var(--gramlot-border)"});
         footer.menuline({group: true}).span("^preview.notice", {class: "muted"});
         footer.spacer({flex: 1});
         footer.menuline({caption: "Open dialog", action: "openDialog"});
@@ -80,14 +80,14 @@ export class PreviewPage extends BasePage {
     window(window, path) {
 
         const frame = window.frame;
-        const toolbar = frame.top.menu({presentation: "bar", iconSize: 18, padding: "2px 4px", background: "var(--gramlot-surface-subtle)", border_bottom: "1px solid var(--gramlot-border)"});
-        toolbar.menuline("documenti:undo", {caption: "Reset", iconSrc: icon("M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6")});
+        const toolbar = frame.top.menu({presentation: "bar", icon_size: 18, padding: "2px 4px", background: "var(--gramlot-surface-subtle)", border_bottom: "1px solid var(--gramlot-border)"});
+        toolbar.menuline("documenti:undo", {caption: "Reset", icon: icon("M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6")});
         const center = frame.center.contentPane({frameTarget: true, selfsubscribe_save: "save", selfsubscribe_undo: "reset", padding: "var(--gramlot-space-4)", overflow: "auto"});
         center.textbox({value: "^preview.name", lbl: "Customer", live: true, width: "100%"});
         center.p("^preview.notice", {role: "status", margin_top: "var(--gramlot-space-3)"});
-        const footer = frame.bottom.menu({presentation: "bar", iconSize: 18, padding: "2px 4px", background: "var(--gramlot-surface-subtle)", border_top: "1px solid var(--gramlot-border)"});
+        const footer = frame.bottom.menu({presentation: "bar", icon_size: 18, padding: "2px 4px", background: "var(--gramlot-surface-subtle)", border_top: "1px solid var(--gramlot-border)"});
         footer.spacer({flex: 1});
         footer.menuline({caption: "Close", action: "closeWindow", parameters: {path: path}});
-        footer.menuline("documenti:save", {disabled: "^preview.locked", iconSrc: icon("M5 3h12l4 4v14H3V3h2ZM7 3v6h9V3M7 21v-8h10v8")});
+        footer.menuline("documenti:save", {disabled: "^preview.locked", icon: icon("M5 3h12l4 4v14H3V3h2ZM7 3v6h9V3M7 21v-8h10v8")});
     }
 }

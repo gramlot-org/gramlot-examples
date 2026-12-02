@@ -1,0 +1,6 @@
+{
+  "key": "tutorial-customers",
+  "title": "Build a customer directory",
+  "order": 1,
+  "catalog": "catalog.json"
+}

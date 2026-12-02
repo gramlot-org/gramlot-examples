@@ -18,6 +18,14 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 
+def assert_stored_png(store, source):
+    ref = source.nodes[-1].attr['src'].rsplit('/', 1)[-1]
+    stream, media = store.attachments.open_image(ref)
+    with stream:
+        assert media == 'image/png'
+        assert stream.read() == bytes.fromhex('89504e470d0a1a0a')
+
+
 @pytest.fixture
 def provider(monkeypatch):
     calls = []
@@ -140,7 +148,7 @@ def test_generated_image_uses_same_bag_and_text_context(store, provider, monkeyp
     send(store, '/image A mountain')
     assert calls == [('A mountain', 'gpt-image-2.5-sunburst')]
     image = store.data.get_item('chats.main.messages').nodes[-1].value
-    assert image.nodes[-1].attr['src'] == 'data:image/png;base64,iVBORw0KGgo='
+    assert_stored_png(store, image)
     assert store.data.get_item('providerContext').nodes[-1].value == 'Generated image: A mountain'
     send(store, 'What did we generate?')
     assert provider.calls[-1]['messages'][1]['content'] == 'Generated image: A mountain'
@@ -219,7 +227,7 @@ def test_natural_image_request_round_trip_uses_selected_model(store, provider, m
     assert calls == [('A fireplace', 'gpt-image-2.5-flare')]
     assert len(requests) == 2
     answer = store.data.get_item('chats.main.messages').nodes[-1].value
-    assert answer.nodes[-1].attr['src'] == 'data:image/png;base64,iVBORw0KGgo='
+    assert_stored_png(store, answer)
     assert 'Here is the fireplace.' in store.data.get_item('providerContext').nodes[-1].value
     assert store.data.get_item('chats.main.response.accepted')
 
@@ -234,7 +242,7 @@ def test_generated_image_survives_text_followup_failure(store, provider, monkeyp
         return NS(stop_reason='max_tokens', content=[])
     provider.client.messages.create = create
     send(store, 'Draw a fireplace')
-    assert store.data.get_item('chats.main.messages').nodes[-1].value.nodes[-1].attr['src'] == 'data:image/png;base64,iVBORw0KGgo='
+    assert_stored_png(store, store.data.get_item('chats.main.messages').nodes[-1].value)
     assert 'text follow-up' in store.data.get_item('notice')
     assert store.data.get_item('chats.main.response.accepted')
 
@@ -277,7 +285,9 @@ def test_pdf_image_text_content_reaches_provider_and_is_kept_in_context(store, p
         ('brief.txt','text/plain',b'The code is MAPLE-27.'),
         ('picture.png','image/png',b'\x89PNG\r\n\x1a\n'),
         ('brief.pdf','application/pdf',b'%PDF-1.4 test')]):
-        files.set_item(f'a_{i}',Bag(dict(name=name,mediaType=media,size=len(raw),data=base64.b64encode(raw).decode())))
+        target = store.attachments.receive(dict(name=name,mediaType=media,size=len(raw)))
+        target.write(raw)
+        files.set_item(f'a_{i}',Bag(target.finish()['result']))
     requests=[]
     def create(**kwargs):
         requests.append(kwargs)

@@ -1,6 +1,5 @@
 import {nativeApplication} from './gallery-modules.js';
-import {appearanceStyles, paletteStyles} from '../dist/theme-styles.js';
-import {THEME_READY, THEME_SET, THEMES, APPEARANCES} from '@gramlot/gramlot/index-page-runtime';
+import {APPEARANCES} from '@gramlot/gramlot/index-page-runtime';
 
 /** Gallery preferences; shared layout components own drawers and splitters. */
 export function mountGalleryPresentation(renderer, root, state) {
@@ -13,44 +12,24 @@ export function mountGalleryPresentation(renderer, root, state) {
     try { saved = JSON.parse(window.localStorage.getItem(key) || '{}'); }
     catch (error) { if (!['SecurityError','SyntaxError'].includes(error.name)) throw error; }
     if (saved === null || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
-    state.setItem('theme', THEMES.has(saved.theme) ? saved.theme : 'light');
+    state.setItem('theme', ['light','dark'].includes(saved.theme) ? saved.theme : 'light');
     state.setItem('appearance', APPEARANCES.has(saved.appearance) ? saved.appearance : nativeApplication(window) ? 'mela' : 'compact');
-    state.setItem('palette', typeof saved.palette === 'string' && Object.hasOwn(paletteStyles, saved.palette) ? saved.palette : 'default');
+    state.setItem('palette', ['default','compact','mimi','joanna'].includes(saved.palette) ? saved.palette : 'default');
     state.setItem('keyboard', false);
     state.setItem('navigationVisible', saved.navigationVisible !== false);
-    const style = root.builder.wrapSource(root).style(appearanceStyles[state.getItem('appearance')]);
+    state.setItem('navigationOpen', state.getItem('navigationVisible'));
     const releases = [];
     const listen = (element, type, fn) => { element.addEventListener(type, fn); releases.push(() => element.removeEventListener(type, fn)); };
     const save = () => {
-        try { window.localStorage.setItem(key, JSON.stringify({theme:state.getItem('theme'), appearance:state.getItem('appearance'), palette:state.getItem('palette'),
-            navigationVisible:state.getItem('navigationVisible')})); }
+        try { window.localStorage.setItem(key, JSON.stringify({navigationVisible:state.getItem('navigationVisible')})); }
         catch (error) { if (!['SecurityError','QuotaExceededError'].includes(error.name)) throw error; }
     };
-    const frames = () => [...renderer.records.get(root).element.querySelectorAll('iframe')].filter(frame => renderer.elements.has(frame) && frame.hasAttribute('src'));
-    const send = frame => frame.contentWindow.postMessage({type:THEME_SET, theme:state.getItem('theme'), appearance:state.getItem('appearance'), palette:state.getItem('palette')}, window.location.protocol === 'file:' ? '*' : window.location.origin);
-    const apply = () => {
-        document.documentElement.setAttribute('data-theme', state.getItem('theme'));
-        style.setValue(appearanceStyles[state.getItem('appearance')] + '\n' + paletteStyles[state.getItem('palette')]);
-        for (const frame of frames()) send(frame);
-    };
-    state.subscribe('gallery-presentation', {any: event => {
-        if (['theme','appearance','palette'].includes(event.node.label)) { apply(); save(); }
-    }});
-    releases.push(() => state.unsubscribe('gallery-presentation', {any:true}));
-    listen(window,'message',event => { if (event.origin === (window.location.protocol === 'file:' ? 'null' : window.location.origin) && event.data?.type === THEME_READY) {
-        const frame = frames().find(frame => frame.contentWindow === event.source);
-        if (frame) send(frame);
-    }});
-    const gramlot = renderer.binding.gramlot;
-    for (const [id,property] of [['index-sidebar','navigationVisible']]) {
-        const pane = byId(id), source = renderer.elements.get(pane).node;
-        set(pane,{drawer:state.getItem(property) ? true : 'close'});
-        const handle = gramlot.subscribe(`${source.getAttr('nodeId')}_closable_change`, ({open}) => {
-            if (source.getAttr('hidden') || narrow()) return;
-            state.setItem(property,open); set(pane,{drawer:open ? true : 'close'}); save();
-        });
-        releases.push(() => gramlot.unsubscribe(handle));
-    }
+    const nav = state.watch('navigationOpen', () => {
+        if (narrow()) return;
+        state.setItem('navigationVisible', state.getItem('navigationOpen'));
+        save();
+    });
+    releases.push(() => nav.close());
     let installPrompt = null;
     const install = byId('index-install-button'), status = byId('index-install-status');
     listen(window,'beforeinstallprompt', event => {event.preventDefault(); installPrompt=event; set(install,{hidden:false});});
@@ -61,8 +40,7 @@ export function mountGalleryPresentation(renderer, root, state) {
             if (!disposed) renderer.elements.get(status).node.setValue(outcome === 'accepted' ? 'App installed.' : 'Installation cancelled.');
         } finally {if (!disposed) set(install,{hidden:true});}
     });
-    const update = () => apply();
     const dispose = () => {if(disposed)return;disposed=true;for(const release of releases)release();};
-    renderer.onDispose(root,dispose);apply();
-    return {update,dispose};
+    renderer.onDispose(root,dispose);
+    return {dispose};
 }

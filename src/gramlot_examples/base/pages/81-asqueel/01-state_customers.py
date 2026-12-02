@@ -9,7 +9,7 @@ class Page(DatabaseSelectors, BasePage):
     def main(self, root):
         pane = root.main(datapath='selection', class_='example-page stack',
                          max_width='850px', margin='0 auto', padding='24px')
-        fields = pane.div(class_='card stack', padding='20px', gap='18px')
+        fields = pane.formlet(class_='card', col_min_width='16rem', padding='20px', gap='18px')
         fields.filteringSelect(value='^.state_caption', values='name:Full name,code:Code',
                                default='name', lbl='State label', id='state-caption')
         fields.dbSelect(value='^.state', dbtable='states', lbl='State', id='state',

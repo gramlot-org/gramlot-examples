@@ -8,14 +8,15 @@ class Page(BasePage):
 
     def main(self, root):
         ui = ChatPane(root, datapath='chat', height='100dvh', id='base-chat')
-        top = ui.frame.top.div(display='flex', align_items='center', padding='0 20px', height='100%', gap='12px')
-        top.strong('Gramlot chat', flex=1)
-        top.button('New conversation', disabled='^chat.pending').dataController(func='chatReset', chat_id='main')
+        top = ui.frame.top.menu(presentation='bar', aria_label='Conversation commands')
+        top.menuline(group=True).strong('Gramlot chat')
+        top.spacer(flex=1)
+        top.menuline(group=True).button('New conversation', disabled='^.pending').dataController(func='chatReset', chat_id='main')
         ui.composer.top.set_attr(height='26px')
         ui.composer.top.div('Echo server · Use “Source example” for an interactive reply',
                             padding='4px 16px', font_size='13px')
         bottom = ui.toolbar
-        bottom.button('Source example', disabled='^chat.pending').dataController(func='sendExample', chat_id='main')
+        bottom.button('Source example', disabled='^.pending').dataController(func='sendExample', chat_id='main')
         bottom.span('No API keys · Source + PageStore + WebSocket', font_size='12px', opacity=0.7)
 
 
@@ -52,7 +53,7 @@ class PageStore(ChatPageStore):
         return rows
 
     def customer_tab(self, pane):
-        form = pane.formlet(columns=2)
+        form = pane.formlet(col_min_width='12rem')
         locked = '^.confirmed'
         form.textbox(value='^.customer.name', lbl='Name', validate_notnull=True,
                      validate_notnull_error='The name is required.', disabled=locked)
@@ -78,7 +79,7 @@ class PageStore(ChatPageStore):
         pane.dataFormula('.summary.rows', 'rows.getNodes().length', rows='^.items.rows', _onBuilt=True)
         pane.dataFormula('.summary.gross', 'Math.round(total * (1 + vat / 100) * 100) / 100',
                          total='^.items.totalize.total', vat='^.vat', _onBuilt=True)
-        form = pane.formlet(columns=2)
+        form = pane.formlet(col_min_width='12rem')
         form.span('^.customer.name', lbl='Customer')
         form.span('^.summary.rows', lbl='Rows')
         form.span('^.items.totalize.total', lbl='Total')

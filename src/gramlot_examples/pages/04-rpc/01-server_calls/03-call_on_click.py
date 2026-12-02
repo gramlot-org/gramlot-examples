@@ -18,10 +18,9 @@ class Page(BasePage):
         reserve.dataRpc("reserve", result_path=".reserved", item="=.item", _onError=SHOW_ERROR)
         cancel = calls.button("Cancel the order (auth)", id="cancel")
         cancel.dataRpc("cancel", result_path=".reserved", item="=.item", _onError=SHOW_ERROR)
-        facts = calls.dl()
+        facts = calls.formlet(columns=2, col_min_width="12rem")
         for label, key in (("Item", "item"), ("Reserved", "reserved"), ("Error", "error")):
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=key)
+            facts.div(f"^.{key}", lbl=label, id=key)
 
         auth = pane.section(class_="card stack")
         auth.h2("Authorization and visibility")

@@ -9,5 +9,13 @@
     "publish",
     "family"
   ],
-  "order": 2
+  "order": 2,
+  "sourceFiles": [
+    "pages/90-page_store/04_nested_branch.py",
+    "pages/90-page_store/04_nested_branch.js",
+    "pages/90-page_store/04_nested_branch.rs",
+    "pages/90-page_store/02_customer_lookup.py",
+    "pages/90-page_store/02_customer_lookup.js",
+    "pages/90-page_store/02_customer_lookup.rs"
+  ]
 }

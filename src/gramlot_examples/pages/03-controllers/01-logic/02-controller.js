@@ -17,8 +17,7 @@ export class Page extends BasePage {
     value_changes(pane) {
         const check = pane.section({class: 'card stack'});
         check.h2('React to a value');
-        check.html_label('Name', {for: 'name'});
-        check.input({value: '^.name', live: true, id: 'name'});
+        check.textbox({lbl: 'Name', value: '^.name', live: true, id: 'name'});
         check.p('The name is empty', {id: 'warning', class: 'status status--warning', visible: '^.invalid'});
         check.dataController({script: "this.SET('.invalid', !name.trim())", name: '^.name', _init: true});
     }
@@ -34,8 +33,7 @@ export class Page extends BasePage {
     delayed_search(pane) {
         const delayed = pane.section({class: 'card stack'});
         delayed.h2('Wait for a pause (_delay)');
-        delayed.html_label('Search', {for: 'query'});
-        delayed.input({value: '^.query', live: true, id: 'query'});
+        delayed.textbox({lbl: 'Search', value: '^.query', live: true, id: 'query'});
         delayed.p('^.searched', {id: 'searched'});
         delayed.dataController({script: "this.SET('.searched', 'Searching for ' + query)", query: '^.query', _delay: 400});
     }
@@ -43,9 +41,7 @@ export class Page extends BasePage {
     timed_updates(pane) {
         const timed = pane.section({class: 'card stack'});
         timed.h2('Run at start and at intervals (_onStart, _timing)');
-        timed.html_label('Interval in seconds', {for: 'interval'});
-        const interval = timed.select({default: "1", value: '^.interval', id: 'interval'});
-        for (const seconds of [0, 1, 5]) interval.option(String(seconds), {value: String(seconds)});
+        timed.filteringSelect({lbl: 'Interval in seconds', values: '0,1,5', value: '^.interval', id: 'interval', default: '1'});
         timed.p('^.ticks', {id: 'ticks'});
         timed.dataController({script: "this.SET('.ticks', (ticks ?? 0) + 1)", ticks: '=.ticks', _timing: '^.interval',
             _onStart: true});
@@ -54,8 +50,7 @@ export class Page extends BasePage {
     path_filters(pane) {
         const filtered = pane.section({class: 'card stack'});
         filtered.h2('Advanced: _userChanges filters paths, not input origin');
-        filtered.html_label('Tracked name', {for: 'tracked-name'});
-        filtered.input({value: '^.filter.name', id: 'tracked-name'});
+        filtered.textbox({lbl: 'Tracked name', value: '^.filter.name', id: 'tracked-name'});
         for (const [label, method] of [['SET the name', 'setName'], ['Replace containing Bag', 'replaceFilter'],
             ['Change address child', 'changeCity']]) {
             filtered.button(label, {id: method, type: 'button'}).dataController({func: method});

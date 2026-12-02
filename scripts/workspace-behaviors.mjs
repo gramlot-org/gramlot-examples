@@ -17,11 +17,11 @@ async function windowExample(page, tag, opener) {
 }
 async function editor(page) {
     await page.locator('#open-editor button').click();
-    await page.locator('#editor-title').fill('Saved through the toolbar');
+    await page.locator('#editor-title input').fill('Saved through the toolbar');
     await page.locator('#editor-save button').click();
     await page.waitForFunction(() => document.getElementById('saved-title').textContent === 'Saved through the toolbar');
     await page.locator('#open-editor button').click();
-    await page.locator('#editor-title').fill('Discard this draft');
+    await page.locator('#editor-title input').fill('Discard this draft');
     await page.locator('#editor-cancel button').click();
     assert.equal(await page.locator('#saved-title').textContent(), 'Saved through the toolbar');
 }
@@ -66,37 +66,59 @@ export const workspaceBehaviors = {
     dialog_window: page => windowExample(page,'gramlot-dialog','Open dialog'),
     floating_window: page => windowExample(page,'gramlot-floating-pane','Open floating'),
     'menu-10': editor, 'menu-14': editor,
-    'menu-11': theme, 'menu-12': theme, 'menu-13': theme,
+    async 'menu-11'(page) {
+        await page.locator('#theme-name input').fill('Customer draft');
+        await page.getByRole('menuitem', {name:'Save locally'}).click();
+        await page.waitForFunction(() => gramlot.data.getItem('preview.saved') === 'Customer draft');
+        const field = page.locator('#theme-name input');
+        await field.fill('Unsaved edit');
+        const density = [];
+        for (const profile of ['joanna', 'compact', 'mimi']) {
+            await page.evaluate(profile => gramlot.dom.setFrameAppearance(profile), profile);
+            density.push(await page.evaluate(() => getComputedStyle(document.documentElement)
+                .getPropertyValue('--gramlot-field-height').trim()));
+            assert.equal(await field.inputValue(), 'Unsaved edit');
+            assert.match(await page.locator('#theme-saved').textContent(), /Customer draft/);
+        }
+        assert.equal(new Set(density).size, 3);
+    },
+     'menu-12': theme, 'menu-13': theme,
     async 'menu-02'(page) {
-        const before=await page.evaluate(()=>gramlot.data.getItem('document.details'));
+        const details = () => page.evaluate(() => gramlot.data.getItem('document.details'));
+        const before = await details();
         await page.locator('#popup-document').click();
-        await page.locator('#popup-menu').getByRole('menuitemcheckbox',{name:'Details',exact:true}).click();
-        assert.equal(await page.evaluate(() => gramlot.data.getItem('document.details')), !before);
+        await page.locator('#popup-menu').getByRole('menuitemcheckbox', {name:'Details'}).click();
+        assert.equal(await details(), !before);
         await page.locator('#context-document').click({button:'right'});
-        await page.locator('#context-menu').getByRole('menuitemcheckbox',{name:'Details',exact:true}).click();
-        assert.equal(await page.evaluate(() => gramlot.data.getItem('document.details')), before);
+        await page.locator('#context-menu').getByRole('menuitemcheckbox', {name:'Details'}).click();
+        assert.equal(await details(), before);
+        await page.getByRole('tab', {name:'Menu hierarchy'}).click();
+        await page.locator('#file-menu-trigger button').first().click();
+        assert.ok(await page.locator('#file-popup').getByRole('menuitem', {name:'Save'}).isVisible());
+        await page.keyboard.press('Escape');
+        await page.getByRole('tab', {name:'Command states'}).click();
+        await page.locator('#states-toolbar').getByRole('menuitemcheckbox', {name:'Details'}).click();
+        assert.equal(await page.locator('#states-details').isVisible(), !before);
     },
     async 'menu-03'(page) {
-        await page.locator('#toolbar-search').fill('shared query');
-        assert.equal(await page.locator('#query-result').textContent(),'shared query');
-        assert.equal(await page.locator('#moving-search').inputValue(),'shared query');
-    },
-    async 'menu-07'(page) {
-        await page.locator('#rail-tools button').first().click();
-        await page.locator('#rail-tools-menu').getByRole('menuitemcheckbox',{name:'Settings',exact:true}).click();
-        assert.equal(await page.locator('#selected-section').textContent(),'settings');
-    },
-    async 'menu-08'(page) {
-        await page.locator('#file-menu-trigger button').first().click();
-        assert.equal(await page.locator('#file-popup').getByRole('menuitem',{name:'Save',exact:true}).isVisible(),true);
-        await page.keyboard.press('Escape');
-        assert.equal(await page.locator('#file-popup').getByRole('menuitem',{name:'Save',exact:true}).isVisible(),false);
-    },
-    async 'menu-04'(page) {
-        const before=await page.evaluate(() => gramlot.data.getItem('document.details'));
-        await page.locator('#states-toolbar').getByRole('menuitemcheckbox',{name:'Details',exact:true}).click();
-        assert.equal(await page.evaluate(() => gramlot.data.getItem('document.details')), !before);
-        assert.equal(await page.locator('#states-details').isVisible(),!before);
+        await page.getByRole('tab', {name:'Spacing and widgets'}).click();
+        await page.locator('#toolbar-search input').fill('shared query');
+        assert.match(await page.locator('#query-result').innerText(), /shared query/);
+        await page.getByRole('tab', {name:'Responsive submenus'}).click();
+        const width = page.getByRole('slider');
+        const files = page.getByRole('menuitem', {name:'Files', exact:true});
+        const paste = page.getByRole('menuitemcheckbox', {name:'Paste', exact:true});
+        await width.press('End');
+        await page.getByRole('menuitemcheckbox', {name:'Open', exact:true}).waitFor();
+        for (let step = 0; step < 62 && !await files.isVisible(); step++) {
+            await width.press('ArrowLeft');
+        }
+        assert.ok(await files.isVisible(), 'Files folds first');
+        assert.ok(await paste.isVisible(), 'Editing is still expanded');
+        await width.press('Home');
+        await width.press('End');
+        await paste.click();
+        assert.equal(await page.evaluate(() => gramlot.data.getItem('toolbar.selected')), 'Paste');
     },
     async 'menu-05'(page) {
         await page.getByRole('menuitem',{name:'Top bar 1',exact:true}).click();

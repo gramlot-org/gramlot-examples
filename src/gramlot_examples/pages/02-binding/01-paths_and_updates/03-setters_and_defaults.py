@@ -18,15 +18,14 @@ class Page(BasePage):
 
         summary = work.section(class_="card stack")
         summary.h2("The Data")
-        facts = summary.dl()
+        facts = summary.formlet(columns=2, col_min_width="12rem")
         for label, pointer, key in (("Customer", "^.customer", "out-customer"),
                                     ("Quantity", "^.quantity", "out-quantity"),
                                     ("Note", "^.note", "out-note"),
                                     ("Price", "^.price", "out-price"),
                                     ("Currency (price?currency)", "^.price?currency", "out-currency"),
                                     ("Shipping city", "^.shipping.city", "out-city")):
-            facts.dt(label)
-            facts.dd(pointer, id=key)
+            facts.div(pointer, lbl=label, id=key)
 
         pane.dataSetter(".customer", "Ada Lovelace")
         pane.dataSetter(".price", 12.5)

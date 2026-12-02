@@ -1,4 +1,5 @@
 """Qualify the public demo's database permissions, cache isolation and disposal."""
+from contextlib import closing
 import importlib.util
 import psycopg
 from psycopg.errors import InsufficientPrivilege
@@ -30,7 +31,7 @@ with psycopg.connect(dbname=DATABASE) as connection:
 
 customers = AsqueelDb(customer_model())
 try:
-    with customers.session() as session:
+    with closing(customers.session()) as session:
         table = session.table('app.customer')
         original = dict(table.query(order_by='$id', limit=1).fetchRecord().items())
         try:
@@ -74,12 +75,12 @@ try:
     result=request(first,sorted_by='quantity:d')
     values=[node.attr['quantity'] for node in result['rows'].nodes]
     assert values==sorted(values,reverse=True)
-    with database.session() as session:
+    with closing(database.session()) as session:
         # Sorting applies to the selected ID-ordered subset, not the entire table.
         expected=session.execute('SELECT quantity FROM (SELECT id,quantity FROM invc.invc_invoice_row ORDER BY id LIMIT 1000) selected ORDER BY quantity DESC,id LIMIT 200').fetchall()
         assert values==[row[0] for row in expected]
     first.close()
-    with database.session() as session:
+    with closing(database.session()) as session:
         table=session.table('_asql_._asql_cached_fetch')
         assert table.query(where='$owner=:owner',owner=first._owner).count()==0
         assert table.query(where='$owner=:owner',owner=second._owner).count()>0
@@ -87,7 +88,7 @@ try:
 finally:
     for store in stores:
         store.close()
-    with database.session() as session:
+    with closing(database.session()) as session:
         for store in stores:
             assert session.table('_asql_._asql_cached_fetch').query(where='$owner=:owner',owner=store._owner).count()==0
     database.close()

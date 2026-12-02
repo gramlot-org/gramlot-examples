@@ -7,21 +7,21 @@ from gramlot import Page as BasePage, PageStore as BasePageStore
 class Page(BasePage):
 
     def main(self, root):
-        pane = root.div(datapath="view", style="padding:24px;max-width:720px;display:grid;gap:12px")
+        pane = root.main(datapath="view", class_="stack", padding="24px", max_width="720px")
         pane.dataBinder(".order", "order")
         pane.dataBinder(".mirror", "order")
-        pane.html_label("First client copy", for_="quantity")
-        pane.input(id="quantity", type="number", value="^.order.quantity")
-        pane.html_label("Second client copy", for_="mirror-quantity")
-        pane.input(id="mirror-quantity", type="number", value="^.mirror.quantity")
-        pane.div("Unit price: ").span("^.order.unit_price")
-        pane.div("Server total: ").span("^.order.total", id="total")
-        pane.div("Status: ").span("^.order.status", id="status")
+        fields = pane.formlet(col_min_width="14rem")
+        fields.numberTextBox(id="quantity", lbl="First client copy", dtype="L", value="^.order.quantity")
+        fields.numberTextBox(id="mirror-quantity", lbl="Second client copy", dtype="L", value="^.mirror.quantity")
+        results = pane.formlet(columns=3, col_min_width="12rem")
+        results.div("^.order.unit_price", lbl="Unit price")
+        results.div("^.order.total", lbl="Server total", id="total")
+        results.div("^.order.status", lbl="Status", id="status")
 
 
 class PageStore(BasePageStore):
     def main(self, root):
-        self.data.set_item("order", Bag(dict(quantity="2", unit_price=Decimal("12.50"),
+        self.data.set_item("order", Bag(dict(quantity=2, unit_price=Decimal("12.50"),
                                             total=Decimal("25.00"), status="Ready")))
         root.dataController(func="calculate", quantity="^order.quantity")
 

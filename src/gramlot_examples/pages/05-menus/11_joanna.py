@@ -1,7 +1,13 @@
-from gramlot_examples.trials.menu.theme_preview import PreviewPage
+from gramlot import Page as BasePage
 
 
-class Page(PreviewPage):
-    profile = "Joanna"
-    density = "32px controls / 14px text"
-    css = ('/themes/gramlot-compact/theme.css', '/themes/joanna/theme.css')
+class Page(BasePage):
+    def main(self, root):
+        frame = root.framePane(datapath="preview", height="18rem", max_width="40rem")
+        bar = frame.top.menu(presentation="bar", aria_label="Customer commands")
+        bar.menuline(caption="Save locally", icon="save", disabled="^.locked",
+                     action="this.SET('.saved', this.GET('.name'))")
+        fields = frame.center.formlet(columns=1)
+        fields.textbox(value="^.name", lbl="Customer", live=True, id="theme-name")
+        fields.checkbox(value="^.locked", lbl="Disable Save")
+        fields.div("^.saved", lbl="Last saved name", id="theme-saved")

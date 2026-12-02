@@ -1,0 +1,15 @@
+{
+  "key": "rotary-knob",
+  "title": "Rotary knob and slider",
+  "description": "Set a precise level with either control and compare the slider styles.",
+  "tags": [
+    "knob",
+    "slider",
+    "range",
+    "step",
+    "binding",
+    "thin",
+    "value"
+  ],
+  "order": 40
+}
