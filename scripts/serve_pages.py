@@ -16,6 +16,7 @@ from pathlib import Path
 
 from gramlot_examples import build_gallery
 
+from gramlot.collection import declared_collections
 from gramlot.server import GramlotFileServer, InvalidRequest, PageNotFound, runtime_asset
 
 MEDIA_TYPES = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
@@ -42,7 +43,8 @@ class PagesServer(ThreadingHTTPServer):
                        for family in gallery["families"] for example in family["examples"]}
         self.gramlot_server = CollectionServer(self.pages, collections=gallery["collections"])
         self.collection_assets = {}
-        for collection in self.gramlot_server.collections:
+        # The standard and gallery collections, and the collections a page declares in gramlots (typst).
+        for collection in (*self.gramlot_server.collections, *declared_collections()):
             for path, content in collection.verify().items():
                 if path.startswith("assets/"):
                     url = self.gramlot_server.collection_url(collection, path)

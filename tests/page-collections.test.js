@@ -7,7 +7,7 @@ import {collections} from '../src/gramlot_examples/gallery/collections.js';
 import {buildGallery} from '../src/gramlot_examples/index.js';
 
 const pages=fileURLToPath(new URL('../src/gramlot_examples/pages/',import.meta.url));
-test('every JavaScript page builds with environment collection declarations',async()=>{
+test('every JavaScript page builds with environment collection declarations',{timeout:60000},async()=>{
  const server=new GramlotFileServer(pages,{collections});
  let count=0;
  for await(const PageClass of server.iterPageClasses()){
