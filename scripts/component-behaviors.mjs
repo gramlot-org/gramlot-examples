@@ -28,8 +28,11 @@ const booleanMirror = (first, second) => async page => {
     assert.equal(await page.locator(`#${second} input`).isChecked(), next);
 };
 const codeDraft = async page => {
+    // Select all and insert through the keyboard: under load, fill() can leave a trailing new line in CodeMirror.
     const editor = page.locator('#demo-editor .cm-content');
-    await editor.fill('print("Verified draft")');
+    await editor.click();
+    await editor.press('ControlOrMeta+A');
+    await page.keyboard.insertText('print("Verified draft")');
     await page.waitForFunction(() => document.getElementById('live-draft').textContent === 'print("Verified draft")');
     await page.locator('#save-snapshot button').click();
     assert.equal(await page.locator('#saved-snapshot').textContent(), 'print("Verified draft")');
@@ -49,7 +52,11 @@ export const componentBehaviors = {
         assert.match(await page.frameLocator('gramlot-html-editor-canvas iframe').locator('body').textContent(), /Verified HTML/);
     },
     async markdown_editor(page) {
-        await page.locator('gramlot-code-mirror .cm-content').fill('# Verified Markdown');
+        // Select all and insert through the keyboard, as in codeDraft.
+        const editor = page.locator('gramlot-code-mirror .cm-content');
+        await editor.click();
+        await editor.press('ControlOrMeta+A');
+        await page.keyboard.insertText('# Verified Markdown');
         await page.waitForFunction(() => document.getElementById('live-markdown').textContent === '# Verified Markdown');
         await page.getByRole('tab', {name:'Preview', exact:true}).click();
         await page.waitForFunction(() => document.querySelector('gramlot-markdown-preview').frame.srcdoc.includes('Verified Markdown'));
