@@ -1,6 +1,6 @@
 {
   "name": "@gramlot/gramlot-examples",
-  "version": "0.3.46",
+  "version": "0.5.0",
   "description": "Gramlot example pages, the gallery page and its catalogue.",
   "license": "Apache-2.0",
   "repository": {
@@ -15,7 +15,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@gramlot/gramlot": ">=0.3.37",
+    "@gramlot/gramlot": ">=0.5.0 <0.6.0",
     "systeminformation": "5.33.31"
   },
   "devDependencies": {

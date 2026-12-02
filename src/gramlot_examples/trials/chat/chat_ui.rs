@@ -34,7 +34,7 @@ pub fn composer_center(parent: &mut impl Pane) {
                 let mut div = content_pane.div(kw! { display: "flex", flex_direction: "column", padding: "4px 10px", gap: "4px" });
                 div.dataFormula(kw! { pending: "^.pending", feedback: "^.conversation.feedback", _init: true, result_path: ".status", formula: "pending ? (feedback || \"Sending to the server…\") : \"\"" });
                 div.append_element(el("div").attrs(kw! { class_: "gramlot-chat-status", role: "status", aria_live: "polite", display: "^.status:={} ? \"flex\" : \"none\"", height: "22px", min_height: "22px", overflow: "hidden", white_space: "nowrap", text_overflow: "ellipsis", font_size: "13px", node_label: "chatFeedback" }).a("data-pending", "^.pending")).set_text("^.status");
-                div.textarea(kw! { value: "^.draft", live: true, aria_label: "Message", placeholder: "Write a message…", class_: "gramlot-chat-editor", rows: 1, min_height: "44px", height: "44px", line_height: "20px", resize: "none", width: "100%", box_sizing: "border-box", border_radius: "18px", padding: "10px 14px" });
+                div.textarea(kw! { value: "^.draft", live: true, aria_label: "Message", placeholder: "Write a message…", class_: "gramlot-chat-editor", connect_onkeydown: "chatDraftKey", rows: 1, min_height: "44px", height: "44px", line_height: "20px", resize: "none", width: "100%", box_sizing: "border-box", border_radius: "18px", padding: "10px 14px" });
                 {
                     let mut div_child = div.div(
                         kw! { display: "flex", gap: "6px", overflow_x: "auto", max_height: "76px" },
