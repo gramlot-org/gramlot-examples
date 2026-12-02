@@ -14,5 +14,9 @@
     "db",
     "asqueel"
   ],
-  "order": 0
+  "order": 0,
+  "sourceFiles": [
+    "database.rs",
+    "db_select.rs"
+  ]
 }

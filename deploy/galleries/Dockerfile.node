@@ -1,8 +1,10 @@
 FROM node:22-bookworm-slim
 WORKDIR /app
-RUN npm install --omit=dev --package-lock=false @gramlot/gramlot @gramlot/gramlot-examples @gramlot/gramlot-js-server @gramlot/gramlot-serverless && npm cache clean --force
+RUN npm install --omit=dev --package-lock=false @gramlot/gramlot @gramlot/gramlot-examples @gramlot/gramlot-js-server @asqueel/asqueel-js @gramlot/gramlot-serverless && npm cache clean --force
 # The Node site: /gallery/, /chart_gallery/ and the tab page at / (serve-node.mjs).
-COPY serve-node.mjs /app/
+# systeminformation uses ps for portable process inventory.
+RUN apt-get update && apt-get install -y --no-install-recommends procps && rm -rf /var/lib/apt/lists/*
+COPY serve-node.mjs verify-node-database.mjs /app/
 COPY tab_page/ /app/tab_page/
 ENV NODE_ENV=production
 USER node

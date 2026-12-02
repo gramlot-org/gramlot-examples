@@ -16,7 +16,7 @@ export function mountGalleryMobile(renderer, root, inspector, state, onExampleVi
         changing=true;
         try {
             const view=state.getItem('view'), menu=state.getItem('menu');
-            set(sidebar,{drawer:menu?true:'close'});
+            state.setItem('navigationOpen',menu);
             set(center,{hidden:(menu&&!navigationBesideContent)||view!=='example'});
             set(shell,{data_mobile_view:view});
             set(panel,{hidden:view!=='inspector'});
@@ -33,11 +33,20 @@ export function mountGalleryMobile(renderer, root, inspector, state, onExampleVi
         });
         releases.push(()=>gramlot.unsubscribe(handle));
     }
-    listen(byId('gallery-inspector'),'click',()=>{
-        if(!mobile)return;
+    const localRail = byId('gallery-rail');
+    const inspect = () => {
+        if (!mobile) {
+            if (!localRail) inspector.toggle();
+            return;
+        }
         state.setItem('menu',false);
         state.setItem('view',state.getItem('view')==='inspector'?'example':'inspector');apply();
-    });
+    };
+    if (localRail) listen(byId('gallery-inspector'), 'click', inspect);
+    else {
+        const handle = gramlot.subscribe('galleryInspector', inspect);
+        releases.push(() => gramlot.unsubscribe(handle));
+    }
     listen(sidebar,'click',event=>{
         if(mobile&&event.composedPath().some(element=>element.classList?.contains('leaf')&&element.getAttribute('role')==='treeitem')) {
             state.setItem('menu',false);apply();
@@ -48,13 +57,13 @@ export function mountGalleryMobile(renderer, root, inspector, state, onExampleVi
     });
     const resize=()=>{
         const narrow=window.getComputedStyle(shell).getPropertyValue('--gallery-narrow').trim()==='1';
-        const position=state.getItem('toolbarPosition');
+        const position=localRail ? state.getItem('toolbarPosition') : 'auto';
         if(!['auto','left','bottom'].includes(position))throw new TypeError('Unknown gallery toolbar position');
         const bottom=position==='bottom'||position==='auto'&&narrow&&window.innerHeight>=window.innerWidth;
         const thickness='var(--gallery-toolbar-size,42px)';
         const control='var(--gallery-control-size,36px)';
         const layout=`${bottom}:${narrow}:${thickness}:${control}`;
-        if(layout!==railLayout){
+        if(localRail && layout!==railLayout){
             railLayout=layout;
             set(byId('gallery-frame'), {data_toolbar_position:bottom?'bottom':'left'});
             set(byId('gallery-rail-region'), {region:bottom?'bottom':'left',
@@ -67,7 +76,7 @@ export function mountGalleryMobile(renderer, root, inspector, state, onExampleVi
         }
         // Keep a useful content column beside navigation whenever the viewport allows it.
         // Toolbar orientation is independent of the width needed by the navigation tree.
-        navigationBesideContent=window.innerWidth-(bottom?0:42)>=260+360;
+        navigationBesideContent=window.innerWidth-(localRail && !bottom ? 42 : 0)>=260+360;
         const navigationWidth=navigationBesideContent?'260px':'100%';
         if(narrow===mobile){
             if(mobile){set(sidebar,{width:navigationWidth});apply();}
@@ -82,7 +91,8 @@ export function mountGalleryMobile(renderer, root, inspector, state, onExampleVi
             state.setItem('menu',false);state.setItem('view','example');apply();
         }else{
             set(shell,{data_mobile_view:null});set(center,{hidden:false});set(panel,{hidden:false});
-            set(sidebar,{width:desktopWidth,drawer:state.getItem('navigationVisible')?true:'close'});
+            set(sidebar,{width:desktopWidth});
+            state.setItem('navigationOpen',state.getItem('navigationVisible'));
             inspector.setPresentation(false,false);
         }
     };

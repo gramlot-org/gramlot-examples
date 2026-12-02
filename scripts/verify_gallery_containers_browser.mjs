@@ -47,7 +47,7 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
             assert.equal(await page.locator('#code-c03').isVisible(), false);
         } else {
             assert.equal(await sourceTabs.getByRole('tab', {name: 'logic.js', exact: true}).count(), 0);
-            assert.match(await page.locator('#code-c03').textContent(), /export class Logic/);
+            assert.match(await page.locator('#code-c03').evaluate(editor => editor.parameters.value), /export class Logic/);
         }
         await sourceTabs.getByRole('tab', {name: sourceLanguage, exact: true}).click();
         await page.locator('#code-c03').waitFor({state: 'visible'});

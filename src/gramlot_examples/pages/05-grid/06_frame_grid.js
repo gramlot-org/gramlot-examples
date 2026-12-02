@@ -31,7 +31,7 @@ export class Page extends BasePage {
         alternatives.column({field:'contact',name:'Contact',width:'120px'});
     }
     bars(frame) {
-        const top=frame.top.menu({presentation:'bar',aria_label:'Order commands',padding:'4px 8px',labelPosition:'tooltip',iconSize:20,background:'var(--gramlot-surface-subtle)'});
+        const top=frame.top.menu({presentation:'bar',aria_label:'Order commands',padding:'4px 8px',labelPosition:'tooltip',icon_size:20,background:'var(--gramlot-surface-subtle)'});
         const title = top.menuline({group:true, gap:'10px'});
         const symbol = title.svg({viewBox:'0 0 24 24', width:22, height:22, fill:'none',
             stroke:'currentColor', stroke_width:'1.6', aria_hidden:'true'});

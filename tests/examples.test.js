@@ -35,6 +35,7 @@ async function mount(family, example, {hold = null} = {}) {
     // Geometry is qualified in real browsers; JSDOM needs these layout surfaces.
     dom.window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     Object.defineProperty(dom.window.document, 'fonts', {value:new dom.window.EventTarget()});
+    dom.window.HTMLElement.prototype.scrollIntoView = function () {};
     // jsdom has no native popover API; real positioning is covered in browser checks.
     dom.window.HTMLElement.prototype.showPopover = function () {};
     dom.window.HTMLElement.prototype.hidePopover = function () {};
@@ -42,6 +43,8 @@ async function mount(family, example, {hold = null} = {}) {
     dom.window.HTMLDialogElement.prototype.show = function () { this.open = true; };
     dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+    // A Logic module runs in the Node global scope; browsers give it localStorage as a global.
+    globalThis.localStorage = dom.window.localStorage;
 
     // A page module that names no client method exports no Logic.
     const {Logic} = await import(pathToFileURL(buildGallery().routes[example.key].logic));
@@ -67,10 +70,16 @@ async function mount(family, example, {hold = null} = {}) {
         byId(id).value = value;
         byId(id).dispatchEvent(new dom.window.Event(type, {bubbles: true}));
     };
+    const editField = (id, value, type = 'change') => {
+        const control = byId(id).control;
+        control.value = value;
+        control.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
+        if (type === 'change') control.dispatchEvent(new dom.window.Event('change', {bubbles: true}));
+    };
     const click = (id, options = {}) => byId(id).dispatchEvent(new dom.window.MouseEvent('click',
         {bubbles: true, cancelable: true, ...options}));
     const release = () => held.splice(0).forEach(answer => answer());
-    return {app, dom, window: dom.window, byId, data, edit, click, calls, errors, release};
+    return {app, dom, window: dom.window, byId, data, edit, editField, click, calls, errors, release};
 }
 
 const tick = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
@@ -112,6 +121,31 @@ async function checkMenuEditor({dom, byId, app, data}) {
     await tick();
     assert.equal(data('editor.saved.title'), 'Saved through the toolbar');
     assert.equal(data('editor.open'), false);
+    assert.equal(data('editor.draft.title'), 'Saved through the toolbar');
+
+    byId('open-editor').shadowRoot.querySelector('button').click();
+    const title = byId('editor-title').control;
+    title.value = '   ';
+    title.dispatchEvent(new dom.window.Event('input', {bubbles:true}));
+    title.dispatchEvent(new dom.window.Event('change', {bubbles:true}));
+    byId('editor-save').shadowRoot.querySelector('button').click();
+    await tick();
+    assert.equal(data('editor.open'), true);
+    assert.equal(data('editor.saved.title'), 'Saved through the toolbar');
+
+    const window = byId('editor-window');
+    window.shadowRoot.querySelector('[aria-label="Close window"]').click();
+    await tick();
+    assert.equal(data('editor.open'), false);
+    assert.equal(data('editor.draft.title'), 'Saved through the toolbar');
+
+    byId('open-editor').shadowRoot.querySelector('button').click();
+    await tick();
+    app.data.setItem('editor.draft.notes', 'Discard these notes');
+    window.shadowRoot.querySelector('dialog').dispatchEvent(new dom.window.Event('cancel', {cancelable:true}));
+    await tick();
+    assert.equal(data('editor.open'), false);
+    assert.equal(data('editor.draft.notes'), data('editor.saved.notes'));
 }
 
 // One behaviour of each page, checked on the JavaScript twin; the Python twin has the same Source.
@@ -516,40 +550,40 @@ const CHECKS = {
             for (const [name, rgb] of others) assert.equal(data(`maker.${name}.rgb`), rgb);
         }
     },
-    async b12({byId, data, app, edit, click}) {
-        assert.equal(byId('customer-name').value, 'Ada Lovelace');
-        assert.equal(byId('draft-name').value, '');
-        assert.equal(byId('draft-city').value, '');
-        edit('draft-name', 'Manual draft', 'input');
+    async b12({byId, data, app, editField, click}) {
+        assert.equal(byId('customer-name').control.value, 'Ada Lovelace');
+        assert.equal(byId('draft-name').control.value, '');
+        assert.equal(byId('draft-city').control.value, '');
+        editField('draft-name', 'Manual draft', 'input');
         assert.equal(byId('draft-preview').textContent, 'Manual draft');
         assert.equal(data('customer.name'), 'Ada Lovelace');
         click('fill-sample');
-        assert.equal(byId('draft-name').value, 'Ada Lovelace');
-        assert.equal(byId('draft-city').value, '', 'the second field waits');
+        assert.equal(byId('draft-name').control.value, 'Ada Lovelace');
+        assert.equal(byId('draft-city').control.value, '', 'the second field waits');
         await tick(350);
-        assert.equal(byId('draft-city').value, 'London');
+        assert.equal(byId('draft-city').control.value, 'London');
         assert.notEqual(data('draft'), data('customer'));
         assert.equal(data('draft.credit').toString(), '1250.5');
         assert.equal(app.data.getNode('draft.name').getAttr('caption'), 'Customer name');
-        edit('draft-name', 'Grace', 'input');
+        editField('draft-name', 'Grace', 'input');
         assert.equal(data('customer.name'), 'Ada Lovelace');
         click('clear-draft');
-        assert.equal(byId('draft-name').value, '');
-        assert.equal(byId('draft-city').value, '');
+        assert.equal(byId('draft-name').control.value, '');
+        assert.equal(byId('draft-city').control.value, '');
         click('fill-sample');
         assert.equal(byId('draft-preview').textContent, 'Ada Lovelace');
         click('clear-draft');
         await tick(350);
-        assert.equal(byId('draft-city').value, '', 'Clear cancels the pending field');
+        assert.equal(byId('draft-city').control.value, '', 'Clear cancels the pending field');
         click('fill-sample');
         await tick(100);
         app.data.setItem('customer.city', 'Paris');
         click('fill-sample');
         await tick(220);
-        assert.equal(byId('draft-city').value, '', 'a new Play restarts the pause');
+        assert.equal(byId('draft-city').control.value, '', 'a new Play restarts the pause');
         app.data.setItem('customer.city', 'Rome');
         await tick(130);
-        assert.equal(byId('draft-city').value, 'Paris', 'Play uses its own snapshot');
+        assert.equal(byId('draft-city').control.value, 'Paris', 'Play uses its own snapshot');
         assert.equal(data('ui.playSample'), null);
     },
     async w29({byId, data, window}) {
@@ -611,7 +645,7 @@ const CHECKS = {
     async w26({app, byId, data, calls}) {
         const host = byId('example-tree');
         const row = path => host.shadowRoot.querySelector(`[data-path="${path}"]`);
-        assert.equal(app.data.getNode('treeDemo.nodes.catalog').staticValue, null);
+        assert.ok(app.data.getNode('treeDemo.nodes.catalog.books'));
         assert.equal(calls.filter(call => call.name === 'catalog_children').length, 0);
         byId('tree-select-notes').click(); await tick();
         assert.equal(data('treeDemo.selection'), 'documents.notes');
@@ -620,10 +654,10 @@ const CHECKS = {
         assert.equal(row('documents.notes').querySelector('.caption').textContent, 'Meeting notes');
         row('catalog').querySelector('button').click(); await tick(); await tick();
         assert.ok(row('catalog.books'));
-        assert.equal(calls.filter(call => call.name === 'catalog_children').length, 1);
+        assert.equal(calls.filter(call => call.name === 'catalog_children').length, 0);
         row('catalog').querySelector('button').click();
         row('catalog').querySelector('button').click(); await tick();
-        assert.equal(calls.filter(call => call.name === 'catalog_children').length, 1);
+        assert.equal(calls.filter(call => call.name === 'catalog_children').length, 0);
     },
     async w25({byId, data: pageData, window}) {
         const data = path => pageData('profile.' + path);
@@ -767,28 +801,31 @@ const CHECKS = {
         assert.deepEqual(['basic', 'plus', 'team'].map(key => data(`choice.plan.${key}`)), [true, false, false]);
         assert.equal(byId('out-plan-plus').textContent, 'false');
     },
-    b06({byId, click, edit}) {
+    async b06({byId, editField}) {
         const box = byId('box');
         assert.equal(box.className, 'card');
         assert.equal(box.style.fontSize, '1.5rem');
         assert.equal(box.style.borderTopLeftRadius, '8px');
         assert.equal(box.style.borderStyle, 'dashed');
-        edit('style', 'color: red');
+        editField('style', 'color: red');
         assert.equal(box.style.color, 'rgb(255, 255, 255)', 'the shortcut wins over style');
-        click('show');
+        byId('show').control.click();
         assert.equal(box.style.visibility, 'hidden');
-        click('hide');
+        byId('hide').control.click();
         assert.equal(box.hidden, true);
-        edit('tone', 'card status status--warning');
+        const tone = byId('tone');
+        tone.toggle.click();
+        await tick();
+        [...tone.choices.querySelectorAll('[role=option]')].find(item => item.textContent === 'card status status--warning').click();
         assert.equal(box.className, 'card status status--warning');
     },
-    b07({byId, edit}) {
+    b07({byId, editField}) {
         assert.equal(byId('circle').getAttribute('r'), '40');
         assert.equal(byId('circle').namespaceURI, 'http://www.w3.org/2000/svg');
-        edit('radius', '65', 'input');
+        editField('radius', '65', 'input');
         assert.equal(byId('circle').getAttribute('r'), '65');
         assert.equal(byId('radius-label').textContent, '65');
-        edit('bar', '#23745b');
+        editField('bar', '#23745b');
         assert.equal(byId('bar-shape').getAttribute('fill'), '#23745b');
     },
     b08({byId, click}) {
@@ -821,13 +858,13 @@ const CHECKS = {
         assert.equal(data('form.frequency.weekly'), false);
         assert.equal(data('form.frequency.daily'), true);
     },
-    b10({byId, edit}) {
+    b10({byId, editField}) {
         assert.equal(byId('rect').getAttribute('width'), '95');
-        edit('stroke', '12', 'input');
+        editField('stroke', '12', 'input');
         assert.equal(byId('polyline').getAttribute('stroke-width'), '12');
-        edit('label', 'Shapes', 'input');
+        editField('label', 'Shapes', 'input');
         assert.equal(byId('caption').textContent, 'Shapes');
-        edit('triangle', '#b13d48');
+        editField('triangle', '#b13d48');
         assert.equal(byId('polygon').getAttribute('fill'), '#b13d48');
     },
     b11({byId, edit, click, dom}) {
@@ -846,31 +883,31 @@ const CHECKS = {
         click('faq-open');
         assert.ok([...dom.window.document.querySelectorAll('details')].every(details => details.open));
     },
-    c01({byId, edit}) {
+    c01({byId, editField}) {
         assert.equal(byId('total').textContent, '50');
         assert.equal(byId('gross').textContent, '60');
         assert.equal(byId('size').textContent, 'small order');
-        edit('vat', '0.1', 'input');
+        editField('vat', '0.1', 'input');
         assert.equal(byId('gross').textContent, '60', 'a = parameter does not trigger');
-        edit('quantity', '10', 'input');
+        editField('quantity', '10', 'input');
         assert.equal(byId('total').textContent, '125');
         assert.equal(byId('gross').textContent, '137.5');
         assert.equal(byId('size').textContent, 'large order');
     },
-    async c02({byId, edit, click}) {
+    async c02({byId, editField, click}) {
         assert.equal(byId('warning').style.visibility, 'hidden');
-        edit('name', '  ', 'input');
+        editField('name', '  ', 'input');
         assert.equal(byId('warning').style.visibility, '');
         click('request');
         click('request');
         assert.equal(byId('requests').textContent, '2');
-        edit('query', 'svg', 'input');
+        editField('query', 'svg', 'input');
         assert.equal(byId('searched').textContent, '');
         await tick(450);
         assert.equal(byId('searched').textContent, 'Searching for svg');
         await tick(0);
         assert.ok(Number(byId('ticks').textContent) >= 1, '_onStart ran');
-        edit('interval', '0');
+        editField('interval', '0');
     },
     c03({byId, edit}) {
         assert.equal(byId('final').textContent, '80');
@@ -879,17 +916,17 @@ const CHECKS = {
         assert.equal(byId('changes').textContent, '1');
         assert.match(byId('reason').textContent, /: price 120$/);
     },
-    c04({byId, edit, click, data}) {
+    c04({byId, editField, click, data}) {
         assert.equal(byId('full-name').textContent, 'Ada Lovelace');
         assert.equal(byId('verdict').textContent, 'Not yet');
         assert.equal(byId('bar').getAttribute('width'), '120');
         assert.equal(byId('start').disabled, true);
-        edit('score', '70', 'input');
+        editField('score', '70', 'input');
         assert.equal(byId('verdict').className, 'status status--success');
         assert.equal(byId('verdict').title, 'Score 70 of 100');
-        edit('last', 'Byron', 'input');
+        editField('last', 'Byron', 'input');
         assert.equal(byId('full-name').textContent, 'Ada Byron');
-        click('accepted');
+        byId('accepted').control.click();
         assert.equal(byId('start').disabled, false);
         click('start');
         assert.equal(data('player.started'), true);
@@ -937,25 +974,25 @@ const CHECKS = {
         byId('hover-box').dispatchEvent(new window.MouseEvent('mouseout', {bubbles: true}));
         assert.equal(byId('hover-box').className, 'card');
     },
-    async c08({app, byId, edit, click, data, calls}) {
+    async c08({app, byId, editField, click, data, calls}) {
         // 1. first render
         assert.equal(byId('caption').textContent, 'The story of a page');
-        assert.equal(byId('quantity').value, '2');
+        assert.equal(byId('quantity').control.value, '2');
         assert.equal(byId('total').textContent, 'Local total: 2');
         assert.equal(byId('circle').getAttribute('r'), '28');
         assert.equal(byId('circle').getAttribute('fill'), '#23745b');
-        assert.equal(byId('small').checked, true);
+        assert.equal(byId('small').control.checked, true);
         // 2. editing, live false then true
-        edit('caption-field', 'Typed', 'input');
+        editField('caption-field', 'Typed', 'input');
         assert.equal(byId('caption').textContent, 'The story of a page');
-        click('live');
-        edit('caption-field', 'Typed live', 'input');
+        byId('live').control.click();
+        editField('caption-field', 'Typed live', 'input');
         assert.equal(byId('caption').textContent, 'Typed live');
         // 3, 4. formula, controller, radio
-        click('large');
+        byId('large').control.click();
         assert.deepEqual([data('story.size.small'), data('story.size.large')], [false, true]);
         assert.equal(byId('total').textContent, 'Local total: 6');
-        edit('quantity', '4');
+        editField('quantity', '4');
         assert.equal(byId('total').textContent, 'Local total: 12');
         assert.equal(byId('circle').getAttribute('fill'), '#b13d48');
         // 5. button
@@ -965,7 +1002,7 @@ const CHECKS = {
         // 6. freeze, Data change, removal, one thaw
         click('freeze');
         click('removeNote');
-        edit('quantity', '1');
+        editField('quantity', '1');
         assert.equal(byId('notes').children.length, 2);
         click('thaw');
         assert.equal(byId('notes').children.length, 1);
@@ -974,22 +1011,22 @@ const CHECKS = {
         const requests = () => calls.filter(({contentType, name}) => contentType === 'data' && name === 'quote');
         assert.equal(requests().length, 0, 'the complete local trial needed no endpoint call');
         assert.equal(byId('quote').textContent, '');
-        click('small'); edit('quantity', '2');
+        byId('small').control.click(); editField('quantity', '2');
         click('request-quote'); await tick(0);
         assert.equal(data('story.quote'), 2);
-        click('large'); click('gift');
+        byId('large').control.click(); byId('gift').control.click();
         assert.equal(byId('total').textContent, 'Local total: 11');
         assert.equal(byId('quote').textContent, '2');
         assert.equal(requests().length, 1, 'editing does not trigger the click-only RPC');
         click('request-quote'); await tick(0);
         assert.equal(data('story.quote'), 11, 'the = arguments are read afresh on click');
-        edit('quantity', '0'); click('request-quote'); await tick(0);
+        editField('quantity', '0'); click('request-quote'); await tick(0);
         assert.equal(byId('quote-error').textContent, 'application_error: Choose at least one item');
         assert.equal(data('story.quote'), 11, 'failure preserves the last successful quote');
-        edit('quantity', ''); click('request-quote'); await tick(0);
+        editField('quantity', ''); click('request-quote'); await tick(0);
         assert.equal(byId('quote-error').textContent, 'application_error: Choose at least one item');
         assert.equal(data('story.quote'), 11);
-        edit('quantity', '3'); click('request-quote'); await tick(0);
+        editField('quantity', '3'); click('request-quote'); await tick(0);
         assert.equal(data('story.quote'), 14);
         assert.equal(byId('quote-error').textContent, '', 'success clears the previous error');
         assert.equal(requests().length, 5);
@@ -1098,7 +1135,7 @@ const c02Basic = CHECKS.c02;
 CHECKS.c02 = async ctx => {
     await c02Basic(ctx);
     const count = key => ctx.data(`demo.${key}`);
-    ctx.edit('tracked-name', 'Mira');
+    ctx.editField('tracked-name', 'Mira');
     assert.equal(count('name_exact'), 1); assert.equal(count('name_all'), 1);
     ctx.click('setName');
     assert.equal(count('name_exact'), 2); assert.equal(count('name_all'), 2);
@@ -1144,7 +1181,7 @@ CHECKS.c16 = async ({byId, edit}) => {
     edit('html', '<h2>Preview two</h2>', 'input');
     assert.equal(byId('preview').srcdoc, '<h2>Preview two</h2>');
 };
-CHECKS.c17 = async ({window, app, byId, edit, click, data}) => {
+CHECKS.c17 = async ({window, app, byId, editField, click, data}) => {
     const blobs = new Map(), links = [];
     window.URL.createObjectURL = blob => { const url = `blob:${blobs.size}`; blobs.set(url, blob); return url; };
     window.URL.revokeObjectURL = () => {};
@@ -1152,9 +1189,9 @@ CHECKS.c17 = async ({window, app, byId, edit, click, data}) => {
     const read = index => new Promise(resolve => { const reader = new window.FileReader();
         reader.onload = () => resolve(reader.result); reader.readAsText(blobs.get(links[index].href)); });
     click('inspect'); assert.match(byId('types').textContent, /note: null/);
-    edit('name', 'Grace'); edit('seats', '3'); click('save');
+    editField('name', 'Grace'); editField('seats', '3'); click('save');
     assert.equal(links[0].name, 'registration.tytx.json');
-    const saved = await read(0); edit('name', 'Changed');
+    const saved = await read(0); editField('name', 'Changed');
     let chosen = saved;
     window.HTMLInputElement.prototype.click = function () {
         Object.defineProperty(this, 'files', {value: [new File([chosen], 'chosen.json')]});
@@ -1205,15 +1242,15 @@ test('c13: a request in flight is never cancelled, and the change made during th
     }
 });
 
-test('every family folder has a README and every example its Python, JavaScript and README files', () => {
-    assert.deepEqual(families.map(({key}) => key), ['html_svg', 'components', 'uploader', 'binding', 'controllers', 'rpc', 'layout', 'grid', 'charts', 'menus', 'editors', 'tools', 'composition', 'grouplets', 'realtime']);
+test('every family folder has a README and every example its Python, JavaScript, Rust and README files', () => {
+    assert.deepEqual(families.map(({key}) => key), ['html_svg', 'components', 'uploader', 'binding', 'controllers', 'rpc', 'layout', 'grid', 'charts', 'presentation', 'menus', 'editors', 'tools', 'composition', 'grouplets', 'realtime']);
     const keys = new Set();
     for (const family of families) {
         assert.ok(existsSync(new URL('README.md', folder(family.key))), `${family.key}/README.md`);
         for (const example of family.examples) {
             assert.ok(!keys.has(example.key), `unique route ${example.key}`);
             keys.add(example.key);
-            for (const suffix of ['.py', '.js', '.md']) {
+            for (const suffix of ['.py', '.js', '.rs', '.md']) {
                 assert.ok(existsSync(new URL(`${example.folder}${suffix}`, folder(family.key))),
                     `${family.key}/${example.folder}${suffix}`);
             }

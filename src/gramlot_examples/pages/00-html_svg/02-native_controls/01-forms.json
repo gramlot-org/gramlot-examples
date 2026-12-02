@@ -12,5 +12,6 @@
     "button"
   ],
   "order": 5,
-  "presentation": "content"
+  "presentation": "content",
+  "catalogued": false
 }

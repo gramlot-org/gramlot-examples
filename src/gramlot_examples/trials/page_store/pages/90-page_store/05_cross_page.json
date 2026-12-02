@@ -10,5 +10,10 @@
     "another",
     "cross"
   ],
-  "order": 3
+  "order": 3,
+  "sourceFiles": [
+    "pages/90-page_store/02_customer_lookup.py",
+    "pages/90-page_store/02_customer_lookup.js",
+    "pages/90-page_store/02_customer_lookup.rs"
+  ]
 }

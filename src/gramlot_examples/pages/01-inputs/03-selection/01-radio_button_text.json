@@ -1,18 +1,14 @@
 {
   "key": "w03",
-  "title": "Radio group: choose one value",
-  "description": "Choose a delivery option and compare the stored code below. The alternative group is independent; changing one group leaves the other untouched.",
+  "title": "Single choice: one code or individual flags",
+  "description": "Choose a delivery method, then choose packaging. Compare a group that stores one code with individual radios that store exclusive booleans.",
   "tags": [
     "fields",
-    "input",
-    "widgets",
-    "radio",
-    "group",
-    "one",
-    "value",
     "selection",
-    "button",
-    "text"
+    "radioButtonText",
+    "radioButton",
+    "code",
+    "boolean"
   ],
   "order": 2,
   "presentation": "content"

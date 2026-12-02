@@ -2,7 +2,7 @@ from gramlot import Page as BasePage
 
 
 class Page(BasePage):
-    title = 'Fundamentals'
+    title = 'HTML and SVG basics'
 
     def main(self, root):
         root.h1(self.title)

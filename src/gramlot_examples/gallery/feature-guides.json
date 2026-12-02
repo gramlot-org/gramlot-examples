@@ -1,0 +1,525 @@
+{
+  "gallery": {
+    "title": "Base features",
+    "intro": "Build a page from native controls. Start with shared Data, then choose a layout or add commands to your workspace.",
+    "start": [
+      "fundamentals-bindings",
+      "l04",
+      "menu-03"
+    ],
+    "groups": []
+  },
+  "advanced_gallery": {
+    "title": "Advanced features",
+    "intro": "Choose a service operation: load database records, navigate Asqueel invoice relationships, synchronize a PageStore or exchange messages.",
+    "start": [
+      "base-asqueel-01",
+      "pagestore-01",
+      "chat-01"
+    ],
+    "groups": [
+      {
+        "id": "postgres_work",
+        "title": "Query PostgreSQL",
+        "features": [
+          {
+            "id": "pick_customer",
+            "label": "Choose customers",
+            "title": "Choose customers",
+            "description": "Choose a state to narrow the customer list. Use a single selector for one customer or a checkbox popup to keep several.",
+            "examples": [
+              "base-asqueel-01",
+              "base-asqueel-04"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "db_selection",
+            "title": "Customers by state",
+            "label": "Customers by state",
+            "description": "Choose a state to read up to 25 customers.",
+            "examples": [
+              "base-asqueel-05"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "db_record",
+            "title": "Customer record",
+            "label": "Customer record",
+            "description": "Look up one customer and inspect the address and state.",
+            "examples": [
+              "base-asqueel-06"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "query_invoice_rows",
+            "label": "Inspect invoice rows",
+            "title": "Inspect invoice rows",
+            "description": "Load invoice rows with related customer and product fields. Change the row limit and compare the result in the grid.",
+            "examples": [
+              "base-asqueel-03"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "shared_sessions",
+        "title": "Share state between views",
+        "features": [
+          {
+            "id": "mirror_store",
+            "label": "Synchronize fields",
+            "title": "Synchronize fields",
+            "description": "Change a bound value and watch a second client Bag follow the same server branch.",
+            "examples": [
+              "pagestore-01"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "store_request",
+            "label": "Request a record",
+            "title": "Request a record",
+            "description": "Publish a customer key and inspect the record and outcome returned through the store.",
+            "examples": [
+              "pagestore-02"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "store_windows",
+            "label": "Connect pages and windows",
+            "title": "Connect pages and windows",
+            "description": "Use a shared page family for nested frames. Choose the other-page example when a second window owns a separate store.",
+            "examples": [
+              "pagestore-03",
+              "pagestore-04"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "conversations",
+        "title": "Chat and assistants",
+        "features": [
+          {
+            "id": "chat_feedback",
+            "label": "Handle a conversation",
+            "title": "Handle a conversation",
+            "description": "Start with the echo lesson to try text, feedback and interactive replies.",
+            "examples": [
+              "chat-01"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "assistant_tasks",
+            "label": "Use an AI provider",
+            "title": "Use an AI provider",
+            "description": "With a configured provider, try image chat or ask the visual editor to change the page.",
+            "examples": [
+              "ai-01",
+              "ai-02"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "invoice_relations_group",
+        "title": "Read related records",
+        "features": [
+          {
+            "id": "invoice_relations",
+            "title": "Follow invoice relations",
+            "label": "Follow invoice relations",
+            "description": "Follow invoice lines to their invoice, customer and product.",
+            "examples": [
+              "asqueel-relations-01"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "model_tree",
+            "title": "Explore the invoice model",
+            "label": "Explore the invoice model",
+            "description": "Inspect customer fields and expand the relations to invoices, invoice lines and products.",
+            "examples": [
+              "asqueel-relations-02"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "customer_invoices",
+            "title": "Browse customer invoices",
+            "label": "Browse customer invoices",
+            "description": "Expand a customer and an invoice to inspect its lines and products.",
+            "examples": [
+              "asqueel-relations-03"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "host_metrics",
+        "title": "Monitor the host",
+        "features": [
+          {
+            "id": "system_monitor",
+            "label": "System monitor",
+            "title": "System monitor",
+            "description": "Follow live CPU, memory and process readings from the Python host with psutil.",
+            "examples": [
+              "system-monitor-01"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      }
+    ]
+  },
+  "chart_gallery": {
+    "title": "Chart features",
+    "intro": "Choose a chart by the question your data should answer. Try a gauge for one measurement, a scatter plot for two variables or a map for geographic values.",
+    "start": [
+      "chart-types-01",
+      "chart-points",
+      "chart-territories"
+    ],
+    "groups": [
+      {
+        "id": "chart_comparison",
+        "title": "Compare measurements",
+        "features": [
+          {
+            "id": "chart_reading",
+            "label": "Read a single value",
+            "title": "Read a single value",
+            "description": "Set a value and watch the gauge against its bounds and thresholds.",
+            "examples": [
+              "chart-types-01"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "chart_variables",
+            "label": "Compare several measures",
+            "title": "Compare several measures",
+            "description": "Plot two variables as points. For several dimensions, compare series on a radar or trace each observation across parallel axes.",
+            "examples": [
+              "chart-points",
+              "chart-types-03",
+              "chart-types-04"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "chart_distributions",
+            "label": "Inspect ranges and density",
+            "title": "Inspect ranges and density",
+            "description": "Use a heatmap for a matrix, a boxplot for distributions or candlesticks for open, high, low and close.",
+            "examples": [
+              "chart-types-05",
+              "chart-types-08",
+              "chart-types-07"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "chart_structure",
+        "title": "Show composition and flow",
+        "features": [
+          {
+            "id": "chart_shares",
+            "label": "Show parts of a whole",
+            "title": "Show parts of a whole",
+            "description": "Use a pie or donut for one level. Explore nested categories with a treemap or sunburst.",
+            "examples": [
+              "chart-shares",
+              "chart-types-09",
+              "chart-types-10"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "chart_flow",
+            "label": "Follow stages and flows",
+            "title": "Follow stages and flows",
+            "description": "Choose a funnel for amounts at successive stages or a Sankey diagram for quantities moving between categories.",
+            "examples": [
+              "chart-types-02",
+              "chart-types-06"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "chart_space",
+        "title": "Map values and coordinates",
+        "features": [
+          {
+            "id": "chart_geo",
+            "label": "Compare territories",
+            "title": "Compare territories",
+            "description": "Join a value to each territory and inspect its geographic distribution.",
+            "examples": [
+              "chart-territories"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "chart_depth",
+            "label": "Explore three dimensions",
+            "title": "Explore three dimensions",
+            "description": "Compare categories using 3D bars, or plot points and surfaces on three numeric axes.",
+            "examples": [
+              "chart-bars-3d",
+              "chart-surface"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "chart_diagnosis",
+        "title": "Diagnose chart data",
+        "features": [
+          {
+            "id": "chart_required",
+            "label": "Find a missing column",
+            "title": "Find a missing column",
+            "description": "Remove a required column and read the message that identifies the missing chart input.",
+            "examples": [
+              "chart-types-11"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      }
+    ]
+  },
+  "asqueel_gallery": {
+    "title": "Asqueel features",
+    "intro": "Read PostgreSQL data, follow the relations of the invoice model and build live reports.",
+    "start": [
+      "asqueel-relations-01",
+      "asqueel-relations-02",
+      "asqueel-relations-03"
+    ],
+    "groups": [
+      {
+        "id": "postgres_work",
+        "title": "Query PostgreSQL",
+        "features": [
+          {
+            "id": "pick_customer",
+            "label": "Choose customers",
+            "title": "Choose customers",
+            "description": "Choose a state to narrow the customer list. Use a single selector for one customer or a checkbox popup to keep several.",
+            "examples": [
+              "base-asqueel-01",
+              "base-asqueel-04"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "db_selection",
+            "title": "Customers by state",
+            "label": "Customers by state",
+            "description": "Choose a state to read up to 25 customers.",
+            "examples": [
+              "base-asqueel-05"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "db_record",
+            "title": "Customer record",
+            "label": "Customer record",
+            "description": "Look up one customer and inspect the address and state.",
+            "examples": [
+              "base-asqueel-06"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "query_invoice_rows",
+            "label": "Inspect invoice rows",
+            "title": "Inspect invoice rows",
+            "description": "Load invoice rows with related customer and product fields. Change the row limit and compare the result in the grid.",
+            "examples": [
+              "base-asqueel-03"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "invoice_relations_group",
+        "title": "Read related records",
+        "features": [
+          {
+            "id": "invoice_relations",
+            "title": "Follow invoice relations",
+            "label": "Follow invoice relations",
+            "description": "Follow invoice lines to their invoice, customer and product.",
+            "examples": [
+              "asqueel-relations-01"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "model_tree",
+            "title": "Explore the invoice model",
+            "label": "Explore the invoice model",
+            "description": "Inspect customer fields and expand the relations to invoices, invoice lines and products.",
+            "examples": [
+              "asqueel-relations-02"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "customer_invoices",
+            "title": "Browse customer invoices",
+            "label": "Browse customer invoices",
+            "description": "Expand a customer and an invoice to inspect its lines and products.",
+            "examples": [
+              "asqueel-relations-03"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "cached_selections",
+        "title": "Browse large selections",
+        "features": [
+          {
+            "id": "cached_invoice_rows",
+            "label": "Cached invoice grid",
+            "title": "Cached invoice grid",
+            "description": "Scroll through invoice rows while the browser keeps a window of 200 rows.",
+            "examples": [
+              "asqueel-only-01"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
+        "id": "live_reports",
+        "title": "Build live reports",
+        "features": [
+          {
+            "id": "annual_sales",
+            "title": "Australian sales",
+            "label": "Australian sales",
+            "description": "Compare live annual sales in a grid, a map and a bar chart.",
+            "examples": [
+              "chart-reports-01"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "sales_over_time",
+            "title": "Sales over time",
+            "label": "Sales over time",
+            "description": "Play daily or monthly sales that the server prepares.",
+            "examples": [
+              "chart-reports-02"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "states_and_suburbs",
+            "title": "States and suburbs",
+            "label": "States and suburbs",
+            "description": "Click an Australian state to inspect its suburbs. The year, the measure and the search stay the same.",
+            "examples": [
+              "chart-reports-03"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "attribute_rows",
+            "title": "Attribute rows",
+            "label": "Attribute rows",
+            "description": "Show the shared charts over records stored in node attributes.",
+            "examples": [
+              "chart-reports-05"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "value_rows",
+            "title": "Value rows",
+            "label": "Value rows",
+            "description": "Use the same report over records stored as value Bags.",
+            "examples": [
+              "chart-reports-06"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "monthly_snapshots",
+            "title": "Monthly snapshots",
+            "label": "Monthly snapshots",
+            "description": "Animate prepared monthly rows with the shared chart configurator.",
+            "examples": [
+              "chart-reports-07"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      }
+    ]
+  },
+  "tutorial_gallery": {
+    "title": "Tutorial features",
+    "intro": "Build a customer directory in four steps. Start with a single name; finish by selecting a customer from a grid.",
+    "start": [
+      "tutorial-01",
+      "tutorial-02",
+      "tutorial-03",
+      "tutorial-04"
+    ],
+    "groups": [
+      {
+        "id": "first_application",
+        "title": "Build a customer directory",
+        "features": [
+          {
+            "id": "customer_form",
+            "label": "Connect fields to Data",
+            "title": "Connect fields to Data",
+            "description": "Edit a name, then reuse the same address fields twice. Check that changing the shipping city leaves the billing city alone.",
+            "examples": [
+              "tutorial-01",
+              "tutorial-02"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "customer_workspace",
+            "label": "Keep state in a workspace",
+            "title": "Keep state in a workspace",
+            "description": "Hide a customer detail, reopen it and select another customer. Check which record the detail follows.",
+            "examples": [
+              "tutorial-03",
+              "tutorial-04"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      }
+    ]
+  }
+}

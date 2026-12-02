@@ -28,10 +28,8 @@ class Page(BasePage):
 
         values = grid.section(class_="card stack")
         values.h2("The Data")
-        facts = values.dl()
+        facts = values.formlet(columns=2, col_min_width="12rem")
         for label, key, _ in FIELDS:
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=f"out-{key}")
+            facts.div(f"^.{key}", lbl=label, id=f"out-{key}")
         for label, key in (("Note", "note"), ("Size", "size"), ("Topics", "topics")):
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=f"out-{key}")
+            facts.div(f"^.{key}", lbl=label, id=f"out-{key}")

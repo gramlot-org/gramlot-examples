@@ -161,6 +161,12 @@ def compose_file(slot, py_image, js_image):
         # Optional: without the file the AI lessons say they are not configured.
         'env_file': [{'path': str(LLM_ENV), 'required': False}],
     })
+    services['node'].update({
+        'networks': ['default', 'database'],
+        'environment': {'PGHOST': 'gramlot-demo-db', 'PGDATABASE': 'test_invoice_pg_xl',
+                        'PGUSER': 'gramlot_node_reader', 'PGPASSFILE': '/run/secrets/postgres.pgpass'},
+        'volumes': [f'{ROOT}/secrets/node-postgres.pgpass:/run/secrets/postgres.pgpass:ro'],
+    })
     return json.dumps({'name': f'gramlot-galleries-{slot}', 'services': services,
         'networks': {'default': {}, 'database': {'external': True, 'name': 'gramlot-demo-db'}}}, indent=2)
 
@@ -234,6 +240,8 @@ def deploy(snapshot, current, *, fetch=read_json):
         soft_check(report, 'public-proxy', 'docker', 'run', '--rm', py_image, 'python', '/app/verify-public-proxy.py')
         soft_check(report, 'public-database', 'docker', 'compose', '-f', compose, 'run', '--rm', '--no-deps',
                    'python', 'python', '/app/verify-public-database.py')
+        soft_check(report, 'node-database', 'docker', 'compose', '-f', compose, 'run', '--rm', '--no-deps',
+                   'node', 'node', '/app/verify-node-database.mjs')
         run('docker', 'compose', '-f', compose, 'up', '-d', '--wait', '--wait-timeout', '90')
         soft_check(report, 'smoke', 'docker', 'run', '--rm', '--network', 'host', '--shm-size=256m',
                    '-v', f'{offline}:/offline:ro', CHECK_IMAGE, 'node', 'smoke.mjs',

@@ -10,10 +10,9 @@ class Page(BasePage):
 
         result = pane.section(class_="card stack")
         result.h2("Total with VAT, computed by the server")
-        facts = result.dl()
+        facts = result.formlet(columns=2, col_min_width="12rem")
         for label, key in (("Price", "price"), ("VAT rate (%)", "rate"), ("Total with VAT", "gross")):
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=key)
+            facts.div(f"^.{key}", lbl=label, id=key)
 
         pane.dataRpc("with_vat", result_path=".gross", price="=.price", rate="=.rate", _init=True)
 

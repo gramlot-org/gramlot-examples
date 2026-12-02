@@ -19,7 +19,7 @@ class Page(BasePage):
 
 def layout_toolbar(region):
     bar = region.menu(presentation="bar", height="42px", border_bottom="1px solid var(--gramlot-border)")
-    bar.menuline(caption="Lock layout", icon="🔒", checked="^ui.locked", action="this.SET('ui.locked', !this.GET('ui.locked'))")
+    bar.menuline(caption="Lock layout", icon="lock", checked="^ui.locked", action="this.SET('ui.locked', !this.GET('ui.locked'))")
     controls = bar.contentPane(display="flex", align_items="center", gap="8px", padding="0 8px")
     controls.input(type="number", lbl="Grid px", lbl_position="L", value="^ui.gridStep", default=10, min=0, step=1, width="58px")
     controls.checkbox(lbl="Grid", lbl_position="R", value="^ui.gridVisible", default=False)
@@ -54,8 +54,7 @@ def workspace_card(tray):
     form.textBoxArea(lbl="Notes", value="^.notes", default="", live=True, width="100%", height="90px")
     footer = frame.contentPane(region="bottom", height="30px", padding="5px 10px",
                                font_size="12px", background="var(--gramlot-surface-subtle)", border_top="1px solid var(--gramlot-border)")
-    footer.span("Last applied: ")
-    footer.span("^.savedOwner", font_weight="600")
+    footer.span("^.savedOwner", lbl="Last applied", font_weight="600")
 
 
 def tray_card(tray, key, title):

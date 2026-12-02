@@ -15,14 +15,12 @@ both panels, their values and their DOM. **New conversation** clears the replies
 keeps an unsent draft. Closing the page ends this in-memory conversation.
 
 The **+** button accepts images, PDF and UTF-8 text/code. This example shows
-attachment names and image previews; it does not interpret files. Maximum: five
-files, 2 MiB each (1 MiB for text), 4 MiB total.
+attachment names and image previews; it does not interpret files. Choose up to five files. Upload starts on selection and resumes at the last confirmed 256 KiB block while the page is open.
 
-`ChatPane` composes the frames and controls. `ChatPageStore.process_message`
-returns a string or a server-authored Source Bag. The browser writes a request
-Bag; `dataBinder` carries it to the server and carries feedback and replies back.
-The companion Logic delegates shared behavior to core. Only the Confirm button
-and the Source-example button are application actions. The panel is built in
-`order_panel`, split into `customer_tab`, `items_tab` and `summary_tab`.
+The composer sends a request through a Data binding. The PageStore can return
+plain text or a complete Gramlot Source panel. Feedback and replies travel back
+through the same binding. The Source panel uses ordinary fields, formulas and
+a grid, so you can edit it in place.
 
-No provider credentials, streaming, persistence or AI service are needed here.
+Open **Code** to compare how each server builds the conversation. This lesson
+runs locally with no AI service or provider credentials.

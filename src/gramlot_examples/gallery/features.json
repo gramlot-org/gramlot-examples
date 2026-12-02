@@ -118,7 +118,7 @@
         "description": "Observe selection and the Data values, including exclusivity.",
         "examples": [
           "b05",
-          "w06"
+          "w03"
         ],
         "label": "Choice groups"
       },
@@ -315,7 +315,7 @@
         "title": "checkbox",
         "kind": "component",
         "status": "Exercise",
-        "description": "Toggle either newsletter checkbox. Both views and the subscription message follow one boolean; Options lets you disable editing.",
+        "description": "Change the same email preference with a checkbox or a switch. Compare the stored boolean, then try read-only and disabled states.",
         "examples": [
           "w02"
         ],
@@ -326,7 +326,7 @@
         "title": "radioButtonText",
         "kind": "component",
         "status": "Exercise",
-        "description": "Choose a delivery option and compare the stored code below. The alternative group is independent; changing one group leaves the other untouched.",
+        "description": "Choose a delivery method, then choose packaging. Compare a group that stores one code with individual radios that store exclusive booleans.",
         "examples": [
           "w03"
         ],
@@ -359,9 +359,9 @@
         "title": "radioButton",
         "kind": "component",
         "status": "Exercise",
-        "description": "Select Standard, Express and Pick up in turn. Their booleans are exclusive within one group; the independent choice belongs to another group.",
+        "description": "Choose a delivery method, then choose packaging. Compare a group that stores one code with individual radios that store exclusive booleans.",
         "examples": [
-          "w06"
+          "w03"
         ],
         "label": "radioButton"
       },
@@ -394,7 +394,7 @@
         "status": "Exercise",
         "description": "Move the vertical slider from bottom to top. The horizontal slider and numeric readout follow the same value from 0 to 100.",
         "examples": [
-          "w09"
+          "w08"
         ],
         "label": "verticalSlider"
       },
@@ -505,7 +505,7 @@
         "status": "Exercise",
         "description": "Toggle Enabled and compare its checkbox. Then try Read only and Disabled: the command's state and whether you can edit it are separate concerns.",
         "examples": [
-          "w23"
+          "w22"
         ],
         "label": "toggleButton"
       },
@@ -516,7 +516,7 @@
         "status": "Exercise",
         "description": "Open Export and choose CSV. Repeat with Shift held: the command also becomes the main action. The unavailable item cannot execute.",
         "examples": [
-          "w24"
+          "w22"
         ],
         "label": "dropDownButton"
       }
@@ -771,18 +771,18 @@
   },
   {
     "id": "grid",
-    "title": "Grid \u00b7 Generic",
+    "title": "Grid · Generic",
     "features": [
       {
         "id": "behavior_grid_basic",
-        "title": "Basic grid \u00b7 Bag values",
+        "title": "Basic grid · Bag values",
         "kind": "behavior",
         "status": "Exercise",
         "description": "Start with three columns and a Bag whose row values are Bags.",
         "examples": [
           "grid-01"
         ],
-        "label": "Basic grid \u00b7 Bag values"
+        "label": "Basic grid · Bag values"
       },
       {
         "id": "behavior_grid_attributes",
@@ -986,7 +986,7 @@
   },
   {
     "id": "grid_loading",
-    "title": "Grid \u00b7 Data loading",
+    "title": "Grid · Data loading",
     "features": [
       {
         "id": "behavior_grid_database_resident",
@@ -1014,7 +1014,7 @@
   },
   {
     "id": "grid_asqueel",
-    "title": "Grid \u00b7 Asqueel only",
+    "title": "Grid · Asqueel only",
     "features": [
       {
         "id": "behavior_grid_cached_fetch",
@@ -1146,8 +1146,7 @@
         "status": "Exercise",
         "description": "Open nested submenus and navigate with arrows/Escape.",
         "examples": [
-          "menu-02",
-          "menu-08"
+          "menu-02"
         ],
         "label": "Hierarchy and keyboard"
       },
@@ -1169,7 +1168,7 @@
         "status": "Exercise",
         "description": "Change Data and compare popup and toolbar states.",
         "examples": [
-          "menu-04"
+          "menu-02"
         ],
         "label": "Menu states"
       },
@@ -1241,7 +1240,7 @@
         "status": "Exercise",
         "description": "Compare large icons, tooltip labels and selection in a vertical bar.",
         "examples": [
-          "menu-07"
+          "menu-03"
         ],
         "label": "Icons and labels"
       },
@@ -1291,8 +1290,7 @@
         "status": "Exercise",
         "description": "Compare captions, classes, callback icons and Data.",
         "examples": [
-          "w27",
-          "w28"
+          "w26"
         ],
         "label": "Labels and icons"
       },
@@ -1303,7 +1301,7 @@
         "status": "Exercise",
         "description": "Copy a document to an accepted folder; reject the locked destination.",
         "examples": [
-          "w29"
+          "w26"
         ],
         "label": "Drag and drop"
       },
@@ -1323,7 +1321,7 @@
         "status": "Exercise",
         "description": "Check a parent before loading its children; compare partial checks and locked on/off nodes.",
         "examples": [
-          "tree-checkboxes"
+          "w26"
         ],
         "label": "Checkboxes and propagation"
       }

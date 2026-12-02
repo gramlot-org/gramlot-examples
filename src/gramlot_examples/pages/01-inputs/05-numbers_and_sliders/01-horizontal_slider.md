@@ -1,16 +1,5 @@
-# Horizontal slider: range and steps
+# Sliders
 
-**Try this:** Move a slider or use its arrow keys. The other slider follows in steps of five; Options lets you compare live and committed updates.
+Drag the horizontal thumb or press its arrow keys. The vertical thumb follows in steps of five. Both controls edit the same level. Use a vertical slider when the available space is tall and narrow.
 
-Two horizontal sliders share a numeric level. Drag or use the arrow keys; switch live editing to compare immediate and committed updates.
-
-**Uses:** the 0.3 input collection, shared labelbox, Source, Data and bindings. No endpoint calls, stores or validation engine.
-
-<details>
-<summary>More detail</summary>
-
-`horizontalSlider` wraps a native range input. `min`, `max` and `step` define its numeric range and can also use Data pointers. The Data value is a number, not text. With live editing off, releasing the slider commits the value. Native clamping affects display and does not rewrite an out-of-range Data value by itself.
-
-All controls use `lbl`, `lbl_position` (TL by default; a pointer makes it follow Data) and the shared `lbl_`/`box_` style prefixes. Disable the controls to compare their common behavior. Label layout variants are in Settings (⚙) in the gallery footer.
-
-</details>
+Under **Options**, turn off **Update while dragging** and drag again. The other slider waits for release. **Thin track** changes the appearance and **Show value on thumb** displays the value while you adjust it. Try the two switches independently on either orientation. **Disable sliders** locks both controls.

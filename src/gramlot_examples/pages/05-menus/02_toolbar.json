@@ -1,14 +1,15 @@
 {
   "key": "menu-03",
-  "title": "Toolbar groups and overflow",
-  "description": "Compact toolbar, retained search, indivisible groups, priority overflow and scrolling.",
+  "title": "Toolbars and slotbars",
+  "description": "Place two toolbars on a frame, keep a search field in a slot and see which submenu collapses first.",
   "tags": [
-    "menus",
-    "toolbars",
     "toolbar",
-    "groups",
-    "priority",
-    "overflow"
+    "menu",
+    "slotbar",
+    "placement",
+    "spacing",
+    "overflow",
+    "priority"
   ],
   "order": 1
 }

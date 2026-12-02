@@ -10,7 +10,7 @@ class Page(BasePage):
         pane = root.div(class_="example-page stack", datapath="story")
         pane.h1("^.settings.caption", id="caption")
         pane.h2("1. Calculate locally")
-        work = pane.div(class_="grid order-workbench")
+        work = pane.formlet(col_min_width="22rem")
         self.order_fields(work)
         self.local_result(work)
         self.freeze_exercise(pane)
@@ -18,28 +18,19 @@ class Page(BasePage):
 
     def order_fields(self, pane):
 
-        form = pane.form(class_="card stack", nodeId="form")
-        form.html_label("Caption", for_="caption-field")
-        form.input(value="^.settings.caption", live="^.live", id="caption-field", default='A first caption')
-        row = form.div()
-        row.input(type="checkbox", value="^.live", id="live", default=False)
-        row.html_label("live", for_="live")
-        form.html_label("Quantity", for_="quantity")
-        form.input(type="number", min=0, value="^.quantity", default=2, id="quantity")
-        sizes = form.fieldset()
-        sizes.legend("Size")
-        for key, label in (("small", "Small"), ("large", "Large")):
-            sizes.input(type="radio", group="size", value=f"^.size.{key}", id=key)
-            sizes.html_label(label, for_=key)
-        gift = form.div()
-        gift.input(type="checkbox", value="^.gift", id="gift")
-        gift.html_label("Gift wrap", for_="gift")
+        form = pane.formlet(class_="card", nodeId="form")
+        form.textbox(lbl="Caption", id="caption-field", live="^.live", default="A first caption", value="^.settings.caption")
+        form.checkbox(label="Live editing", default=False, id="live", value="^.live")
+        form.numberTextBox(lbl="Quantity", min=0, dtype="L", id="quantity", default=2, value="^.quantity")
+        form.radioButton(label="Small", group="size", id="small", value="^.size.small")
+        form.radioButton(label="Large", group="size", id="large", value="^.size.large")
+        form.checkbox(label="Gift wrap", id="gift", value="^.gift")
 
     def local_result(self, pane):
         result = pane.section(class_="card stack")
         result.p("^.total", id="total", mask="Local total: {}")
         # Optional: the same local total also drives an SVG projection.
-        drawing = result.svg(viewBox="0 0 200 200", role="img", aria_label="Total as a circle", class_="example-art")
+        drawing = result.svg(viewBox="0 0 200 200", role="img", aria_label="Total as a circle", class_="example-art order-preview")
         drawing.circle(cx=100, cy=100, r="^.radius", fill="^.color", id="circle")
         result.button("Press, also with Shift", id="press").dataController(func="press")
         result.p("^.presses", id="presses")
@@ -56,9 +47,9 @@ class Page(BasePage):
         notes = later.ul(nodeId="notes", id="notes")
         for text in ("This branch can be frozen", "This note can be removed under freeze"):
             notes.li(text)
-        actions = later.div(class_="actions")
+        actions = later.menu(presentation="bar")
         for label, method in (("Freeze", "freeze"), ("Remove a note", "removeNote"), ("Thaw", "thaw")):
-            actions.button(label, id=method).dataController(func=method)
+            actions.menuline(caption=label, id=method, action=method)
 
     def server_quote(self, pane):
         # Return here after c09/c11: the original local stage above remains independent.
@@ -69,11 +60,10 @@ class Page(BasePage):
             large="=.size.large", gift="=.gift",
             _onResult="this.SET('.quote_error', null)",
             _onError="this.SET('.quote_error', error.code + ': ' + error.message)")
-        facts = quotes.dl()
+        facts = quotes.formlet(columns=2, col_min_width="12rem")
         for label, key, element_id in (("Server quote", "quote", "quote"),
                                        ("Request error", "quote_error", "quote-error")):
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=element_id)
+            facts.div(f"^.{key}", lbl=label, id=element_id)
 
     @endpoint
     def quote(self, quantity, large, gift, **kwargs):

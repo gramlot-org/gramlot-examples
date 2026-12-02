@@ -9,11 +9,10 @@ class Page(BasePage):
         form.input(type="number", value="^.price", live=True, id="price")
 
         result = pane.section(class_="card stack")
-        facts = result.dl()
+        facts = result.formlet(columns=2, col_min_width="12rem")
         for label, key in (("Final price (func='finalPrice')", "final"), ("Changes seen (func='countChange')", "changes"),
                            ("Last reason", "reason")):
-            facts.dt(label)
-            facts.dd(f"^.{key}", id=key)
+            facts.div(f"^.{key}", lbl=label, id=key)
 
         pane.dataFormula(".final", func="finalPrice", price="^.price", threshold=100, _init=True)
         pane.dataController(func="countChange", price="^.price")

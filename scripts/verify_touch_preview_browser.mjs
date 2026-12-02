@@ -47,11 +47,11 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]) {
   assert.equal(overflow,false,'calendar fits mobile width');
   await page.locator('#tab-w18').click();assert.equal(await input.inputValue(),'A');
   assert.equal(await page.locator('#preview-mobile-w18').getAttribute('aria-pressed'),'true');
-  await (await galleryRow(page, 'w09')).click();const sliders=page.frameLocator('#frame-w09');
-  await sliders.locator('#level input').waitFor();await page.locator('#preview-mobile-w09').click();
+  await (await galleryRow(page, 'w08')).click();const sliders=page.frameLocator('#frame-w08');
+  await sliders.locator('#level input').waitFor();await page.locator('#preview-mobile-w08').click();
   await sliders.locator('html[data-gramlot-touch=on]').waitFor();
-  assert((await sliders.locator('#level input').boundingBox()).width>=44);
-  assert((await sliders.locator('#level-copy input').boundingBox()).height>=44);
+  assert((await sliders.locator('#level-copy input').boundingBox()).width>=44);
+  assert((await sliders.locator('#level input').boundingBox()).height>=44);
   assert.deepEqual(errors,[]);
   console.log(`PASS ${name} ${url}: same iframe/Data/draft, touch sizes, themes, metadata, calendar, per-example view`);
   await page.close();

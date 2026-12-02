@@ -1,0 +1,49 @@
+{
+  "generation": "20261130-gallery-parity",
+  "status": "images-pushed-database-approval-pending",
+  "sources": {
+    "examples": {
+      "head": "2453ca765745bbf939ddf050c772a6f3dbe12c36",
+      "working_diff_sha256": "e9654053751f60823d156665d5c95ac423ae17ac9a00d021d861864078c2032d",
+      "has_local_changes": true
+    },
+    "core": {
+      "head": "4f0340aba8b48978bc2a85279d2f7cfd8dcc97cc",
+      "working_diff_sha256": "703da98a979f926038c795454dcffa09f509a7e8f5b8bffb3de82307162f041a",
+      "has_local_changes": true
+    },
+    "node": {
+      "head": "9fa55616f87eff6dae252fa30bcd0db51921851a",
+      "working_diff_sha256": "f24920251e4f3046fefe12b6d63e9899975e7b957700baf1fd70cc61d4ec56a8",
+      "has_local_changes": true
+    },
+    "python": {
+      "head": "aa8edc193b6640b3975e4c48d0183aa5500e4099",
+      "working_diff_sha256": "572b6b8052db31e6abc51fd260190ba8bac2469438c81d2de9bca8bbf20f2348",
+      "has_local_changes": true
+    },
+    "rust": {
+      "head": "43e0c745a414c2b05cf5a69b31fa1b0c63c0206c",
+      "working_diff_sha256": "212467cfca2d89a59f68c8e826932bbfa8757ea317fae1e17d4c93b50fa76a34",
+      "has_local_changes": true
+    },
+    "asqueel-js": {
+      "head": "9a003aa5feb069e381ce03f0ad3fa1fc31629d73",
+      "working_diff_sha256": "23ec746f8451f46034764d2eedb0891e7df89ba6826b74da0eebb933accff5d3",
+      "has_local_changes": true
+    },
+    "asqueel-rs": {
+      "head": "ed752f1a19252ddae8a26f14434cc0553493ad7e",
+      "working_diff_sha256": "3ba0b9e4bb8d793cbf09d95fe1776c48ef4b6f45d4b0ff0a254002741e39f782",
+      "has_local_changes": true
+    }
+  },
+  "platform": "linux/amd64",
+  "images": {
+    "python-parity": "ghcr.io/gramlot-org/gramlot-gallery-python@sha256:3a1fe779a7bbba36faffb807093d97cc697ca8b1bd0bef802cca8bf273367bf9",
+    "node-parity": "ghcr.io/gramlot-org/gramlot-gallery-node@sha256:ad6585e755be4dd0112ff15967ea90a97a60d520901d706e18ea1b4a7ec56362",
+    "rust-parity": "ghcr.io/gramlot-org/gramlot-gallery-rust@sha256:030e87afe952d76f0b4502939f0f98d9f402af4e5db7ccc8d8d956811ba947d9"
+  },
+  "previous_generation": "20261110T195258Z",
+  "updater_suspended": true
+}

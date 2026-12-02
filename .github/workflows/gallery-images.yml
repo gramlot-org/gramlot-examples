@@ -1,0 +1,94 @@
+name: Test gallery images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  galleries:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: gramlot/gramlot-examples
+    env:
+      GRAMLOT_JS: ${{ github.workspace }}/gramlot/gramlot/js
+      GRAMLOT_JS_SERVER: ${{ github.workspace }}/gramlot/gramlot-js-server
+      GRAMLOT_PY_SERVER: ${{ github.workspace }}/gramlot/gramlot-py-server
+      GRAMLOT_RUST_SERVER: ${{ github.workspace }}/gramlot/gramlot-rust-server
+      ASQUEEL_JS: ${{ github.workspace }}/asqueel/asqueel-js
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: gramlot/gramlot-examples
+          persist-credentials: false
+
+      # Three Rust checkouts currently have no Git remote. Repository administrators
+      # must provide their readable owner/repository names before running this job.
+      - name: Check out the candidate source repositories
+        env:
+          RUST_REPO: ${{ vars.GALLERY_RUST_REPO }}
+          ASQUEEL_RS_REPO: ${{ vars.GALLERY_ASQUEEL_RS_REPO }}
+          BAG_RS_REPO: ${{ vars.GALLERY_BAG_RS_REPO }}
+          CORE_REF: ${{ vars.GALLERY_CORE_REF }}
+          JS_REF: ${{ vars.GALLERY_JS_REF }}
+          PY_REF: ${{ vars.GALLERY_PY_REF }}
+          RUST_REF: ${{ vars.GALLERY_RUST_REF }}
+          ASQUEEL_JS_REF: ${{ vars.GALLERY_ASQUEEL_JS_REF }}
+          ASQUEEL_RS_REF: ${{ vars.GALLERY_ASQUEEL_RS_REF }}
+          BAG_RS_REF: ${{ vars.GALLERY_BAG_RS_REF }}
+          TOOLBOX_REF: ${{ vars.GALLERY_TOOLBOX_REF }}
+        run: |
+          : "${RUST_REPO:?Set the GALLERY_RUST_REPO repository variable}"
+          : "${ASQUEEL_RS_REPO:?Set the GALLERY_ASQUEEL_RS_REPO repository variable}"
+          : "${BAG_RS_REPO:?Set the GALLERY_BAG_RS_REPO repository variable}"
+          source_checkout() {
+            local repo="$1" ref="${2:-HEAD}" dest="$GITHUB_WORKSPACE/$3"
+            [[ "$repo" =~ ^[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+$ && "$repo" != */.. && "$repo" != */. ]] || return 1
+            git init -q "$dest"
+            git -C "$dest" fetch --depth=1 -- "https://github.com/$repo.git" "$ref"
+            git -C "$dest" checkout -q --detach FETCH_HEAD
+            printf '%s %s\n' "$repo" "$(git -C "$dest" rev-parse HEAD)"
+          }
+          modules=genro_ng/meta-genro-modules/sub-projects
+          source_checkout gramlot-org/gramlot "$CORE_REF" gramlot/gramlot
+          source_checkout gramlot-org/gramlot-js-server "$JS_REF" gramlot/gramlot-js-server
+          source_checkout gramlot-org/gramlot-py-server "$PY_REF" gramlot/gramlot-py-server
+          source_checkout "$RUST_REPO" "$RUST_REF" gramlot/gramlot-rust-server
+          source_checkout asqueel-org/asqueel-js "$ASQUEEL_JS_REF" asqueel/asqueel-js
+          source_checkout "$ASQUEEL_RS_REPO" "$ASQUEEL_RS_REF" asqueel/asqueel-rs
+          source_checkout "$BAG_RS_REPO" "$BAG_RS_REF" "$modules/genro-bag-rs"
+          source_checkout genro-org/genro-toolbox "$TOOLBOX_REF" "$modules/genro-toolbox"
+          test -f "$GITHUB_WORKSPACE/$modules/genro-toolbox/rs/Cargo.toml"
+          node -e "if (!require(process.env.ASQUEEL_JS + '/package.json').exports['./adapters/postgres']) throw Error('Asqueel JS must export its PostgreSQL adapter')"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare the shared runtime and Chromium
+        run: |
+          install=(npm install --no-save --package-lock=false --no-audit --no-fund --install-links=false)
+          "${install[@]}" --prefix "$GRAMLOT_JS"
+          "${install[@]}" --prefix "$GRAMLOT_JS/../tools/gramlot-builder"
+          npm --prefix "$GRAMLOT_JS" run build
+          "${install[@]}" --prefix "$GRAMLOT_JS_SERVER" "$GRAMLOT_JS" "$PWD"
+          "${install[@]}" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless" playwright
+          "${install[@]}" --prefix "$GRAMLOT_RUST_SERVER" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless"
+          npx --no-install playwright install --with-deps chromium
+          # Tree RPC results carry the candidate Gramlot resolver class.
+          python -m pip install "$GRAMLOT_JS/.."
+
+      - name: Build the Linux images
+        run: |
+          sh deploy/galleries/local/build-node.sh
+          sh deploy/galleries/local/build-python.sh
+          python deploy/galleries/local/rust-build.py --examples "$PWD" --js "$GRAMLOT_JS" --server "$GRAMLOT_RUST_SERVER"
+
+      - name: Exercise the three backends on disposable PostgreSQL data
+        run: bash deploy/galleries/local/test-images.sh

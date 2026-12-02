@@ -62,17 +62,19 @@ const ENDPOINTS = {
         assert.equal(await text('#quote'), '');
         await page.click('#request-quote');
         await page.waitForFunction(() => document.getElementById('quote').textContent === '2');
-        await page.click('#large'); await page.click('#gift');
+        await page.click('#large input'); await page.click('#gift input');
         assert.equal(await text('#total'), 'Local total: 11'); assert.equal(await text('#quote'), '2');
         assert.equal(requests(), 1);
         await page.click('#request-quote');
         await page.waitForFunction(() => document.getElementById('quote').textContent === '11');
-        await page.fill('#quantity', '0'); await page.locator('#quantity').blur();
+        await page.locator('#quantity input').focus();
+        await page.fill('#quantity input', '0'); await page.locator('#quantity input').blur();
         await page.click('#request-quote');
         await page.waitForFunction(() => document.getElementById('quote-error').textContent.startsWith('application_error'));
         assert.equal(await text('#quote-error'), 'application_error: Choose at least one item');
         assert.equal(await text('#quote'), '11');
-        await page.fill('#quantity', '3'); await page.locator('#quantity').blur();
+        await page.locator('#quantity input').focus();
+        await page.fill('#quantity input', '3'); await page.locator('#quantity input').blur();
         await page.click('#request-quote');
         await page.waitForFunction(() => document.getElementById('quote').textContent === '14');
         assert.equal(await text('#quote-error'), ''); assert.equal(requests(), 4);
@@ -141,7 +143,7 @@ LOGIC.b01 = async (page, text) => {
     assert.equal(await text('#parent-name'), 'Outer');
 };
 LOGIC.c02 = async (page, text) => {
-    await page.fill('#tracked-name', 'Mira'); await page.locator('#tracked-name').blur();
+    await page.getByRole('textbox', {name: 'Tracked name'}).fill('Mira'); await page.getByRole('textbox', {name: 'Tracked name'}).blur();
     assert.equal(await text('#name_exact'), 'name_exact: 1');
     await page.click('#setName'); assert.equal(await text('#name_exact'), 'name_exact: 2');
     await page.click('#replaceFilter'); assert.equal(await text('#name_exact'), 'name_exact: 2');
@@ -169,16 +171,17 @@ LOGIC.c16 = async (page, text) => {
     await page.frameLocator('#preview').getByRole('heading', {name: 'Preview two'}).waitFor();
 };
 LOGIC.c17 = async (page, text) => {
-    await page.fill('#name', 'Grace'); await page.locator('#name').blur();
-    await page.fill('#seats', '3'); await page.locator('#seats').blur();
+    await page.fill('#name input', 'Grace'); await page.locator('#name input').blur();
+    await page.locator('#seats input').focus();
+    await page.fill('#seats input', '3'); await page.locator('#seats input').blur();
     const [saved] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
     const bytes = readFileSync(await saved.path()); assert.equal(saved.suggestedFilename(), 'registration.tytx.json');
-    await page.fill('#name', 'Changed'); await page.locator('#name').blur();
+    await page.fill('#name input', 'Changed'); await page.locator('#name input').blur();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#restore')]);
     await chooser.setFiles({name: 'saved.json', mimeType: 'application/json', buffer: bytes});
     await page.waitForFunction(() => document.getElementById('status').textContent === 'Restored typed Data');
-    assert.equal(await page.locator('#name').inputValue(), 'Grace');
-    assert.equal(await page.locator('#seats').inputValue(), '3');
+    assert.equal(await page.locator('#name input').inputValue(), 'Grace');
+    assert.equal(await page.locator('#seats input').inputValue(), '3');
     assert.match(await text('#types'), /note: null/);
     const [json] = await Promise.all([page.waitForEvent('download'), page.click('#exportJson')]);
     const exported = readFileSync(await json.path());
@@ -188,7 +191,7 @@ LOGIC.c17 = async (page, text) => {
     const [bad] = await Promise.all([page.waitForEvent('filechooser'), page.click('#restore')]);
     await bad.setFiles({name: 'export.json', mimeType: 'application/json', buffer: exported});
     await page.waitForFunction(() => document.getElementById('status').textContent.includes('not a saved Gramlot branch'));
-    assert.equal(await page.locator('#name').inputValue(), 'Grace');
+    assert.equal(await page.locator('#name input').inputValue(), 'Grace');
     await page.click('#previewMail'); assert.match(await text('#mail'), /address.city: Rome/);
 };
 
@@ -202,12 +205,16 @@ Object.assign(LOGIC, {
  await tree.locator('[data-path="documents"] > .row > input').click();
  await tree.locator('[data-path="documents"] > .row > .expander').click();
  await tree.locator('[data-path="documents.catalog"] > .row > .expander').click();
- await page.waitForFunction(()=>document.querySelector('#selected-paths').textContent.includes('documents.catalog.guide'));
+ for (const child of ['guide', 'reference']) {
+     const leaf = tree.locator(`[data-path="documents.catalog.${child}"] > .row > input`);
+     await leaf.waitFor();
+     assert.equal(await leaf.isChecked(), true);
+ }
  assert.equal(await tree.locator('[data-path="documents.fixed"] > .row > input').isChecked(),true);
  assert.equal(await tree.locator('[data-path="documents.fixed"] > .row > input').isDisabled(),true);
  assert.equal(await tree.locator('[data-path="documents.blocked"] > .row > input').isChecked(),false);
  assert.equal(await tree.locator('[data-path="documents.blocked"] > .row > input').isDisabled(),true);
- assert.equal(await page.locator('#selected-paths').textContent(),'documents.catalog.guide,documents.catalog.reference');
+ assert.equal(await page.locator('#selected-paths').textContent(), 'documents.catalog');
  const identity=await tree.elementHandle();
  await tree.locator('[data-path="documents"] > .row > input').press('Escape');
  await page.locator('#clear').click();
@@ -258,15 +265,38 @@ Object.assign(LOGIC, {
         assert.deepEqual(await page.locator('tfoot td').allTextContents(), ['36','25','61']);
     },
     async e06(page) {
-        const input = page.locator('input[type=text]');
-        await input.fill('Grace');
-        assert.equal(await input.inputValue(), 'Grace');
-        const labels = await page.locator('input[type=text], p').evaluateAll(nodes => nodes.map(node => {
-            for (let el = node; el; el = el.parentElement) if (el.labelbox) return el.labelbox.fieldLabel.textContent;
-            return null;
-        }).filter(Boolean));
-        assert.ok(labels.includes('Name')); assert.ok(labels.includes('Summary'));
-        assert.equal(await page.getByRole('button', {name: 'Continue'}).count(), 1);
+        const first = page.locator('input[type=text]').first();
+        await first.fill('Grace');
+        await page.getByText('Left', {exact:true}).click();
+        assert.equal(await first.inputValue(), 'Grace');
+        assert.equal(await page.evaluate(() => gramlot.data.getItem('labels.position')), 'L');
+    },
+    async boxes(page) {
+        const summary = page.getByText('Delivery instructions', {exact:true});
+        const measure = () => summary.evaluate(p => {
+            const style = getComputedStyle(p.closest('.gramlot-labelbox'));
+            return {width: style.width, padding: style.padding, surface: style.backgroundColor};
+        });
+        const before = await measure();
+        await page.getByText('Roomy', {exact:true}).click();
+        await page.getByText('Wide', {exact:true}).click();
+        await page.getByText('Selected', {exact:true}).click();
+        const after = await measure();
+        assert.equal(after.padding, '16px');
+        assert.notEqual(after.width, before.width);
+        assert.notEqual(after.surface, before.surface);
+    },
+    async 'toolbar-icon-catalogue'(page) {
+        const heading = page.getByRole('heading', {name:'Selected view'});
+        const action = page.getByRole('button', {name:'Use this view'});
+        await page.getByRole('tab', {name:'Catalogue', exact:true}).click();
+        await page.getByRole('button', {name:'book', exact:true}).click();
+        await page.getByText('Selected icon: book', {exact:true}).waitFor();
+        await page.getByRole('tab', {name:'Use an icon', exact:true}).click();
+        const icon = await heading.locator('[iconslot] img').getAttribute('src');
+        assert.equal(await action.locator('[iconslot] img').getAttribute('src'), icon);
+        await action.click();
+        await page.getByText('View in use: book', {exact:true}).waitFor();
     },
     async e07(page) {
         const summary = page.getByText('What is Source?', {exact:true});
@@ -313,7 +343,7 @@ Object.assign(LOGIC, {
         await page.getByRole('button', {name:'Change heading',exact:true}).click();
         assert.equal(await page.locator('h1').textContent(), 'Source is alive!');
         await page.getByRole('button', {name:'Remove animation',exact:true}).click();
-        assert.equal(await page.locator('svg').count(), 0);
+        assert.equal(await page.locator('svg[role="img"]').count(), 0);
     },
     async b02(page,text) {
         await page.selectOption('#record','people.alan');
@@ -342,11 +372,11 @@ Object.assign(LOGIC, {
         assert.equal(await text('#out-plan-plus'),'false');
     },
     async b06(page) {
-        await page.click('#show'); assert.equal(await page.locator('#box').evaluate(e=>e.style.visibility),'hidden');
-        await page.click('#hide'); assert.equal(await page.locator('#box').evaluate(e=>e.hidden),true);
+        await page.click('#show input'); assert.equal(await page.locator('#box').evaluate(e=>e.style.visibility),'hidden');
+        await page.click('#hide input'); assert.equal(await page.locator('#box').evaluate(e=>e.hidden),true);
     },
     async b07(page,text) {
-        await input(page,'#radius','65');
+        await input(page,'#radius input','65');
         assert.equal(await page.locator('#circle').getAttribute('r'),'65');
         assert.equal(await text('#radius-label'),'65');
     },
@@ -359,9 +389,9 @@ Object.assign(LOGIC, {
         await page.click('#daily'); assert.equal(await page.isChecked('#weekly'),false);
     },
     async b10(page,text) {
-        await input(page,'#stroke','12');
+        await input(page,'#stroke input','12');
         assert.equal(await page.locator('#polyline').getAttribute('stroke-width'),'12');
-        await page.fill('#label','Shapes'); assert.equal(await text('#caption'),'Shapes');
+        await page.fill('#label input','Shapes'); assert.equal(await text('#caption'),'Shapes');
     },
     async b11(page,text) {
         await page.fill('#title-field','Small interfaces'); assert.equal(await text('#title'),'Small interfaces');
@@ -370,29 +400,29 @@ Object.assign(LOGIC, {
         await page.click('#faq-open'); assert.equal(await page.locator('details').evaluateAll(nodes=>nodes.every(n=>n.open)),true);
     },
     async b12(page, text) {
-        assert.equal(await page.locator('#customer-name').inputValue(), 'Ada Lovelace');
+        assert.equal(await page.locator('#customer-name input').inputValue(), 'Ada Lovelace');
         assert.equal(await text('#customer-city'), 'London');
-        assert.equal(await page.locator('#accent').inputValue(), '#2563eb');
-        assert.equal(await page.locator('#draft-name').inputValue(), '');
-        await page.fill('#customer-name', 'Grace');
+        assert.equal(await page.locator('#accent input').inputValue(), '#2563eb');
+        assert.equal(await page.locator('#draft-name input').inputValue(), '');
+        await page.fill('#customer-name input', 'Grace');
         assert.equal(await text('#customer-preview'), 'Grace');
         await page.click('#fill-sample');
-        await page.waitForFunction(() => document.getElementById('draft-city').value === 'London');
-        assert.equal(await page.locator('#draft-name').inputValue(), 'Grace');
-        await page.fill('#draft-name', 'Independent');
-        assert.equal(await page.locator('#customer-name').inputValue(), 'Grace');
+        await page.waitForFunction(() => document.getElementById('draft-city').control.value === 'London');
+        assert.equal(await page.locator('#draft-name input').inputValue(), 'Grace');
+        await page.fill('#draft-name input', 'Independent');
+        assert.equal(await page.locator('#customer-name input').inputValue(), 'Grace');
         await page.click('#clear-draft');
-        assert.equal(await page.locator('#draft-name').inputValue(), '');
-        assert.equal(await page.locator('#draft-city').inputValue(), '');
+        assert.equal(await page.locator('#draft-name input').inputValue(), '');
+        assert.equal(await page.locator('#draft-city input').inputValue(), '');
     },
     async c01(page,text) {
-        await input(page,'#vat','0.1'); assert.equal(await text('#gross'),'60');
-        await input(page,'#quantity','10'); assert.equal(await text('#gross'),'137.5');
+        await input(page,'#vat input','0.1'); assert.equal(await text('#gross'),'60');
+        await input(page,'#quantity input','10'); assert.equal(await text('#gross'),'137.5');
     },
     async c04(page,text) {
-        await input(page,'#score','70'); assert.equal(await text('#verdict'),'Passed');
-        await page.fill('#last','Byron'); assert.equal(await text('#full-name'),'Ada Byron');
-        await page.click('#accepted'); assert.equal(await page.isDisabled('#start'),false);
+        await input(page,'#score input','70'); assert.equal(await text('#verdict'),'Passed');
+        await page.fill('#last input','Byron'); assert.equal(await text('#full-name'),'Ada Byron');
+        await page.click('#accepted input'); assert.equal(await page.isDisabled('#start'),false);
     },
     async c05(page,text) {
         await page.click('#set'); assert.equal(await text('#value'),'1');
@@ -416,7 +446,7 @@ Object.assign(LOGIC, {
 });
 
 LOGIC.c18 = async (page, text) => {
-    await page.locator('#message').fill('One');
+    await page.getByRole('textbox', {name: 'Message', exact: true}).fill('One');
     await page.locator('#direct').click();
     assert.equal(await text('#summary'), 'One (click)');
     await page.locator('#publish').click();
@@ -435,11 +465,11 @@ LOGIC.c18 = async (page, text) => {
 LOGIC.c19 = async (page, text) => {
     const child = await (await page.locator('#detail').elementHandle()).contentFrame();
     await child.waitForFunction(() => window.gramlot?.state === 'started');
-    await page.locator('#message').fill('Parent');
+    await page.getByRole('textbox', {name: 'Message', exact: true}).fill('Parent');
     await page.locator('#send-child').click();
     await child.waitForFunction(() => document.querySelector('#received').textContent === 'Parent');
     assert.equal(await text('#received'), 'Parent');
-    await child.locator('#message').fill('Child');
+    await child.getByRole('textbox', {name: 'Message', exact: true}).fill('Child');
     await child.locator('#reply').click();
     await page.waitForFunction(() => document.querySelector('#received').textContent === 'Child');
 };
@@ -455,18 +485,24 @@ LOGIC.c20 = async (page, text) => {
     await page.locator('#action-ask').click();
     await page.getByRole('button', {name: 'Cancel', exact: true}).click();
     assert.equal(await text('#result'), 'Hello Grace');
-    await page.locator('#confirm-needed').uncheck();
+    await page.getByRole('checkbox', {name: 'Ask before running'}).uncheck();
     for (const id of ['conditional-action', 'conditional-controller', 'conditional-fields']) {
         await page.locator('#' + id).click();
         assert.equal(await page.locator('dialog').count(), 0);
         assert.equal(await text('#result'), 'Hello Ada');
     }
-    await page.locator('#confirm-needed').check();
+    await page.getByRole('checkbox', {name: 'Ask before running'}).check();
     for (const id of ['conditional-action', 'conditional-controller', 'conditional-fields', 'legacy-askif']) {
         await page.locator('#' + id).click();
         await page.getByRole('dialog').waitFor();
         await page.getByRole('button', {name: 'Cancel', exact: true}).click();
     }
+    await page.getByRole('textbox', {name: 'Recipient'}).fill('Linus');
+    await page.locator('#conditional-controller').click();
+    const greeting = page.getByRole('dialog', {name: 'Greeting for Linus'});
+    assert.equal(await greeting.locator('p').textContent(), 'Send a greeting to Linus?');
+    await greeting.getByRole('button', {name: 'Confirm'}).click();
+    await page.getByText('Hello Linus', {exact: true}).waitFor();
     await page.locator('#source-reference').click();
     assert.equal(await text('#reference-target'), 'Changed through Source');
     await page.locator('#dom-reference').click();
@@ -526,6 +562,32 @@ LOGIC.c23 = async (page, text) => {
     assert.equal(await page.evaluate(() => gramlot.data.getItem('estimate.total')), 567);
     await page.locator('#prepare button').click();
     assert.equal(await text('#summary'), 'Stay estimate: €567');
+};
+
+// The Synthesizer writes notes and sounds to Data; the check reads Data and needs no audio device.
+LOGIC['realtime-03'] = async page => {
+    const data = path => page.evaluate(path => gramlot.data.getItem(path), path);
+    assert.equal(await data('keyboard.preset'), 'Init saw');
+    const key = page.locator('#key-A4');
+    const box = await key.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    assert.equal(await data('keyboard.note'), 'A4');
+    assert.equal(await data('keyboard.midi'), 69);
+    assert.ok(await data('keyboard.held.n69') > 0);
+    assert.equal(await key.getAttribute('class'), 'key white on');
+    await page.mouse.up();
+    assert.equal(await data('keyboard.held.n69'), null);
+    await page.locator('.stage').focus();
+    await page.keyboard.down('a');
+    assert.equal(await data('keyboard.note'), 'C4');
+    assert.equal(await data('keyboard.held.n60'), 100);
+    await page.keyboard.up('a');
+    assert.equal(await data('keyboard.held.n60'), null);
+    await page.locator('#sound-search input').fill('Acid');
+    await page.locator('#sound-library').getByText('Acid', {exact:true}).click();
+    assert.equal(await data('keyboard.preset'), 'Acid');
+    assert.equal(await data('keyboard.synth.cutoff'), 600);
 };
 
 Object.assign(LOGIC, chartBehaviors, releaseBehaviors, componentBehaviors, layoutBehaviors, workspaceBehaviors, groupletBehaviors, gridBehaviors, toolBehaviors, widgetLessonsBehaviors);

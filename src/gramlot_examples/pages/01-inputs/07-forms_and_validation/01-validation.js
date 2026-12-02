@@ -12,7 +12,7 @@ export class Page extends BasePage {
         fields.textbox({id:"name",value:"^name",lbl:"Name (2–8 characters)",live:"^live",
             validate_notnull:true,validate_len:"2:8",validate_notnull_error:"Please enter a name.",
             validate_len_error:"Use between 2 and 8 characters.",box_c_width:"16rem",box_c_max_width:"100%"});
-        fields.p("Last accepted name:");fields.p("^name",{id:"accepted-name"});
+        fields.p("^name", {lbl: "Last accepted name", id:"accepted-name"});
         fields.textbox({id:"name-copy",value:"^name",lbl:"Another view of the Data",readonly:true,
             box_c_width:"16rem",box_c_max_width:"100%"});
         const notes = main_content.formlet({class:"card stack",width:"100%",max_width:"24rem"});

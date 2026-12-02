@@ -65,10 +65,40 @@ export const layoutBehaviors = {
         }
     },
     async l04(page) {
-        const note = await edit(page, '#handles-note input', 'Retained drawer value');
-        const handle = page.locator('#handles-demo .separator[data-side=left] .drawer').first();
-        await handle.click(); assert.equal(await handle.getAttribute('aria-expanded'), 'false');
-        await handle.click(); assert.equal(await note.inputValue(), 'Retained drawer value');
+        const border = page.locator('#handles-demo');
+        const grip = side => border.locator(`.separator[data-side="${side}"] > .drawer`);
+        const region = side => border.locator(`:scope > [slot="${side}"]`);
+        const center = region('center');
+
+        await region('left').getByText('Express', {exact:true}).click();
+        await grip('left').click();
+        assert.equal(await grip('left').getAttribute('aria-expanded'), 'false');
+        await center.getByText('Delivery: express', {exact:true}).waitFor();
+        await grip('left').click();
+        assert.equal(await region('left').getByRole('radio', {name:'Express'}).isChecked(), true);
+
+        assert.equal(await grip('right').getAttribute('aria-expanded'), 'false');
+        await grip('right').click();
+        const customer = region('right').locator('input');
+        await customer.fill('Grace Hopper');
+        await customer.press('Tab');
+        await grip('right').click();
+        await center.getByText('Customer: Grace Hopper', {exact:true}).waitFor();
+        await grip('right').click();
+        assert.equal(await customer.inputValue(), 'Grace Hopper');
+
+        await grip('bottom').click();
+        assert.equal(await grip('bottom').getAttribute('aria-expanded'), 'false');
+        await edit(page, '#handles-note input', 'Edited with Output closed');
+        await grip('bottom').click();
+        await region('bottom').getByText('Shared note: Edited with Output closed', {exact:true}).waitFor();
+
+        const search = region('top').locator('input');
+        await search.fill('Ada');
+        await search.press('Tab');
+        await grip('top').click();
+        await grip('top').click();
+        assert.equal(await search.inputValue(), 'Ada');
     },
     async l05(page) {
         await edit(page, '#lab-customer input', 'Grace Hopper');

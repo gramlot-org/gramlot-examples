@@ -16,4 +16,4 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GRAMLOT_DOCS_ROOT=/app/gramlot-
 USER gallery
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/gallery/mobile-application/catalog.json', timeout=3).read()"
-CMD ["python", "/app/serve-mobile.py", "--modules", "/app/modules", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["python", "/app/serve-mobile.py", "--container-proxy", "--modules", "/app/modules", "--host", "0.0.0.0", "--port", "8080"]

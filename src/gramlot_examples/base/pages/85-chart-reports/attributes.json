@@ -10,5 +10,10 @@
   "requires": [
     "endpoint"
   ],
-  "order": 4
+  "order": 4,
+  "sourceFiles": [
+    "chart_report.py",
+    "chart_report.js",
+    "chart_report.rs"
+  ]
 }

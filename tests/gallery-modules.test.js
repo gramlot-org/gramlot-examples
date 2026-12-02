@@ -108,3 +108,13 @@ test('mobile visibility preference persists with gallery settings across reloads
     state.setItem('showMobileExamples',false);assert.equal(f.window.localStorage.getItem(key),'false');
     restored.dispose();
 });
+
+for (const userAgent of ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 'Mozilla/5.0 (Linux; Android 15)']) {
+    test('mobile browser exposes examples without pretending to be native: ' + userAgent, async t => {
+        const f = fixture(t, false, 'http://localhost/');
+        Object.defineProperty(f.window.navigator, 'userAgent', {value:userAgent});
+        await mountGalleryModules(f.app, f.root, {load:async () => ({installDeviceFrameHost:() => ({dispose(){}})})});
+        assert.equal(f.app.data.getItem('galleryIndex.nativeApplication'), false);
+        assert.equal(f.navigation.getNodes().length, 2);
+    });
+}

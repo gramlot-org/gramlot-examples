@@ -32,9 +32,21 @@ test('sample records retain nested paths, types and attributes; UI preferences s
     for (const path of ['position', 'live', 'readonly']) assert.equal(textbox.getNode(path), null);
 });
 
+test('microphone starts stopped with configured axes and empty sample streams', () => {
+    const data = read('system-monitor-02');
+    assert.equal(data.getItem('audio.running'), false);
+    assert.equal(data.getItem('audio.minimumDb'), -100);
+    for (const [chart, measure] of [['waveform', 'amplitude'], ['spectrum', 'decibels']]) {
+        const options = data.getItem(`audio.${chart}.options.${measure}`);
+        assert.equal(options.getItem('axis'), 'left');
+        assert.equal(options.getItem('color'), '#5470c6');
+        assert.equal(data.getNode(`audio.${chart}.samples`), null);
+    }
+});
+
 test('explicit setters in lessons are confined to Data/Bag teaching and host-generated gallery metadata', () => {
     for (const [key, route] of Object.entries(gallery.routes)) {
-        if (!route.page.includes('/pages/') || ['b03', 'fundamentals-bindings', 'checkbox-tree', 'l08', 'gallery-tray'].includes(key)) continue;
+        if (!route.page.includes('/pages/') || ['b03', 'fundamentals-bindings', 'l08', 'gallery-tray'].includes(key)) continue;
         const text = readFileSync(route.page, 'utf8');
         assert.doesNotMatch(text, /\.dataSetter\s*\(/, key);
     }

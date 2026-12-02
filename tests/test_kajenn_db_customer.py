@@ -1,4 +1,5 @@
 """The customer lesson starts with a loaded record and offers real customer keys."""
+from contextlib import closing
 import importlib.util
 import sqlite3
 from pathlib import Path
@@ -40,7 +41,7 @@ def store(tmp_path):
     model = load(TRIAL / "model.py", "kajenn_db_model")
     page = load(TRIAL / "pages/91-kajenn_db/01_customer.py", "kajenn_db_customer")
     asqueel = AsqueelDb(model.customer_model(database))
-    with asqueel.session() as session:
+    with closing(asqueel.session()) as session:
         store = page.PageStore()
         store._database_access = SessionAccess(session)
         store.start()

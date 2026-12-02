@@ -12,7 +12,7 @@ class GramlotFileServer(BaseFileServer):
         return f"/gramlot/collections/{collection.name}/{collection.build_id[7:]}/{path}"
 
 
-from gramlot_examples import build_gallery
+from gramlot_examples import PACKAGE, build_gallery
 
 
 async def call(server, page_id, content_type, name, params=None):
@@ -23,15 +23,17 @@ async def call(server, page_id, content_type, name, params=None):
 
 class PageTests(unittest.IsolatedAsyncioTestCase):
     async def test_every_route_opens_and_returns_source(self):
-        for key, route in build_gallery()["routes"].items():
+        gallery = build_gallery()
+        server = GramlotFileServer(PACKAGE, collections=gallery["collections"])
+        for key, route in gallery["routes"].items():
             with self.subTest(key=key):
                 page = route["page"]
-                server = GramlotFileServer(str(page.parent), collections=build_gallery()["collections"])
-                opened = await server.open_page(f"/{page.stem}")
+                path = "/" + page.relative_to(PACKAGE).with_suffix("").as_posix()
+                opened = await server.open_page(path)
                 self.assertRegex(opened.html, re.compile(r"<title>[^<]+</title>"))
                 if route["logic"] is not None:
                     # Only pages declaring a companion Logic module load one.
-                    self.assertIn(f'{{"url":"/{page.stem}.js","group":null}}', opened.html)
+                    self.assertIn(f'{{"url":"{path}.js","group":null}}', opened.html)
                 response = await call(server, opened.page_id, "source", "main")
                 self.assertNotIn("error", response)
                 if route["data"] is not None:

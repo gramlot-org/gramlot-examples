@@ -15,8 +15,17 @@
           "explanation": "Read main(), follow the request/metrics bindings, then inspect the host sampler. Rates and chart data are prepared outside the renderer.",
           "requires": [
             "endpoint",
-            "python",
-            "psutil"
+            "pagestore"
+          ],
+          "tags": [
+            "psutil",
+            "CPU",
+            "memory",
+            "processes"
+          ],
+          "sourceFiles": [
+            "system_sampler.js",
+            "system_sampler.rs"
           ]
         }
       ]

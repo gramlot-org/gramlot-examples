@@ -1,6 +1,6 @@
 {
   "key": "asqueel-only-01",
-  "title": "Asqueel only · cached invoice rows",
+  "title": "Asqueel only \u00b7 cached invoice rows",
   "description": "Server-side cachedFetch, search and sort; only a small window resides in the browser.",
   "tags": [
     "grid",
@@ -15,5 +15,11 @@
     "db",
     "asqueel"
   ],
-  "order": 0
+  "order": 0,
+  "sourceFiles": [
+    "selection_trial.py",
+    "cached_selection.js",
+    "cached_selection.rs",
+    "database.rs"
+  ]
 }

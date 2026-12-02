@@ -46,8 +46,7 @@ class Page(BasePage):
 
     @endpoint
     def load_rows(self, limit, **kwargs):
-        # The Base host injects its read-only Asqueel service as Page.database.
-        records, _ = read_records(self.database, limit)
+        records, _ = read_records(self.db("invoices"), limit)
         rows = Bag()
         for index, record in enumerate(records):
             rows.set_item(f'r{index}', None, _attributes=dict(record.items()))

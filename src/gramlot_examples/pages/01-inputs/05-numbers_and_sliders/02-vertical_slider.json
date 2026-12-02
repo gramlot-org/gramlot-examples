@@ -14,5 +14,6 @@
     "sliders"
   ],
   "order": 8,
-  "presentation": "content"
+  "presentation": "content",
+  "catalogued": false
 }

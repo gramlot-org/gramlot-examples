@@ -1,0 +1,12 @@
+{
+  "key": "tutorial-01",
+  "title": "Make a name update a greeting",
+  "description": "Type a customer name and watch a greeting follow the same Data while you type.",
+  "tags": [
+    "tutorial",
+    "textbox",
+    "binding"
+  ],
+  "presentation": "content",
+  "order": 1
+}

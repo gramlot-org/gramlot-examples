@@ -1,18 +1,7 @@
-# Checkbox: a boolean value
+# Boolean fields: checkbox or switch
 
-**Try this:** Toggle either newsletter checkbox. Both views and the subscription message follow one boolean; Options lets you disable editing.
+A customer may opt in to email updates. Choose a checkbox when the option belongs to a form or checklist. Choose a switch when the user expects a setting to take effect immediately. Both presentations store the same boolean.
 
-Two checkboxes share one boolean preference. Click either caption, then disable both using the State checkbox.
+Tick **Newsletter**, then focus **Email updates** and press Space. The first control changes back and the stored value follows both edits. Switching appearance requires no conversion and no controller.
 
-**Uses:** the first 0.3 input components, shared labelbox, Source, Data and bindings. No endpoints or validation engine.
-
-<details>
-<summary>More detail</summary>
-
-`lbl` names the field; `label` is the caption beside the checkbox. The stored value is `True`/`False` in Python and `true`/`false` in JavaScript.
-
-**Try it:** click either checkbox and inspect the shared boolean in Data. For layout variants, use Settings (⚙) in the gallery footer.
-
-**Sample data:** `01-checkbox_data.tytx` supplies the initial Bag in Python and JavaScript. Interface defaults initialize UI state; bindings handle later edits.
-
-</details>
+Turn on **Read only** and try to change the preference. Clear it, turn on **Disabled**, then use Tab to compare keyboard access. These settings change whether a user can operate the control; the saved preference stays intact.

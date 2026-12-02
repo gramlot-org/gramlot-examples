@@ -4,7 +4,7 @@ export class Page extends BasePage {
     main(root) {
         const main_content = root.main({class: 'example-page stack', padding: '24px'});
         main_content.h1('Bag trees');
-        main_content.p('A tree always displays a Bag. Explore lazy branches and scalar values, node and caption classes, then computed text, explicit HTML labels and custom icons.');
-        main_content.p('Expand this group and choose Bag tree, Tree labels and classes, Tree callbacks, HTML and icons, or Internal tree drag and drop.');
+        main_content.p('A tree always displays a Bag. Open Tree to explore branches, captions, icons, checks and actions in one workspace.');
+        main_content.p('Use the tabs to compare browsing, checking a branch, copying a document and acting on a row.');
     }
 }

@@ -16,11 +16,11 @@ export class Page extends BasePage {
         const window = content.floatingPane({title:'Edit document', open:'^.open', width:'440px', height:'300px',
             movable:true, resizable:true, collapsible:true, maximizable:true});
         window.frame.left.setAttr({width:'44px', background:'var(--gramlot-surface-subtle)', border_right:'1px solid var(--gramlot-border)'});
-        const stages = window.frame.left.menu({presentation:'bar', orientation:'vertical', labelPosition:'tooltip', iconSize:20});
+        const stages = window.frame.left.menu({presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:20});
         for (const [stage, drawing] of Object.entries(STAGES)) {
             const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7c899c" stroke-width="1.8"><path d="${drawing}"/></svg>`;
             const caption = stage[0].toUpperCase() + stage.slice(1);
-            stages.menuline({caption, tooltip:caption, iconSrc:'data:image/svg+xml,' + encodeURIComponent(icon),
+            stages.menuline({caption, tooltip:caption, icon:'data:image/svg+xml,' + encodeURIComponent(icon),
                 checked:`^.stage:={} === '${stage}'`, action:`this.SET('.stage', '${stage}')`});
         }
         const toolbar = window.frame.top.menu({presentation:'bar', padding:'3px 6px', background:'var(--gramlot-surface-subtle)'});

@@ -10,7 +10,6 @@ export class Page extends BasePage {
         const fields = main_content.formlet({class:"card stack",width:"100%",max_width:"24rem"});
         fields.comboBox({id:"choice",value:"^choice",values:"^choices",lbl:"City",readonly:"^locked",box_c_width:"16rem",placeholder:"Choose or type a city"});
         fields.comboBox({id:"choice-copy",value:"^choice",values:"^choices",lbl:"Same city",readonly:"^locked",box_c_width:"16rem"});
-        main_content.p("Stored text:");
-        main_content.p("^choice",{id:"choice-value"});
+        main_content.p("^choice", {lbl: "Stored text", id:"choice-value"});
     }
 }

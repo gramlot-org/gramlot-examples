@@ -19,16 +19,17 @@ class Page(BasePage):
         pane.input(id='customer-key', value='^.request.pkey')
         pane.button('Reload customer', id='reload-customer',
                     action="gramlot.publish({topic: 'reload_customer', server: true}, {});")
-        pane.div('Loaded ID: ').span('^.customer?pkey', id='loaded-key')
+        pane.div('^.customer?pkey', lbl='Loaded ID', id='loaded-key')
         pane.html_label('Name', for_='customer-name')
         pane.input(id='customer-name', value='^.customer.record.name')
         pane.html_label('Email', for_='customer-email')
         pane.input(id='customer-email', value='^.customer.record.email')
         pane.button('Save customer', id='save-customer',
                     action="gramlot.publish({topic: 'save_customer', server: true}, {});")
-        pane.div('Status: ').span('^.customer?status', id='customer-status')
-        pane.div('Error: ').span('^.customer.error', id='customer-error')
-        pane.div('Page ID: ').span(self.page_id, id='current-page-id')
+        results = pane.formlet(columns=3, col_min_width="12rem")
+        results.div('^.customer?status', lbl='Status', id='customer-status')
+        results.div('^.customer.error', lbl='Error', id='customer-error')
+        results.div(self.page_id, lbl='Page ID', id='current-page-id')
         pane.a('Open a connected customer window', href='./01_customer', target='_blank',
                rel='opener', id='open-customer-window')
 

@@ -1,16 +1,12 @@
 # AI lessons
 
-The optional gallery catalogue `ai` (GE-010 section 955). Two lessons call large
-language models from the Python server:
+The Advanced gallery serves two native AI lessons on Python, JavaScript and Rust.
+**AI chat with images** uses Anthropic for conversation and OpenAI for images.
+**Visual editor with assistant** applies validated changes to the editor Source.
+Open Code to compare the three implementations.
 
-- `ai-01` AI chat with images: Anthropic text and OpenAI images
-  (`pages/93-ai/01-chat.py`; provider code in `../chat/`).
-- `ai-02` Visual editor with assistant: natural-language Source editing
-  (`pages/93-ai/02-visual_editor.py`; assistant in `../visual_editor_chat/`).
-
-Both require `endpoint`, `python` and `llm`. `filters.json` adds the gallery filter
-**AI (LLM)**. The JavaScript galleries and the serverless export do not load this
-catalogue. Install the provider SDKs with `gramlot-examples[chat]`.
+Both lessons declare `endpoint` and `llm`. On Python, install the provider
+SDKs with `gramlot-examples[chat]`.
 
 `environment.py` reads the server environment: `ANTHROPIC_API_KEY`,
 `OPENAI_API_KEY`, `GRAMLOT_DOCS_ROOT`, `GRAMLOT_AI_MODELS`,

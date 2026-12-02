@@ -17,10 +17,9 @@ export class Page extends BasePage {
         typing.html_label('Type here', {for: 'typing'});
         typing.input({id: 'typing', connect_oninput: "this.SET('.length', event.target.value.length)",
             connect_onkeydown: "this.SET('.key', event.key)"});
-        const facts = typing.dl();
+        const facts = typing.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, key] of [['Length', 'length'], ['Last key', 'key']]) {
-            facts.dt(label);
-            facts.dd(`^.${key}`, {id: key});
+            facts.div(`^.${key}`, {lbl: label, id: key});
         }
 
         const hover = pane.section({class: 'card stack'});

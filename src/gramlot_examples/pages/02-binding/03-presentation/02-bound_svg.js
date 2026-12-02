@@ -5,17 +5,12 @@ export class Page extends BasePage {
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'drawing'});
 
-        const work = pane.div({class: 'grid lesson-workbench'});
-        const controls = work.form({class: 'card stack'});
-        controls.html_label('Radius', {for: 'radius'});
-        controls.input({default: 40, type: 'range', min: 5, max: 80, value: '^.radius', live: true, id: 'radius'});
-        controls.html_label('Circle fill', {for: 'fill'});
-        controls.input({default: "#ffc400", type: 'color', value: '^.fill', id: 'fill'});
-        controls.html_label('Bar width', {for: 'width'});
-        controls.input({default: 160, type: 'range', min: 10, max: 260, value: '^.width', live: true, id: 'width'});
-        controls.html_label('Bar fill', {for: 'bar'});
-        controls.input({default: "#456bc4", type: 'color', value: '^.bar', id: 'bar'});
-
+        const work = pane.formlet({col_min_width: "22rem"});
+        const controls = work.formlet({class: "card"});
+        controls.horizontalSlider({lbl: "Radius", min: 5, max: 80, live: true, default: 40, id: "radius", value: "^.radius"});
+        controls.colorpicker({lbl: "Circle fill", default: "#ffc400", id: "fill", value: "^.fill"});
+        controls.horizontalSlider({lbl: "Bar width", min: 10, max: 260, live: true, default: 160, id: "width", value: "^.width"});
+        controls.colorpicker({lbl: "Bar fill", default: "#456bc4", id: "bar", value: "^.bar"});
         const figure = work.figure({class: 'card'});
         const art = figure.svg({viewBox: '0 0 480 200', role: 'img', aria_label: 'A circle and a bar', class: 'example-art'});
         art.circle({cx: 100, cy: 100, r: '^.radius', fill: '^.fill', id: 'circle'});

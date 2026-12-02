@@ -13,5 +13,13 @@
     "db",
     "asqueel"
   ],
-  "order": 0
+  "order": 0,
+  "sourceFiles": [
+    "chart_report.py",
+    "chart_report.js",
+    "chart_report.rs",
+    "report_data.js",
+    "report_data.rs",
+    "database.rs"
+  ]
 }

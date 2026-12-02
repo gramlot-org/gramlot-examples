@@ -1,0 +1,27 @@
+/** Native Node pages over the shared device browser module. */
+import {mkdtemp,writeFile,readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {startServer} from '@gramlot/gramlot-js-server/node';
+import {registeredModules} from '@gramlot/gramlot-examples/gallery/modules.js';
+export const mobileRoot='/app/modules/mobile_application';
+export const mobileMount='/gallery/mobile-application';
+export const mobileRegistration={catalog:JSON.parse(await readFile(join(mobileRoot,'catalog.json'),'utf8')),mount:mobileMount,integration:mobileMount+'/device-provider.js',prerequisites:[]};
+export async function startMobile() {
+    const pages=await mkdtemp(join(tmpdir(),'gramlot-mobile-'));
+    const assets={};
+    const add=(url,file,type)=>assets[url]={file:join(mobileRoot,file),type};
+    add('/index.css','pages/index.css','text/css');add('/index.js','pages/index.js','text/javascript');
+    add('/device-provider.js','assets/device-provider.js','text/javascript');
+    for(const name of ['barcode-test.png','barcode-test-code128.png'])add('/'+name,'assets/'+name,'image/png');
+    const entries=registeredModules([mobileRegistration])[0].entries;
+    for(const entry of entries){
+        add('/'+entry.id+'.js','pages/'+entry.id+'.js','text/javascript');
+        const source=pathToFileURL(join(mobileRoot,'native',entry.id+'.js')).href;
+        await writeFile(join(pages,entry.id+'.js'),`import {Page as Example} from ${JSON.stringify(source)};\nexport class Page extends Example { main(root) {super.main(root);root.script({src:'/gallery/gallery/dist/frame.js',data_appearance:'mela'});} }\n`);
+        await writeFile(join(pages,entry.id+'_aux.js'),`export {Logic} from '${mobileMount}/${entry.id}.js';\n`);
+    }
+    await writeFile(join(pages,'index.js'),`import {Page as BasePage} from ${JSON.stringify(import.meta.resolve('@gramlot/gramlot/page'))};\nexport class Page extends BasePage {main(root) {root.h1('Mobile application');root.p('Native device features require the Capacitor application.');${entries.map(e=>`root.p().a(${JSON.stringify(e.title)},{href:${JSON.stringify(e.id)}});`).join('')}}}\n`);
+    return startServer({pages,mountPath:mobileMount,assets});
+}

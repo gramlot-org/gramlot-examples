@@ -1,0 +1,13 @@
+{
+  "key": "star-rating",
+  "title": "Adjustable star rating",
+  "description": "Rate an item and change the number of stars while keeping the vote in range.",
+  "tags": [
+    "rating",
+    "stars",
+    "slider",
+    "range",
+    "binding"
+  ],
+  "order": 41
+}

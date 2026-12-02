@@ -4,10 +4,10 @@ export class Page extends BasePage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'board'});
-        const actions = pane.div({class: 'actions'});
+        const actions = pane.menu({presentation: 'bar'});
         for (const [label, method] of [['Freeze', 'freeze'], ['Increment Data count', 'add'],
             ['Remove last item', 'removeLast'], ['Thaw', 'thaw']]) {
-            actions.button(label, {id: method}).dataController({func: method});
+            actions.menuline({caption: label, id: method, action: method});
         }
         pane.p('^.frozen', {id: 'frozen', mask: 'Structural updates frozen: {}', class: 'muted'});
 

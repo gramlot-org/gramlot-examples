@@ -21,7 +21,7 @@ class Page(BasePage):
 
     def contents(self, window, kind):
         frame = window.frame
-        bar = frame.top.menu(presentation="bar", iconSize=22, padding="4px")
+        bar = frame.top.menu(presentation="bar", icon_size=22, padding="4px")
         bar.menuline("documenti:save", parameters=dict(window=kind))
         bar.menuline(caption="Actions").menu().menuline("documenti:save", parameters=dict(window=kind))
         bar.spacer(flex=1)

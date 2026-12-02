@@ -1,0 +1,581 @@
+diff --git a/js/src/components/bases.js b/js/src/components/bases.js
+--- a/js/src/components/bases.js
++++ b/js/src/components/bases.js
+@@ -1,3 +1,4 @@
++import {focusOutline} from './focus-indicator.js';
+ import {projectParameters} from './parameters.js';
+ import {parseChoices} from './choices.js';
+ 
+@@ -18,7 +19,11 @@
+                     background:var(--gramlot-field-readonly-background,Canvas)}
+                 input:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}
+                 input::placeholder,textarea::placeholder{color:var(--gramlot-text-secondary,GrayText)}
+-                input:focus-visible,textarea:focus-visible,button:focus-visible{outline:var(--gramlot-field-focus-outline,2px solid var(--gramlot-focus-ring,Highlight));outline-offset:var(--gramlot-field-focus-offset,1px)}
++                :is(input,textarea,select,button):focus-visible{outline:var(--gramlot-field-focus-outline,${focusOutline});outline-offset:var(--gramlot-field-focus-offset,-2px)}
++                button:focus-visible,input[type=color]:focus-visible{outline-offset:-1px}
++                input:is([type=range],[type=checkbox],[type=radio]):focus-visible{outline-offset:3px}
++                input:is([type=range],[type=checkbox]:not([role=switch])):focus-visible{border-radius:4px}
++                input[type=radio]:focus-visible{border-radius:50%}
+                 textarea{resize:var(--gramlot-field-resize,both)}
+                 input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--gramlot-brand-blue,Highlight)}
+                 input[type=range],input[type=color],button{min-width:var(--gramlot-touch-target,0px);min-height:var(--gramlot-touch-target,0px)}
+diff --git a/js/src/components/border-container.js b/js/src/components/border-container.js
+--- a/js/src/components/border-container.js
++++ b/js/src/components/border-container.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** Parent-owned regions. Layout changes never move or recreate slotted content. */
+ import {defineComponent} from './registry.js';
+ import {Container} from './container.js';
+@@ -159,7 +160,7 @@
+                 .detach{display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;
+                     color:inherit;background:transparent;border:0;border-radius:4px;padding:3px;min-width:24px;min-height:24px}
+                 .detach:hover{background:var(--gramlot-selected,#e8f1fc)}
+-                .detach:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
++                .detach:focus-visible{${focusIndicator}}
+                 .detach svg{width:16px;height:16px;pointer-events:none}
+                 .control-box[data-drawer-motion] .viewport{transition:opacity var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out);opacity:1;visibility:visible}
+                 .control-box[data-drawer-motion] .viewport[hidden]{display:block;opacity:0;visibility:hidden;
+@@ -177,7 +178,7 @@
+                 .separator[data-draggable=false]::before{display:none}
+                 .separator[data-axis=x][data-draggable=false]{width:0!important}
+                 .separator[data-axis=y][data-draggable=false]{height:0!important}
+-                .separator:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:1px}
++                .separator:focus-visible{${focusIndicator}}
+                 .drawer{position:absolute;z-index:3;cursor:pointer;appearance:none;font:inherit;
+                     font-size:var(--gramlot-drawer-font-size,11px);line-height:1.2;white-space:nowrap;
+                     --drawer-background:var(--gramlot-drawer-background,var(--gramlot-text-secondary,#777));
+@@ -193,6 +194,7 @@
+                         max-width var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),
+                         max-height var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),
+                         margin var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out)}
++                .drawer:focus-visible{${focusIndicator}}
+                 .drawer:hover,.drawer:focus-visible{opacity:var(--gramlot-drawer-active-opacity,1)}
+                 [data-axis=x]>.drawer[data-resizable]{cursor:col-resize}
+                 [data-axis=y]>.drawer[data-resizable]{cursor:row-resize}
+diff --git a/js/src/components/chart-notice.js b/js/src/components/chart-notice.js
+--- a/js/src/components/chart-notice.js
++++ b/js/src/components/chart-notice.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ import {ChartSyntaxError} from './chart-syntax.js';
+ import {chartTypes} from './chart-types/index.js';
+ 
+@@ -13,6 +14,7 @@
+ .chart-notice[data-kind=info] .chart-notice-icon{background:var(--gramlot-text-secondary,#566579)}
+ .chart-notice-text{flex:1;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+ .chart-notice button{flex:none;font:inherit;padding:2px 10px;border:1px solid var(--gramlot-border-control,#a9b4c2);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,#fff);color:inherit;cursor:pointer}
++.chart-notice button:focus-visible,.chart-notice-dialog button:focus-visible{${focusIndicator};outline-offset:-2px}
+ .chart-notice-dialog{max-inline-size:min(640px,calc(100vw - 32px));border:1px solid var(--gramlot-border,#d5dce5);border-radius:var(--gramlot-radius,6px);padding:20px 24px;background:var(--gramlot-surface,#fff);color:var(--gramlot-ink,#243449);font:13px/1.5 var(--gramlot-font-ui,system-ui,sans-serif)}
+ .chart-notice-dialog h2{margin:0 0 12px;font-size:16px}
+ .chart-notice-dialog h3{margin:14px 0 4px;font-size:13px}
+diff --git a/js/src/components/choice-field-styles.js b/js/src/components/choice-field-styles.js
+--- a/js/src/components/choice-field-styles.js
++++ b/js/src/components/choice-field-styles.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** Shared field affordance: one field border, an inset transparent chevron. */
+ export const choiceFieldStyles = `
+ .choice-field{position:relative;min-width:0}
+@@ -9,6 +10,6 @@
+ .choice-toggle::after{content:'';width:.4em;height:.4em;border-inline-end:1.5px solid currentColor;
+     border-block-end:1.5px solid currentColor;transform:translateY(-.1em) rotate(45deg);pointer-events:none}
+ .choice-toggle:disabled{opacity:.5;cursor:default}
+-.choice-toggle:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-3px}
++.choice-toggle:focus-visible{${focusIndicator}}
+ .choice-field>input::-webkit-calendar-picker-indicator{opacity:0}
+ `;
+diff --git a/js/src/components/code-mirror-engine.js b/js/src/components/code-mirror-engine.js
+--- a/js/src/components/code-mirror-engine.js
++++ b/js/src/components/code-mirror-engine.js
+@@ -1,3 +1,4 @@
++import {focusOutline} from './focus-indicator.js';
+ /** Optional CodeMirror engine; loaded only when an editor is connected. */
+ import {EditorState, Compartment} from '@codemirror/state';
+ import {EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor} from '@codemirror/view';
+@@ -37,6 +38,7 @@
+ ]));
+ const theme = EditorView.theme({
+     '&': {height:'100%', color:'var(--gramlot-ink, CanvasText)', backgroundColor:'var(--gramlot-field-background, Canvas)'},
++    '&.cm-focused': {outline:focusOutline, outlineOffset:'-1px'},
+     '.cm-scroller': {overflow:'auto', fontFamily:'inherit'},
+     '.cm-content': {caretColor:'var(--gramlot-ink, CanvasText)'},
+     '.cm-cursor, .cm-dropCursor': {borderLeftColor:'var(--gramlot-ink, CanvasText)'},
+diff --git a/js/src/components/container.js b/js/src/components/container.js
+--- a/js/src/components/container.js
++++ b/js/src/components/container.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** Shared stable slotted container base. */
+ import {projectParameters} from './parameters.js';
+ 
+@@ -9,6 +10,7 @@
+             const style = this.ownerDocument.createElement('style');
+             style.textContent = `:host{box-sizing:border-box;display:block;min-width:0;font:inherit;color:var(--gramlot-ink,CanvasText)}
+                 *,*::before,*::after{box-sizing:border-box}.control-box{min-width:0}slot{display:contents}
++                 :where(button,input,select,textarea,a[href],[tabindex]):focus-visible{${focusIndicator}}
+                 ::slotted(*){min-width:0;max-width:100%}`;
+             this.controlBox = this.ownerDocument.createElement('div');
+             this.controlBox.className = 'control-box';
+diff --git a/js/src/components/editing-status-styles.js b/js/src/components/editing-status-styles.js
+--- a/js/src/components/editing-status-styles.js
++++ b/js/src/components/editing-status-styles.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** Theme-owned colors; compact reports are shared by forms and grids. */
+ export const editingStatusStyles = `
+ :host{display:inline-block;font:inherit;color:var(--gramlot-ink,CanvasText)}
+@@ -5,7 +6,7 @@
+ button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:var(--gramlot-radius-sm,4px)}
+ .control-box>button{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .5rem;white-space:nowrap}
+ button:hover{background:var(--gramlot-surface-subtle,ButtonFace)}
+-button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
++button:focus-visible{${focusIndicator}}
+ svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+ .count{font-variant-numeric:tabular-nums;color:var(--gramlot-text-secondary,GrayText)}
+ .invalid{color:var(--gramlot-error,#b3261e)}
+diff --git a/js/src/components/focus-indicator.js b/js/src/components/focus-indicator.js
+new file mode 100644
+--- /dev/null
++++ b/js/src/components/focus-indicator.js
+@@ -0,0 +1,5 @@
++/** Shared paint at the inside edge of a focus target. Outlines do not participate in layout. */
++export const focusOutline = '1px solid var(--gramlot-focus-ring, Highlight)';
++export const focusIndicator = `outline:${focusOutline};outline-offset:-1px`;
++// A one-pixel component border stays visible immediately outside this indicator.
++export const borderedFocusIndicator = `outline:${focusOutline};outline-offset:-2px`;
+diff --git a/js/src/components/grid-search-styles.js b/js/src/components/grid-search-styles.js
+--- a/js/src/components/grid-search-styles.js
++++ b/js/src/components/grid-search-styles.js
+@@ -1,3 +1,4 @@
++import {borderedFocusIndicator, focusIndicator} from './focus-indicator.js';
+ /** Search capsule: uses shared field, surface and focus tokens in every theme. */
+ export const gridSearchLabelStyle = `.gramlot-search-labelbox{inline-size:var(--gramlot-search-width,240px);max-inline-size:100%;font-size:var(--gramlot-search-font-size,12px)}`;
+ export const gridSearchStyles = `
+@@ -7,7 +8,8 @@
+     background:var(--gramlot-field-background,Canvas);color:var(--gramlot-ink,CanvasText);
+     transition:border-color .15s}
+ .control-box:hover{border-color:var(--gramlot-border-control,GrayText)}
+-.control-box:focus-within{border-color:var(--gramlot-border-control,GrayText)}
++.control-box:has(input:focus-visible){${borderedFocusIndicator}}
++.control-box input:focus-visible{outline:none}
+ input,button{font:inherit;color:inherit;min-inline-size:0;border:0;background:transparent}
+ .search-entry{position:relative;display:flex;align-items:center;flex:1;min-inline-size:0}
+ .search-lens{position:absolute;inset-inline-start:.65rem;pointer-events:none;color:var(--gramlot-text-secondary,GrayText);opacity:.6}
+@@ -23,7 +25,7 @@
+ .info{inset-inline-end:2px;opacity:.7}
+ .clear:hover,.info:hover{color:var(--gramlot-ink,CanvasText);background:var(--gramlot-surface-subtle,ButtonFace)}
+ input:placeholder-shown~.clear{display:none}
+-button:focus-visible{outline:1px solid var(--gramlot-text-secondary,GrayText);outline-offset:-3px}
++button:focus-visible{${focusIndicator}}
+ svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ .control-box:has([aria-invalid=true]){border-color:var(--gramlot-error,Mark)}
+ .error{position:absolute;inset-block-start:calc(100% + .35rem);inset-inline:0;z-index:1;
+diff --git a/js/src/components/grid-styles.js b/js/src/components/grid-styles.js
+--- a/js/src/components/grid-styles.js
++++ b/js/src/components/grid-styles.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** Grid geometry and token consumption. Themes own the palette and density.
+  * A JS stylesheet module keeps the same source usable in Node and browser builds.
+  */
+@@ -8,7 +9,7 @@
+ .column-filter.active{opacity:1;color:var(--gramlot-action,Highlight)}
+ .column-filter.active svg{fill:currentColor}
+ .column-filtered{box-shadow:inset 0 -2px var(--gramlot-action,Highlight)}
+-.column-filter:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}
++.column-filter:focus-visible{${focusIndicator}}
+ .column-filter-panel{position:fixed;inset:auto;margin:0;padding:0;border:1px solid var(--gramlot-border,GrayText);border-radius:8px;background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);font:inherit;box-shadow:0 8px 24px #0003;width:310px;max-width:var(--gramlot-popup-available-width);max-height:var(--gramlot-popup-available-height);overflow:auto}
+ .column-filter-panel slot{display:contents}
+ 
+@@ -23,7 +24,7 @@
+     --gramlot-field-line-height:var(--gramlot-grid-line-height,1.35);
+     --gramlot-field-radius:0px;
+     --gramlot-field-focus-outline:1px solid var(--gramlot-focus-ring,Highlight);
+-    --gramlot-field-focus-offset:-1px;
++    --gramlot-field-focus-offset:-2px;
+     --gramlot-field-resize:none;
+ }
+ .cell-editor[hidden]{display:none}
+@@ -108,8 +109,7 @@
+     }
+     .row-space { pointer-events: none; inline-size: 1px; }
+     .body-viewport:focus-visible {
+-        outline: 2px solid var(--gramlot-focus-ring, Highlight);
+-        outline-offset: -2px;
++        ${focusIndicator};
+     }
+     table {
+         border-spacing: 0;
+@@ -180,7 +180,7 @@
+     }
+     .grid-set-check { margin: 0; flex: none; }
+     .cell-scroll { overflow: auto; overscroll-behavior: contain; }
+-    .cell-scroll:focus-visible { outline: 1px solid var(--gramlot-focus-ring, Highlight); outline-offset: -1px; }
++    .cell-scroll:focus-visible { ${focusIndicator}; }
+     tbody tr { background: var(--gramlot-grid-background, var(--gramlot-surface, Canvas)); }
+     tbody tr.alternate { background: var(--gramlot-grid-row-alt-background, var(--gramlot-surface-subtle, Canvas)); }
+     tbody tr[aria-selected=true] {
+@@ -191,7 +191,8 @@
+     tbody tr:hover:not([aria-selected=true]) { background: var(--gramlot-grid-row-hover-background, var(--gramlot-selected, Highlight)); }
+     th[data-field] { padding-inline-end: 14px; cursor: grab; user-select: none; }
+     th[data-field]:hover { background-color: color-mix(in srgb, var(--gramlot-grid-header-background) 92%, var(--gramlot-grid-header-color)); }
+-    th:focus-visible, .column-resize:focus-visible { outline: 2px solid var(--gramlot-focus-ring, Highlight); outline-offset: -2px; }
++    th:focus-visible { outline:1px solid transparent;outline-offset:-2px;box-shadow:inset 0 0 0 1px var(--gramlot-focus-ring,Highlight); }
++    .column-resize:focus-visible { ${focusIndicator}; }
+     .column-caption { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+     th[data-sort-direction] .column-caption { padding-inline-end: 24px; }
+     .sort-indicator { display: none; position: absolute; inset-inline-end: 14px; top: calc(50% - 7px); inline-size: 14px; block-size: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+@@ -236,7 +237,7 @@
+     .row-height-handle:hover, .row-height-handle:focus-visible {
+         background: color-mix(in srgb, var(--gramlot-focus-ring, Highlight) 35%, transparent);
+     }
+-    .row-height-handle:focus-visible { outline: 2px solid var(--gramlot-focus-ring, Highlight); outline-offset: -2px; }
++    .row-height-handle:focus-visible { ${focusIndicator}; }
+     .resizing-row, .resizing-row * { cursor: row-resize; user-select: none; }
+     tbody tr[draggable=true] { cursor: grab; }
+     tbody tr.row-dragging { opacity: .45; }
+diff --git a/js/src/components/grouplet-card.js b/js/src/components/grouplet-card.js
+--- a/js/src/components/grouplet-card.js
++++ b/js/src/components/grouplet-card.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** A remote Source body with Data-bound card presentation. */
+ import {defineComponent} from './registry.js';
+ import {Container} from './container.js';
+@@ -63,8 +64,7 @@
+                 }
+                 button:focus-visible,
+                 input:focus-visible {
+-                    outline: 2px solid var(--gramlot-focus-ring, Highlight);
+-                    outline-offset: 2px;
++                    ${focusIndicator};
+                 }
+                 .card-title {
+                     flex: 1;
+diff --git a/js/src/components/image-crop-dialog.js b/js/src/components/image-crop-dialog.js
+--- a/js/src/components/image-crop-dialog.js
++++ b/js/src/components/image-crop-dialog.js
+@@ -1,3 +1,4 @@
++import {borderedFocusIndicator, focusIndicator} from './focus-indicator.js';
+ /**
+  * Private, reusable framing dialog. It returns a Blob and never replaces the source. The Crop control switches to
+  * a rectangle selection on the whole image (ImageRectangleSelection); Apply frames the selected area and returns
+@@ -34,14 +35,14 @@
+             .gramlot-image-crop-dialog .crop-position{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:stretch;margin:0 auto;max-width:100%}
+             .gramlot-image-crop-dialog .crop-viewport{position:relative;overflow:auto;max-width:100%;border-radius:10px;background:#e8edf3;
+                 box-shadow:0 0 0 1px #1f38511a}
+-            .gramlot-image-crop-dialog .crop-viewport [aria-label="Crop preview"]:focus-visible{outline:2px solid var(--gramlot-focus-ring,#3766b5);outline-offset:-2px}
++            .gramlot-image-crop-dialog .crop-viewport [aria-label="Crop preview"]:focus-visible{${focusIndicator}}
+             .gramlot-image-crop-dialog .crop-handles{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+             .gramlot-image-crop-dialog .crop-handle{width:32px;height:32px;padding:0;display:grid;place-items:center;
+                 border:1px solid transparent;border-radius:8px;background:transparent;color:var(--gramlot-text-secondary,#62748a);
+                 opacity:.7;font-size:21px;line-height:1;touch-action:none}
+             .gramlot-image-crop-dialog .crop-handle:hover,.gramlot-image-crop-dialog .crop-handle:focus-visible{
+                 opacity:1;background:var(--gramlot-field-background,#f2f5f9);color:var(--gramlot-action,#3766b5)}
+-            .gramlot-image-crop-dialog .crop-handle:focus-visible{outline:2px solid var(--gramlot-focus-ring,#3766b5);outline-offset:2px}
++            .gramlot-image-crop-dialog .crop-handle:focus-visible{${borderedFocusIndicator}}
+             .gramlot-image-crop-dialog .crop-rotate-handle{cursor:grab}
+             .gramlot-image-crop-dialog .crop-zoom-handle{cursor:nwse-resize}
+             .gramlot-image-crop-dialog .crop-help{margin:0 auto 0 0;flex:1 1 125px;color:var(--gramlot-text-secondary,#7c8793);
+diff --git a/js/src/components/image-rectangle-selection.js b/js/src/components/image-rectangle-selection.js
+--- a/js/src/components/image-rectangle-selection.js
++++ b/js/src/components/image-rectangle-selection.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /**
+  * Private rectangle selection of the image crop dialog (its Crop view): the whole image fits the element and a
+  * dashed rectangle with eight handles selects the area. The rectangle keeps the frame aspect ratio (width/height)
+@@ -12,7 +13,7 @@
+     .gramlot-crop-rectangle .crop-stage{position:absolute;touch-action:none;user-select:none}
+     .gramlot-crop-rectangle .crop-stage img{display:block;width:100%;height:100%;pointer-events:none}
+     .gramlot-crop-rectangle .crop-selection{position:absolute;border:2px dashed #fff;outline:1px solid #0009;box-shadow:0 0 0 9999px #0008;cursor:move}
+-    .gramlot-crop-rectangle .crop-selection:focus-visible{outline:2px solid var(--gramlot-focus-ring,#3766b5)}
++    .gramlot-crop-rectangle .crop-selection:focus-visible{${focusIndicator};outline-offset:-3px}
+     .gramlot-crop-rectangle .crop-selection span{position:absolute;width:12px;height:12px;margin:-6px;background:#fff;border:1px solid #1d2733;border-radius:2px}
+     .gramlot-crop-rectangle [data-handle=nw],.gramlot-crop-rectangle [data-handle=se]{cursor:nwse-resize}
+     .gramlot-crop-rectangle [data-handle=ne],.gramlot-crop-rectangle [data-handle=sw]{cursor:nesw-resize}
+diff --git a/js/src/components/jodit-engine.js b/js/src/components/jodit-engine.js
+--- a/js/src/components/jodit-engine.js
++++ b/js/src/components/jodit-engine.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** Locally bundled optional Jodit engine, initialized only by htmlEditor. */
+ import {Jodit} from 'jodit';
+ import createDOMPurify from 'dompurify';
+@@ -19,7 +20,7 @@
+ 
+ const theme=`.jodit-container,.jodit-popup,.jodit-dialog{--jd-color-background-default:var(--gramlot-surface,white);--jd-color-panel:var(--gramlot-surface-subtle,#eee);--jd-color-text-icons:var(--gramlot-ink,#222);--jd-color-separator:var(--gramlot-border-control,#aaa);--jd-color-button-background-hover:var(--gramlot-selected,#ddd);--jd-color-background-active:var(--gramlot-selected,#ddd);--jd-color-background-gray:var(--gramlot-surface-subtle,#eee);--jd-color-background-light-gray:var(--gramlot-surface-subtle,#eee);--jd-color-background-button-hover:var(--gramlot-selected,#ddd);--jd-color-border:var(--gramlot-border-control,#aaa);--jd-color-text:var(--gramlot-ink,#222);--jd-color-icon:var(--gramlot-ink,#222);--jd-border-radius-default:var(--gramlot-radius-sm,4px)}
+ .jodit-popup .jodit-ui-input{--jd-color-white:var(--gramlot-field-background,Field);color:var(--gramlot-ink,FieldText)}
+-.jodit-toolbar-button__button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}`;
++.jodit-workplace[data-editor-focused],.jodit-toolbar-button__button:focus-visible{${focusIndicator}}`;
+ const styles=new WeakSet();
+ export function createHtmlEditor(host) {
+     const document=host.ownerDocument, window=document.defaultView;
+@@ -104,7 +105,12 @@
+         }
+         history();
+     });
+-    editor.events.on('blur',()=>host.editorBlurred());
++    // The editable body lives in a separate document. Paint focus on its stationary viewport.
++    editor.events.on('focus',()=>editor.workplace.toggleAttribute('data-editor-focused',true));
++    editor.events.on('blur',()=>{
++        editor.workplace.removeAttribute('data-editor-focused');
++        host.editorBlurred();
++    });
+     editor.events.on('changeStack',history);
+     const resize=new window.ResizeObserver(entries=>{
+         if(!disposed && entries.some(entry=>entry.contentRect.width>0 && entry.contentRect.height>0)) editor.events.fire('resize');
+diff --git a/js/src/components/layout.js b/js/src/components/layout.js
+--- a/js/src/components/layout.js
++++ b/js/src/components/layout.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** Slotted layout components; Source owns children and Data owns field values. */
+ import {defineComponent, defineCollection} from './registry.js';
+ import {Labelbox} from './labelbox.js';
+@@ -80,7 +81,7 @@
+                 .gramlot-group-labelbox>.label-box>.actions button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;
+                     padding:var(--gramlot-group-action-padding,.2em .4em);min-width:var(--gramlot-touch-target,var(--gramlot-group-action-size,24px));min-height:var(--gramlot-touch-target,var(--gramlot-group-action-size,24px))}
+                 .gramlot-group-labelbox>.label-box>.actions button:hover{background:var(--gramlot-field-readonly-background,#ddd)}.gramlot-group-labelbox>.label-box>.actions button:disabled{opacity:.5}
+-                .gramlot-group-labelbox>.label-box>.actions button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}
++                .gramlot-group-labelbox>.label-box>.actions button:focus-visible{${focusIndicator}}
+                 .gramlot-group-labelbox>.copy-menu{max-width:var(--gramlot-popup-available-width,100vw);position:fixed;inset:auto;margin:0;padding:var(--gramlot-popup-padding,4px);max-height:var(--gramlot-popup-available-height,100vh);overflow:auto;border:1px solid var(--gramlot-border-control,#aaa);
+                     background:var(--gramlot-field-background,Canvas);color:var(--gramlot-ink,CanvasText);border-radius:var(--gramlot-radius-sm,4px)}
+                 .gramlot-group-labelbox>.copy-menu button{display:block;width:100%;text-align:left}
+diff --git a/js/src/components/menus.js b/js/src/components/menus.js
+--- a/js/src/components/menus.js
++++ b/js/src/components/menus.js
+@@ -1,3 +1,4 @@
++import {borderedFocusIndicator, focusIndicator} from './focus-indicator.js';
+ /** Shared popup/permanent menu presentation. Source and execution stay in bindings. */
+ import {labelboxContent, labelboxPresentation} from '../view/labelbox.js';
+ import {projectParameters} from './parameters.js';
+@@ -223,7 +224,8 @@
+                 .menu-row .menu-caption{grid-column:3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                 .menu-row .menu-arrow{grid-column:4;font-size:1.2em;line-height:1}
+                 button.menu-row:hover:not(:disabled),button.menu-row:focus-visible,button.menu-row[aria-expanded=true]{
+-                  background:var(--gramlot-selected,Highlight);color:var(--gramlot-action-hover,HighlightText);outline:none}
++                  background:var(--gramlot-selected,Highlight);color:var(--gramlot-action-hover,HighlightText)}
++                button.menu-row:focus-visible{${focusIndicator}}
+                 button.menu-row:disabled{opacity:.45;cursor:default}
+                 :host button.toolbar-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--gramlot-button-gap,6px);
+                   box-sizing:border-box;width:100%;height:100%;min-width:max(var(--gramlot-field-height,38px),var(--gramlot-touch-target,0px));min-height:max(var(--gramlot-field-height,38px),var(--gramlot-touch-target,0px));padding:var(--gramlot-button-padding,6px 5px);border:1px solid transparent;border-radius:var(--gramlot-radius-sm,8px);
+@@ -233,7 +235,7 @@
+                 #control.toolbar-button.icon-only{--gramlot-button-icon-size:var(--gramlot-toolbar-icon-size)}
+                 :host button.toolbar-button .icon:empty{display:none}
+                 :host button.toolbar-button:hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)}
+-                :host button.toolbar-button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
++                :host button.toolbar-button:focus-visible{${borderedFocusIndicator}}
+                 :host button.toolbar-button[aria-checked=true],:host button.toolbar-button[aria-expanded=true]{background:var(--gramlot-selected,color-mix(in srgb,currentColor 14%,transparent))}
+                 :host button.toolbar-button:disabled{opacity:.45;cursor:default}
+                 :host button.toolbar-below{flex-direction:column;gap:3px;min-width:54px}
+diff --git a/js/src/components/prose-mirror-engine.js b/js/src/components/prose-mirror-engine.js
+--- a/js/src/components/prose-mirror-engine.js
++++ b/js/src/components/prose-mirror-engine.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ import {EditorState} from 'prosemirror-state';
+ import {EditorView} from 'prosemirror-view';
+ import {toggleMark,baseKeymap} from 'prosemirror-commands';
+@@ -8,7 +9,7 @@
+ const styleText=`.markdown-editor-control{display:flex;flex-direction:column;border:1px solid var(--gramlot-border-control,#aaa);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,white);color:var(--gramlot-ink,#243449)}
+ .markdown-tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:5px 8px;border-bottom:1px solid var(--gramlot-border-control,#aaa);background:var(--gramlot-surface-subtle,#edf1f7)}
+ .markdown-tools button{border:0;background:transparent;color:inherit;border-radius:var(--gramlot-radius-sm,4px);padding:6px 10px;font:inherit;cursor:pointer}.markdown-tools button:hover:not(:disabled),.markdown-tools button[aria-pressed=true]{background:var(--gramlot-selected,#eaf0fc)}.markdown-tools button:disabled{opacity:.4;cursor:default}
+-.markdown-content{flex:1;min-height:0;overflow:auto}.ProseMirror{padding:20px;min-height:100%;outline:0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.6}.ProseMirror:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}.ProseMirror pre{white-space:pre-wrap;background:var(--gramlot-surface-subtle,#edf1f7);padding:12px}.ProseMirror li{position:relative}.ProseMirror img{max-width:100%}.ProseMirror a{color:var(--gramlot-action,LinkText)}.ProseMirror blockquote{border-left:3px solid var(--gramlot-border-control,#aaa);padding-left:16px;margin-left:0}.ProseMirror table{border-collapse:collapse}.ProseMirror td,.ProseMirror th{border:1px solid var(--gramlot-border-control,#aaa);padding:6px 12px}.markdown-source-block{border:1px dashed var(--gramlot-border-control,#aaa);padding:10px;margin:12px 0;background:var(--gramlot-surface-subtle,#edf1f7);white-space:normal}.ProseMirror-selectednode{outline:2px solid var(--gramlot-focus-ring,Highlight)}.ProseMirror-hideselection *::selection{background:transparent}.ProseMirror-hideselection{caret-color:transparent}`;
++.markdown-content{flex:1;min-height:0;overflow:auto}.ProseMirror{padding:20px;min-height:100%;outline:0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.6}.markdown-content:has(.ProseMirror:focus-visible){${focusIndicator}}.ProseMirror pre{white-space:pre-wrap;background:var(--gramlot-surface-subtle,#edf1f7);padding:12px}.ProseMirror li{position:relative}.ProseMirror img{max-width:100%}.ProseMirror a{color:var(--gramlot-action,LinkText)}.ProseMirror blockquote{border-left:3px solid var(--gramlot-border-control,#aaa);padding-left:16px;margin-left:0}.ProseMirror table{border-collapse:collapse}.ProseMirror td,.ProseMirror th{border:1px solid var(--gramlot-border-control,#aaa);padding:6px 12px}.markdown-source-block{border:1px dashed var(--gramlot-border-control,#aaa);padding:10px;margin:12px 0;background:var(--gramlot-surface-subtle,#edf1f7);white-space:normal}.ProseMirror-selectednode{outline:2px solid var(--gramlot-focus-ring,Highlight)}.ProseMirror-hideselection *::selection{background:transparent}.ProseMirror-hideselection{caret-color:transparent}`;
+ const styled=new WeakSet();
+ export function createMarkdownEditor(host) {
+     const document=host.ownerDocument;
+diff --git a/js/src/components/selected-container.js b/js/src/components/selected-container.js
+--- a/js/src/components/selected-container.js
++++ b/js/src/components/selected-container.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** Shared selection keeps panel Source and light DOM mounted until explicit closing. */
+ import {defineComponent} from './registry.js';
+ import {Container} from './container.js';
+@@ -251,7 +252,7 @@
+                     background:var(--gramlot-tab-badge-background,var(--gramlot-brand-blue,#3766b5));color:var(--gramlot-tab-badge-color,white)}
+                 @media(hover:hover){.tabs button:not(:disabled):hover{background:var(--gramlot-tab-hover-background,var(--gramlot-selected,#e8f1fc))}}
+                 .tabs button:disabled{opacity:.5;cursor:default}
+-                .tabs button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-3px}
++                .tabs button:focus-visible{${focusIndicator}}
+                 .tab-entry[data-detachable] [role=tab]{touch-action:none;user-select:none;cursor:grab}
+                 .close{align-self:center;flex:none;min-height:var(--gramlot-touch-target,20px);min-width:var(--gramlot-touch-target,20px);
+                     padding:0;margin-inline-end:3px;border-radius:var(--tab-radius);font-size:1.15em}
+diff --git a/js/src/components/tab-bar.js b/js/src/components/tab-bar.js
+--- a/js/src/components/tab-bar.js
++++ b/js/src/components/tab-bar.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ import {positionPopup} from './popup.js';
+ 
+ const minimumTabWidth = 80;
+@@ -46,6 +47,7 @@
+                 :host([data-position=horizontal]) slot{display:block;min-width:0;flex:1;overflow:clip}
+                 .more{flex:none;width:max(30px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px));font:bold 17px system-ui;
+                     color:inherit;background:transparent;border:0;border-radius:5px;cursor:pointer}
++                button:focus-visible{${focusIndicator}}
+                 .more:hover,.more:focus-visible,[role=menuitem]:is(:hover,:focus-visible){background:var(--gramlot-selected,ButtonFace)}
+                 [role=menu]{position:fixed;inset:auto;margin:0;padding:4px;box-sizing:border-box;
+                     min-width:min(10rem,var(--gramlot-popup-available-width));max-width:var(--gramlot-popup-available-width);
+@@ -349,6 +351,7 @@
+     gramlot-tab-bar[data-position=horizontal] .tab-entry{max-width:200px;contain:inline-size}
+     gramlot-tab-bar .tab-entry[data-overflow]{display:none}
+     @starting-style{gramlot-tab-bar .tabs .tab-entry{flex-grow:0;min-width:0}}
++    gramlot-tab-bar .tabs .tab-entry button:focus-visible{${focusIndicator}}
+     gramlot-tab-bar .tabs .tab-entry button{padding:0 20px;min-height:0;font:12px system-ui}
+     gramlot-tab-bar .tabs .tab-entry [role=tab]{width:100%;color:inherit;justify-content:center;
+         touch-action:none;user-select:none;cursor:grab;opacity:.55}
+diff --git a/js/src/components/terminal.js b/js/src/components/terminal.js
+--- a/js/src/components/terminal.js
++++ b/js/src/components/terminal.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ import {loadLibrary} from '../libraries.js';
+ import {defineComponent} from './registry.js';
+ import {projectParameters} from './parameters.js';
+@@ -56,6 +57,7 @@
+             this.engineStyle = this.ownerDocument.createElement('style');
+             const style = this.ownerDocument.createElement('style');
+             style.textContent = `:host{display:block;height:300px;min-height:0;min-width:0}
++                .terminal-control:has(textarea:focus-visible){${focusIndicator}}
+                 .terminal-control{height:100%;min-height:0;padding:4px;background:#000;box-sizing:border-box}
+                 .terminal-status{padding:1em;color:var(--gramlot-text-secondary,GrayText)}`;
+             this.control = this.ownerDocument.createElement('div');
+diff --git a/js/src/components/toolbar-overflow.js b/js/src/components/toolbar-overflow.js
+--- a/js/src/components/toolbar-overflow.js
++++ b/js/src/components/toolbar-overflow.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ import {labelboxContent} from '../view/labelbox.js';
+ import {SVG_NS} from '../renderer/attributes.js';
+ /** Responsive menu projection. Original Source and light-DOM nodes never move. */
+@@ -46,6 +47,7 @@
+           :host([role=toolbar]) .toolbar-viewport[data-measuring]{flex:none;width:max-content;height:max-content;overflow:visible}
+           .toolbar-more{flex:0 0 auto;width:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));height:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));padding:0;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;display:grid;place-items:center}
+           .toolbar-more svg{display:block;width:18px;height:18px;pointer-events:none}
++          .toolbar-more:focus-visible{${focusIndicator}}
+           .toolbar-more:hover,.toolbar-more:focus-visible{background:var(--gramlot-selected,Highlight)}
+           :host([role=toolbar][aria-orientation=vertical]) .toolbar-more{width:100%}
+           .toolbar-more[hidden]{display:none}
+diff --git a/js/src/components/tree.js b/js/src/components/tree.js
+--- a/js/src/components/tree.js
++++ b/js/src/components/tree.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ /** Bag hierarchy, lazy branch expansion, captions and path selection. */
+ import {Bag} from '@genrojs/bag';
+ import createDOMPurify from 'dompurify';
+@@ -138,7 +139,7 @@
+                 [role=treeitem][aria-selected=true]>.row{background:var(--gramlot-tree-selected-background,#e3edff);
+                     color:var(--gramlot-tree-selected-color,#214f91)}
+                 [role=treeitem]:focus{outline:none}
+-                [role=treeitem]:focus-visible>.row{outline:2px solid var(--gramlot-brand-blue,#3766b5);outline-offset:-2px}
++                [role=treeitem]:focus-visible>.row{${focusIndicator}}
+                 button{border:0;background:transparent;color:inherit;width:max(20px,var(--gramlot-touch-target,0px));height:24px;padding:0;font:inherit;cursor:pointer}
+                 .expander{display:grid;place-items:center;flex:none}
+                 .expander svg{display:block;width:14px;height:14px;pointer-events:none}
+diff --git a/js/src/components/typst-preview.js b/js/src/components/typst-preview.js
+--- a/js/src/components/typst-preview.js
++++ b/js/src/components/typst-preview.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ import {defineComponent} from './registry.js';
+ import {loadLibrary} from '../libraries.js';
+ import {projectParameters} from './parameters.js';
+@@ -19,7 +20,7 @@
+                 .tools{display:flex;gap:16px;align-items:center;padding:8px 12px;font:inherit;background:var(--gramlot-surface,Canvas)}
+                 a{color:var(--gramlot-action,LinkText);border-radius:var(--gramlot-radius-sm,4px);padding:4px 8px;text-decoration:underline;white-space:nowrap}
+                 a[href]:hover{color:var(--gramlot-action-hover,LinkText);background:var(--gramlot-selected,Canvas)}
+-                a:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}
++                a:focus-visible{${focusIndicator}}
+                 a[aria-disabled=true]{opacity:.45;pointer-events:none}
+                 .status{white-space:pre-wrap;font-size:.9em;overflow:auto;max-height:8em}
+                 .pages{flex:1;min-height:0;overflow:auto;padding:16px}
+diff --git a/js/src/components/window-surface.js b/js/src/components/window-surface.js
+--- a/js/src/components/window-surface.js
++++ b/js/src/components/window-surface.js
+@@ -1,3 +1,4 @@
++import {focusIndicator} from './focus-indicator.js';
+ import {SVG_NS} from '../renderer/attributes.js';
+ 
+ // Shared presentation only; Source ownership remains with the caller.
+@@ -34,9 +35,8 @@
+                 .window-surface .titlebar[data-movable]{cursor:move;touch-action:none;user-select:none}
+                 .window-surface button{font:inherit;color:inherit;background:transparent;border:0;border-radius:4px;cursor:pointer;min-width:max(24px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px))}
+                 .window-surface button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+-                .window-surface button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
+-                .window-surface .titlebar:focus-visible{outline:none}
+-                .window-surface .titlebar:focus-visible .title{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1px}
++                .window-surface button:focus-visible{${focusIndicator}}
++                .window-surface .titlebar:focus-visible{${focusIndicator}}
+                 .window-surface .body{flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}
+                 .window-surface slot{display:contents}
+                 .window-surface ::slotted(*){flex:1;width:100%;height:100%;min-height:0;min-width:0}
+diff --git a/js/src/shared-modules.js b/js/src/shared-modules.js
+--- a/js/src/shared-modules.js
++++ b/js/src/shared-modules.js
+@@ -41,6 +41,7 @@
+ import * as gridStructure from './components/grid-structure.js';
+ import * as labelbox from './components/labelbox.js';
+ import * as parameters from './components/parameters.js';
++import * as focusIndicator from './components/focus-indicator.js';
+ import * as popup from './components/popup.js';
+ import * as validation from './components/validation.js';
+ import * as inputs from './components/inputs.js';
+@@ -85,6 +86,7 @@
+     './components/grid-structure.js': gridStructure,
+     './components/labelbox.js': labelbox,
+     './components/parameters.js': parameters,
++    './components/focus-indicator.js': focusIndicator,
+     './components/popup.js': popup,
+     './components/validation.js': validation,
+     // The collections of the runtime bundle (bundled-collections.js) and the modules they share.
+diff --git a/js/src/view/labelbox.js b/js/src/view/labelbox.js
+--- a/js/src/view/labelbox.js
++++ b/js/src/view/labelbox.js
+@@ -1,10 +1,11 @@
++import {focusIndicator} from '../components/focus-indicator.js';
+ import {LabelMenu} from './label-menu.js';
+ 
+ /** Shared DOM presentation; instance-owned projection cache, no application state. */
+ export const labelboxPositions = ['TL', 'TC', 'TR', 'L', 'R', 'BL', 'BC', 'BR'];
+ export const labelboxStyle = `.gramlot-labelbox>.label-box>.label-menu-trigger{font:inherit;color:inherit;background:transparent;border:0;padding:0;min-width:0;min-height:var(--gramlot-touch-target,0px);height:auto;display:inline-flex;align-items:center;gap:.4em;cursor:pointer;text-align:inherit;line-height:inherit}
+ .gramlot-labelbox>.label-box>.label-menu-trigger::after{content:'';width:.35em;height:.35em;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-.1em) rotate(45deg);flex:none}
+-.gramlot-labelbox>.label-box>.label-menu-trigger:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:3px;border-radius:2px}
++.gramlot-labelbox>.label-box>.label-menu-trigger:focus-visible{${focusIndicator};border-radius:2px}
+ .gramlot-labelbox>.label-box>.label-menu-trigger:disabled{opacity:.5;cursor:default}
+ .gramlot-labelbox>.label-box>label[hidden]{display:none}
+ .gramlot-labelbox[hidden]{display:none!important}
+@@ -36,17 +37,17 @@
+ .gramlot-labelbox>.label-box>.tray-close{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;padding:4px;border:0;border-radius:4px;background:transparent;color:inherit;cursor:pointer;opacity:.65}
+ .tray-close svg{width:18px;height:18px;pointer-events:none}
+ .gramlot-labelbox>.label-box>.tray-close:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+-.tray-close:focus-visible{opacity:1;outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
++.tray-close:focus-visible{opacity:1;${focusIndicator}}
+ .tray-settings-button{opacity:.65}
+ .tray-settings-button:hover,.tray-settings-button:focus-visible{opacity:1}
+ .tray-settings-button svg{width:18px;height:18px;pointer-events:none}
+ .gramlot-labelbox>.label-box>.tray-settings-button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+-.tray-settings-button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
++.tray-settings-button:focus-visible{${focusIndicator}}
+ 
+  .gramlot-labelbox>.label-box>.tray-rotate{position:absolute;left:3px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;padding:4px;border:0;border-radius:4px;background:transparent;color:inherit;cursor:grab;touch-action:none;opacity:.7}
+ .tray-rotate svg{width:18px;height:18px;pointer-events:none}
+ .gramlot-labelbox>.label-box>.tray-rotate:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+-.tray-rotate:focus-visible{opacity:1;outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
++.tray-rotate:focus-visible{opacity:1;${focusIndicator}}
+ .gramlot-labelbox[data-rotating]>.label-box>.tray-rotate{cursor:grabbing}
+ .gramlot-labelbox[data-moving]>.label-box{cursor:grabbing}
+ .gramlot-labelbox[data-resizable]>.control-box{overflow:auto}
+@@ -54,7 +55,7 @@
+ .gramlot-labelbox>.tray-resize[hidden]{display:none}
+ .gramlot-labelbox>.tray-resize svg{width:16px;height:16px;pointer-events:none}
+ .gramlot-labelbox>.tray-resize:hover,.gramlot-labelbox>.tray-resize:focus-visible{opacity:1}
+-.gramlot-labelbox>.tray-resize:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}`;
++.gramlot-labelbox>.tray-resize:focus-visible{${focusIndicator}}`;
+ 
+ export function createLabelbox(document, controlBox) {
+     const box = document.createElement('div'), labelBox = document.createElement('div');

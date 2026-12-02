@@ -32,7 +32,8 @@ const reportError = (renderer, message) => {
 /** Give every directory node of `navigation` a resolver for `filter` (null lists every lesson). */
 function installResolvers(renderer, navigation, filter) {
     const resolvers = [];
-    for (const node of navigation.getNodes()) if (node.attr.directory !== undefined && node.resolver === null) {
+    for (const node of navigation.getNodes()) {
+        if (node.attr.directory === undefined || node.resolver !== null) continue;
         const resolver = new FilteredNavigationResolver({gramlot: renderer.binding.gramlot, directory: node.attr.directory, filter,
             onError: error => reportError(renderer, `Could not load directory: ${error.message}`)});
         navigation.setResolver(node.label, resolver);
@@ -45,8 +46,6 @@ function installResolvers(renderer, navigation, filter) {
 // The resolvers and the request version belong to the gallery Source node (`_internal`), not to the module.
 export function initializeNavigation(renderer, root) {
     const state = new GalleryState(root.rootBuilder);
-    state.setItem('navigationOpen', true);
-    state.setItem('settingsOpen', false);
     const registry = {resolvers: installResolvers(renderer, state.getItem('navigation'), null), version: 0};
     root._internal.galleryNavigation = registry;
     renderer.onDispose(root, () => { for (const resolver of registry.resolvers) resolver.abort(); });

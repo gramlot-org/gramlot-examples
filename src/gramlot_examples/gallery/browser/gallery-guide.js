@@ -1,4 +1,4 @@
-import {THEME_READY} from './theme-messages.js';
+import {SETTINGS_READY} from './gallery-settings.js';
 
 /** A gallery lesson drives Data, never synthetic clicks or recorded publish traffic. */
 export class GuidedDemo {
@@ -126,12 +126,12 @@ export function mountGuidedDemo(renderer, root) {
     document.addEventListener('visibilitychange', hidden);
     const refreshTarget = () => {
         const example = frame?.contentWindow.gramlot;
-        player.target = example?.state === 'started' ? example.data : null;
+        player.target = example?.state === 'started' ? example.data.getItem('workspace') : null;
         player.set('available', active && player.target !== null);
     };
     const loaded = () => { player.stop(); refreshTarget(); };
     const ready = event => {
-        if (event.source !== frame?.contentWindow || event.data?.type !== THEME_READY ||
+        if (event.source !== frame?.contentWindow || event.data?.type !== SETTINGS_READY ||
             event.origin !== (window.location.protocol === 'file:' ? 'null' : window.location.origin)) return;
         refreshTarget();
     };

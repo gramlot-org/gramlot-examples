@@ -18,15 +18,13 @@ class Page(BasePage):
     def accepted_values(self, main_content):
         accepted = main_content.details(max_width="36rem", open=True)
         accepted.summary("Accepted Data · invalid drafts do not overwrite these values")
-        values = accepted.dl()
+        values = accepted.formlet(columns=2, col_min_width="12rem")
         for label, path in (("Name", "full_name"), ("Code", "code"), ("Quantity", "quantity"),
                             ("Email", "email"), ("Notes", "notes"), ("Delivery code", "delivery"),
                             ("Remote name", "remote_name")):
-            values.dt(label)
-            values.dd("^profile." + path, id={"code": "code-result", "email": "email-result",
+            values.div("^profile." + path, lbl=label, id={"code": "code-result", "email": "email-result",
                                      "remote_name": "remote-result"}.get(path))
-        values.dt("Appointment")
-        values.dd("^profile.appointment", format="short")
+        values.div("^profile.appointment", lbl="Appointment", format="short")
         accepted.p("^profile.validation_status", id="validation-status")
 
     def required(self, parent):

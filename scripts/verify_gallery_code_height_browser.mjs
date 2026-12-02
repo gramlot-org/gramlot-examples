@@ -37,7 +37,7 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
             await fillsPanel();
         }
         await page.setViewportSize({width: 1440, height: 1000});
-        await page.getByRole('button', {name: 'Detach Code', exact: true}).click();
+        await page.getByRole('tab', {name: 'Code', exact: true}).press('Shift+Enter');
         await fillsPanel();
         await page.getByRole('button', {name: 'Close window', exact: true}).click();
         await fillsPanel();

@@ -1,14 +1,14 @@
-/** The introduction page of the chart gallery. */
 import {Page as BasePage} from '@gramlot/gramlot/page';
+import {galleryLink} from '@gramlot/gramlot-examples/gallery/workspace.js';
 
 export class Page extends BasePage {
     static title = 'Chart gallery';
 
     main(root) {
-        const main_content = root.main({padding:'24px', class:'gallery-directory-page'});
-        main_content.h1(this.constructor.title);
-        main_content.p('Chart types and chart engines, each beside an editable grid on the same Data. Start with Value and chart types: gauges, funnel, radar, parallel coordinates, heatmap, sankey, candlestick, boxplot, treemap and sunburst. Continue with simple charts, 3D charts and maps. Select a section title for an introduction; expand its arrow to choose a working example.');
-        main_content.h2('Charts with grids');
-        main_content.p('The lessons that connect charts to grids, and the live reports, are in the Charts section of the main gallery. ').a('Open the gallery', {href:'/gallery/', target:'_top'});
+        const pane = root.main({padding:'24px', class:'gallery-directory-page'});
+        pane.h1(this.constructor.title);
+        pane.p('Choose a chart by the question you want to answer. For a share of a total, open Pie and donut. For a relationship between two numeric measurements, open Scatter points.');
+        pane.p('For a distribution, try Boxplot. To follow a flow, try Sankey. If a chart is empty after changing its data, open When a chart cannot be drawn to see how to identify a missing field.');
+        galleryLink(pane, 'See charts connected to grids in Base', {current:'chart_gallery', target:'gallery'});
     }
 }

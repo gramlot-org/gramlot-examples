@@ -3,15 +3,15 @@ import {Page as BasePage} from '@gramlot/gramlot/page';
 export class Page extends BasePage {
     main(root) {
         const main_content = root.main({class: 'example-page stack', datapath: 'buttons'});
-        main_content.html_label('Ask before running', {for: 'confirm-needed'});
-        main_content.input({id: 'confirm-needed', type: 'checkbox', value: '^.confirm'});
+        main_content.checkbox({lbl: 'Ask before running', id: 'confirm-needed', value: '^.confirm'});
         main_content.button('Run action', {id: 'action', name: '=.name', action: "this.SET('.result', 'Hello ' + name)"});
         main_content.button('Ask for a name', {id: 'action-ask', name: '=.name', action: "this.SET('.result', 'Hello ' + name)",
             ask: {title: 'Greeting', fields: [{name: 'name', lbl: 'Name', required: true}]}});
         main_content.button('Conditional action', {id: 'conditional-action', name: '=.name', confirm_needed: '=.confirm',
             action: "this.SET('.result', 'Hello ' + name)", ask: 'Send this greeting?', _ask_if: 'confirm_needed'});
+        main_content.formlet().textbox({lbl: 'Recipient', value: '^.name', live: true});
         main_content.button('Conditional controller', {id: 'conditional-controller'}).dataController({func: 'greet', name: '=.name',
-            confirm_needed: '=.confirm', _ask: 'Send this greeting?', _ask_if: 'confirm_needed'});
+            confirm_needed: '=.confirm', _ask: {title: 'Greeting for {name}', msg: 'Send a greeting to {name}?', _if: 'confirm_needed'}});
         main_content.button('Conditional fields', {id: 'conditional-fields', name: '=.name', confirm_needed: '=.confirm',
             action: "this.SET('.result', 'Hello ' + name)",
             ask: {title: 'Greeting', _if: 'confirm_needed', fields: [{name: 'name', lbl: 'Name'}]}});

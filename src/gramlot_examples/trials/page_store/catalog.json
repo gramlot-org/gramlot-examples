@@ -47,6 +47,14 @@
             "publish",
             "family"
           ],
+          "sourceFiles": [
+            "pages/90-page_store/04_nested_branch.py",
+            "pages/90-page_store/04_nested_branch.js",
+            "pages/90-page_store/04_nested_branch.rs",
+            "pages/90-page_store/02_customer_lookup.py",
+            "pages/90-page_store/02_customer_lookup.js",
+            "pages/90-page_store/02_customer_lookup.rs"
+          ],
           "folder": "03_family"
         },
         {
@@ -60,6 +68,11 @@
             "publish",
             "another",
             "cross"
+          ],
+          "sourceFiles": [
+            "pages/90-page_store/02_customer_lookup.py",
+            "pages/90-page_store/02_customer_lookup.js",
+            "pages/90-page_store/02_customer_lookup.rs"
           ],
           "folder": "05_cross_page"
         }

@@ -14,19 +14,14 @@ class Page(DatabaseSelectors, BasePage):
         header = pane.header()
         header.div('BASE GALLERY / DATABASE', class_='muted', font_size='.75rem', letter_spacing='.12em')
         card = pane.section(class_='card stack', padding='28px', gap='24px', margin_top='24px')
-        fields = card.div(display='grid', grid_template_columns='repeat(auto-fit,minmax(260px,1fr))', gap='28px')
-        select = fields.div(class_='stack', gap='8px')
-        select.dbSelect(id='customer', value='^.id', dbtable='customers', lbl='Customer',
+        fields = card.formlet(col_min_width='260px', gap='28px')
+        fields.dbSelect(id='customer', value='^.id', dbtable='customers', lbl='Customer',
             placeholder='Search by account name', emptyLabel='No customer', **self.selector_parameters,
             selectedCaption='.caption', selected_suburb='.suburb', box_c_width='100%')
-        combo = fields.div(class_='stack', gap='8px')
-        combo.dbComboBox(id='suggestion', value='^.free_name', dbtable='customers', lbl='Free text or customer',
+        fields.dbComboBox(id='suggestion', value='^.free_name', dbtable='customers', lbl='Free text or customer',
             placeholder='Type a name or choose a suggestion', auxColumns=self.selector_parameters['auxColumns'],
             selected_suburb='.free_suburb', box_c_width='100%')
-        details = card.div(display='grid', grid_template_columns='repeat(auto-fit,minmax(180px,1fr))',
-                           gap='24px', border_top='1px solid var(--gramlot-border)', padding_top='24px')
+        details = card.formlet(col_min_width='180px', gap='24px', border_top='1px solid var(--gramlot-border)', padding_top='24px')
         for title, binding, identity in [('Account name','^.caption','selected-caption'),
                 ('Locality','^.suburb','selected-suburb'),('State','^.state_name','selected-state')]:
-            cell=details.div()
-            cell.div(title, class_='muted', font_size='.8rem')
-            cell.div(binding, id=identity, min_height='1.5em', overflow_wrap='anywhere')
+            details.div(binding, lbl=title, id=identity, overflow_wrap='anywhere')

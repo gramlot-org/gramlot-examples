@@ -1,0 +1,58 @@
+import {Page as BasePage} from '@gramlot/gramlot/page';
+export class Page extends BasePage {
+    static css = ['/themes/gramlot-base/theme.css','/themes/gramlot-compact/theme.css','/themes/mela/theme.css','/index.css'];
+    main(root) {
+        root.dataController({"func": "deviceAttach", "_init": true, "notificationId": 1, "notificationTitle": "Gramlot PoC", "notificationBody": "This notification comes from Data. Tap to return to the example.", "notificationDelay": 5});
+        root.dataController({"func": "deviceOpenShortcut", "request": "^gramlot.device.shortcuts.request"});
+        root.dataController({"func": "deviceLifecycleEvent", "sequence": "^gramlot.device.lifecycle.sequence", "event": "=gramlot.device.lifecycle.event"});
+        const node4 = root.main({"class": "device-page"});
+        node4.p("GRAMLOT / MOBILE APPLICATION", {"class": "eyebrow"});
+        node4.h1("Gestures: move, rotate and zoom", {});
+        const node7 = node4.nav({});
+        node7.a("All examples", {"href": "./index"});
+        const node9 = node4.section({"class": "device-card"});
+        node9.dataFormula({"result_path":"view.camera.pending","func": "devicePending", "status": "^gramlot.device.camera?status"});
+        node9.h2("Move, rotate and zoom", {});
+        node9.p("Drag with one finger to move. Use two fingers to move, rotate and zoom together. The photo and rectangle share the same four Data values.", {});
+        node9.dataSetter({"destination_path": "view.transform.x", "value": 0});
+        node9.numberTextBox({"value": "^view.transform.x", "lbl": "x", "validate_notnull": true, "connect_onchange": "transformReleased"});
+        node9.dataSetter({"destination_path": "view.transform.y", "value": 0});
+        node9.numberTextBox({"value": "^view.transform.y", "lbl": "y", "validate_notnull": true, "connect_onchange": "transformReleased"});
+        node9.dataSetter({"destination_path": "view.transform.rotate", "value": 0});
+        node9.numberTextBox({"value": "^view.transform.rotate", "lbl": "rotate", "validate_notnull": true, "connect_onchange": "transformReleased"});
+        node9.dataSetter({"destination_path": "view.transform.zoom", "value": 1});
+        node9.numberTextBox({"value": "^view.transform.zoom", "lbl": "zoom", "validate_notnull": true, "connect_onchange": "transformReleased"});
+        node9.dataSetter({"destination_path": "view.transform.releases", "value": 0});
+        node9.dataController({"func": "transformReceived", "subscribe_transformReleased": true});
+        node9.dataFormula({"result_path":"view.transform.css","func": "transformCss", "x": "^view.transform.x", "y": "^view.transform.y", "rotate": "^view.transform.rotate", "zoom": "^view.transform.zoom"});
+        node9.horizontalSlider({"value": "^view.transform.zoom", "min": 0.5, "max": 3, "step": 0.01, "live": true, "lbl": "Zoom", "connect_onchange": "transformReleased"});
+        node9.button("Take a test photo", {"action": "deviceCapture", "disabled": "^view.camera.pending"});
+        node9.button("Choose from library", {"action": "deviceChoosePhoto", "disabled": "^view.camera.pending"});
+        node9.p("Photo", {});
+        const node28 = node9.transformPane({"x": "^view.transform.x", "y": "^view.transform.y", "rotate": "^view.transform.rotate", "zoom": "^view.transform.zoom", "min": 0.5, "max": 3, "step": 0.01, "onEnd": "transformReleased", "class": "transform-demo", "aria_label": "Transform: Photo"});
+        node28.img({"src": "^gramlot.device.camera.url", "alt": "Photo to transform", "class": "transform-photo", "transform": "^view.transform.css", "draggable": "false"});
+        node9.p("Rectangle", {});
+        const node31 = node9.transformPane({"x": "^view.transform.x", "y": "^view.transform.y", "rotate": "^view.transform.rotate", "zoom": "^view.transform.zoom", "min": 0.5, "max": 3, "step": 0.01, "onEnd": "transformReleased", "class": "transform-demo", "aria_label": "Transform: Rectangle"});
+        node31.div("Gramlot", {"class": "transform-rectangle", "transform": "^view.transform.css"});
+        node9.p("Take or choose a photo for the first panel. The rectangle is ready to use. Coordinates are in pixels and rotation is in degrees.", {"class": "note"});
+        node9.p("Last publish (x, y, rotate, zoom):", {});
+        node9.span("x: ", {});
+        node9.span("^view.transform.last.x", {});
+        node9.br({});
+        node9.span("y: ", {});
+        node9.span("^view.transform.last.y", {});
+        node9.br({});
+        node9.span("rotate: ", {});
+        node9.span("^view.transform.last.rotate", {});
+        node9.br({});
+        node9.span("zoom: ", {});
+        node9.span("^view.transform.last.zoom", {});
+        node9.br({});
+        node9.p("Received publications:", {});
+        node9.span("^view.transform.releases", {});
+        node9.p("A publish is sent when you lift all fingers. An interrupted gesture retains the Data without publishing. You can edit the same values in the number fields.", {"class": "note"});
+        const node50 = node4.nav({});
+        node50.a("All examples", {"href": "./index"});
+        node50.a("Official gallery", {"href": "https://gallery-py.gramlot.dev/"});
+    }
+}

@@ -37,7 +37,7 @@ class Page(BasePage):
         controls.filteringSelect(id="tabs-badge-color", value="^.badgeColor", lbl="Badge color",
                                  values="crimson:Crimson,seagreen:Green,royalblue:Blue", default='crimson')
         controls.filteringSelect(id="tabs-icon", value="^.notesIcon", lbl="Notes icon",
-                                 values="✉:Envelope,●:Dot,★:Star", default='✉')
+                                 values="document:Document,info:Info,bookmark:Bookmark", default='document')
         controls.checkbox(id="tabs-lock", value="^.locked", label="Prevent closing Notes", mode="switch", default=False)
 
     def workspace(self, main_content):
@@ -50,10 +50,9 @@ class Page(BasePage):
         self.nested_panel(tabs)
 
     def customer_panel(self, tabs):
-        customer = tabs.contentPane(id="customer-panel", pageName="customer", title="Customer", icon="👤", padding="12px")
+        customer = tabs.contentPane(id="customer-panel", pageName="customer", title="Customer", icon="user", padding="12px")
         customer.textbox(id="tabs-name", value="^.name", lbl="Name (2–20)", validate_len="2:20", live=True, width="15rem")
-        customer.p("The accepted Data value:")
-        customer.p("^.name", id="tabs-accepted")
+        customer.p("^.name", lbl="The accepted Data value", id="tabs-accepted")
 
     def notes_panel(self, tabs):
         notes = tabs.contentPane(id="notes-panel", pageName="notes", title="Notes", icon="^.notesIcon", badge="^.unread",
@@ -62,7 +61,7 @@ class Page(BasePage):
         notes.textBoxArea(id="tabs-notes", value="^.notes", lbl="Notes", rows=3, width="100%", max_width="24rem")
 
     def nested_panel(self, tabs):
-        nested = tabs.borderContainer(id="tabs-border", pageName="layout", title="Nested border", icon="▦")
+        nested = tabs.borderContainer(id="tabs-border", pageName="layout", title="Nested border", icon="table")
         nested.contentPane(region="left", width="100px", splitter=True, drawer=True,
                            drawer_label="Tools", padding="10px", background="var(--gramlot-surface-subtle, #eef1f5)").p("Resize me")
         nested.contentPane(region="center", padding="12px").textbox(value="^.name", lbl="Same accepted name", width="15rem")
@@ -114,7 +113,7 @@ class Page(BasePage):
         profile = tabs.contentPane(pageName="profile", title="Profile", padding="12px")
         profile.textbox(id=f"variant-name-{key}", value="^.name", lbl="Customer name",
                         width="100%", max_width="15rem", live=True)
-        messages = tabs.contentPane(pageName="messages", title="Messages", icon="✉",
+        messages = tabs.contentPane(pageName="messages", title="Messages", icon="document",
                                     badge="^.unread", badge_color="^.badgeColor", padding="12px")
         messages.textBoxArea(value="^.variantMessage", lbl="Message", rows=2,
                              width="100%", live=True)

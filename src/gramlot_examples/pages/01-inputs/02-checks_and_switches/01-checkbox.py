@@ -3,14 +3,11 @@ from gramlot import Page as BasePage
 
 class Page(BasePage):
     def main(self, root):
-        fields = root.formlet(class_="card stack", width="100%", max_width="32rem")
-        fields.checkbox(id="newsletter", value="^newsletter", lbl="Contact preferences",
-                        label="Send me the newsletter", lbl_color="var(--gramlot-action)", disabled="^locked")
-        fields.checkbox(id="newsletter-copy", value="^newsletter", lbl="Same preference",
-                        label="Newsletter", disabled="^locked")
-        options = root.details(max_width="32rem")
-        options.summary("Options · change the behavior")
-        controls = options.formlet(class_="stack", width="100%", max_width="24rem")
-        controls.checkbox(value="^locked", lbl="State", label="Disable the preference", default=False)
-        root.p("Subscribed", hidden="^newsletter:=!{}", id="subscribed")
-        root.p("Not subscribed", hidden="^newsletter", id="not-subscribed")
+        fields = root.formlet(datapath="preferences", columns=1, max_width="32rem")
+        fields.checkbox(value="^.newsletter", lbl="Newsletter", id="newsletter",
+                        readonly="^.readonly", disabled="^.locked")
+        fields.checkbox(value="^.newsletter", lbl="Email updates", mode="switch",
+                        id="newsletter-copy", readonly="^.readonly", disabled="^.locked")
+        fields.div("^.newsletter", lbl="Stored value")
+        fields.checkbox(value="^.readonly", lbl="Read only")
+        fields.checkbox(value="^.locked", lbl="Disabled")

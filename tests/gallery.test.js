@@ -5,24 +5,56 @@ import {createRequire} from 'node:module';
 const {fromTytx, toTytx} = await import(createRequire(import.meta.resolve('@gramlot/gramlot')).resolve('@genrojs/tytx'));
 import {JSDOM} from 'jsdom';
 import {buildGallery} from '../src/gramlot_examples/index.js';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {GalleryPage} from '../src/gramlot_examples/gallery/gallery-page.js';
+import {GalleryWorkspace} from '../src/gramlot_examples/gallery/workspace.js';
 import {Page as NodeGalleryPage} from '../src/gramlot_examples/gallery/page.js';
 import inputs from '@gramlot/gramlot/components/inputs';
+import editors from '@gramlot/gramlot/components/editors';
 import layout from '@gramlot/gramlot/components/layout';
 import tree from '@gramlot/gramlot/components/tree';
 import {Gramlot, GramlotBuilder} from '@gramlot/gramlot';
-import {mountGallery, initializeNavigation, toggleGalleryPanel} from '../src/gramlot_examples/gallery/browser/gallery.js';
+import {mountGallery, initializeNavigation} from '../src/gramlot_examples/gallery/browser/gallery.js';
 import {logicSource} from '../src/gramlot_examples/gallery/browser/code-highlight.js';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {mountFrameSettings, SETTINGS_SET} from '../src/gramlot_examples/gallery/browser/gallery-settings.js';
-import {mountFrameTheme} from '../src/gramlot_examples/gallery/browser/frame-theme.js';
-import {paletteStyles} from '../src/gramlot_examples/gallery/dist/theme-styles.js';
-import {THEME_READY, THEME_SET} from '../src/gramlot_examples/gallery/browser/theme-messages.js';
+import {mountFramePresentation} from '../src/gramlot_examples/gallery/browser/frame-theme.js';
+import {THEME_READY, THEME_SET} from '@gramlot/gramlot/index-page-runtime';
 
-function fixture(logic = 'export class Logic { total(kwargs) { return "<b>"; } }', prepare = () => {}) {
+test('the workspace owns one rail and the catalogue accepts its settings and navigation commands', () => {
+    class Workspace extends GalleryWorkspace { static initialGallery = 'chart_gallery'; }
+    class Catalogue extends GalleryPage {
+        static workspaceGallery = 'chart_gallery';
+        static families = [];
+    }
+    const collections = [inputs.toDocument(), layout.toDocument(), tree.toDocument()];
+    const workspace = new GramlotBuilder(null, {collections});
+    new Workspace().main(workspace.root);
+    const initial = workspace.source.getNodeByAttr('destination_path', 'galleryWorkspace').attr.value;
+    assert.equal(initial.getItem('active'), 'chart_gallery');
+    assert.deepEqual(initial.getItem('opened').keys(), ['chart_gallery']);
+    assert.equal(GalleryWorkspace.initialGallery, 'tutorial_gallery');
+    assert.deepEqual(initial.getItem('urls').keys(), ['tutorial_gallery', 'gallery', 'chart_gallery', 'advanced_gallery', 'asqueel_gallery', 'documentation']);
+    for (const command of ['navigation', 'tutorial_gallery', 'gallery', 'chart_gallery', 'advanced_gallery', 'book', 'inspector', 'settings', 'logout']) {
+        assert.ok(workspace.source.getNodeByAttr('id', 'workspace-' + command));
+    }
+    const catalogue = new GramlotBuilder(null, {collections});
+    new Catalogue().main(catalogue.root);
+    assert.equal(catalogue.source.getNodeByAttr('id', 'gallery-rail'), null);
+    for (const name of ['Navigation', 'Settings']) {
+        const command = catalogue.source.getNodeByAttr('subscribe_gallery' + name, true);
+        const path = '.' + name.toLowerCase() + 'Open';
+        assert.equal(command.attr.script, `this.SET('${path}', !this.GET('${path}'))`);
+    }
+});
+
+function fixture(logic = 'export class Logic { total(kwargs) { return "<b>"; } }', prepare = () => {}, {fullFeatureIndex = false} = {}) {
     const document = new JSDOM('<main id="gramlot-root"></main>', {url: 'https://gallery.test/py/index', pretendToBeVisual: true}).window.document;
+    const {defaultView:window} = document;
+    for (const name of ['window','document','MutationObserver','Window','HTMLElement','Node','getComputedStyle','customElements']) globalThis[name] = window[name];
+    window.Range.prototype.getClientRects = () => [];
+    window.Range.prototype.getBoundingClientRect = () => ({left:0,right:0,top:0,bottom:0,width:0,height:0});
     document.defaultView.HTMLDialogElement.prototype.show = function () { this.open=true; };
     document.defaultView.HTMLDialogElement.prototype.close = function () { this.open=false; };
     const media = new document.defaultView.EventTarget();
@@ -31,6 +63,8 @@ function fixture(logic = 'export class Logic { total(kwargs) { return "<b>"; } }
     document.defaultView.HTMLElement.prototype.scrollIntoView = function () {};
     document.defaultView.HTMLElement.prototype.showPopover = function () {};
     document.defaultView.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} };
+    // No layout engine, so no running CSS transition or animation (as the core layout-window helper).
+    window.Element.prototype.getAnimations = () => [];
     const observers = new Set();
     document.defaultView.IntersectionObserver = class {
         targets = new Set();
@@ -53,6 +87,8 @@ function fixture(logic = 'export class Logic { total(kwargs) { return "<b>"; } }
         return style;
     };
     media.addEventListener('change', () => document.defaultView.dispatchEvent(new document.defaultView.Event('resize')));
+    // This fixture exercises retained lesson tabs with Multipage explicitly enabled.
+    window.localStorage.setItem('gramlot.gallery.settings:/py/index:multipage', 'true');
     prepare(document.defaultView);
     class Page extends GalleryPage {
         static logoUrl = '/logo.svg';
@@ -62,23 +98,35 @@ function fixture(logic = 'export class Logic { total(kwargs) { return "<b>"; } }
                 source: 'def hello():\n    return "<script>bad()</script>"', logic: null}))},
         {key: 'controllers', title: 'Controllers', readme: '# Controllers',
             examples: [{key: 'c01', title: 'c01', description: 'Named logic', frameUrl: 'c01', readme: '# Named', source: 'x = 1',
-                logic}]}];
+                otherSources:[
+                    {language:'Rust', files:[{name:'sample.rs', language:'Rust', content:'fn main() {}'}]},
+                    {language:'Python', files:[{name:'sample.py', language:'Python', content:'def main(): pass'}]},
+                    {language:'Logic', shared:true, files:[{name:'c01.js', language:'JavaScript', content:logic}]},
+                ]}]}];
     }
-    const builder = new GramlotBuilder(null, {collections: [inputs.toDocument(), layout.toDocument(), tree.toDocument()]});
+    const builder = new GramlotBuilder(null, {collections: [inputs.toDocument(), layout.toDocument(), tree.toDocument(), editors.toDocument()]});
     new Page().main(builder.root);
+    if (!fullFeatureIndex) {
+        // Most cases mount three lessons. Keep their linked feature cards and the welcome panel.
+        // The Features case mounts and inspects the complete, production-generated stack.
+        const details = builder.source.getNodeByAttr('id', 'feature-details').value;
+        for (const panel of details.getNodes()) {
+            if (panel.getAttr('pageName') !== 'welcome' && !panel.value.getNodeByAttr('class', 'feature-links')) {
+                details.popNode(panel.label);
+            }
+        }
+    }
     const calls = [];
     const transport = {async call(text) {
         const {id, contentType, name, params} = fromTytx(text);
         calls.push({name, ...params});
         if (contentType === 'data') return toTytx({id, contentType, value: new Page()[name](params)});
-        const fragment = new GramlotBuilder(null, {collections: [inputs.toDocument(), layout.toDocument(), tree.toDocument()]});
+        const fragment = new GramlotBuilder(null, {collections: [inputs.toDocument(), layout.toDocument(), tree.toDocument(), editors.toDocument()]});
         new Page()[name](fragment.root, params);
         return toTytx({id, contentType, value: fragment.toTytx()});
     }, close() {}, dispose() {}};
-    const app = new Gramlot({document, pageId: 'gallery', transport, collections: [inputs, layout, tree]});
+    const app = new Gramlot({document, pageId: 'gallery', transport, collections: [inputs, layout, tree, editors]});
     app.src.logicRegistry.register(class Logic {
-        galleryToggleNavigation() { toggleGalleryPanel(this.page.src.builder, 'galleryNavigation', 'galleryIndex.navigationOpen'); }
-        galleryToggleSettings() { const data=this.page.src.builder.data; data.setItem('galleryIndex.settingsOpen',!data.getItem('galleryIndex.settingsOpen')); }
         galleryInitialize() { const renderer=this.page.src.renderer; initializeNavigation(renderer,renderer.elements.get(document.getElementById('gallery')).node); }
         galleryMount() {}
     }, {resource:'/index_aux.js'});
@@ -107,64 +155,36 @@ const drawer = (f, side) => f.get('gallery-regions').shadowRoot.querySelector(`[
 const key = (f, id, value) => f.get(id).dispatchEvent(new f.document.defaultView.KeyboardEvent('keydown', {key: value, bubbles: true}));
 
 for (const url of ['https://gallery.test/', 'file:///gallery/']) {
-test(`frame theme bridge is owned and disposed with Source (${url})`, () => {
-    const origin = url.startsWith('file:') ? 'null' : 'https://gallery.test';
-    const parent = new JSDOM(`<iframe src="${url}frame"></iframe>`, {url}).window;
-    const child = parent.document.querySelector('iframe').contentWindow;
-    child.document.write('<html><body><main id="gramlot-root"></main></body></html>');
-    const builder = new GramlotBuilder();
-    builder.root.script({id: 'gallery-frame-theme'});
-    const app = new Gramlot({document: child.document, transport: false}).src.startSource(builder.source);
-    const node = app.src.renderer.elements.get(child.document.querySelector('script')).node;
-    const ready = [];
-    parent.postMessage = (data, target) => ready.push({data, target});
-    mountFrameTheme(app.src.renderer, node);
-    const style = [...child.document.querySelectorAll('style')].find(item=>app.src.renderer.elements.has(item));
-    assert.ok(style.textContent.includes('font-size: 13px'));
-    assert.ok(app.src.renderer.elements.get(style), 'preview CSS belongs to Source');
-    assert.deepEqual(ready, [{data: {type: THEME_READY, devices: []}, target: origin === 'null' ? '*' : origin}]);
-    const message = (source, theme, appearance = 'compact', palette = 'default') => child.dispatchEvent(new child.MessageEvent('message',
-        {source, origin, data: {type: THEME_SET, theme, appearance, palette}}));
-    message(new JSDOM('').window, 'dark'); message(parent, 'system');
-    assert.equal(child.document.documentElement.hasAttribute('data-theme'), false);
-    app.data.setItem('draft.name', 'Unsaved draft');
-    child.dispatchEvent(new child.MessageEvent('message', {source:parent, origin:'https://foreign.test', data:{type:THEME_SET, theme:'dark', appearance:'mela', palette:'default'}}));
-    assert.equal(child.document.documentElement.hasAttribute('data-theme'), false);
-    message(parent, 'dark');
-    assert.equal(child.document.documentElement.getAttribute('data-theme'), 'dark');
-    message(parent, 'dark', 'base');
-    assert.match(style.textContent, /max-inline-size: min\(100%, 28rem\)/);
-    assert.doesNotMatch(style.textContent, /--gramlot-field-height:/);
-    message(parent, 'light', 'invalid');
-    assert.equal(child.document.documentElement.getAttribute('data-theme'), 'dark');
-    message(parent, 'dark', 'compact');
-    assert.match(style.textContent, /font-size: 13px/);
-    message(parent, 'light', 'mimi');
-    assert.match(style.textContent, /--gramlot-field-height: 24px/);
-    message(parent, 'dark', 'joanna');
-    assert.match(style.textContent, /--gramlot-field-height: 32px/);
-    assert.doesNotMatch(style.textContent, /--gramlot-field-height: 24px/);
-    message(parent, 'light', 'mimi', 'joanna');
-    assert.match(style.textContent, /--gramlot-field-height: 24px/);
-    assert.doesNotMatch(style.textContent, /--gramlot-field-height: 32px/);
-    assert.ok(style.textContent.lastIndexOf('--gramlot-background: #f5f4f2') > style.textContent.lastIndexOf('--gramlot-background: #edf1ef'));
-    message(parent, 'light', 'mela');
-    assert.match(style.textContent, /--gramlot-font-ui: -apple-system/);
-    assert.equal(app.data.getItem('draft.name'), 'Unsaved draft');
-    const before = style.textContent;
-    message(parent, 'dark', 'compact', 'unknown');
-    message(parent, 'dark', 'compact', '__proto__');
-    message(parent, 'dark', 'compact', ['mimi']);
-    child.dispatchEvent(new child.MessageEvent('message', {source:parent, data:{type:THEME_SET, theme:'dark', appearance:'compact'}}));
-    assert.equal(style.textContent, before);
-    assert.equal(child.document.documentElement.getAttribute('data-theme'), 'light');
-    message(parent, 'dark', 'joanna', 'default');
-    node.parentBag.popNode(node.label);
-    assert.equal(style.isConnected, false);
-    message(parent, 'light');
-    assert.equal(child.document.documentElement.getAttribute('data-theme'), 'dark');
-    app.dispose();
-});
+    test(`lesson layout follows the frame lifecycle without owning its theme (${url})`, () => {
+        const parent = new JSDOM(`<iframe src="${url}frame"></iframe>`, {url}).window;
+        const child = parent.document.querySelector('iframe').contentWindow;
+        child.document.write('<html><body><main id="gramlot-root"></main></body></html>');
+        const builder = new GramlotBuilder();
+        builder.root.script({id:'lesson-frame'});
+        const app = new Gramlot({document:child.document, transport:false}).src.startSource(builder.source);
+        try {
+            const node = app.src.renderer.elements.get(child.document.getElementById('lesson-frame')).node;
+            mountFramePresentation(app.src.renderer, node);
+            const style = [...child.document.querySelectorAll('style')].find(element =>
+                element.textContent.includes('.example-page.stack') && app.src.renderer.elements.has(element));
+            assert.ok(style, 'the gallery owns its lesson layout');
+            assert.doesNotMatch(style.textContent, /--gramlot-field-height:/);
+            const origin = url.startsWith('file:') ? 'null' : 'https://gallery.test';
+            const message = (source, origin, theme) => child.dispatchEvent(new child.MessageEvent('message',
+                {source, origin, data:{type:THEME_SET, theme, appearance:'compact', palette:'default'}}));
+            message(parent, 'https://foreign.test', 'dark');
+            message(child, origin, 'dark');
+            assert.notEqual(child.document.documentElement.dataset.theme, 'dark');
+            app.data.setItem('draft.name', 'Retained');
+            message(parent, origin, 'dark');
+            assert.equal(child.document.documentElement.dataset.theme, 'dark');
+            node.parentBag.popNode(node.label);
+            assert.equal(style.isConnected, false);
+            message(parent, origin, 'light');
+            assert.equal(child.document.documentElement.dataset.theme, 'light');
+            assert.equal(app.data.getItem('draft.name'), 'Retained');
+        } finally { app.dispose(); parent.close(); }
+    });
 }
 
 test('every shared example displays exactly its exported Logic class, never the alternative Page', async () => {
@@ -236,21 +256,22 @@ test('built frame agent serves live Data copies to a named connection and releas
     } finally {app.dispose();parent.window.close();}
 });
 
-test('frame settings override Source label positions and restore authored pointers', () => {
-    const parent = new JSDOM('<iframe></iframe>').window;
+test('frame settings override Source label positions and restore authored pointers', t => {
+    const parent = new JSDOM('<iframe src="/lesson"></iframe>', {url:'https://gallery.test/'}).window;
     const child = parent.document.querySelector('iframe').contentWindow;
-    child.document.body.innerHTML = '<main id="gramlot-root"></main>';
+    child.document.write('<html><body><main id="gramlot-root"></main></body></html>');
     const builder = new GramlotBuilder();
     builder.root.div({id: 'labelled', lbl: 'Example', lbl_position: '^position', lbl_width: '^labelWidth', box_padding: '8px', box_c_width: '^fieldWidth'});
     builder.root.script({id: 'settings-owner'});
     builder.data.setItem('position', 'TL');
     const app = new Gramlot({document: child.document, transport: false}).src.startSource(builder.source);
+    t.after(() => { app.dispose(); parent.close(); });
     const renderer = app.src.renderer;
     const owner = renderer.elements.get(child.document.getElementById('settings-owner')).node;
     const node = renderer.elements.get(child.document.getElementById('labelled')).node;
     mountFrameSettings(renderer, owner);
     const message = (source, labelPosition) => child.dispatchEvent(new child.MessageEvent('message', {source, data: {type: SETTINGS_SET, labelPosition}}));
-    message(new JSDOM('').window, 'R'); message(parent, 'bad');
+    message(child, 'R'); message(parent, 'bad');
     assert.equal(node.getAttr('lbl_position'), '^position');
     message(parent, 'R'); assert.equal(node.getAttr('lbl_position'), 'R');
     message(parent, 'L');
@@ -273,7 +294,6 @@ test('frame settings override Source label positions and restore authored pointe
     message(parent, 'BC'); owner.parentBag.popNode(owner.label);
     assert.equal(node.getAttr('lbl_position'), '^position');
     message(parent, 'R'); assert.equal(node.getAttr('lbl_position'), '^position');
-    app.dispose();
 });
 
 
@@ -281,7 +301,7 @@ test('the gallery footer omits the ZIP link even when a deployment URL is suppli
     for (const url of [null, '/downloads/gallery.zip']) {
         class HostedPage extends GalleryPage { static serverlessDownloadUrl = url; }
         const builder = new GramlotBuilder(null, {collections:[layout.toDocument(),inputs.toDocument()]});
-        new HostedPage().footer(builder.root);
+        new HostedPage().settings(builder.root);
         const links = builder.source.getNodes().filter(node => node.nodeTag === 'a');
         assert.equal(links.length, 0);
     }
@@ -309,10 +329,7 @@ const setup = async (t, ...args) => {
 const pressTab = (f, host, name, key) => f.tab(host, name).dispatchEvent(
     new f.document.defaultView.KeyboardEvent('keydown', {key, bubbles: true}));
 
-// These checks mount the full gallery in jsdom. Profiling the rebuild case
-// attributes over 30 seconds to jsdom slot assignment, not pending network work.
-// Allow a bounded fixture budget (some cases mount twice); browser qualification
-// independently exercises the real rendering path. This is not a latency test.
+// The complete Features index builds every card in jsdom; this is a functional test.
 const galleryFixtureTimeout = 90000;
 test('shared containers own page selection and lazy frames retain identity', {timeout: galleryFixtureTimeout}, async t => {
     const f = await setup(t);
@@ -369,7 +386,7 @@ test('families auto-collapse siblings; small-screen navigation stays open until 
     assert.equal(f.get('index-sidebar').hidden, false);
     f.navigation('controllers').querySelector('button').click(); await settle();
     f.navigation('c01').click(); await settle();
-    assert.equal(f.source('index-sidebar').getAttr('drawer'), 'close');
+    assert.equal(drawer(f, 'left').getAttribute('aria-expanded'), 'false');
     assert.equal(f.get('gallery-center').hidden, false);
 });
 
@@ -384,7 +401,7 @@ test('Explanation and source tabs preserve frames, sanitize prose and retain lit
     assert.equal(f.tab('preview-e01', 'Example').getAttribute('aria-selected'), 'false');
     assert.equal(f.get('readme-e01').querySelector('script, [onerror], [href^="javascript:"]'), null);
     assert.equal((await renderedDescription(f, '#readme-e01')).textContent, 'Example');
-    assert.match(f.get('code-e01').textContent, /<script>bad\(\)<\/script>/);
+    assert.match(f.source('code-e01').attr.value, /<script>bad\(\)<\/script>/);
     assert.equal(f.get('code-e01').querySelector('script'), null);
     f.tab('preview-e01', 'Example').click();
     await settle();
@@ -392,16 +409,19 @@ test('Explanation and source tabs preserve frames, sanitize prose and retain lit
     f.navigation('c01').click();
     await settle();
     f.visible('codepane-c01'); await settle();
-    f.tab('code-tabs-c01', 'logic.js').click();
+    const languages = [...f.get('code-tabs-c01').shadowRoot.querySelectorAll('[role=tab]')];
+    // The three languages are alternatives; the shared Logic follows them.
+    assert.deepEqual(languages.map(tab => tab.textContent.trim()), ['Python', 'JavaScript', 'Rust', 'Logic']);
+    assert.equal(f.tab('code-tabs-c01', 'JavaScript').getAttribute('aria-selected'), 'true');
+    f.tab('code-tabs-c01', 'Logic').click();
     await settle();
-    assert.equal(f.tab('code-tabs-c01', 'JavaScript').getAttribute('aria-selected'), 'false');
-    assert.equal(f.get('logic-panel-c01').hidden, false);
+    assert.equal(f.tab('code-tabs-c01', 'Logic').getAttribute('aria-selected'), 'true');
     f.navigation('e01').click(); f.tab('index-pages', 'c01').click();
     await settle();
-    assert.equal(f.get('logic-panel-c01').hidden, false);
-    pressTab(f, 'code-tabs-c01', 'logic.js', 'Home');
+    assert.equal(f.tab('code-tabs-c01', 'Logic').getAttribute('aria-selected'), 'true');
+    pressTab(f, 'code-tabs-c01', 'Logic', 'Home');
     await settle();
-    assert.equal(f.tab('code-tabs-c01', 'logic.js').getAttribute('aria-selected'), 'false');
+    assert.equal(f.tab('code-tabs-c01', 'Logic').getAttribute('aria-selected'), 'false');
 });
 
 test('tabs and the tree retain built-in keyboard navigation independently of the legacy link preference', {timeout: galleryFixtureTimeout}, async t => {
@@ -409,6 +429,10 @@ test('tabs and the tree retain built-in keyboard navigation independently of the
     f.navigation('e01').click(); f.navigation('e02').click();
     await settle();
     pressTab(f, 'index-pages', 'e02', 'Home');
+    const first = f.tab('index-pages', 'e01');
+    assert.equal(first.getRootNode().activeElement, first);
+    assert.equal(f.state.getItem('active'), 'e02', 'a tab bar moves keyboard focus before activation');
+    first.click(); // Native button activation from Space/Enter is not synthesized by jsdom.
     await settle();
     assert.equal(f.state.getItem('active'), 'e01');
     assert.equal(f.get('gallery-navigation-tree').shadowRoot.querySelectorAll('[role=treeitem][tabindex="0"]').length, 1);
@@ -416,6 +440,9 @@ test('tabs and the tree retain built-in keyboard navigation independently of the
     await settle();
     assert.equal(f.get('gallery-navigation-tree').shadowRoot.querySelectorAll('[role=treeitem][tabindex="0"]').length, 1);
     pressTab(f, 'index-pages', 'e01', 'End');
+    const last = f.tab('index-pages', 'e02');
+    assert.equal(last.getRootNode().activeElement, last);
+    last.click();
     await settle();
     assert.equal(f.state.getItem('active'), 'e02');
 });
@@ -427,45 +454,48 @@ test('Code is a detachable third tab; docking retains file selection and the run
     assert.equal(f.get('index-code'), null);
     assert.deepEqual([...preview.shadowRoot.querySelectorAll('[role=tab]')].map(tab => tab.textContent), ['Example','Explanation','Code']);
     f.tab('preview-c01','Code').click(); f.visible('codepane-c01'); await settle();
-    f.tab('code-tabs-c01','logic.js').click(); await settle();
+    f.tab('code-tabs-c01','Logic').click(); await settle();
     const code = f.get('codepane-c01');
-    preview.shadowRoot.querySelector('[aria-label="Detach Code"]').click(); await settle();
+    f.tab('preview-c01','Code').dispatchEvent(new f.document.defaultView.KeyboardEvent('keydown',{key:'Enter',shiftKey:true})); await settle();
     assert.ok(preview.shadowRoot.querySelector('dialog[open]'));
     assert.equal(f.get('codepane-c01'),code); assert.equal(f.get('frame-c01'),frame);
     assert.equal(f.tab('preview-c01','Example').getAttribute('aria-selected'),'true');
     preview.shadowRoot.querySelector('[aria-label="Close window"]').click(); await settle();
     assert.equal(preview.shadowRoot.querySelector('dialog'),null);
     assert.equal(f.tab('preview-c01','Code').getAttribute('aria-selected'),'true');
-    assert.equal(f.tab('code-tabs-c01','logic.js').getAttribute('aria-selected'),'true');
+    assert.equal(f.tab('code-tabs-c01','Logic').getAttribute('aria-selected'),'true');
     f.get('gallery-navigation-button').click(); await settle();
-    const saved = f.document.defaultView.localStorage.getItem('gramlot.gallery.preferences:/py/index');
-    const g = await setup(t, undefined, w => w.localStorage.setItem('gramlot.gallery.preferences:/py/index', saved));
-    assert.equal(g.source('index-sidebar').getAttr('drawer'),'close');
+    const preferences = f.document.defaultView.localStorage.getItem('gramlot.gallery.preferences:/py/index');
+    assert.equal(JSON.parse(preferences).navigationVisible, false);
 });
 
-test('theme, color and label settings persist and reject foreign frame messages', {timeout: galleryFixtureTimeout}, async t => {
+test('gallery settings persist theme, palette and lesson preferences across a new window', {timeout: galleryFixtureTimeout}, async t => {
     const f = await setup(t);
-    f.navigation('e01').click();
-    await settle();
-    const messages = [];
-    const frame = f.get('frame-e01');
-    frame.contentWindow.postMessage = (data, origin) => messages.push({data, origin});
-    change(f, 'index-theme', 'dark'); change(f, 'index-appearance', 'mimi');
+    change(f, 'index-theme', 'dark');
+    change(f, 'index-appearance', 'mimi');
     change(f, 'index-palette', 'joanna');
     change(f, 'gallery-label-position', 'L');
     assert.equal(f.document.documentElement.getAttribute('data-theme'), 'dark');
-    assert.equal(f.state.getItem('labelPosition'), 'L');
-    assert.equal(frame.getAttribute('src'), 'e01');
-    const before = messages.length;
-    f.document.defaultView.dispatchEvent(new f.document.defaultView.MessageEvent('message', {origin:'https://foreign.test', data:{type:THEME_READY}, source:frame.contentWindow}));
-    assert.equal(messages.length, before);
-    f.document.defaultView.dispatchEvent(new f.document.defaultView.MessageEvent('message', {origin:'https://gallery.test', data: {type: THEME_READY}, source: f.document.defaultView}));
-    assert.equal(messages.length, before);
-    f.document.defaultView.dispatchEvent(new f.document.defaultView.MessageEvent('message', {origin:'https://gallery.test', data: {type: THEME_READY}, source: frame.contentWindow}));
-    assert.ok(messages.length > before);
-    assert.deepEqual(messages.at(-1).data, {type: THEME_SET, theme: 'dark', appearance: 'mimi', palette: 'joanna'});
-    const saved = f.document.defaultView.localStorage.getItem('gramlot.gallery.preferences:/py/index');
-    const g = await setup(t, undefined, w => w.localStorage.setItem('gramlot.gallery.preferences:/py/index', saved));
+    f.navigation('e01').click(); await settle();
+    const frame = f.get('frame-e01'), window = f.document.defaultView;
+    const messages = [];
+    frame.contentWindow.postMessage = (data, origin) => messages.push({data, origin});
+    const ready = (source, origin) => window.dispatchEvent(new window.MessageEvent('message',
+        {source, origin, data:{type:THEME_READY}}));
+    ready(frame.contentWindow, 'https://foreign.test');
+    ready(window, 'https://gallery.test');
+    assert.equal(messages.length, 0);
+    ready(frame.contentWindow, 'https://gallery.test');
+    assert.deepEqual(messages.at(-1), {origin:'https://gallery.test',
+        data:{type:THEME_SET, theme:'dark', appearance:'mimi', palette:'joanna'}});
+    const saved = window.localStorage;
+    const g = await setup(t, undefined, w => {
+        for (let index = 0; index < saved.length; index++) {
+            const key = saved.key(index);
+            w.localStorage.setItem(key, saved.getItem(key));
+        }
+    });
+    assert.equal(g.state.getItem('labelPosition'), 'L');
     assert.equal(g.get('index-appearance').readControlValue(), 'mimi');
     assert.equal(g.get('index-theme').readControlValue(), 'dark');
     assert.equal(g.get('index-palette').readControlValue(), 'joanna');
@@ -493,7 +523,8 @@ for (const name of ['SecurityError', 'QuotaExceededError']) {
         }}));
         change(f, 'index-theme', 'dark'); f.navigation('e01').click();
         await settle();
-        assert.equal(f.get('panel-e01').hidden, false);
+        assert.equal(f.get('gallery-single').hidden, false);
+        assert.equal(f.get('frame-single').getAttribute('src'), 'e01');
     });
 }
 
@@ -514,10 +545,10 @@ test('phone Code tab and inspector retain the same frame and restore desktop nav
     }
     f.get('gallery-navigation-button').click(); key(f, 'gallery-inspector', 'Escape');
     await settle();
-    assert.equal(f.source('index-sidebar').getAttr('drawer'), 'close');
+    assert.equal(drawer(f, 'left').getAttribute('aria-expanded'), 'false');
     f.media.matches = false; f.media.dispatchEvent(new f.document.defaultView.Event('change'));
     assert.equal(f.get('gallery').hasAttribute('data-mobile-view'), false);
-    assert.equal(f.source('index-sidebar').getAttr('drawer'), true);
+    assert.equal(drawer(f, 'left').getAttribute('aria-expanded'), 'true');
     f.behavior.dispose();
     f.media.matches = true; f.media.dispatchEvent(new f.document.defaultView.Event('change'));
     assert.equal(f.get('gallery').hasAttribute('data-mobile-view'), false);
@@ -529,7 +560,7 @@ test('empty Logic is hidden and closing gallery behavior detaches navigation', {
     f.navigation('c01').click();
     await settle();
     f.visible('codepane-c01'); await settle();
-    assert.equal(f.source('logic-panel-c01').getAttr('hidden'), true);
+    assert.equal(f.get('code-files-c01'), null);
     f.navigation('e01').click();
     await settle();
     f.behavior.dispose();
@@ -609,7 +640,8 @@ test('hidden teaching content makes no requests; visible content never delays th
     f.visible('description-e01'); await settle();
     await renderedDescription(f, '#readme-e01');
     release(); await settle();
-    assert.ok(f.get('code-e01').querySelector('.code-line'));
+    assert.equal(f.get('code-e01').localName, 'gramlot-code-mirror');
+    assert.equal(f.source('code-e01').attr.readonly, true);
     for (let i = 0; i < 3; i++) for (const id of ['codepane-e01', 'description-e01']) {
         f.visible(id, false); f.visible(id);
     }
@@ -649,7 +681,8 @@ test('remount while loading reuses the pending Source request and formats its re
     f.visible('codepane-e01'); await settle();
     assert.equal(requested, 1);
     release(); await settle();
-    assert.ok(f.get('code-e01').querySelector('.code-line'));
+    assert.equal(f.get('code-e01').localName, 'gramlot-code-mirror');
+    assert.equal(f.source('code-e01').attr.readonly, true);
 });
 
 
@@ -672,8 +705,8 @@ test('settings use a nonmodal floating formlet and close back into the toolbar',
     const f = await setup(t);
     const settings = f.get('gallery-settings');
     assert.equal(settings.localName, 'gramlot-floating-pane');
-    assert.equal(f.get('gallery-settings-form').localName, 'gramlot-formlet');
-    assert.equal(f.source('gallery-settings').getAttr('open'), '^galleryIndex.settingsOpen');
+    assert.equal(settings.querySelector('gramlot-formlet'), f.get('index-theme').closest('gramlot-formlet'));
+    assert.equal(f.source('gallery-settings').getAttr('open'), '^.settingsOpen');
     assert.equal(drawer(f, 'left').style.display, 'none');
     assert.equal(settings.hasAttribute('popover'), false);
     assert.equal(f.get('gallery-settings-toggle'), null);
@@ -712,6 +745,8 @@ test('a Markdown directory index opens as sanitized content without expanding it
 
 
 test('logicSource: a module without Logic, or with an empty one, shows no tab', () => {
+    const shared = "export {TreeStoreLogic as Logic} from '@gramlot/gramlot';";
+    assert.equal(logicSource(shared), shared);
     assert.equal(logicSource('export class Page {}\n'), null);
     assert.equal(logicSource('export class Page {}\n\nexport class Logic {}\n'), null);
     assert.equal(logicSource('export class Page {}\nexport class Logic { total() {} }\n'), 'export class Logic { total() {} }');
@@ -726,10 +761,10 @@ test('one icon toolbar moves between left and bottom without recreating open les
     assert.equal(f.source('gallery-rail-region').getAttr('region'), 'left');
     assert.equal(f.get('gallery-navigation-button').getAttribute('aria-checked'), 'true');
     f.get('gallery-navigation-button').click();
-    assert.equal(f.source('index-sidebar').getAttr('drawer'), 'close');
+    assert.equal(drawer(f, 'left').getAttribute('aria-expanded'), 'false');
     assert.equal(f.state.getItem('navigationOpen'), false);
     f.get('gallery-navigation-button').click();
-    assert.equal(f.source('index-sidebar').getAttr('drawer'), true);
+    assert.equal(drawer(f, 'left').getAttribute('aria-expanded'), 'true');
     f.navigation('e01').click(); await settle();
     const frame = f.get('frame-e01'), source = f.source('frame-e01');
     frame.contentWindow.retainedDraft = 'Still here';
@@ -870,7 +905,13 @@ test('a background load failure does not replace the active loading indicator', 
 
 
 test('Features is the final navigation page and retains an opened lesson when switching back', {timeout: galleryFixtureTimeout}, async t => {
-    const f = await setup(t);
+    const f = await setup(t, undefined, undefined, {fullFeatureIndex:true});
+    const catalog = JSON.parse(readFileSync(new URL('../src/gramlot_examples/gallery/features.json', import.meta.url)));
+    const lessons = new Set(['e01','e02','c01']);
+    const expected = catalog.flatMap(group => group.features
+        .filter(feature => feature.examples.some(key => lessons.has(key))).map(feature => feature.id)).sort();
+    const mounted = [...f.get('feature-details').querySelectorAll('article.feature-card')].map(card => card.id.slice('feature-'.length)).sort();
+    assert.deepEqual(mounted, expected);
     assert.equal(f.state.getItem('navigation').getNodes().at(-1).label, 'features');
     assert.equal(f.get('gallery-features-button'), null);
     f.navigation('e01').click(); await settle();
@@ -927,6 +968,17 @@ test('lesson view follows navigation by default and stays independent when disab
     f.behavior.dispose(); f.app.dispose();
 });
 
+
+test('a fresh gallery opens lessons in one frame by default', {timeout: galleryFixtureTimeout}, async t => {
+    const f = await setup(t, undefined, window => window.localStorage.removeItem('gramlot.gallery.settings:/py/index:multipage'));
+    assert.equal(f.state.getItem('multipage'), false);
+    f.navigation('e01').click(); await settle();
+    const frame = f.get('frame-single');
+    assert.ok(frame);
+    f.navigation('e02').click(); await settle();
+    assert.equal(f.get('frame-single'), frame);
+    assert.equal(frame.getAttribute('src'), 'e02');
+});
 
 test('single-page mode reuses the lesson shell and iframe and can return to multipage', {timeout: galleryFixtureTimeout}, async t => {
     const f = await setup(t);
@@ -1004,4 +1056,18 @@ test('gallery modules reach galleryIndex by address after the branch is replaced
     assert.equal(f.get('frame-single').getAttribute('src'), 'e02');
     assert.equal(f.get('index-pages').hidden, true);
     assert.equal(f.get('gallery-single').hidden, false);
+});
+
+test('System monitor on JavaScript shows its own page and offers the Python and Rust sources', () => {
+    const pkg = new URL('../src/gramlot_examples/', import.meta.url);
+    const catalogs = JSON.parse(readFileSync(new URL('advanced_gallery/catalogs.json', pkg))).map(
+        pair => pair.map(path => fileURLToPath(new URL(path, pkg))));
+    class Advanced extends NodeGalleryPage { static catalogs = catalogs; }
+    const page = new Advanced();
+    const lesson = page.galleryItem('system-monitor-01');
+    assert.deepEqual(lesson.otherSources.map(version => version.language), ['Python', 'Rust']);
+    const tabs = new GramlotBuilder(null, {collections:[layout.toDocument(), editors.toDocument()]});
+    page.codePanel(tabs.root, lesson);
+    assert.equal(tabs.source.getNodeByAttr('id', 'code-panel-system-monitor-01').attr.pageName, 'javascript');
+    assert.match(tabs.source.getNodeByAttr('id', 'code-system-monitor-01').attr.value, /SystemSampler/);
 });

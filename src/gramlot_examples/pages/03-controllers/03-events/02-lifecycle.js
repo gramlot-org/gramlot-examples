@@ -3,10 +3,10 @@ import {Page as BasePage} from '@gramlot/gramlot/page';
 export class Page extends BasePage {
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'lifecycle'});
-        const actions = pane.div({class: 'actions'});
+        const actions = pane.menu({presentation: 'bar'});
         for (const [label, method] of [['Freeze', 'freeze'], ['Thaw', 'thaw'],
             ['Inspect Source and DOM', 'inspect'], ['Remove branch', 'remove']]) {
-            actions.button(label, {id: method, type: 'button'}).dataController({func: method});
+            actions.menuline({caption: label, id: method, action: method});
         }
         for (const [label, key] of [['Hook trace', 'trace'], ['Data ticks', 'ticks'], ['Lookup', 'lookup']]) {
             pane.h2(label); pane.p(`^.${key}`, {id: key});

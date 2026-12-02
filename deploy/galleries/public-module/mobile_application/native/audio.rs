@@ -1,0 +1,48 @@
+use gramlot_rust_server::{kw,recipe::{El,Pane}};
+pub fn main()->Vec<El> {
+    let mut root=Vec::new();
+    root.dataController(kw!{func:"deviceAttach", _init:true, notificationId:1, notificationTitle:"Gramlot PoC", notificationBody:"This notification comes from Data. Tap to return to the example.", notificationDelay:5});
+    root.dataController(kw!{func:"deviceOpenShortcut", request:"^gramlot.device.shortcuts.request"});
+    root.dataController(kw!{func:"deviceLifecycleEvent", sequence:"^gramlot.device.lifecycle.sequence", event:"=gramlot.device.lifecycle.event"});
+    let mut node4 = root.main(kw!{class:"device-page"});
+    node4.p(kw!{class:"eyebrow"}).set_text("GRAMLOT / MOBILE APPLICATION");
+    node4.h1(kw!{}).set_text("Audio and sharing");
+    let mut node7 = node4.nav(kw!{});
+    node7.a(kw!{href:"./index"}).set_text("All examples");
+    let mut node9 = node4.section(kw!{class:"device-card"});
+    node9.h2(kw!{}).set_text("Audio recording");
+    node9.p(kw!{}).set_text("Tap Record, say a short sentence, then Stop and use the player to listen. The file stays on the device unless you choose to share it.");
+    node9.dataFormula(kw!{func:"deviceAudioBusy", status:"^gramlot.device.audio?status", shareStatus:"^gramlot.device.audio?shareStatus", result_path:"view.audio.busy"});
+    node9.dataFormula(kw!{func:"deviceAudioCanStop", status:"^gramlot.device.audio?status", result_path:"view.audio.stopDisabled"});
+    node9.dataFormula(kw!{func:"deviceAudioCanCancel", status:"^gramlot.device.audio?status", shareStatus:"^gramlot.device.audio?shareStatus", result_path:"view.audio.cancelDisabled"});
+    node9.button(kw!{action:"deviceAudioStart", disabled:"^view.audio.busy"}).set_text("Record audio");
+    node9.button(kw!{action:"deviceAudioStop", disabled:"^view.audio.stopDisabled"}).set_text("Stop recording");
+    node9.button(kw!{action:"deviceAudioCancel", disabled:"^view.audio.cancelDisabled"}).set_text("Cancel audio");
+    node9.dataFormula(kw!{func:"deviceAudioShareDisabled", status:"^gramlot.device.audio?status", shareStatus:"^gramlot.device.audio?shareStatus", result_path:"view.audio.shareDisabled"});
+    node9.button(kw!{action:"deviceAudioShare", disabled:"^view.audio.shareDisabled"}).set_text("Share audio");
+    let mut node20 = node9.div(kw!{class:"device-state"});
+    node20.strong(kw!{}).set_text("Status: ");
+    node20.span(kw!{}).set_text("^gramlot.device.audio?status");
+    node20.dataFormula(kw!{func:"deviceError", error:"^gramlot.device.audio?error", result_path:"view.audio.error"});
+    node20.p(kw!{class:"error"}).set_text("^view.audio.error");
+    node9.span(kw!{}).set_text("Microphone recording: ");
+    node9.span(kw!{}).set_text("^gramlot.device.audio?recording");
+    let mut node27 = node9.dl(kw!{});
+    node27.dt(kw!{}).set_text("mimeType");
+    node27.dd(kw!{}).set_text("^gramlot.device.audio.mimeType");
+    node27.dt(kw!{}).set_text("duration");
+    node27.dd(kw!{}).set_text("^gramlot.device.audio.duration");
+    node9.p(kw!{}).set_text("Sharing status:");
+    node9.span(kw!{}).set_text("^gramlot.device.audio?shareStatus");
+    node9.dataFormula(kw!{func:"deviceError", error:"^gramlot.device.audio?shareError", result_path:"view.audio.shareError"});
+    node9.p(kw!{class:"error"}).set_text("^view.audio.shareError");
+    node9.p(kw!{}).set_text("Selected activity:");
+    node9.span(kw!{}).set_text("^gramlot.device.audio?shareActivity");
+    node9.p(kw!{class:"note"}).set_text("Share opens the iOS share sheet: choose where to save or send the file. Success means the activity completed; it does not confirm delivery.");
+    node9.audio(kw!{src:"^gramlot.device.audio.url", controls:true, preload:"none", class:"device-audio"});
+    node9.p(kw!{class:"note"}).set_text("Duration is in milliseconds. Cancel, a new recording or closing the page deletes the test file. Leaving the app cancels an active recording.");
+    let mut node41 = node4.nav(kw!{});
+    node41.a(kw!{href:"./index"}).set_text("All examples");
+    node41.a(kw!{href:"https://gallery-py.gramlot.dev/"}).set_text("Official gallery");
+    root
+}

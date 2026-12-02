@@ -31,8 +31,7 @@ selection.
 
 ## Read the code
 
-`main` connects `dataRpc` to `.selection` and the grid to its rows; `searchOn=True`
-puts the search field in the grid toolbar. `status_bar` declares the status,
-**Max rows** and **Reload** below the grid; `columns` declares the columns.
-`load_rows` is the endpoint; `read_records` in `gramlot_examples/base/selection_trial.py`
-holds the query and validates the limit.
+In **Code**, choose a language and follow the same three pieces. The grid binds
+to the rows, its bottom toolbar shows the loaded count, and the endpoint reads
+the requested number of records. The query follows the customer and product
+relations on the server. Sorting and searching operate on the rows already loaded.

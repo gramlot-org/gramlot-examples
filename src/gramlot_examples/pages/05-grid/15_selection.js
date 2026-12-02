@@ -14,14 +14,10 @@ export class Page extends BasePage {
         s.column({field:'description', name:'Description', width:'240px'});
         s.column({field:'quantity', name:'Quantity', dtype:'L', width:'100px'});
         s.column({field:'price', name:'Unit price', dtype:'N', format:'0.00', width:'120px'});
-        const facts = main_content.dl({margin_top:'12px'});
-        facts.dt('selectedId');
-        facts.dd('^.id');
-        facts.dt('selectedPkeys');
-        facts.dd('^.keys');
-        facts.dt('selected_description');
-        facts.dd('^.names');
-        facts.dt('selectionLength');
-        facts.dd('^.selectionLength');
+        const facts = main_content.formlet({columns: 2, col_min_width: '12rem', margin_top:'12px'});
+        facts.div('^.id', {lbl: 'selectedId'});
+        facts.div('^.keys', {lbl: 'selectedPkeys'});
+        facts.div('^.names', {lbl: 'selected_description'});
+        facts.div('^.selectionLength', {lbl: 'selectionLength'});
     }
 }

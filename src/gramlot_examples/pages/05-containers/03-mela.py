@@ -31,12 +31,12 @@ class Page(BasePage):
             close.dataController("this.SET('mela.dialogOpen', false)" if is_dialog else "this.SET('mela.floatingOpen', false)")
 
     def toolbar(self, parent):
-        bar = parent.menu(presentation="bar", iconSize=20, padding="3px 6px",
+        bar = parent.menu(presentation="bar", icon_size=20, padding="3px 6px",
                           background="var(--gramlot-surface-subtle)", border_bottom="1px solid var(--gramlot-border)")
-        bar.menuline(caption="Preview", iconSrc=icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')).dataController("this.SET('mela.notice', 'Preview requested')")
+        bar.menuline(caption="Preview", icon=icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')).dataController("this.SET('mela.notice', 'Preview requested')")
         bar.spacer(flex=1)
         menu = bar.menuline(caption="Document").menu()
-        menu.menuline(caption="Save draft", iconSrc=icon('<path d="m5 12 4 4L19 6"/>')).dataController("this.SET('mela.notice', 'Draft kept in local Data')")
+        menu.menuline(caption="Save draft", icon=icon('<path d="m5 12 4 4L19 6"/>')).dataController("this.SET('mela.notice', 'Draft kept in local Data')")
         menu.menuline("-")
         submenu = menu.menuline(caption="Export").menu()
         submenu.menuline(caption="PDF", disabled=True)

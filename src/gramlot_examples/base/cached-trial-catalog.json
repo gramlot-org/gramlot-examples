@@ -24,6 +24,12 @@
             "db",
             "asqueel"
           ],
+          "sourceFiles": [
+            "selection_trial.py",
+            "cached_selection.js",
+            "cached_selection.rs",
+            "database.rs"
+          ],
           "folder": "01-invoice_rows"
         }
       ]

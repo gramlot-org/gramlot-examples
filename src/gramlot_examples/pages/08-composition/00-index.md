@@ -2,7 +2,7 @@
 
 Python pages are ordinary Python code. Methods, functions, imports and loops let you
 build a useful interface from small, readable blocks. JavaScript pages use the same
-composition model with functions and module imports.
+composition model with functions and module imports. Open **Grouplets** to explore reusable groups of widgets.
 
 Start with **Color Maker: one block, three contexts**. It builds one RGB editor three
 times, for background, text and shadow. Each instance receives a different

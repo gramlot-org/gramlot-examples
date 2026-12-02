@@ -1,0 +1,15 @@
+use gramlot_rust_server::{
+    kw,
+    recipe::{El, Pane},
+};
+pub fn main() -> Vec<El> {
+    let mut page = Vec::new();
+    let mut main_content = page.main(kw! { datapath: "sample", padding: "16px" });
+    let mut grid = main_content
+        .grid(kw! { id: "grid-01", storepath: ".rows", rowMode: "values", height: "340px" });
+    let mut columns = grid.r#struct(kw! {});
+    columns.column(kw! { field: "code", name: "Code", width: "90px" });
+    columns.column(kw! { field: "description", name: "Description", width: "240px" });
+    columns.column(kw! { field: "quantity", name: "Quantity", dtype: "L", width: "105px" });
+    page
+}

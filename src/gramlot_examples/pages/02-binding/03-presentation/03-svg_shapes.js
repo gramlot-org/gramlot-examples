@@ -4,18 +4,14 @@ export class Page extends BasePage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'shapes'});
-        const work = pane.div({class: 'grid lesson-workbench'});
-        const controls = work.form({class: 'card stack'});
-        for (const [label, key, low, high] of [['Rectangle width', 'width', 20, 95], ['Circle radius', 'radius', 10, 45],
-            ['Ellipse height', 'ry', 10, 45], ['Stroke width', 'stroke', 1, 14]]) {
-            controls.html_label(label, {for: key});
-            controls.input({type: 'range', min: low, max: high, value: `^.${key}`, live: true, id: key});
-        }
-        controls.html_label('Triangle color', {for: 'triangle'});
-        controls.input({default: "#456bc4", type: 'color', value: '^.triangle', id: 'triangle'});
-        controls.html_label('Label', {for: 'label'});
-        controls.input({default: "rectangle · circle · ellipse · line · polyline · polygon", value: '^.label', live: true, id: 'label'});
-
+        const work = pane.formlet({col_min_width: "22rem"});
+        const controls = work.formlet({class: "card"});
+        controls.horizontalSlider({lbl: "Rectangle width", min: 20, max: 95, live: true, id: "width", value: "^.width"});
+        controls.horizontalSlider({lbl: "Circle radius", min: 10, max: 45, live: true, id: "radius", value: "^.radius"});
+        controls.horizontalSlider({lbl: "Ellipse height", min: 10, max: 45, live: true, id: "ry", value: "^.ry"});
+        controls.horizontalSlider({lbl: "Stroke width", min: 1, max: 14, live: true, id: "stroke", value: "^.stroke"});
+        controls.colorpicker({lbl: "Triangle color", default: "#456bc4", id: "triangle", value: "^.triangle"});
+        controls.textbox({lbl: "Label", default: "rectangle · circle · ellipse · line · polyline · polygon", id: "label", live: true, value: "^.label"});
         const figure = work.figure({class: 'card'});
         const art = figure.svg({viewBox: '0 0 480 200', role: 'img', aria_labelledby: 'shapes-title', class: 'example-art'});
         art.title('Six geometric shapes', {id: 'shapes-title'});

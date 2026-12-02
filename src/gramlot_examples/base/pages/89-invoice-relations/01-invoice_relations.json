@@ -1,0 +1,20 @@
+{
+  "key": "asqueel-relations-01",
+  "title": "Follow invoice relations",
+  "description": "Follow invoice lines to their invoice, customer and product.",
+  "tags": [
+    "postgresql",
+    "asqueel",
+    "invoice-relations"
+  ],
+  "requires": [
+    "endpoint",
+    "db",
+    "asqueel"
+  ],
+  "order": 0,
+  "sourceFiles": [
+    "database.rs",
+    "db_select.rs"
+  ]
+}

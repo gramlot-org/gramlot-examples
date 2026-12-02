@@ -1,0 +1,14 @@
+{
+  "key": "e06",
+  "title": "Labels",
+  "description": "Move the captions of two fields together and keep the values you entered.",
+  "tags": [
+    "lbl",
+    "labels",
+    "position",
+    "formlet",
+    "alignment"
+  ],
+  "order": 1,
+  "presentation": "content"
+}

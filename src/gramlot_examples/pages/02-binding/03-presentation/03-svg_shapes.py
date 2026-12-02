@@ -4,17 +4,14 @@ from gramlot import Page as BasePage
 class Page(BasePage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="shapes")
-        work = pane.div(class_="grid lesson-workbench")
-        controls = work.form(class_="card stack")
-        for label, key, low, high in (("Rectangle width", "width", 20, 95), ("Circle radius", "radius", 10, 45),
-                                      ("Ellipse height", "ry", 10, 45), ("Stroke width", "stroke", 1, 14)):
-            controls.html_label(label, for_=key)
-            controls.input(type="range", min=low, max=high, value=f"^.{key}", live=True, id=key)
-        controls.html_label("Triangle color", for_="triangle")
-        controls.input(type="color", value="^.triangle", id="triangle", default='#456bc4')
-        controls.html_label("Label", for_="label")
-        controls.input(value="^.label", live=True, id="label", default='rectangle · circle · ellipse · line · polyline · polygon')
-
+        work = pane.formlet(col_min_width="22rem")
+        controls = work.formlet(class_="card")
+        controls.horizontalSlider(lbl="Rectangle width", min=20, max=95, live=True, id="width", value="^.width")
+        controls.horizontalSlider(lbl="Circle radius", min=10, max=45, live=True, id="radius", value="^.radius")
+        controls.horizontalSlider(lbl="Ellipse height", min=10, max=45, live=True, id="ry", value="^.ry")
+        controls.horizontalSlider(lbl="Stroke width", min=1, max=14, live=True, id="stroke", value="^.stroke")
+        controls.colorpicker(lbl="Triangle color", default="#456bc4", id="triangle", value="^.triangle")
+        controls.textbox(lbl="Label", default="rectangle · circle · ellipse · line · polyline · polygon", id="label", live=True, value="^.label")
         figure = work.figure(class_="card")
         art = figure.svg(viewBox="0 0 480 200", role="img", aria_labelledby="shapes-title", class_="example-art")
         art.title("Six geometric shapes", id="shapes-title")

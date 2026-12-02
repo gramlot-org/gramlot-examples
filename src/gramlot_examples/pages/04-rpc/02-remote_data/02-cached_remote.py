@@ -23,10 +23,9 @@ class Page(BasePage):
         rules = card.div("Waiting for the server", id="rules")
         rules.remote("rules", category="^.category", _cachedRemote=True, _onRemote=ON_REMOTE)
 
-        facts = pane.dl()
+        facts = pane.formlet(columns=2, col_min_width="12rem")
         for label, key in (("Mounted fragments", "mounts"), ("Status", "status")):
-            facts.dt(label)
-            facts.dd(f"^{key}", id=key)
+            facts.div(f"^{key}", lbl=label, id=key)
 
 
     @source

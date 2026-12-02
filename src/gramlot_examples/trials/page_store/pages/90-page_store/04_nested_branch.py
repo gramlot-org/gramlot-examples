@@ -6,7 +6,7 @@ class Page(BasePage):
     title = "Nested customer branch"
 
     def main(self, root):
-        pane = root.div(style="padding:12px;display:grid;gap:12px")
+        pane = root.contentPane(class_="stack", padding="12px", gap="12px")
         pane.h2(self.title)
         pane.p("This frame has a child of its own. The child uses the same publish API and needs no knowledge of the parent chain.")
         pane.a("Open a window from this branch", href="./02_customer_lookup",

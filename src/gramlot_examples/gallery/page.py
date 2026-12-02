@@ -1,4 +1,6 @@
 """Gallery content on Gramlot's reusable index page."""
+import re
+
 from gramlot_examples.gallery.collections import collections
 from gramlot import IndexPage, source, endpoint
 from genro_bag import Bag
@@ -8,45 +10,33 @@ from gramlot_examples.gallery.features import feature_index
 from gramlot_examples.gallery.modules import module_bag, registered_modules
 
 
-NAVIGATION_ICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M9%204v16M5.5%208h1M5.5%2012h1M5.5%2016h1%22%2F%3E%3C%2Fsvg%3E"
-SETTINGS_ICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m10%203-.5%202-2%20.9-1.9-.6-2%203.4L5%2010v2l-1.4%201.3%202%203.4%201.9-.6%202%20.9.5%202h4l.5-2%202-.9%201.9.6%202-3.4L19%2012v-2l1.4-1.3-2-3.4-1.9.6-2-.9L14%203Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2211%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E"
-
-
-INSPECTOR_ICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke-width%3D%221%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210.5%22%20stroke%3D%22%23404448%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229.5%22%20stroke%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228.5%22%20stroke%3D%22%23404448%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%227.5%22%20stroke%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%226.5%22%20stroke%3D%22%23404448%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%225.5%22%20stroke%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224.5%22%20stroke%3D%22%23404448%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.5%22%20stroke%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222.5%22%20stroke%3D%22%23404448%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.5%22%20stroke%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%220.5%22%20stroke%3D%22%23404448%22%2F%3E%3C%2Fsvg%3E"
-
-
-
-
 class Page(IndexPage):
     gramlots = collections()
     title = "Gramlot examples"
     installable = True
     app_icon = "/assets/branding/app-icon.png"
-    css = (*IndexPage.css, "/themes/gramlot-index/theme.css", "/gallery/gallery.css")
+    css = (*IndexPage.css, "/gallery/gallery.css")
+    theme_group = "gramlot-galleries"
     shell_id = "gallery"
+    settings_id = "index"
     logoUrl = "/assets/branding/svg/gramlot-horizontal-primary.svg"
     datapath = "galleryIndex"
     catalogs = ()
     gallery_modules = ()
     serverless_download_url = None
 
-    def main(self, root):
-        frame = root.framePane(id="gallery-frame", height="100%", min_height=0)
-        frame.left.setAttr({"id": "gallery-rail-region", "width": "42px", "padding": "45px 3px 3px",
-                            "class": "gallery-rail-region"})
-        rail = frame.left.menu(id="gallery-rail", presentation="bar", orientation="vertical",
-                               labelPosition="tooltip", iconSize=24, width="100%", height="100%",
-                               aria_label="Gallery tools")
-        rail.menuline(caption="Navigation", tooltip="Navigation — browse examples and documentation", iconSrc=NAVIGATION_ICON,
-                      checked="^galleryIndex.navigationOpen", action="galleryToggleNavigation",
-                      id="gallery-navigation-button", width="36px", height="36px")
-        rail.spacer(flex=1)
-        rail.menuline(caption="Inspector", tooltip="Inspector — explore the current page’s Source and Data", iconSrc=INSPECTOR_ICON,
-                      checked=False, disabled=True, id="gallery-inspector", width="36px", height="36px")
-        rail.menuline(caption="Settings", tooltip="Settings — change theme, colors and toolbar position", iconSrc=SETTINGS_ICON,
-                      checked="^galleryIndex.settingsOpen", action="galleryToggleSettings",
-                      id="gallery-settings-button", width="36px", height="36px")
-        super().main(frame.center)
+    remote_edit = False
+    workspace_gallery = None
+
+    def command_bar(self, frame):
+        if self.workspace_gallery is None:
+            super().command_bar(frame)
+
+    def toolbar(self, rail):
+        super().toolbar(rail)
+        rail.menuline(caption="Inspector", tooltip="Inspector — explore the current page’s Source and Data",
+                      icon="inspector", checked=False, disabled=True,
+                      id="gallery-inspector", width="36px", height="36px")
 
     @property
     def logo_url(self):
@@ -68,7 +58,7 @@ class Page(IndexPage):
     @property
     def filters(self):
         """The filters that match at least one lesson of this host, the first one being the default."""
-        return available_filters(self.gallery)
+        return [] if self.workspace_gallery else available_filters(self.gallery)
 
     @property
     def navigation(self):
@@ -76,6 +66,9 @@ class Page(IndexPage):
 
     def navigation_root(self, filter=None):
         navigation = navigation_directory("", self.catalogs, filter)
+        for section in navigation.get_nodes():
+            if section.attr.get("category"):
+                section.set_attr({"labelClass": "gallery-section-title"})
         navigation.set_item("features", None, {"title": "Features", "key": "features", "category": False})
         return navigation
 
@@ -90,9 +83,7 @@ class Page(IndexPage):
                                  title="Show the lessons that need this environment")
             for rule in filters:
                 choice.option(rule["label"], value=rule["label"])
-        header.img(src=self.logo_url, alt=self.title, class_="index-logo")
-        search = header.menu(presentation="bar", class_="gallery-navigation-search", aria_label="Search navigation")
-        field = search.menuline(group=True, flex=1, min_width=0).div(class_="gallery-search-field")
+        field = header.div(class_="gallery-search-field", role="search")
         field.span(class_="gallery-search-icon", aria_hidden="true")
         field.input(type="search", value="^galleryIndex.search", default="", live=True,
                     placeholder="Search examples", aria_label="Search examples")
@@ -100,16 +91,24 @@ class Page(IndexPage):
                      hidden="^galleryIndex.search:={} === ''", connect_onclick="this.SET('galleryIndex.search', '')")
         super().left(pane)
         pane.set_attr({"drawer_minimize": True, "drawer_label": "", "drawer_display": "none"})
-        pane.value.get_node("tree").set_attr({"id": "gallery-navigation-tree", "class": "gallery-navigation-tree", "autoCollapse": True, "hideValues": True, "searchText": "^galleryIndex.search", "searchEager": True, "searchAttributes": "description,tags,component"})
+        tree_class = "gallery-navigation-tree"
+        if self.workspace_gallery == "gallery":
+            tree_class += " base-navigation-tree"
+        pane.value.get_node("tree").set_attr({"id": "gallery-navigation-tree", "class": tree_class, "autoCollapse": "^.autoCollapse", "hideValues": True, "searchText": "^galleryIndex.search", "searchEager": True, "searchAttributes": "description,tags,component"})
 
     def center(self, pane):
         pane.set_attr({"id": "gallery-center", "overflow": "hidden"})
         super().center(pane)
         pane.value.get_node("tabs").set_attr({"id": "index-pages", "class": "index-main", "hidden": True})
         pane.div(id="gallery-single", height="100%", hidden=True)
-        pane.div(id="gallery-introduction", height="100%").iframe(src="pages/00-index", title="Example gallery", width="100%", height="100%", border=0)
-        feature_index(pane, {item["key"]: {**item, "family": group["key"]}
-                             for group in self.groups for item in group["children"]})
+        intro = pane.div(id="gallery-introduction", height="100%")
+        if self.workspace_gallery == "gallery":
+            self.introduction(intro)
+        else:
+            intro.iframe(src="pages/00-index", title="Example gallery", width="100%", height="100%", border=0)
+        feature_index(pane, {item["key"]: {**item, "family": group["key"], "group": group.get("group"),
+                                           "lessonPath": group["folder"] + "/" + item["folder"]}
+                             for group in self.groups for item in group["children"]}, self.workspace_gallery or "gallery")
 
     def top(self, pane):
         pane.set_attr({"height": "var(--gallery-toolbar-size,42px)"})
@@ -122,27 +121,20 @@ class Page(IndexPage):
         return navigation_directory(directory, self.catalogs, filter)
 
     def introduction(self, intro):
-        intro.h2("Example gallery")
-        intro.p("This gallery shows each example page beside the code that creates it. "
-                "The Python and JavaScript integrations have the same examples.")
-        intro.p("Expand a section in the tree and choose an example. Its tab stays open so you can return to it. "
-                "Use the arrow keys on a focused tab to switch pages. The navigation tree supports the arrow keys and Enter. "
-                "Use the Navigation toolbar button to show or hide the tree. Each lesson has Example, Explanation and Code tabs. Use the internal detach icon in Example, Explanation or Code to open that panel in a floating window. Arrange panels side by side; close a window to return its panel to its tab. Switching tabs preserves the running example. "
-                "Choose the theme, color combination and light/dark mode independently in Settings.")
+        welcome = intro.main(class_="gallery-welcome")
+        welcome.img(src=self.logo_url, alt="Gramlot", class_="gallery-welcome-logo")
+        welcome.h1("Base component reference")
+        welcome.p("Look up the control or layout you need. To build your first customer page step by step, choose Tutorial in the sidebar.")
+        welcome.p("Open Navigation to search. In each lesson, try the Example, read the Explanation or compare the available implementations in Code.")
+        if self.remote_edit:
+            welcome.p("Remote editing is enabled. In Code, edit the Python source and save to try the updated example.")
 
     def group_panel(self, pane, group):
         pane.div((group["path"] / "README.md").read_text(), id=f"readme-{group['key']}")
 
-    def footer(self, footer):
-        settings = footer.div(class_="gallery-settings-content")
-        fields = settings.formlet(columns=1, lbl_position="L", lbl_text_align="right",
-                                  box_c_width="100%", gap="8px 12px", id="gallery-settings-form")
-        fields.filteringSelect(validate_notnull=True, lbl="Theme", id="index-appearance", value="^galleryIndex.appearance",
-                               values="base:Base,compact:Compact,mimi:mimi,joanna:joanna,mela:Mela")
-        fields.filteringSelect(validate_notnull=True, lbl="Colors", id="index-palette", value="^galleryIndex.palette",
-                               values="default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue")
-        fields.filteringSelect(validate_notnull=True, lbl="Color mode", id="index-theme", value="^galleryIndex.theme",
-                               values="light:Light,dark:Dark")
+    def settings(self, pane):
+        settings = pane.div(class_="gallery-settings-content")
+        fields = super().settings(settings)
         fields.filteringSelect(validate_notnull=True, lbl="Toolbar", id="gallery-toolbar-position",
                                value="^galleryIndex.toolbarPosition", default="auto",
                                values="auto:Automatic,left:Left,bottom:Bottom")
@@ -151,12 +143,14 @@ class Page(IndexPage):
         fields.checkbox(lbl="Pages", label="Multipage", id="gallery-multipage", value="^galleryIndex.multipage")
         fields.checkbox(lbl="Lessons", label="Keep view between examples", id="gallery-keep-view",
                         value="^galleryIndex.keepLessonView")
+        fields.checkbox(lbl="Navigation", label="Auto-collapse branches", id="gallery-auto-collapse",
+                        value="^galleryIndex.autoCollapse")
         fields.checkbox(lbl="Navigation", label="Keyboard shortcuts", id="keyboard-navigation",
                         value="^galleryIndex.keyboard")
         if self.gallery_modules:
             fields.checkbox(lbl="Examples", label="Show mobile examples", id="gallery-show-mobile",
                             value="^galleryIndex.showMobileExamples")
-            settings.p("Mobile examples appear automatically in the native app. This option also shows them in a browser; device features require the native app.")
+            settings.p("Mobile examples appear automatically on phones, tablets and in the native app. Enable this option to explore them on desktop; native device features still require the app.")
         settings.p("With Multipage off, examples share one iframe. Switching examples discards their unsaved state.")
         settings.p("Changes apply immediately. Colors do not change density; label position affects the example fields.")
         settings.p("Automatic uses the bottom in narrow, portrait windows and the left otherwise. Choose Left or Bottom to compare.")
@@ -170,31 +164,36 @@ class Page(IndexPage):
             app.p("Use HTTPS or localhost. For a static export, serve the directory; "
                   "direct file opening is not installable. Keep the server running for hosted pages.")
 
+        return fields
+
     def header(self, shell):
-        header = shell.header(class_="gallery-toolbar")
-        header.h1(self.title)
+        header = super().header(shell)
+        header.set_attr({"class": "gramlot-index-header gallery-toolbar"})
         header.span("", id="gallery-load-status", role="status", aria_live="polite")
 
     def behavior(self, shell):
         shell.set_attr({"height": "100%"})
-        shell.dataController("this.SET('galleryIndex.navigationOpen', open)", subscribe_galleryNavigation_closable_change=True)
         shell.set_attr({"class": "frame-page index-shell gallery-containers"})
         shell.value.get_node("frame").set_attr({"id": "gallery-regions", "nodeId": "galleryRegions"})
         shell.section(id="gallery-inspector-panel", aria_label="Inspector")
-        settings = shell.floatingPane(title="Settings", id="gallery-settings",
-                                      open="^galleryIndex.settingsOpen", width="390px", height="420px")
-        settings.frame.center.setAttr({"padding": "12px", "overflow": "auto"})
-        self.footer(settings.frame.center)
         if self.gallery_modules:
             shell.dataSetter("galleryIndex.modules", module_bag(self.gallery_modules))
-        declared = self.filters
-        filters = Bag()
-        for position, rule in enumerate(declared):
-            filters.set_item(f"f{position}", None, label=rule["label"])
-        shell.dataSetter("galleryIndex.filters", filters)
-        shell.dataSetter("galleryIndex.filter", declared[0]["label"])
+        if declared := self.filters:
+            filters = Bag()
+            for position, rule in enumerate(declared):
+                filters.set_item(f"f{position}", None, label=rule["label"])
+            shell.dataSetter("galleryIndex.filters", filters)
+            shell.dataSetter("galleryIndex.filter", declared[0]["label"])
         shell.dataController(func="galleryInitialize", _onBuilt=True)
         shell.dataController(func="galleryMount", _onStart=True)
+        if self.workspace_gallery:
+            shell.dataController("this.SET('.navigationOpen', !this.GET('.navigationOpen'))",
+                                 subscribe_galleryNavigation=True)
+            shell.dataController("this.SET('.settingsOpen', !this.GET('.settingsOpen'))",
+                                 subscribe_gallerySettings=True)
+            shell.dataController(func="announceCatalogue", _onStart=True, key=self.workspace_gallery,
+                                 position="^.toolbarPosition")
+            shell.dataController(func="selectLinkedGallery", subscribe_galleryLink=True)
 
     def gallery_item(self, key):
         for family in self.groups:
@@ -281,9 +280,66 @@ class Page(IndexPage):
         return dict(content=file.read_text(), revision=None, writable=False)
 
     def code_panel(self, parent, example):
+        """Python, JavaScript and Rust are alternatives. The shared entries Logic and CSS sit at the
+        end of the tab bar, with a green link icon and a green caption, as in lesson-code.js."""
         key = example["key"]
+        folder = example["path"]
+        stem = example["folder"]
+        javascript = folder / f"{stem}.js"
+        js_text = javascript.read_text() if javascript.is_file() else ""
+        rust = folder / f"{stem}.rs"
+        python = parent.contentPane(title="Python", pageName="python", id=f"code-panel-{key}")
+        logic = example["logic"]
+        companion = logic if logic is not None and logic != javascript else None
+        logic_source = self.shared_logic(js_text, companion.read_text() if companion else None)
+        helpers = (resolve_source_files(example["source_root"], example["sourceFiles"])
+                   if "sourceFiles" in example else [])
+        python_helpers = [path for path in helpers if path.suffix == ".py"]
+        if python_helpers:
+            files = python.tabContainer(tabMode="underline", height="100%", class_="gallery-source-files")
+            pane = files.contentPane(title=f"{javascript.stem}.py", pageName="page")
+            for index, path in enumerate(python_helpers):
+                files.contentPane(title=path.name, pageName=f"source{index}").pre(tabindex=0).code(
+                    path.read_text(), class_="language-python")
+        else:
+            pane = python
+        self.python_source(pane, key)
+        # Only a page module is a JavaScript implementation. A Logic-only module is a companion.
+        if re.search(r"^export\s+class\s+Page\b", js_text, re.MULTILINE):
+            self.comparison_source(parent, "JavaScript", javascript, js_text,
+                                   [path for path in helpers if path.suffix == ".js"])
+        if rust.is_file():
+            self.comparison_source(parent, "Rust", rust, rust.read_text(),
+                                   [path for path in helpers if path.suffix == ".rs"])
+        shared = []
+        if logic_source:
+            shared.append(("Logic", "javascript", logic_source))
+        stylesheet = folder / f"{stem}.css"
+        if stylesheet.is_file():
+            shared.append(("CSS", "css", stylesheet.read_text()))
+        for title, language, text in shared:
+            parent.contentPane(title=title, pageName=title.lower(), icon="link",
+                               icon_color="var(--gramlot-success)",
+                               caption_color="var(--gramlot-success)", tab_align="end").pre(tabindex=0).code(
+                text, class_=f"language-{language}")
+
+    @staticmethod
+    def shared_logic(module, companion=None):
+        """The Logic shown once for every language, as sharedLogic in logic-source.js: the whole
+        companion when the lesson has one, otherwise the exported Logic class of the page module."""
+        def logic_class(text):
+            if re.fullmatch(r"""export \{\s*\w+ as Logic\s*\} from ['"][^'"]+['"];?""", text.strip()):
+                return text.strip()
+            found = re.search(r"^export class Logic\b.*", text, re.MULTILINE | re.DOTALL)
+            if not found or re.fullmatch(r"export class Logic\s*\{\s*\}", found.group().strip()):
+                return ""
+            return found.group().strip()
+        if companion is not None:
+            return companion.strip() if logic_class(companion) else ""
+        return logic_class(module) if module else ""
+
+    def python_source(self, pane, key):
         document = self.source_document(key)
-        pane = parent.contentPane(title="Python", pageName="python", id=f"code-panel-{key}")
         scope = "galleryIndex.sourceDocuments.s_" + key.encode("utf-8").hex()
         body = pane.div(datapath=scope, height="100%", display="flex", flex_direction="column")
         for name, value in dict(content=document["content"], saved=document["content"],
@@ -299,17 +355,22 @@ class Page(IndexPage):
             func="galleryCodeRevert", key=key)
         body.div("^.status", role="status", padding="6px", white_space="pre-wrap", flex_shrink=0,
                  id=f"code-status-{key}")
-        body.codeMirror(value="^.content", language="python", readonly="^.readonly", fontSize=12,
+        body.codeMirror(value="^.content", language="gramlot-py", readonly="^.readonly", fontSize=12,
                         fontFamily="var(--gramlot-font-code)", box_flex="1", box_padding="3px", height="100%",
                         id=f"code-{key}", nodeId=f"galleryCodeEditor_{key}")
         body.dataController(func="galleryCodeMount", key=key, _onStart=True)
         body.dataController(func="galleryCodeSave", key=key, **{f"subscribe_galleryCodeEditor_{key}_save": True})
-        logic_path = example["logic"]
-        if logic_path is not None:
-            parent.contentPane(title="logic.js", pageName="logic", id=f"logic-panel-{key}").pre(
-                tabindex=0).code(logic_path.read_text(), class_="language-javascript", id=f"logic-{key}")
-        if "sourceFiles" in example:
-            for index, path in enumerate(resolve_source_files(example["source_root"], example["sourceFiles"])):
-                if path.suffix == ".py":
-                    parent.contentPane(title=path.name, pageName=f"source{index}").pre(tabindex=0).code(
-                        path.read_text(), class_="language-python")
+
+    @staticmethod
+    def comparison_source(parent, title, path, text, helpers):
+        language = title.lower()
+        pane = parent.contentPane(title=title, pageName=language)
+        body = pane.div(display="flex", flex_direction="column", height="100%", min_height=0)
+        body.p("Running in Python", class_="gallery-source-runtime")
+        if helpers:
+            files = body.tabContainer(tabMode="underline", flex=1, min_height=0, class_="gallery-source-files")
+            body = files.contentPane(title=path.name, pageName="page")
+            for index, helper in enumerate(helpers):
+                files.contentPane(title=helper.name, pageName=f"source{index}").pre(tabindex=0).code(
+                    helper.read_text(), class_=f"language-{language}")
+        body.pre(tabindex=0).code(text, class_=f"language-{language}")

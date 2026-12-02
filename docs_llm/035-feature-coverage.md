@@ -44,14 +44,14 @@ coverage does not certify all of its attributes.
 | Component | Primary lesson | Teaching evidence / remaining work |
 | --- | --- | --- |
 | `textbox` | [w01 · HTML and components](../src/gramlot_examples/pages/01-inputs/01-text/01-textbox.md) | Type a customer name and watch the second field follow. Open Options, turn off live editing, then type again: the shared value changes when you leave the field. |
-| `checkbox` | [w02 · Checkbox: a boolean value](../src/gramlot_examples/pages/01-inputs/02-checks_and_switches/01-checkbox.md) | Toggle either newsletter checkbox. Both views and the subscription message follow one boolean; Options lets you disable editing. |
-| `radioButtonText` | [w03 · Radio group: choose one value](../src/gramlot_examples/pages/01-inputs/03-selection/01-radio_button_text.md) | Choose a delivery option and compare the stored code below. The alternative group is independent; changing one group leaves the other untouched. |
+| `checkbox` | [w02 · Boolean fields: checkbox or switch](../src/gramlot_examples/pages/01-inputs/02-checks_and_switches/01-checkbox.md) | Change the same email preference with a checkbox or a switch. Compare the stored boolean, then try read-only and disabled states. |
+| `radioButtonText` | [w03 · Single choice: one code or individual flags](../src/gramlot_examples/pages/01-inputs/03-selection/01-radio_button_text.md) | Choose a delivery method, then choose packaging. Compare a group that stores one code with individual radios that store exclusive booleans. |
 | `textBoxArea` | [w04 · Multiline text fields](../src/gramlot_examples/pages/01-inputs/01-text/02-text_box_area.md) | Edit either note. Both multiline fields share the same text; Options lets you compare live editing with updates after leaving the field. |
 | `passwordbox` | [w05 · Password fields](../src/gramlot_examples/pages/01-inputs/01-text/03-passwordbox.md) | Enter a made-up password in one field. The other follows while both mask the text; this is a binding example, not a sign-in form. |
-| `radioButton` | [w06 · Individual radio buttons](../src/gramlot_examples/pages/01-inputs/03-selection/02-radio_button.md) | Select Standard, Express and Pick up in turn. Their booleans are exclusive within one group; the independent choice belongs to another group. |
+| `radioButton` | [w03 · Single choice: one code or individual flags](../src/gramlot_examples/pages/01-inputs/03-selection/01-radio_button_text.md) | Choose a delivery method, then choose packaging. Compare a group that stores one code with individual radios that store exclusive booleans. |
 | `colorpicker` | [w07 · Choose and bind a color](../src/gramlot_examples/pages/01-inputs/04-colorpicker.md) | Choose a color and compare both pickers with the swatch. All three read the same color value. |
-| `horizontalSlider` | [w08 · Horizontal slider: range and steps](../src/gramlot_examples/pages/01-inputs/05-numbers_and_sliders/01-horizontal_slider.md) | Move a slider or use its arrow keys. The other slider follows in steps of five; Options lets you compare live and committed updates. |
-| `verticalSlider` | [w09 · Vertical slider](../src/gramlot_examples/pages/01-inputs/05-numbers_and_sliders/02-vertical_slider.md) | Move the vertical slider from bottom to top. The horizontal slider and numeric readout follow the same value from 0 to 100. |
+| `horizontalSlider` | [w08 · Sliders](../src/gramlot_examples/pages/01-inputs/05-numbers_and_sliders/01-horizontal_slider.md) | Move a slider or use its arrow keys. The other slider follows in steps of five; Options lets you compare live and committed updates. |
+| `verticalSlider` | [w08 · Sliders](../src/gramlot_examples/pages/01-inputs/05-numbers_and_sliders/01-horizontal_slider.md) | Move the vertical slider from bottom to top. The horizontal slider and numeric readout follow the same value from 0 to 100. |
 | `numberTextBox` | [w10 · Number fields](../src/gramlot_examples/pages/01-inputs/05-numbers_and_sliders/03-number_textbox.md) | Enter a decimal, then try invalid text and leave the field. Compare the editable draft with the accepted numeric value and its formatted copy. |
 | `dateTextBox` | [w11 · Date fields](../src/gramlot_examples/pages/01-inputs/06-dates_and_times/01-date_textbox.md) | Type domani and leave the field. Compare the long and short Italian date formats: they represent the same civil date. |
 | `timeTextBox` | [w12 · Time fields](../src/gramlot_examples/pages/01-inputs/06-dates_and_times/02-time_textbox.md) | Change hours and minutes, then leave the field. Compare the second view; the stored value is a civil time, not a timestamp. |
@@ -83,19 +83,19 @@ coverage does not certify all of its attributes.
 
 | Component | Primary lesson | Teaching evidence / remaining work |
 | --- | --- | --- |
-| `button` | [w22 · Buttons: icons, labels and commands](../src/gramlot_examples/pages/01-inputs/08-buttons/01-button.md) | Confirm the first command, then click the delayed command several times quickly. Its result reports one execution for the burst of clicks. |
-| `toggleButton` | [w23 · Toggle buttons and selection state](../src/gramlot_examples/pages/01-inputs/08-buttons/02-toggle_button.md) | Toggle Enabled and compare its checkbox. Then try Read only and Disabled: the command's state and whether you can edit it are separate concerns. |
-| `dropDownButton` | [w24 · Dropdown buttons and command menus](../src/gramlot_examples/pages/01-inputs/08-buttons/03-dropdown_button.md) | Open Export and choose CSV. Repeat with Shift held: the command also becomes the main action. The unavailable item cannot execute. |
-| `menu` | [menu-02 · Menu presentations](../src/gramlot_examples/pages/05-menus/01_presentations.md) | Compare one hierarchy in four presentations, opening nested submenus. |
-| `menuline` | [menu-02 · Menu presentations](../src/gramlot_examples/pages/05-menus/01_presentations.md) | Compare one hierarchy in four presentations, opening nested submenus. |
-| `spacer` | [menu-03 · Toolbar groups and overflow](../src/gramlot_examples/pages/05-menus/02_toolbar.md) | Shrink horizontal and vertical bars; compare priority, retained groups and overflow. |
+| `button` | [w22 · Buttons](../src/gramlot_examples/pages/01-inputs/08-buttons/01-button.md) | Confirm the first command, then click the delayed command several times quickly. Its result reports one execution for the burst of clicks. |
+| `toggleButton` | [w22 · Buttons](../src/gramlot_examples/pages/01-inputs/08-buttons/01-button.md) | Toggle Enabled and compare its checkbox. Then try Read only and Disabled: the command's state and whether you can edit it are separate concerns. |
+| `dropDownButton` | [w22 · Buttons](../src/gramlot_examples/pages/01-inputs/08-buttons/01-button.md) | Open Export and choose CSV. Repeat with Shift held: the command also becomes the main action. The unavailable item cannot execute. |
+| `menu` | [menu-02 · Menus](../src/gramlot_examples/pages/05-menus/01_presentations.md) | Compare one hierarchy in four presentations, opening nested submenus. |
+| `menuline` | [menu-02 · Menus](../src/gramlot_examples/pages/05-menus/01_presentations.md) | Compare one hierarchy in four presentations, opening nested submenus. |
+| `spacer` | [menu-03 · Toolbars and slotbars](../src/gramlot_examples/pages/05-menus/02_toolbar.md) | Shrink horizontal and vertical bars; compare priority, retained groups and overflow. |
 
 ### tree
 
 | Component | Primary lesson | Teaching evidence / remaining work |
 | --- | --- | --- |
-| `tree` | [w26 · Browse hierarchical Data with a tree](../src/gramlot_examples/pages/01-inputs/09-tree/01-basics.md) | Expand Catalog to request its children, then select a row. Add or rename a document and watch the tree follow changes in its Bag. |
-| `rowActions` | [tree-row-actions · Act without selecting](../src/gramlot_examples/pages/01-inputs/09-tree/06-row_actions.md) | Keep Notes selected while acting on Checklist, then use Archive’s row menu. Compare selected and acted-on paths. |
+| `tree` | [w26 · Tree](../src/gramlot_examples/pages/01-inputs/09-tree/01-basics.md) | Expand Catalog to request its children, then select a row. Add or rename a document and watch the tree follow changes in its Bag. |
+| `rowActions` | [w26 · Tree](../src/gramlot_examples/pages/01-inputs/09-tree/01-basics.md) | Keep Notes selected while acting on Checklist, then use Archive’s row menu. Compare selected and acted-on paths. |
 
 ### editors
 
@@ -128,7 +128,7 @@ verification remain separate work.
 | Text, links and literal escaping | **Exercise** | [e03 · Children and styles](../src/gramlot_examples/pages/00-html_svg/01-html_basics/03-lists.md) | Observe literal text and an HTML link. |
 | HTML lists and nesting | **Exercise** | [e03 · Children and styles](../src/gramlot_examples/pages/00-html_svg/01-html_basics/03-lists.md) | A section contains a list built by a loop. |
 | SVG shapes | **Exercise** | [e08 · HTML and SVG](../src/gramlot_examples/pages/00-html_svg/03-svg/01-svg_shapes.md) | Declare SVG shapes within Source. |
-| Native HTML versus Gramlot component names | **Exercise** | [e06 · Labels and boxes](../src/gramlot_examples/pages/00-html_svg/02-native_controls/01-forms.md), [w01 · HTML and components](../src/gramlot_examples/pages/01-inputs/01-text/01-textbox.md), [w22 · Buttons: icons, labels and commands](../src/gramlot_examples/pages/01-inputs/08-buttons/01-button.md) | Compare input/html_button with textbox/button on one Data value; try shared labels, live editing, read only and both Clear actions. |
+| Native HTML versus Gramlot component names | **Exercise** | [e06 · Labels](../src/gramlot_examples/pages/00-presentation/01-labels.md), [w01 · HTML and components](../src/gramlot_examples/pages/01-inputs/01-text/01-textbox.md), [w22 · Buttons](../src/gramlot_examples/pages/01-inputs/08-buttons/01-button.md) | Compare input/html_button with textbox/button on one Data value; try shared labels, live editing, read only and both Clear actions. |
 | Shared lbl/box on ordinary HTML, div and components | **Used** | [tray-workspace · Tray workspace](../src/gramlot_examples/pages/05-containers/07-tray.md), [w19 · Arrange fields with formlet](../src/gramlot_examples/pages/01-inputs/07-forms_and_validation/02-formlet.md) | Tray and formlet use labels; add a minimal standalone HTML Labelbox exercise. |
 | Separate style attributes versus HTML attributes | **Exercise** | [b06 · Styles and visibility](../src/gramlot_examples/pages/02-binding/03-presentation/01-style_and_visibility.md) | Change class, width and visibility through Data. |
 | Absolute, relative and symbolic Data paths | **Exercise** | [b01 · Binding paths](../src/gramlot_examples/pages/02-binding/01-paths_and_updates/01-pointers.md) | Compare subscribed ^ with non-subscribed = and anchor paths. |
@@ -137,7 +137,7 @@ verification remain separate work.
 | Default versus explicit dataSetter | **Exercise** | [b03 · Defaults and setters](../src/gramlot_examples/pages/02-binding/01-paths_and_updates/03-setters_and_defaults.md) | Distinguish missing Data from an existing value and an installation write. |
 | Same-name initial TYTX Bag and paced Play | **Exercise** | [b12 · Load and replay Data](../src/gramlot_examples/pages/02-binding/01-paths_and_updates/foo.md) | Load/replay the sample values and compare manual edits. |
 | Two-way editing and input/change timing | **Exercise** | [b04 · Edit shared Data with native fields](../src/gramlot_examples/pages/02-binding/02-editing/01-native_editing.md) | Type and blur; compare live updates and accepted values. |
-| Checkbox and radio grouping | **Exercise** | [b05 · Booleans and single choices](../src/gramlot_examples/pages/02-binding/02-editing/02-checkbox_radio.md), [w06 · Individual radio buttons](../src/gramlot_examples/pages/01-inputs/03-selection/02-radio_button.md) | Observe selection and the Data values, including exclusivity. |
+| Checkbox and radio grouping | **Exercise** | [b05 · Booleans and single choices](../src/gramlot_examples/pages/02-binding/02-editing/02-checkbox_radio.md), [w03 · Single choice: one code or individual flags](../src/gramlot_examples/pages/01-inputs/03-selection/01-radio_button_text.md) | Observe selection and the Data values, including exclusivity. |
 | Bound SVG attributes | **Exercise** | [b07 · Update SVG from Data](../src/gramlot_examples/pages/02-binding/03-presentation/02-bound_svg.md), [b10 · Bind SVG geometry and color](../src/gramlot_examples/pages/02-binding/03-presentation/03-svg_shapes.md) | Change Data and observe the same drawing update. |
 | FrameGrid with Bag rows | **Exercise** | [menu-15 · FrameGrid · complete example](../src/gramlot_examples/pages/05-grid/06_frame_grid.md) | Change the external gallery theme, scroll below the headers and update or remove an order through the shared bar. |
 | Freeze versus ordinary reactive updates | **Exercise** | [b08 · Defer structural updates with freeze](../src/gramlot_examples/pages/02-binding/01-paths_and_updates/04-freeze.md), [c15 · Start and dispose page behavior](../src/gramlot_examples/pages/03-controllers/03-events/02-lifecycle.md) | Freeze structural projection; observe continued Data updates and thaw. |
@@ -167,18 +167,18 @@ verification remain separate work.
 | Detach/reattach without rebuilding content | **Used** |  | Gallery Code has this behavior; add a dedicated retained-state example. |
 | Dialog modality versus nonmodal floating | **Exercise** | [dialog_window · Dialog: modal editing](../src/gramlot_examples/pages/05-containers/04-dialog.md), [floating_window · Floating: keep the page usable](../src/gramlot_examples/pages/05-containers/05-floating.md) | Try the background while each window is open. |
 | Window move, resize, collapse, maximize and restore | **Review** | [menu-09 · Window commands](../src/gramlot_examples/pages/05-menus/09_windows.md), [menu-10 · Complete dialog editor](../src/gramlot_examples/pages/05-menus/10_dialog_editor.md), [menu-14 · Complete floating editor](../src/gramlot_examples/pages/05-menus/14_floating_editor.md) | Recheck each interaction explicitly, including collapsed modal behavior. |
-| Menu hierarchy, separators, icons and keyboard | **Exercise** | [menu-02 · Menu presentations](../src/gramlot_examples/pages/05-menus/01_presentations.md), [menu-08 · Classic menu bar and hierarchy](../src/gramlot_examples/pages/05-menus/04_menu_bar.md) | Open nested submenus and navigate with arrows/Escape. |
-| Context menu and exact opening modifiers | **Exercise** | [menu-02 · Menu presentations](../src/gramlot_examples/pages/05-menus/01_presentations.md) | Compare right-click, ordinary click and Shift+click. |
-| Menu checked, disabled and hidden bindings | **Exercise** | [menu-04 · Reactive menu states](../src/gramlot_examples/pages/05-menus/05_live_states.md) | Change Data and compare popup and toolbar states. |
+| Menu hierarchy, separators, icons and keyboard | **Exercise** | [menu-02 · Menus](../src/gramlot_examples/pages/05-menus/01_presentations.md) | Open nested submenus and navigate with arrows/Escape. |
+| Context menu and exact opening modifiers | **Exercise** | [menu-02 · Menus](../src/gramlot_examples/pages/05-menus/01_presentations.md) | Compare right-click, ordinary click and Shift+click. |
+| Menu checked, disabled and hidden bindings | **Exercise** | [menu-02 · Menus](../src/gramlot_examples/pages/05-menus/01_presentations.md) | Change Data and compare popup and toolbar states. |
 | Command registration and namespace | **Used** | [menu-01 · Complete document workspace](../src/gramlot_examples/pages/05-menus/08_workspace.md) | Collection supplies commands; add a tiny registration-to-receiver lesson. |
 | Command sender, target, parameters and modifiers | **Exercise** | [menu-05 · Frame regions and commands](../src/gramlot_examples/pages/05-menus/06_frame_pane.md) | Compare outer and nested frame recipients and Shift activation. |
 | Menu resolver and lazy submenus | **Exercise** | [menu-06 · Resolver menus and nested Bags](../src/gramlot_examples/pages/05-menus/07_resolver.md) | Open lazy submenus; compare loaded Bags and retry. |
-| Toolbar groups, spacers, priorities, overflow and scroll | **Exercise** | [menu-03 · Toolbar groups and overflow](../src/gramlot_examples/pages/05-menus/02_toolbar.md) | Shrink the available area and preserve each indivisible group. |
-| Toolbar icon modes, SVG and selected appearance | **Exercise** | [menu-07 · Vertical icon toolbar](../src/gramlot_examples/pages/05-menus/03_vertical_toolbar.md) | Compare large icons, tooltip labels and selection in a vertical bar. |
-| Tree Bag, selection, lazy branches and Data changes | **Exercise** | [w26 · Browse hierarchical Data with a tree](../src/gramlot_examples/pages/01-inputs/09-tree/01-basics.md) | Expand Catalog, select, then insert or rename a document. |
-| Tree caption/icon callbacks and sanitized labels | **Exercise** | [w27 · Customize tree labels and row styles](../src/gramlot_examples/pages/01-inputs/09-tree/02-labels_and_classes.md), [w28 · Tree icons and computed captions](../src/gramlot_examples/pages/01-inputs/09-tree/03-callbacks_and_icons.md) | Compare captions, classes, callback icons and Data. |
-| Tree drag/drop types and target acceptance | **Exercise** | [w29 · Copy tree nodes with drag and drop](../src/gramlot_examples/pages/01-inputs/09-tree/04-internal_drag.md) | Copy a document to an accepted folder; reject the locked destination. |
-| Tree checkboxes | **Exercise** | [tree-checkboxes · Tree checkboxes](../src/gramlot_examples/pages/01-inputs/09-tree/05-checkboxes.md) | Check a branch before loading its children; clear checks without changing disabled nodes. |
+| Toolbar groups, spacers, priorities, overflow and scroll | **Exercise** | [menu-03 · Toolbars and slotbars](../src/gramlot_examples/pages/05-menus/02_toolbar.md) | Shrink the available area and preserve each indivisible group. |
+| Toolbar icon modes, SVG and selected appearance | **Exercise** | [menu-03 · Toolbars and slotbars](../src/gramlot_examples/pages/05-menus/02_toolbar.md) | Compare large icons, tooltip labels and selection in a vertical bar. |
+| Tree Bag, selection, lazy branches and Data changes | **Exercise** | [w26 · Tree](../src/gramlot_examples/pages/01-inputs/09-tree/01-basics.md) | Expand Catalog, select, then insert or rename a document. |
+| Tree caption/icon callbacks and sanitized labels | **Exercise** | [w26 · Tree](../src/gramlot_examples/pages/01-inputs/09-tree/01-basics.md) | Compare captions, classes, callback icons and Data. |
+| Tree drag/drop types and target acceptance | **Exercise** | [w26 · Tree](../src/gramlot_examples/pages/01-inputs/09-tree/01-basics.md) | Copy a document to an accepted folder; reject the locked destination. |
+| Tree checkboxes | **Exercise** | [w26 · Tree](../src/gramlot_examples/pages/01-inputs/09-tree/01-basics.md) | Check a branch before loading its children; clear checks without changing disabled nodes. |
 | Tree searchText and restoration of unloaded branches | **Used** |  | Gallery navigation uses it; add a lesson showing lazy search, clear and restoration. |
 | Code editor options and retained draft | **Exercise** | [code_mirror_options · Editor options](../src/gramlot_examples/pages/06-editors/02-options.md) | Change wrapping/font; distinguish configuration from document replacement. |
 | HTML editing, preview and protected content | **Exercise** | [html_editor · HTML editor](../src/gramlot_examples/pages/06-editors/03-html.md) | Compare Code, Preview and Rich text bound to one value. |
@@ -235,7 +235,7 @@ verification remain separate work.
 | Customer sets | [grid-check-sets · Customer sets](../src/gramlot_examples/pages/05-grid/10_check_sets.md) | Create customer sets, intersect John and Fred, and combine their membership with grid search on a complete Bag. |
 | Column filters | [grid-column-filters · Column filters](../src/gramlot_examples/pages/05-grid/11_column_filters.md) | Distinct values, self-excluding counts and multiple selections combined with search and sets. |
 | Single choice | [grid-primary-supplier · Primary supplier](../src/gramlot_examples/pages/05-grid/12_primary_supplier.md) | Choose one supplier with a radio column and keep its scalar ID in the product record, including when filtered or unloaded. |
-| Charts and time | [grid-charts · Charts and time](../src/gramlot_examples/pages/05-charts/05-snapshots.md) | Shared chart configuration, rendering engines and monthly playback from a Data Bag. |
+| Charts and time | [grid-charts · Temporal snapshots](../src/gramlot_examples/pages/05-charts/05-snapshots.md) | Shared chart configuration, rendering engines and monthly playback from a Data Bag. |
 
 
 
@@ -284,15 +284,15 @@ this baseline and must be refreshed after editing the examples.
 
 | Lesson | Python file | Largest Python method | JS file | Recommended review |
 | --- | ---: | --- | ---: | --- |
-| [menu-03 · Toolbar: groups, priority and overflow](../src/gramlot_examples/pages/05-menus/02_toolbar.md) | 128 | `priority_bar`: 15 lines | 163 | Completed this tranche: main composes named exercises; priority, movable inputs, scrolling and vertical overflow remain separate helpers. |
+| [menu-03 · Toolbars and slotbars](../src/gramlot_examples/pages/05-menus/02_toolbar.md) | 128 | `priority_bar`: 15 lines | 163 | Completed this tranche: main composes named exercises; priority, movable inputs, scrolling and vertical overflow remain separate helpers. |
 | [b09 · Bound forms](../src/gramlot_examples/pages/02-binding/02-editing/03-forms.md) | 79 | `choice_fields`: 18 lines | 89 | Completed: main composes three field groups and the Data view. Native types, states and bindings are retained. |
 | [menu-14 · Complete floating editor](../src/gramlot_examples/pages/05-menus/14_floating_editor.md) | 103 | `main`: 20 lines | 136 | Completed this tranche: frame regions, draft fields and saved summary are separated; draft_commands is reused. Background editing remains explicit. |
 | [l05 · Nested regions playground](../src/gramlot_examples/pages/05-containers/01-border/05-nested_lab.md) | 95 | `workspace`: 56 lines | 249 | Separate each border design and its controls; put the combined lab after the basic lesson. |
 | [l07 · Tabs](../src/gramlot_examples/pages/05-containers/02-tabs.md) | 139 | `variant_card`: 21 lines | 200 | Completed: workspace panels, options, events and reusable variant cards have separate methods. All 14 reference cards remain. |
 | [menu-10 · Complete dialog editor](../src/gramlot_examples/pages/05-menus/10_dialog_editor.md) | 99 | `main`: 16 lines | 132 | Completed this tranche: frame regions, draft fields and saved summary are separated; top bar and submenu reuse draft_commands. |
 | [l06 · Border events and controllers](../src/gramlot_examples/pages/05-containers/01-border/06-border_events.md) | 57 | `main`: 47 lines | 107 | Separate layout and event display; reduce repeated explanatory wiring. |
-| [w25 · Validation rules, warnings and callbacks](../src/gramlot_examples/pages/01-inputs/07-forms_and_validation/04-validation_engine.md) | 60 | `main`: 43 lines | 52 | Keep a basic validation example and an advanced rules laboratory; do not duplicate both blindly. |
-| [color_maker · Color Maker: one block, three contexts](../src/gramlot_examples/pages/08-composition/01-color_maker.md) | 64 | `palette`: 15 lines | 69 | Good segmentation reference, but move the long Random action to named Logic and separate decorative SVG from teaching code. |
+| [w25 · Validation rules](../src/gramlot_examples/pages/01-inputs/07-forms_and_validation/04-validation_engine.md) | 60 | `main`: 43 lines | 52 | Keep a basic validation example and an advanced rules laboratory; do not duplicate both blindly. |
+| [color_maker · Reusable color maker](../src/gramlot_examples/pages/08-composition/01-color_maker.md) | 64 | `palette`: 15 lines | 69 | Good segmentation reference, but move the long Random action to named Logic and separate decorative SVG from teaching code. |
 
 The Color Maker explanation also shows how to extract a helper into a module,
 but the running lesson keeps its helper in the Page. Treat cross-module helper
@@ -425,10 +425,10 @@ Grid editing (`grid-10`) and the three upload lessons are mapped to the shared f
 
 | Feature | Coverage | Example | Exercise |
 | --- | --- | --- | --- |
-| Grid editing | **Exercise** | [grid-10 · Editing](../src/gramlot_examples/pages/05-grid/13_editing.md) | Edit rows, scroll away and back, inspect validation and restore the session. |
-| Upload queue | **Exercise** | [upload_queue · Upload queue](../src/gramlot_examples/pages/01-uploader/02-upload_queue.md) | Choose files, edit metadata and start uploads. |
+| Grid editing | **Exercise** | [grid-10 · Editing · drafts and validation](../src/gramlot_examples/pages/05-grid/13_editing.md) | Edit rows, scroll away and back, inspect validation and restore the session. |
+| Upload queue | **Exercise** | [upload_queue · Upload queue and metadata](../src/gramlot_examples/pages/01-uploader/02-upload_queue.md) | Choose files, edit metadata and start uploads. |
 | Attachments | **Exercise** | [attachment_manager · Attachments](../src/gramlot_examples/pages/01-uploader/03-attachment_manager.md) | Save the record, then upload, preview and remove attachments. |
-| Image editing | **Exercise** | [editable_image · Image editing](../src/gramlot_examples/pages/01-uploader/04-editable_image.md) | Frame an image and confirm its local or application upload result. |
+| Image editing | **Exercise** | [editable_image · Editable images](../src/gramlot_examples/pages/01-uploader/04-editable_image.md) | Frame an image and confirm its local or application upload result. |
 
 
 <a id="ge-035-selector-caption-field"></a>

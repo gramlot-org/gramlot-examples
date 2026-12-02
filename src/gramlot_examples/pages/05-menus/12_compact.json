@@ -1,7 +1,7 @@
 {
   "key": "menu-12",
   "title": "Compact appearance review",
-  "description": "28px controls / 13px text — forms, tabs, menus, table and windows.",
+  "description": "28px controls / 13px text \u2014 forms, tabs, menus, table and windows.",
   "tags": [
     "menus",
     "toolbars",
@@ -9,5 +9,6 @@
     "appearance",
     "review"
   ],
-  "order": 11
+  "order": 11,
+  "catalogued": false
 }

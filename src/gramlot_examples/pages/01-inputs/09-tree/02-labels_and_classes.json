@@ -13,5 +13,6 @@
     "styles",
     "classes"
   ],
-  "order": 25
+  "order": 25,
+  "catalogued": false
 }

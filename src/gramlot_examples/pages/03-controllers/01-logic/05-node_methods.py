@@ -11,18 +11,17 @@ ACTIONS = (
 class Page(BasePage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="methods")
-        actions = pane.div(class_="actions")
+        actions = pane.menu(presentation="bar")
         for label, key, script in ACTIONS:
-            actions.button(label, action=script, id=key)
+            actions.menuline(caption=label, action=script, id=key)
 
         result = pane.section(class_="card stack")
-        facts = result.dl()
+        facts = result.formlet(columns=2, col_min_width="12rem")
         for label, pointer, key in (("value (^.value)", "^.value", "value"),
                                     ("Changes notified", "^.notified", "notified"),
                                     ("Pings received", "^.pings", "pings"),
                                     ("Last ping", "^.last", "last")):
-            facts.dt(label)
-            facts.dd(pointer, id=key)
+            facts.div(pointer, lbl=label, id=key)
         result.button("GET value", action="this.SET('.read', this.GET('.value'))", id="get")
         result.p("^.read", id="read", class_="muted")
 

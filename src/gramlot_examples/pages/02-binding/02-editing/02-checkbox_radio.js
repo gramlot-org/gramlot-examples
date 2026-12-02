@@ -26,10 +26,9 @@ export class Page extends BasePage {
 
         const values = work.section({class: 'card stack'});
         values.h2('The Data');
-        const facts = values.dl();
+        const facts = values.formlet({columns: 2, col_min_width: '12rem'});
         for (const key of ['newsletter', 'invoice', 'plan.basic', 'plan.plus', 'plan.team']) {
-            facts.dt(key);
-            facts.dd(`^.${key}`, {id: `out-${key.replace('.', '-')}`});
+            facts.div(`^.${key}`, {lbl: key, id: `out-${key.replace('.', '-')}`});
         }
 
     }

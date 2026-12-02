@@ -13,9 +13,9 @@ export class Page extends BasePage {
                  disabled: "^locked"});
         }
         fields.radioButton({id: "independent", value: "^independent", group: "other", label: "Independent choice", lbl: "Another group", disabled: "^locked"});
-        const facts = root.dl();
+        const facts = root.formlet({columns: 2, col_min_width: '12rem'});
         for (const code of ["standard", "express", "pickup", "independent"]) {
-            facts.dt(code); facts.dd(`^${code}`, {id: `${code}-value`});
+            facts.div(`^${code}`, {lbl: code, id: `${code}-value`});
         }
     }
 }

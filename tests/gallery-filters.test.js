@@ -32,7 +32,7 @@ test('a lesson that uses an endpoint, dataRpc, remote or dataRemote requires "en
 
 test('filters.json beside the common catalogue is valid and every filter matches a lesson', () => {
     const {filters} = buildGallery();
-    assert.deepEqual(filters.map(rule => rule.label), ['All', 'Plain', 'Server', 'Python server', 'DB', 'Kajenn/Asqueel']);
+    assert.deepEqual(filters.map(rule => rule.label), ['All', 'Plain', 'Server', 'DB', 'Kajenn/Asqueel']);
     assert.deepEqual(availableFilters({families: allFamilies(), filters}).map(rule => rule.label), filters.map(rule => rule.label));
     assert.deepEqual(availableFilters(buildGallery()).map(rule => rule.label), ['All', 'Plain', 'Server']);
 });
@@ -60,7 +60,7 @@ test('filters.json shape errors and environment filters', t => {
     }
     declare([{label: 'Django', any: ['django']}]);
     assert.deepEqual(mergeFilters([join(root, 'catalog.json'), catalog]).map(rule => rule.label),
-        ['All', 'Plain', 'Server', 'Python server', 'DB', 'Kajenn/Asqueel', 'Django']);
+        ['All', 'Plain', 'Server', 'DB', 'Kajenn/Asqueel', 'Django']);
     declare([{label: 'Server', any: ['other']}]);
     assert.throws(() => mergeFilters([join(root, 'catalog.json'), catalog]), /Conflicting definitions/);
 });
@@ -79,8 +79,8 @@ test('navigation lists only the lessons of the selected filter and drops empty d
     assert.deepEqual(labels(navigationDirectory('04-rpc/01-server_calls', [], 'Server')), ['c09', 'c10', 'c11']);
     assert.ok(!labels(navigationDirectory('04-rpc/01-server_calls', [], 'Plain')).includes('c09'));
     assert.deepEqual(labels(navigationDirectory('04-rpc/01-server_calls', [], 'DB')), []);
-    assert.ok(!labels(navigationDirectory('data-logic-rpc', [], 'Server')).includes('binding'));
-    assert.ok(labels(navigationDirectory('data-logic-rpc', [], 'Plain')).includes('binding'));
+    assert.ok(!labels(navigationDirectory('', [], 'Server')).includes('binding'));
+    assert.ok(labels(navigationDirectory('', [], 'Plain')).includes('binding'));
     assert.deepEqual(labels(navigationDirectory('', [], 'All')), labels(navigationDirectory('')));
     assert.deepEqual(navigationDirectory('04-rpc/01-server_calls').getNode('c09').attr.requires, ['endpoint']);
     assert.throws(() => navigationDirectory('', [], 'Missing'), /Unknown filter/);
@@ -102,7 +102,7 @@ test('navigation lists only the lessons of the selected filter and drops empty d
     }
 });
 
-test('the ai catalogue declares the AI (LLM) filter and its lessons need Python and an LLM', () => {
+test('the ai catalogue declares the AI (LLM) filter and its lessons need an endpoint and an LLM', () => {
     const catalog = join(root, 'trials/ai/catalog.json');
     assert.deepEqual(readFilters(catalog), [{label: 'AI (LLM)', any: ['llm']}]);
     const filters = mergeFilters([join(root, 'catalog.json'), ...environments.map(([path]) => path)]);
@@ -110,10 +110,10 @@ test('the ai catalogue declares the AI (LLM) filter and its lessons need Python 
     assert.deepEqual(availableFilters({families: allFamilies(), filters}).map(rule => rule.label), filters.map(rule => rule.label));
     const lessons = JSON.parse(readFileSync(catalog, 'utf8')).families.flatMap(family => family.examples);
     assert.deepEqual(lessons.map(example => example.key), ['ai-01', 'ai-02']);
-    for (const example of lessons) assert.deepEqual(example.requires, ['endpoint', 'python', 'llm']);
+    for (const example of lessons) assert.deepEqual(example.requires, ['endpoint', 'llm']);
     const listed = allFamilies().flatMap(family => family.examples).filter(example => filterMatches(filters.at(-1), example.requires));
     assert.deepEqual(listed.map(example => example.key), ['ai-01', 'ai-02']);
-    // The JavaScript and serverless galleries read only the common catalogue: no AI lesson, no AI filter.
+    // The common catalogue used by serverless exports has no AI lesson or filter.
     const common = buildGallery();
     assert.ok(!common.families.some(family => family.examples.some(example => (example.requires ?? []).includes('llm'))));
     assert.ok(!availableFilters(common).some(rule => rule.label === 'AI (LLM)'));

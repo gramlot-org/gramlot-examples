@@ -60,3 +60,12 @@ export const widgetLessonsBehaviors = {
         assert.equal(await text('#selected-row-path'), 'notes');
     },
 };
+
+widgetLessonsBehaviors['rotary-knob'] = async page => {
+    await page.locator('gramlot-knob input').press('ArrowUp');
+    await page.waitForFunction(() => gramlot.data.getItem('level.amount') === 2.75);
+};
+widgetLessonsBehaviors['star-rating'] = async page => {
+    await page.locator('gramlot-star-rating input').press('ArrowRight');
+    assert.equal(await page.getByRole('status').innerText(), 'Rating: 4');
+};
