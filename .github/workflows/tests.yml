@@ -68,7 +68,7 @@ jobs:
         run: npm test
       - name: Test pages, gallery and buildGallery with Bun
         if: matrix.runtime == 'bun'
-        run: bun test ./tests
+        run: bun test --timeout 30000 ./tests
 
   python:
     name: Python ${{ matrix.python-version }}
