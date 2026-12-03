@@ -60,12 +60,14 @@ once publication or infrastructure is repaired.
 ## Build context (2026-11-08)
 
 The galleries run in the k3s cluster (manifests in genro/hetzner-kube,
-`apps/gramlot-galleries/`). This folder at a release tag is the complete build
+`apps/gramlot-galleries/`). This folder at a release tag is the build
 context of the two images: `Dockerfile.python` (the selected public profile,
 formerly `Dockerfile.python-mobile`; the generic single-gallery image is
-removed), `Dockerfile.node`, the mobile public module under `public-module/`
-(copied from the production host, produced by `prepare-mobile.py`) and the
-geography resources under `chart-data/` (see `chart-data/README.md`). The build
+removed) and `Dockerfile.node`. The files that the galleries share are in the
+published `gramlot-examples` package, under `src/gramlot_examples/`: the mobile
+public module in `public-module/` (produced by `prepare-mobile.py`), the
+geography resources in `chart-data/` (see its `README.md`) and the tab page in
+`tab_page/`. The images take them from the installed package. The build
 needs no file from a host and no credentials. The old-host sections below are
 the record of the previous deployment.
 
@@ -229,8 +231,8 @@ Use a fresh output directory. The script copies a public allowlist only. The
 provider imports the same core runtime as its page; use the qualified matching
 runtime, not the older public package. This preview is HTTP on loopback; native
 catalogue/broker activation requires the eventual same-origin HTTPS deployment.
-`Dockerfile.python` (formerly `Dockerfile.python-mobile`) expects this artifact under `public-module/`
-and `serve-mobile.py` in its build context. It intentionally fails when installed
+`Dockerfile.python` (formerly `Dockerfile.python-mobile`) expects this artifact in the installed
+`gramlot-examples` package, under `public-module/`, and `serve-mobile.py` in its build context. It intentionally fails when installed
 packages lack the integration; do not bypass that prerequisite. The image itself
 and public deployment remain unqualified until explicitly authorized.
 
@@ -382,9 +384,9 @@ Keep the public mobile module and existing Remote Edit policy unchanged.
 
 The Python public deployment includes the packaged chart-reports catalogue and uses
 the existing read-only demonstration connection for SalesCharts and SalesGeography.
-The deployment context must contain chart-data/states.geojson (Natural Earth) and
+The installed `gramlot-examples` package must contain chart-data/states.geojson (Natural Earth) and
 chart-data/sal/<STATE>.geojson (ABS SAL 2021). These are public geography resources,
-not customer data, and are copied into the Python image. The same data and providers
+not customer data, and the Python image links them at /app/chart-data. The same data and providers
 are used by the local qualified reports. No additional database grants or public
 process-monitor endpoints are enabled. Remote Edit remains disabled.
 

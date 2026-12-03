@@ -34,7 +34,7 @@ def prepare_context(context, examples, js, server, asqueel=None):
 
     example_dest = root / "gramlot/examples"
     copy_tree(examples / "src/gramlot_examples", example_dest / "src/gramlot_examples")
-    copy_tree(examples / "deploy/galleries/public-module", example_dest / "deploy/galleries/public-module")
+    copy_tree(examples / "src/gramlot_examples/public-module", example_dest / "deploy/galleries/public-module")
     core = root / "gramlot/core"
     copy_tree(js / "src", core / "js/src")
     shutil.copy2(js / "package.json", core / "js/package.json")
@@ -80,7 +80,7 @@ def prepare_context(context, examples, js, server, asqueel=None):
             staged[filename] = "/opt/gallery/" + str(target.relative_to(assets.parent))
         runtime["files"][url] = staged[filename]
     (assets.parent / "runtime.json").write_text(json.dumps(runtime))
-    copy_tree(examples / "deploy/galleries/chart-data", context / "runtime/chart-data")
+    copy_tree(examples / "src/gramlot_examples/chart-data", context / "runtime/chart-data")
     shutil.rmtree(prepared)
     shutil.copy2(Path(__file__).with_name("rust.Dockerfile"), context / "Dockerfile")
     shutil.copy2(Path(__file__).with_name("rust-entrypoint.sh"), context)

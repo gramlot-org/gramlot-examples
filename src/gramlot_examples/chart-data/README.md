@@ -1,6 +1,6 @@
 # Geography resources of the chart reports
 
-Copied into the Python gallery image and read by SalesCharts and SalesGeography.
+Published in the `gramlot-examples` package. The gallery images read them for SalesCharts and SalesGeography.
 
 - `states.geojson`: Australian states and territories, from Natural Earth
   (public domain).

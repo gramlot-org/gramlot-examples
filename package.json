@@ -126,7 +126,10 @@
     "src/gramlot_examples/base/system_sampler.rs",
     "src/gramlot_examples/gallery/modules.js",
     "src/gramlot_examples/base/cached_selection.js",
-    "src/gramlot_examples/base/cached_selection.rs"
+    "src/gramlot_examples/base/cached_selection.rs",
+    "src/gramlot_examples/tab_page",
+    "src/gramlot_examples/chart-data",
+    "src/gramlot_examples/public-module"
   ],
   "engines": {
     "node": ">=22"
