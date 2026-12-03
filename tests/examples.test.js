@@ -83,6 +83,9 @@ async function mount(family, example, {hold = null} = {}) {
 }
 
 const tick = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
+// A Gramlot button ignores a new click for 200 ms after a click (gramlot-org/gramlot#192).
+// Wait this time before a test clicks the same button again.
+const BUTTON_GUARD_MS = 200;
 
 async function checkWindowExample({dom, app, data}, tag, label) {
     const document = dom.window.document;
@@ -115,6 +118,7 @@ async function checkMenuEditor({dom, byId, app, data}) {
     await tick();
     assert.equal(data('editor.saved.title'), 'Saved through the toolbar');
     assert.equal(data('editor.open'), false);
+    await tick(BUTTON_GUARD_MS);
     byId('open-editor').shadowRoot.querySelector('button').click();
     app.data.setItem('editor.draft.title', 'Discard this draft');
     byId('editor-cancel').shadowRoot.querySelector('button').click();
@@ -123,11 +127,13 @@ async function checkMenuEditor({dom, byId, app, data}) {
     assert.equal(data('editor.open'), false);
     assert.equal(data('editor.draft.title'), 'Saved through the toolbar');
 
+    await tick(BUTTON_GUARD_MS);
     byId('open-editor').shadowRoot.querySelector('button').click();
     const title = byId('editor-title').control;
     title.value = '   ';
     title.dispatchEvent(new dom.window.Event('input', {bubbles:true}));
     title.dispatchEvent(new dom.window.Event('change', {bubbles:true}));
+    await tick(BUTTON_GUARD_MS);
     byId('editor-save').shadowRoot.querySelector('button').click();
     await tick();
     assert.equal(data('editor.open'), true);
@@ -139,6 +145,7 @@ async function checkMenuEditor({dom, byId, app, data}) {
     assert.equal(data('editor.open'), false);
     assert.equal(data('editor.draft.title'), 'Saved through the toolbar');
 
+    await tick(BUTTON_GUARD_MS);
     byId('open-editor').shadowRoot.querySelector('button').click();
     await tick();
     app.data.setItem('editor.draft.notes', 'Discard these notes');
@@ -267,6 +274,7 @@ const CHECKS = {
         assert.deepEqual(data('sample.rows').getNodes().map(node => node.label), originalOrder);
         assert.equal(byId('grid-shared-first'), first);
         assert.equal(byId('grid-shared-second'), second);
+        await tick(BUTTON_GUARD_MS);
         byId('shared-update').shadowRoot.querySelector('button').click();
         await tick();
         assert.ok(chair(second), 'a shared update restores the row to the filtered view');
@@ -899,6 +907,7 @@ const CHECKS = {
         editField('name', '  ', 'input');
         assert.equal(byId('warning').style.visibility, '');
         click('request');
+        await tick(BUTTON_GUARD_MS);
         click('request');
         assert.equal(byId('requests').textContent, '2');
         editField('query', 'svg', 'input');
@@ -950,13 +959,15 @@ const CHECKS = {
         assert.equal(byId('pings').textContent, '3');
         assert.equal(byId('last').textContent, 'later');
     },
-    c06({byId, click}) {
+    async c06({byId, click}) {
         click('press');
+        await tick(BUTTON_GUARD_MS);
         click('press', {shiftKey: true});
         assert.equal(byId('clicks').textContent, '2');
         assert.equal(byId('keys').textContent, 'Shift');
         click('save');
         assert.equal(byId('saved-with').textContent, 'fired with true');
+        await tick(BUTTON_GUARD_MS);
         click('save', {altKey: true});
         assert.equal(byId('saved-with').textContent, 'fired with Alt');
         click('save-close');
@@ -1018,15 +1029,15 @@ const CHECKS = {
         assert.equal(byId('total').textContent, 'Local total: 11');
         assert.equal(byId('quote').textContent, '2');
         assert.equal(requests().length, 1, 'editing does not trigger the click-only RPC');
-        click('request-quote'); await tick(0);
+        await tick(BUTTON_GUARD_MS); click('request-quote'); await tick(0);
         assert.equal(data('story.quote'), 11, 'the = arguments are read afresh on click');
-        editField('quantity', '0'); click('request-quote'); await tick(0);
+        editField('quantity', '0'); await tick(BUTTON_GUARD_MS); click('request-quote'); await tick(0);
         assert.equal(byId('quote-error').textContent, 'application_error: Choose at least one item');
         assert.equal(data('story.quote'), 11, 'failure preserves the last successful quote');
-        editField('quantity', ''); click('request-quote'); await tick(0);
+        editField('quantity', ''); await tick(BUTTON_GUARD_MS); click('request-quote'); await tick(0);
         assert.equal(byId('quote-error').textContent, 'application_error: Choose at least one item');
         assert.equal(data('story.quote'), 11);
-        editField('quantity', '3'); click('request-quote'); await tick(0);
+        editField('quantity', '3'); await tick(BUTTON_GUARD_MS); click('request-quote'); await tick(0);
         assert.equal(data('story.quote'), 14);
         assert.equal(byId('quote-error').textContent, '', 'success clears the previous error');
         assert.equal(requests().length, 5);
@@ -1213,7 +1224,7 @@ CHECKS.c17 = async ({window, app, byId, editField, click, data}) => {
     assert.equal(links.length, 3, 'preview sends no mail');
 };
 
-test('c13: a request in flight is never cancelled, and the change made during the flight waits and is sent at the answer', async () => {
+test('c13: a request in flight is never cancelled; a change during the flight discards its answer, and _cachedRemote skips the unchanged request', async () => {
     const family = families.find(({key}) => key === 'rpc');
     const example = family.examples.find(({key}) => key === 'c13');
     const page = await mount(family, example, {hold: ({contentType, name, params}) => contentType === 'source' && name === 'rules' && params.category === 'seating'});
@@ -1226,14 +1237,16 @@ test('c13: a request in flight is never cancelled, and the change made during th
         edit('product', 'products.chair');                    // B: sent, answer held
         await tick(0);
         assert.deepEqual(rules(), ['lighting', 'seating']);
-        edit('product', 'products.lamp');                     // back to A during the flight: waits, sends nothing
+        edit('product', 'products.lamp');                     // back to A during the flight: sets the flag, sends nothing
         await tick(0);
         assert.deepEqual(rules(), ['lighting', 'seating']);
         assert.equal(byId('mounts').textContent, '1');
-        release();                                            // B answers: its fragment is mounted, then A is sent
+        release();                                            // B answers with the flag set: the answer is discarded
         await tick(0);
-        assert.deepEqual(rules(), ['lighting', 'seating', 'lighting']);
-        assert.equal(byId('mounts').textContent, '3');
+        // Amendment 11.106: the new request reads the current Data. A is equal to the fragment
+        // mounted last, so _cachedRemote skips it and nothing is mounted.
+        assert.deepEqual(rules(), ['lighting', 'seating']);
+        assert.equal(byId('mounts').textContent, '1');
         assert.equal(byId('rule').textContent, 'Ships in two days, bulbs not included.');
         assert.equal(byId('status').textContent, 'Mounted the lighting rules');
         assert.deepEqual(page.errors, []);
