@@ -62,6 +62,8 @@ def test_standard_imports_are_only_declared_in_gallery_environment():
     for source in root.rglob('*.py'):
         if 'dist' in source.relative_to(root).parts:
             continue  # Generated collection packages are not authored pages.
+        if 'public-module' in source.relative_to(root).parts:
+            continue  # The mobile module is a prepared artifact of gramlot-capacitor.
         if source.relative_to(root).as_posix() in {'gallery/collections.py', 'base/selection_trial.py'}:
             continue  # Shared environment and the isolated experimental collection.
         for node in ast.walk(ast.parse(source.read_text())):
