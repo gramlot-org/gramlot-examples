@@ -1,5 +1,6 @@
 /** Browser interactions for the composed windows, menus and reusable examples. */
 import assert from 'node:assert/strict';
+import {BUTTON_GUARD_MS} from './button-guard.mjs';
 
 async function windowExample(page, tag, opener) {
     await page.getByRole('button', {name:opener, exact:true}).click();
@@ -10,6 +11,7 @@ async function windowExample(page, tag, opener) {
     await host.getByRole('menuitem', {name:'Uppercase title', exact:true}).click();
     assert.equal(await field.inputValue(), 'RETAINED BROWSER DRAFT');
     await host.getByRole('menuitem', {name:'Done', exact:true}).click();
+    await page.waitForTimeout(BUTTON_GUARD_MS);
     await page.getByRole('button', {name:opener, exact:true}).click();
     assert.equal(await field.evaluate((e, original) => e === original, original), true);
     assert.equal(await field.inputValue(), 'RETAINED BROWSER DRAFT');
@@ -20,6 +22,7 @@ async function editor(page) {
     await page.locator('#editor-title input').fill('Saved through the toolbar');
     await page.locator('#editor-save button').click();
     await page.waitForFunction(() => document.getElementById('saved-title').textContent === 'Saved through the toolbar');
+    await page.waitForTimeout(BUTTON_GUARD_MS);
     await page.locator('#open-editor button').click();
     await page.locator('#editor-title input').fill('Discard this draft');
     await page.locator('#editor-cancel button').click();
@@ -42,6 +45,7 @@ export const workspaceBehaviors = {
   const cards=page.locator('#gallery-tray [data-tray-block]');
   const firstFrame=page.frameLocator('#gallery-tray iframe').first();
   await firstFrame.locator('#customer input').fill('Kept after arrangement');
+  await page.waitForTimeout(BUTTON_GUARD_MS);
   await page.locator('#tray-add').click();
   await page.waitForFunction(()=>document.querySelectorAll('#gallery-tray iframe').length===2);
   assert.equal(await firstFrame.locator('#customer-copy input').inputValue(),'Kept after arrangement');
@@ -59,7 +63,7 @@ export const workspaceBehaviors = {
   assert.ok(await page.evaluate(()=>gramlot.data.getItem('galleryTray.layout.card_1.height'))>460,'resize changes Data');
   assert.equal(await firstFrame.locator('#customer input').inputValue(),'Kept after arrangement');
   assert.equal(await identity.evaluate(el=>el===document.querySelector('#gallery-tray iframe')),true);
-  for(let i=0;i<3;i++)await page.locator('#tray-add').click();
+  for(let i=0;i<3;i++){await page.waitForTimeout(BUTTON_GUARD_MS);await page.locator('#tray-add').click();}
   await page.waitForFunction(()=>document.querySelectorAll('#gallery-tray iframe').length===5);
   assert.ok(await page.locator('#gallery-tray').evaluate(el=>el.getBoundingClientRect().height)>1000,'tray grows');
     },

@@ -20,6 +20,7 @@ import {gridBehaviors} from './grid-behaviors.mjs';
 import {toolBehaviors} from './tool-behaviors.mjs';
 import {groupletBehaviors} from './grouplet-behaviors.mjs';
 import {widgetLessonsBehaviors} from './widget-lessons-behaviors.mjs';
+import {BUTTON_GUARD_MS} from './button-guard.mjs';
 
 const {families} = JSON.parse(readFileSync(new URL('../src/gramlot_examples/catalog.json', import.meta.url), 'utf8'));
 
@@ -65,16 +66,19 @@ const ENDPOINTS = {
         await page.click('#large input'); await page.click('#gift input');
         assert.equal(await text('#total'), 'Local total: 11'); assert.equal(await text('#quote'), '2');
         assert.equal(requests(), 1);
+        await page.waitForTimeout(BUTTON_GUARD_MS);
         await page.click('#request-quote');
         await page.waitForFunction(() => document.getElementById('quote').textContent === '11');
         await page.locator('#quantity input').focus();
         await page.fill('#quantity input', '0'); await page.locator('#quantity input').blur();
+        await page.waitForTimeout(BUTTON_GUARD_MS);
         await page.click('#request-quote');
         await page.waitForFunction(() => document.getElementById('quote-error').textContent.startsWith('application_error'));
         assert.equal(await text('#quote-error'), 'application_error: Choose at least one item');
         assert.equal(await text('#quote'), '11');
         await page.locator('#quantity input').focus();
         await page.fill('#quantity input', '3'); await page.locator('#quantity input').blur();
+        await page.waitForTimeout(BUTTON_GUARD_MS);
         await page.click('#request-quote');
         await page.waitForFunction(() => document.getElementById('quote').textContent === '14');
         assert.equal(await text('#quote-error'), ''); assert.equal(requests(), 4);
@@ -129,6 +133,7 @@ const ENDPOINTS = {
         await page.selectOption('#table', 'drinks');
         await page.waitForFunction(() => document.getElementById('menu').textContent === 'Water, Lemonade, Coffee');
         assert.equal(await text('#read-value'), 'Soup, Risotto, Fish');
+        await page.waitForTimeout(BUTTON_GUARD_MS);
         await page.click('#read-menu');
         assert.equal(await text('#read-value'), 'Water, Lemonade, Coffee');
         // The replacement resolver called at once, asynchronously. A synchronous read on HTTP may call once more: the
@@ -434,7 +439,7 @@ Object.assign(LOGIC, {
         assert.equal(await text('#last'),'later');
     },
     async c06(page,text) {
-        await page.click('#press'); await page.click('#press',{modifiers:['Shift']});
+        await page.click('#press'); await page.waitForTimeout(BUTTON_GUARD_MS); await page.click('#press',{modifiers:['Shift']});
         assert.equal(await text('#clicks'),'2'); assert.equal(await text('#keys'),'Shift');
         await page.click('#save-close'); assert.equal(await text('#log'),'save, close');
     },
@@ -458,6 +463,7 @@ LOGIC.c18 = async (page, text) => {
     await page.locator('dialog input').fill('Two');
     await page.getByRole('button', {name: 'Confirm', exact: true}).click();
     await page.waitForFunction(() => document.querySelector('#summary').textContent === 'Two (saved)');
+    await page.waitForTimeout(BUTTON_GUARD_MS);
     await page.locator('#ask').click();
     await page.getByRole('button', {name: 'Cancel', exact: true}).click();
     assert.equal(await text('#summary'), 'Two (saved)');
@@ -482,6 +488,7 @@ LOGIC.c20 = async (page, text) => {
     await page.locator('dialog input').fill('Grace');
     await page.getByRole('button', {name: 'Confirm', exact: true}).click();
     await page.waitForFunction(() => document.querySelector('#result').textContent === 'Hello Grace');
+    await page.waitForTimeout(BUTTON_GUARD_MS);
     await page.locator('#action-ask').click();
     await page.getByRole('button', {name: 'Cancel', exact: true}).click();
     assert.equal(await text('#result'), 'Hello Grace');
@@ -492,12 +499,14 @@ LOGIC.c20 = async (page, text) => {
         assert.equal(await text('#result'), 'Hello Ada');
     }
     await page.getByRole('checkbox', {name: 'Ask before running'}).check();
+    await page.waitForTimeout(BUTTON_GUARD_MS);
     for (const id of ['conditional-action', 'conditional-controller', 'conditional-fields', 'legacy-askif']) {
         await page.locator('#' + id).click();
         await page.getByRole('dialog').waitFor();
         await page.getByRole('button', {name: 'Cancel', exact: true}).click();
     }
     await page.getByRole('textbox', {name: 'Recipient'}).fill('Linus');
+    await page.waitForTimeout(BUTTON_GUARD_MS);
     await page.locator('#conditional-controller').click();
     const greeting = page.getByRole('dialog', {name: 'Greeting for Linus'});
     assert.equal(await greeting.locator('p').textContent(), 'Send a greeting to Linus?');

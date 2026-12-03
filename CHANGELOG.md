@@ -7,6 +7,14 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-03
+
+### Fixed
+
+- The npm package declares `@asqueel/asqueel-js` `>=0.10.0 <0.11.0` as an optional
+  peer dependency. The PostgreSQL pages import `@asqueel/asqueel-js/adapters/postgres`,
+  and this export starts in asqueel-js 0.10.0. Install it to run these pages on Node.js.
+
 ## [0.5.0] — 2026-12-02
 
 ### Changed
@@ -36,5 +44,6 @@ MAJOR.MINOR version of the core.
 
 - The Python server filter of the gallery. No lesson requires the Python server now.
 
-[Unreleased]: https://github.com/gramlot-org/gramlot-examples/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/gramlot-org/gramlot-examples/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/gramlot-org/gramlot-examples/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/gramlot-org/gramlot-examples/compare/v0.3.46...v0.5.0
