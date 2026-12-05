@@ -48,6 +48,10 @@ def test_a_lesson_with_no_application_writes_only_its_main():
     lesson = module_of(EXAMPLES / "tutorial_gallery/pages/01-customer-directory/01-customer_name.py").Page()
     assert lesson.application is None
     assert tags(lesson) == ["formlet"]
+    # The server calls ``main_wrapper``: with no application it gives the same Source.
+    builder = GramlotBuilder(collections=GRAMMARS)
+    lesson.main_wrapper(builder.root)
+    assert [node.node_tag for node in builder.source.nodes] == ["formlet"]
 
 
 def test_catalog_navigation_gives_the_families_and_the_lessons_to_show():

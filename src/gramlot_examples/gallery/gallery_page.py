@@ -1,7 +1,6 @@
 """The page class of the lessons of the galleries."""
 import json
 import sys
-from functools import wraps
 from pathlib import Path
 
 from genro_tytx import from_tytx
@@ -24,8 +23,8 @@ class GalleryPage(Page):
     - ``foo.json``: the card of the lesson;
     - ``foo_data.tytx``: the start data of the lesson.
 
-    Before the ``main`` of the lesson, ``GalleryPage`` reads the card and the start data from the storage of
-    the application (``lesson_root``). The browser file ``gallery_page.js`` receives the values of the page
+    ``GalleryPage`` has ``main_wrapper``: the server calls it in place of the ``main`` of the lesson. It reads
+    the card and the start data from the storage of the application (``lesson_root``), then it calls ``main``. The browser file ``gallery_page.js`` receives the values of the page
     above the lesson with the publication ``parent_change``.
     """
 
@@ -34,16 +33,9 @@ class GalleryPage(Page):
     js_requires = "gallery_page"
     css_requires = "gallery_page"
 
-    def __init_subclass__(cls, **kwargs):
-        super().__init_subclass__(**kwargs)
-        lesson_main = vars(cls).get("main")
-        if lesson_main is None:
-            return
-
-        @wraps(lesson_main)
-        def main(self, root):
-            return lesson_main(self, self.lesson_root(root))
-        cls.main = main
+    def main_wrapper(self, root):
+        """The server calls this method in place of ``main``: prepare the lesson, then call its ``main``."""
+        return self.main(self.lesson_root(root))
 
     def lesson_root(self, root):
         """Write the start data of the lesson; return the element that receives the content of the lesson.
