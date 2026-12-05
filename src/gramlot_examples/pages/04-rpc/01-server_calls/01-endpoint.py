@@ -1,10 +1,10 @@
 from math import floor
 
-from gramlot import Page as BasePage
 from gramlot import endpoint
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="invoice")
 

@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         customer = root.formlet(datapath="customer", columns=1, max_width="26rem")
         customer.textbox(lbl="Customer name", value="^.name", default="Ada", live=True)

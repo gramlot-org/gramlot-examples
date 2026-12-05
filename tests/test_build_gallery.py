@@ -25,7 +25,7 @@ class BuildGalleryTests(unittest.TestCase):
     def test_common_gallery(self):
         gallery = build_gallery()
         self.assertEqual([family["key"] for family in gallery["families"]], ["html_svg", "components", "uploader", "binding", "controllers", "rpc", "layout", "grid", "charts", "presentation", "menus", "editors", "tools", "composition", "grouplets", "realtime"])
-        self.assertEqual(len(gallery["routes"]), 185)
+        self.assertEqual(len(gallery["routes"]), 186)
         for key in ("rotary-knob", "star-rating", "boxes", "toolbar-icon-catalogue"):
             self.assertIn(key, gallery["routes"])
         self.assertEqual(gallery["routes"]["transform-pane"]["page"].name, "09-transform_pane.py")
@@ -35,7 +35,7 @@ class BuildGalleryTests(unittest.TestCase):
         self.assertEqual(gallery["routes"]["grid-09"]["page"].name, "09_floating_scroll.py")
         self.assertEqual(gallery["routes"]["gallery-tray"]["data"].name, "08-gallery_tray_data.tytx")
         self.assertEqual(gallery["routes"]["index"]["page"].name, "page.py")
-        self.assertEqual(gallery["routes"]["c03"]["logic"].name, "03-named_logic.js")
+        self.assertEqual(gallery["routes"]["c03"]["logic"].name, "03-named_logic_aux.js")
         self.assertEqual(gallery["routes"]["c23"]["page"].name, "02-room_estimate.py")
         for url, asset in gallery["assets"].items():
             self.assertTrue(asset["file"].is_file(), url)
