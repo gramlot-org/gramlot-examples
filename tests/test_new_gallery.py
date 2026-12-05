@@ -79,7 +79,7 @@ def test_the_index_pages_and_the_start_page():
     assert [(frame["caption"], frame["url"]) for frame in page.frames] == [
         ("Tutorial", "/tutorial_gallery/"), ("Base", "/gallery/")]
     text = builder.to_tytx()
-    assert "^.shared.labelPosition" in text and "^.shared.touchMode" in text
+    assert "^_gramlot.settings.lbl_position" in text and "^_gramlot.settings.touchMode" in text
 
 
 @asynccontextmanager
