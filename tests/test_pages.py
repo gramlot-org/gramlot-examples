@@ -32,8 +32,10 @@ class PageTests(unittest.IsolatedAsyncioTestCase):
                 opened = await server.open_page(path)
                 self.assertRegex(opened.html, re.compile(r"<title>[^<]+</title>"))
                 if route["logic"] is not None:
-                    # Only pages declaring a companion Logic module load one.
-                    self.assertIn(f'{{"url":"{path}.js","group":null}}', opened.html)
+                    # Only pages declaring a companion Logic module load one: ``foo.js``, or ``foo_aux.js``
+                    # for a lesson that is a ``GalleryPage``.
+                    logic = "/" + route["logic"].relative_to(PACKAGE).as_posix()
+                    self.assertIn(f'{{"url":"{logic}","group":null}}', opened.html)
                 response = await call(server, opened.page_id, "source", "main")
                 self.assertNotIn("error", response)
                 if route["data"] is not None:
