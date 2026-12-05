@@ -6,10 +6,6 @@ from pathlib import Path
 from genro_tytx import from_tytx
 from gramlot import Page
 
-# The folder of the package ``gramlot_examples``. The storage mount ``examples`` of a site has this folder.
-PACKAGE = Path(__file__).resolve().parents[1]
-STORAGE_MOUNT = "examples"
-
 
 class GalleryPage(Page):
     """The common behaviour of the lessons of the galleries.
@@ -24,8 +20,10 @@ class GalleryPage(Page):
     - ``foo_data.tytx``: the start data of the lesson.
 
     ``GalleryPage`` has ``main_wrapper``: the server calls it in place of the ``main`` of the lesson. It reads
-    the card and the start data from the storage of the application (``lesson_root``), then it calls ``main``. The browser file ``gallery_page.js`` receives the values of the page
-    above the lesson with the publication ``parent_change``.
+    the card and the start data from the storage mount of the gallery (``lesson_root``), then it calls ``main``.
+    ``GalleryApplication`` adds that mount: its name is the ``code`` of the application.
+    The browser file ``gallery_page.js`` receives the values of the page above the lesson with the publication
+    ``parent_change``.
     """
 
     # The file ``foo.js`` is the JavaScript version of the lesson: the browser file is ``foo_aux.js``.
@@ -40,10 +38,10 @@ class GalleryPage(Page):
     def lesson_root(self, root):
         """Write the start data of the lesson; return the element that receives the content of the lesson.
 
-        A page with no application, or an application with no storage mount ``examples``, gets ``root``
+        A page with no application, or an application with no storage mount of its own, gets ``root``
         with no change: the lesson then works as a plain page.
         """
-        if self.application is None or not self.storage.has_mount(STORAGE_MOUNT):
+        if self.application is None or not self.storage.has_mount(self.application.code):
             return root
         data = self.lesson_file("_data.tytx")
         if data.exists():
@@ -56,6 +54,7 @@ class GalleryPage(Page):
 
     def lesson_file(self, suffix):
         """The storage node of the file ``foo<suffix>`` beside the file ``foo.py`` of the lesson."""
+        application = self.application
         page_file = Path(sys.modules[type(self).__module__].__file__).resolve()
-        lesson = page_file.relative_to(PACKAGE).with_suffix("").as_posix()
-        return self.storage.node(f"{STORAGE_MOUNT}:{lesson}{suffix}")
+        lesson = page_file.relative_to(application.gramlot_server.pages_dir.resolve()).with_suffix("").as_posix()
+        return self.storage.node(f"{application.code}:{lesson}{suffix}")

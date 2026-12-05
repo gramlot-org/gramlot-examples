@@ -15,6 +15,7 @@ dependencies = ["gramlot>=0.5.0,<0.6.0"]
 test = ["pytest>=8", "pytest-asyncio>=0.24", "psutil>=7"]
 system-monitor = ["psutil>=7"]
 chat = ["anthropic>=2.0.0", "openai"]
+kajenn = ["gramlot-py-server[kajenn]"]
 
 [project.urls]
 Documentation = "https://gramlot-examples.readthedocs.io/en/latest/"

@@ -1,8 +1,9 @@
 """The Kajenn site of the first trial of the new galleries.
 
 The site has three applications. The start page is at the site root. Each gallery has its name in the URL
-and serves its pages folder of the package ``gramlot_examples``. The site writes no file: each application
-reads the files of the repository.
+and serves its pages folder of the package ``gramlot_examples``. Each gallery is a ``GalleryApplication``: it
+adds its own storage mount at startup. The site writes no file: each application reads the files of the
+repository.
 
 Run it from the folder of the repository::
 
@@ -15,7 +16,7 @@ from pathlib import Path
 from kajenn import AsgiServer
 from kajenn.config.templates import DefaultConfiguration
 
-from gramlot_examples.gallery.gallery_page import STORAGE_MOUNT
+from gramlot_examples.gallery.gallery_application import GalleryApplication
 from gramlot_py_server.kajenn import Application
 
 EXAMPLES = Path(str(files("gramlot_examples")))
@@ -23,16 +24,11 @@ START = Path(__file__).resolve().parent / "start"
 
 
 class Site(DefaultConfiguration):
-    def storage_mounts(self, section):
-        super().storage_mounts(section)
-        # ``GalleryPage`` reads the card and the start data of a lesson from this mount.
-        section.local(name=STORAGE_MOUNT, base_path=str(EXAMPLES))
-
     def applications_section(self, cfg):
         applications = cfg.applications()
-        applications.application(code="tutorial_gallery", mount="tutorial_gallery", app_class=Application,
+        applications.application(code="tutorial_gallery", mount="tutorial_gallery", app_class=GalleryApplication,
                                  pages=EXAMPLES / "tutorial_gallery" / "pages").request(body="raw")
-        applications.application(code="gallery", mount="gallery", app_class=Application,
+        applications.application(code="gallery", mount="gallery", app_class=GalleryApplication,
                                  pages=EXAMPLES / "pages").request(body="raw")
         applications.application(code="start", mount="", app_class=Application, pages=START).request(body="raw")
 

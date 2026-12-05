@@ -124,6 +124,10 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
     server = AsgiServer(config=site.Site)
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        # Each gallery adds its own storage mount; the site recipe declares no mount for them.
+        assert server.storage.has_mount("tutorial_gallery") and server.storage.has_mount("gallery")
+        assert not server.storage.has_mount("start")
+        assert server.storage.node("gallery:03-controllers/01-logic/03-named_logic_data.tytx").exists()
         html, answer, _ = await opened(client, "/")
         assert "/gramlot/requires/gramlot.page.multi_frame_page/multi_frame_page.js" in html
         assert "/tutorial_gallery/" in answer and "/gallery/" in answer
@@ -136,7 +140,7 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         assert "/tutorial_gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html
         assert "/tutorial_gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.css" in html
         assert "_aux.js" not in html
-        # A lesson with start data and a browser file: the data comes from the storage of the application.
+        # A lesson with start data and a browser file: the data comes from the storage mount of the gallery.
         html, answer, _ = await opened(client, "/gallery/03-controllers/01-logic/03-named_logic")
         assert "/gallery/03-controllers/01-logic/03-named_logic_aux.js" in html
         assert "dataSetter" in answer and "price" in answer
