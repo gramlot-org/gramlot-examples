@@ -107,7 +107,7 @@ test('logic companion of an environment page', t => {
 test('chart gallery: a catalogue declaring common replaces the package catalogue', () => {
     const CHARTS = fileURLToPath(new URL('../src/gramlot_examples/chart_gallery/', import.meta.url));
     const gallery = buildGallery({catalogs: [[join(CHARTS, 'catalog.json'), join(CHARTS, 'pages')]]});
-    assert.deepEqual(gallery.families.map(({key}) => key), ['charts-simple', 'charts-3d', 'charts-maps']);
+    assert.deepEqual(gallery.families.map(({key}) => key), ['chart-types', 'charts-simple', 'charts-3d', 'charts-maps']);
     assert.equal(gallery.routes.e01, undefined);
     assert.equal(gallery.routes['pages/00-index'].page, join(CHARTS, 'pages', '00-index.js'));
     assert.equal(gallery.routes['chart-shares'].url, 'pages/01-simple/01-shares');
