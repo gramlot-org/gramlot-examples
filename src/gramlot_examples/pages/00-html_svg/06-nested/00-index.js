@@ -1,7 +1,7 @@
 /** A filesystem navigation page for the gallery. */
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static title = 'Nested directory';
 
     main(root) {

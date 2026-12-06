@@ -1,4 +1,4 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const families = {
     Documents: 'new document open folder save archive attachment bookmark book print',
@@ -11,7 +11,7 @@ const families = {
 };
 const barKey = name => name.toLowerCase().replaceAll(' ', '_');
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static title = 'Icons';
     main(root) {
         const tabs = root.tabContainer({datapath:'catalogue', height:'100dvh'});

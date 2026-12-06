@@ -1,8 +1,8 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 import {branchEditor} from '../../chart_branch_editor.js';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static title = 'Charts · Treemap';
 
     main(root) {

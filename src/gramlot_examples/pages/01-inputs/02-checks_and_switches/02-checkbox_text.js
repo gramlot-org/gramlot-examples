@@ -1,7 +1,7 @@
 import {Bag} from '@gramlot/gramlot';
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const options = 'MI:Milano,TO:Torino,CO:Como,PV:Pavia';
         const pane = root.div({max_width:'34rem',display:'grid',gap:'1rem',padding:'1rem'});

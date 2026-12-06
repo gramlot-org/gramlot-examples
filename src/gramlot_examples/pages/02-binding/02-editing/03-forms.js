@@ -1,9 +1,9 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const SHOWN = ['name', 'email', 'search', 'website', 'telephone', 'quantity', 'date', 'time', 'month',
     'week', 'accent', 'intensity', 'region', 'topics', 'note', 'updates'];
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'form'});

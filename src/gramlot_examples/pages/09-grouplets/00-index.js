@@ -1,5 +1,5 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
-export class Page extends BasePage {
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
+export class Page extends GalleryPage {
     static title = 'Grouplets';
     main(root) {
         const main_content = root.main({class: 'example-page stack'});

@@ -1,11 +1,11 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 /** The endpoint refuses an order without items; the class name reaches the page as error.remoteName. */
 class EmptyOrder extends Error {
     name = 'EmptyOrder';
 }
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'story'});

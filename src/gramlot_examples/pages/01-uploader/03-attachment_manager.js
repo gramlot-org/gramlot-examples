@@ -1,4 +1,5 @@
-import {Bag, Page as BasePage, UploadTarget} from '@gramlot/gramlot/page';
+import {Bag, UploadTarget} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 // This demonstration keeps its application data only for the Worker lifetime.
 const records = new Map();
@@ -22,7 +23,7 @@ class AttachmentTarget extends UploadTarget {
     abort() { if (this.outcome.state !== 'completed') { this.parts = []; this.outcome = {state:'unsaved'}; } return this.outcome; }
     status() { return this.outcome; }
 }
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({datapath:'attachmentsDemo', padding:'16px'});
 

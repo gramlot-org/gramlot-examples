@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         root.input({value: '^message', default: 'Hello, Gramlot!', live: true, lbl: 'Message'});
         root.input({type: 'range', min: 0.2, max: 1, step: 0.1,

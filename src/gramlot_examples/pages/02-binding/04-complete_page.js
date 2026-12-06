@@ -1,4 +1,4 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const SESSIONS = [
     ['09:00', 'A first Source tree', 'Mira', 'mira', 'Describe a page with semantic HTML.'],
@@ -10,7 +10,7 @@ const STOPS = [['entrance', 80, 110, 'Entrance'], ['studio', 300, 65, 'Studio'],
 const QUESTIONS = [['Do I need a service?', 'This local example has no remote data.'],
     ['Is the map interactive?', 'The highlighted stop follows the radio buttons above it.']];
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page complete-page', datapath: 'event'});

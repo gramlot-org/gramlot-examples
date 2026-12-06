@@ -1,4 +1,4 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const CRITERIA = [
     ['speed', 'Speed'],
@@ -8,7 +8,7 @@ const CRITERIA = [
     ['price', 'Value for money'],
 ];
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static title = 'Charts · Radar';
 
     main(root) {

@@ -1,7 +1,7 @@
 /** A polyphonic synthesizer: the Page. 03-synthesizer.py and 03-synthesizer.rs build the same Page.
  * The three pages load the browser file 03-synthesizer_aux.js. Its methods play the notes with Web Audio,
  * draw the scopes, keep the sound library and handle the keys. */
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const WHITE_WIDTH = 40;
@@ -28,7 +28,7 @@ const waveIcon = path => 'data:image/svg+xml,' + encodeURIComponent(
  * Every held note sounds: `keyboard.held` holds one node for each note, with its intensity.
  * The mouse, the computer keys and Hold mode write it. The sound under `keyboard.synth` mixes three oscillator layers, edited in the Sound drawer
  * and saved as named presets. The Scope drawer shows the waveform, harmonics and Lissajous figure of the output. */
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static title = 'Synthesizer';
 
     main(root) {

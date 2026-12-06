@@ -1,10 +1,10 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import mygramlot from '../../gallery/dist/menu-trial/descriptor.js';
 function icon(path) {
     return ("data:image/svg+xml," + encodeURIComponent((("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#7c899c\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"" + path) + "\"/></svg>")));
 }
 
-export class PreviewPage extends BasePage {
+export class PreviewPage extends GalleryPage {
     static gramlots = [mygramlot];
     static profile = "Compact";
     static density = "28px controls / 13px text";

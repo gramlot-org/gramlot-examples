@@ -1,8 +1,8 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const MENUS = {dishes: ['Soup', 'Risotto', 'Fish'], drinks: ['Water', 'Lemonade', 'Coffee']};
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'kitchen'});

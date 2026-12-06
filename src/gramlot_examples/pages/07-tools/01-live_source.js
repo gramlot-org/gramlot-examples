@@ -1,4 +1,4 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 // These browser actions change Source, never DOM elements. `this` is the button node; its builder holds the Source.
 const ACTIONS = {
@@ -10,7 +10,7 @@ const ACTIONS = {
     stop: "this.builder.source.getItem('main.main_content').popNode('motion')",
 };
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const main_content = root.main({node_label: 'main_content', class: 'example-page stack'});

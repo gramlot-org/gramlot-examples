@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const pane = root.contentPane({class: 'stack', padding: '24px', gap: '16px'});
         pane.a('Open a connected customer window', {

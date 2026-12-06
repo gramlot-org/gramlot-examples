@@ -1,6 +1,7 @@
-import {Bag, Page as BasePage, PageStore as BasePageStore} from '@gramlot/gramlot/page';
+import {Bag, PageStore as BasePageStore} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const pane = root.main({datapath: 'view', class: 'stack', padding: '24px', max_width: '720px'});
         const fields = pane.formlet({col_min_width: '14rem'});

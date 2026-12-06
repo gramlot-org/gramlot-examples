@@ -1,4 +1,4 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const SHOW_ERROR = "this.SET('.error', error.code + ': ' + error.message)";
 
@@ -7,7 +7,7 @@ class OutOfStock extends Error {
     name = 'OutOfStock';
 }
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'stock'});

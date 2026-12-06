@@ -1,4 +1,4 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const FIELDS = [
     ['minimum', 'Min'],
@@ -8,7 +8,7 @@ const FIELDS = [
     ['maximum', 'Max'],
 ];
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static title = 'Charts · Boxplot';
 
     main(root) {

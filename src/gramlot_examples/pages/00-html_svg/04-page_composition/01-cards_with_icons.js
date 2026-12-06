@@ -1,4 +1,4 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const CARDS = [
     ['Structure', 'Source describes the page tree.', 'structure'],
@@ -6,7 +6,7 @@ const CARDS = [
     ['Reading', 'Semantic elements give content a role.', 'reading'],
 ];
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const main_content = root.main({node_label: 'main_content', class: 'example-page stack'});

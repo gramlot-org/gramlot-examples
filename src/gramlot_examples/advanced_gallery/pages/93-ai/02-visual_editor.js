@@ -2,7 +2,8 @@ import {readFileSync} from 'node:fs';
 import {createHash, randomUUID} from 'node:crypto';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {Bag, ChatPane, ChatPageStore, Page as BasePage, SourceImport, VisualEditor, IndexPage} from '@gramlot/gramlot/page';
+import {Bag, ChatPane, ChatPageStore, SourceImport, VisualEditor, IndexPage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import {loadModels, unavailable, unavailableNotice, SessionUsage, message, completedText} from '../../providers.js';
 
 const assistant = new URL('../../../trials/visual_editor_chat/',import.meta.url);
@@ -53,7 +54,7 @@ function manual() {
     };
 }
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static devices = ['desktop','tablet'];
     main(root) {
         if (config.error) return unavailableNotice(root,config.error);

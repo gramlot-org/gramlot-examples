@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const frame = root.framePane({datapath:'preview', height:'18rem', max_width:'40rem'});
         const bar = frame.top.menu({presentation:'bar', aria_label:'Customer commands'});

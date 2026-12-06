@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'exchange'});
         const form = pane.formlet({class: "card", col_min_width: "14rem", datapath: ".record"});

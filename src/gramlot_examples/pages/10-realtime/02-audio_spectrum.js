@@ -1,6 +1,7 @@
-import {IndexPage, Page as BasePage} from '@gramlot/gramlot/page';
+import {IndexPage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static title = 'Microphone · waveform and spectrum';
     main(root) {
         const main_content = root.main({datapath:'audio', max_width:'1400px', margin:'16px auto', padding:'16px'});

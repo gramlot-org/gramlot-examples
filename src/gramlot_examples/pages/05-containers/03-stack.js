@@ -1,7 +1,7 @@
-import { Page as BasePage } from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import catalog from '../../catalog.json' with { type: 'json' };
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     // Integrations supply public URLs; direct filesystem pages use sibling paths.
     static galleryUrls = Object.fromEntries(
         catalog.families.flatMap((family) => family.examples.map((demo) => [demo.key, `../${family.folder}/${demo.folder}`])),

@@ -1,4 +1,4 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const ACTIONS = [
     ['SET: add 1', 'set', "this.SET('.value', this.GET('.value') + 1)"],
@@ -7,7 +7,7 @@ const ACTIONS = [
     ["FIRE_AFTER 'later', 1 s", 'fire-after', "this.FIRE_AFTER('.ping', 'later', 1000)"],
 ];
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'methods'});

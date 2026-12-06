@@ -1,5 +1,5 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
-export class Page extends BasePage {
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
+export class Page extends GalleryPage {
     main(root) {
         const main_content=root.main({datapath:'markdownDemo',padding:'24px',class:'example-page stack'});
         main_content.checkbox({default: false, value:'^.readonly',label:'Read only'});

@@ -1,10 +1,11 @@
-import {Bag, Page as BasePage, ChatPane, ChatPageStore, IndexPage} from '@gramlot/gramlot/page';
+import {Bag, ChatPane, ChatPageStore, IndexPage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import {basePrompt, efforts, loadModels, unavailableNotice, SessionUsage, chatAnswer, generateImage} from '../../providers.js';
 
 const config = await loadModels(true);
 const emptySettings = () => new Bag({title:'', instructions:'', notes:''});
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         if (config.error) return unavailableNotice(root,config.error);
         const ui = new ChatPane(root, {datapath:'chat', height:'100dvh', id:'chat-frame'});

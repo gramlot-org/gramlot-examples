@@ -1,7 +1,8 @@
-import {Page as BasePage, PageStore as BasePageStore, Bag} from '@gramlot/gramlot/page';
+import {PageStore as BasePageStore, Bag} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import {SystemSampler, initialControl} from '../../system_sampler.js';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const n1 = root.main({"datapath": "monitor", "padding": "12px 20px"});
         n1.dataSetter({"destination_path": ".metrics", "value": {"interfaces": {}, "cores": {}, "processes": {}, "cpu_history": {}, "memory_history": {}, "disk_history": {}, "network_history": {}, "memory_usage": {}, "swap_usage": {}, "disk_usage": {}, "process_memory": {}}});

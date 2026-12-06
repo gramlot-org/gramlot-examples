@@ -1,9 +1,9 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import catalog from '../../catalog.json' with {type:'json'};
 
 const EXCLUDED = new Set(['gallery-tray', 'l08']);
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static devices = ['desktop', 'tablet', 'phone'];
     static galleryUrls = Object.fromEntries(catalog.families.flatMap(family =>
         family.examples.map(demo => [demo.key, `../${family.folder}/${demo.folder}`])));

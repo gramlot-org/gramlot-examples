@@ -1,6 +1,7 @@
-import {Bag, ChatPageStore, ChatPane, Page as BasePage} from '@gramlot/gramlot/page';
+import {Bag, ChatPageStore, ChatPane} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const ui = new ChatPane(root, {datapath:'chat', height:'100dvh', id:'base-chat'});
         ui.frame.top.setAttr({height:'44px'});

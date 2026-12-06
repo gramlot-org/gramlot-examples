@@ -1,8 +1,8 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const THRESHOLDS = '65:#e6a23c,85:#c23531';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static title = 'Charts · Gauges';
 
     main(root) {

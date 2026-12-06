@@ -1,8 +1,8 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 import {galleryLink} from '@gramlot/gramlot-examples/gallery/workspace.js';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         root.h1("Charts");
         root.p("Data drives the picture: both rows and chart configuration live in the Data store. Change either Bag and the chart updates through bindings.");

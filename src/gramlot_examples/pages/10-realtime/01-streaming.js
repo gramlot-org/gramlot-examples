@@ -1,7 +1,7 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     static title = 'Streaming sine waves';
     main(root) {
         const main_content = root.main({datapath:'stream', max_width:'1400px', margin:'20px auto', padding:'16px'});
