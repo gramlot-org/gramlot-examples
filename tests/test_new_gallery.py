@@ -248,6 +248,9 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
         # The tab starts with the title and the description of the card of the lesson.
         card = json.loads((EXAMPLES / "pages/03-controllers/01-logic/03-named_logic.json").read_text())
         assert card["title"] in answer and "In this example: " + card["description"] in answer
+        # The symbol beside the title opens the inspector on the page of the lesson: the page in the frame.
+        assert "frame.contentWindow.gramlot.dev.openInspector()" in answer and "Inspector" in answer
+        assert re.search(r'selectedPage\W+\^\.panel', answer)
         # The browser method of the gallery writes the explanation. A link to a lesson has the address of the lesson.
         assert "gramlot.gallery_index.showExplanation" in answer and "# Organize behavior in a Logic class" in answer
         assert "[c01 · Formula](03-controllers/01-logic/01-formula)" in answer and "01-formula.md" not in answer

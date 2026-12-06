@@ -8,6 +8,8 @@ from gramlot import IndexPage, endpoint
 SAVED = "this.SET('.saved', content); this.SET('.status', 'Saved. The example starts again from its first state.')"
 SAVE_ERROR = "this.SET('.status', error.message)"
 REVERT = "this.SET('.python', saved); this.SET('.status', 'The last saved text is back.')"
+# The action of the inspector symbol: show the example, then call the command of the page in the frame.
+INSPECT = "this.SET('.panel', 'example'); frame.contentWindow.gramlot.dev.openInspector()"
 
 
 class GalleryIndexPage(IndexPage):
@@ -17,7 +19,8 @@ class GalleryIndexPage(IndexPage):
     its ``navigation``: ``catalog_navigation`` makes the navigation from the catalogue of the gallery.
 
     A lesson opens in a tab of the index. The tab starts with the title and the description of the lesson,
-    from the card ``foo.json``. Below them the tab has three panels:
+    from the card ``foo.json``. The symbol beside the title opens the inspector on the page of the lesson
+    (``gramlot.dev.openInspector``). Below them the tab has three panels:
 
     - ``Example``: the page of the lesson, in a frame;
     - ``Explanation``: the file ``foo.md`` of the lesson ``foo.py``. A link of the text to another lesson
@@ -56,21 +59,24 @@ class GalleryIndexPage(IndexPage):
         title = card["title"]
         texts = self.lesson_texts(lesson)
         pane.dataSetter(f".lessons.{node.label}", texts, datapath=self.datapath)
-        frame = pane.borderContainer(height="100%")
+        frame = pane.borderContainer(height="100%", datapath=f"{self.datapath}.lessons.{node.label}")
         header = frame.contentPane(region="top", padding="8px 16px").header()
-        header.h2(title, margin="0", font_size="1.25rem")
+        heading = header.div(display="flex", align_items="center", gap="8px")
+        heading.h2(title, margin="0", font_size="1.25rem")
         header.p("In this example: " + card["description"], margin="4px 0 0")
         tabs = frame.contentPane(region="center").tabContainer(
-            tabMode="underline", height="100%", datapath=f"{self.datapath}.lessons.{node.label}")
+            tabMode="underline", height="100%", selectedPage="^.panel")
         example = tabs.contentPane(title="Example", pageName="example", height="100%", overflow="hidden",
                                    detachable=True)
         if self.application.remote_edit:
             # A new revision of the Python file changes the address of the frame: the example starts again.
             example.dataFormula(".frame_url", "lesson + '?gallery_revision=' + revision", lesson=lesson,
                                 revision="^.revision", _init=True)
-            self.openframe(example, caption=title, url="^.frame_url")
+            lesson_frame = self.openframe(example, caption=title, url="^.frame_url")
         else:
-            self.openframe(example, caption=title, url=lesson)
+            lesson_frame = self.openframe(example, caption=title, url=lesson)
+        heading.button(icon="inspector", aria_label="Inspector", title="Inspector", action=INSPECT,
+                       frame=lesson_frame.builder.reference(lesson_frame, kind="dom"))
         if "explanation" in texts:
             explanation = tabs.contentPane(title="Explanation", pageName="explanation", height="100%",
                                            overflow="auto", detachable=True)
