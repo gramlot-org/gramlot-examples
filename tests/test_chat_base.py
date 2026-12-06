@@ -11,18 +11,18 @@ from gramlot_examples.gallery.collections import collections
 from gramlot.collection import standard_collections
 from gramlot.server import GramlotServer
 
-TRIAL = Path(gramlot_examples.__file__).parent / 'trials/chat_base'
+ADVANCED = Path(gramlot_examples.__file__).parent / 'advanced_gallery'
 
 
 def load_page():
-    spec = importlib.util.spec_from_file_location('gallery_chat_base', TRIAL / 'pages/92-chat/01-echo.py')
+    spec = importlib.util.spec_from_file_location('gallery_chat_base', ADVANCED / 'pages/92-chat/01-echo.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 def test_chat_catalogue_keeps_source_logic_styles_and_explanation_together():
-    gallery = gramlot_examples.build_gallery([(TRIAL / 'catalog.json', TRIAL / 'pages')])
+    gallery = gramlot_examples.build_gallery([(ADVANCED / 'catalog.json', ADVANCED / 'pages')])
     route = gallery['routes']['chat-01']
     assert route['url'] == 'pages/92-chat/01-echo'
     assert route['page'].is_file() and route['logic'].is_file() and route['stylesheet'].is_file()

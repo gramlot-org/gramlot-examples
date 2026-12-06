@@ -1,8 +1,8 @@
-#[path = "../../../chat/chat_ui.rs"]
+#[path = "../../../trials/chat/chat_ui.rs"]
 mod chat_ui;
-#[path = "../../../chat/conversation.rs"]
+#[path = "../../../trials/chat/conversation.rs"]
 mod conversation;
-#[path = "../../../chat/providers.rs"]
+#[path = "../../../trials/chat/providers.rs"]
 mod providers;
 use gramlot_rust_server::{
     kw,
@@ -101,7 +101,7 @@ pub fn main() -> Vec<El> {
     page
 }
 
-#[path = "../../../visual_editor_chat/documentation.rs"]
+#[path = "../../../trials/visual_editor_chat/documentation.rs"]
 mod documentation;
 use conversation::{bag, feedback, text};
 use gramlot_rust_server::{
@@ -240,7 +240,7 @@ impl Assistant {
     fn next(&mut self, data: &mut Bag) -> Result<Option<String>, String> {
         let state = self.active.as_mut().ok_or("Missing editor run")?;
         let protocol: Json = serde_json::from_str(include_str!(
-            "../../../visual_editor_chat/assistant.tools.json"
+            "../../../trials/visual_editor_chat/assistant.tools.json"
         ))
         .unwrap();
         let mut assessed = state.index > 0;

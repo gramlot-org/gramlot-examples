@@ -1,10 +1,11 @@
 """Two client copies bound to one server order."""
 from decimal import Decimal
 from genro_bag import Bag
-from gramlot import Page as BasePage, PageStore as BasePageStore
+from gramlot import PageStore as BasePageStore
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
 
     def main(self, root):
         pane = root.main(datapath="view", class_="stack", padding="24px", max_width="720px")

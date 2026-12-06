@@ -234,7 +234,7 @@ handlers. GC-390 documents the reusable implementation; PORT-0025-base-chat
 records the bounded destination review. Prior chatPane/sendTopic pseudocode is
 superseded by the actual Python ChatPane composition API.
 
-The example here is trials/chat_base, served by scripts/serve_chat_base.py on
+The example here is advanced_gallery/pages/92-chat, served by scripts/serve_chat_base.py on
 port 8773 with the normal adapter. Page-owned top and composer bars demonstrate
 extension. The PageStore override returns an interactive Gramlot Source for
 /source and inherits echo otherwise. Replies contain a static SVG image, table,
@@ -410,5 +410,5 @@ owner's keys pay for every request, bounded by the console spend caps and these
 per-session limits. A page reload starts a new session.
 
 The chat page moved from `trials/chat/pages/index.*` to
-`trials/ai/pages/93-ai/01-chat.*`. Implementation: GE-010 section 955, GE-040
+`advanced_gallery/pages/93-ai/01-chat.*`. Implementation: GE-010 section 955, GE-040
 (visual editor) section 030, `deploy/galleries/README.md` “AI lessons”.

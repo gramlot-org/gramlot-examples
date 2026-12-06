@@ -41,10 +41,13 @@ def test_typst_is_declared_by_its_lesson_only():
 
 
 def test_optional_chart_and_system_examples_use_environment_collections():
-    root = Path(__file__).parents[1] / 'src/gramlot_examples/base/pages'
-    server = GramlotFileServer(root, collections=collections())
-    for folder in ['85-chart-reports', '10-realtime']:
-        for source in (root / folder).glob('*.py'):
+    package = Path(__file__).parents[1] / 'src/gramlot_examples'
+    for pages, folder in [('base/pages', '85-chart-reports'), ('advanced_gallery/pages', '10-realtime')]:
+        root = package / pages
+        server = GramlotFileServer(root, collections=collections())
+        sources = list((root / folder).glob('*.py'))
+        assert sources, folder
+        for source in sources:
             cls = server.resolve_page(str(source.relative_to(root).with_suffix('')))
             assert not page_collections(cls), source
             page = cls()

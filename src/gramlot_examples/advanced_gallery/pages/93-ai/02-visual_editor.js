@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {Bag, ChatPane, ChatPageStore, Page as BasePage, SourceImport, VisualEditor, IndexPage} from '@gramlot/gramlot/page';
 import {loadModels, unavailable, unavailableNotice, SessionUsage, message, completedText} from '../../providers.js';
 
-const assistant = new URL('../../../visual_editor_chat/',import.meta.url);
+const assistant = new URL('../../../trials/visual_editor_chat/',import.meta.url);
 const tools = JSON.parse(readFileSync(new URL('assistant.tools.json',assistant)));
 const manifest = JSON.parse(readFileSync(new URL('documentation.json',assistant)));
 const config = process.env.GRAMLOT_DOCS_ROOT ? await loadModels() : {error:unavailable};
@@ -34,7 +34,7 @@ function sections(content) {
 }
 
 function manual() {
-    const roots = {gramlot:process.env.GRAMLOT_DOCS_ROOT,'gramlot-examples':fileURLToPath(new URL('../../../../',import.meta.url))};
+    const roots = {gramlot:process.env.GRAMLOT_DOCS_ROOT,'gramlot-examples':fileURLToPath(new URL('../../../',import.meta.url))};
     const index = manifest.documents.map(entry => {
         const content = readFileSync(join(roots[entry.repository],entry.path),'utf8');
         return {...entry,digest:createHash('sha256').update(content).digest('hex'),sections:sections(content)};

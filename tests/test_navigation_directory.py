@@ -194,9 +194,9 @@ def test_uncatalogued_pages_are_not_in_the_tree(tmp_path):
 def test_trial_support_pages_are_not_in_the_tree():
     from pathlib import Path
     import gramlot_examples
-    trials = Path(gramlot_examples.__file__).parent / "trials"
-    for name, folder, hidden in (("page_store", "90-page_store", "04_nested_branch"), ("kajenn_db", "91-kajenn_db", "03_nested")):
-        catalogs = [(trials / name / "catalog.json", trials / name / "pages")]
+    package = Path(gramlot_examples.__file__).parent
+    for root, folder, hidden in (("advanced_gallery", "90-page_store", "04_nested_branch"), ("trials/kajenn_db", "91-kajenn_db", "03_nested")):
+        catalogs = [(package / root / "catalog.json", package / root / "pages")]
         urls = [node.attr["url"] for node in navigation_directory(folder, catalogs).nodes]
         assert urls and f"pages/{folder}/{hidden}" not in urls
 

@@ -1,14 +1,15 @@
 # PageStore gallery trial
 
-Python lessons for the isolated PageStore/WebSocket branches. Use the gramlot-py-server worktree with the gallery staging changes and the local core installed:
+Python lessons for the isolated PageStore/WebSocket branches. The lessons are in the Advanced gallery:
+`advanced_gallery/pages/90-page_store`. Use the gramlot-py-server worktree with the gallery staging changes and the local core installed:
 
 ```sh
 gramlot uvicorn gallery --websocket --port 8766 --mount /py \
-  --catalog /absolute/path/to/trials/page_store/catalog.json \
-            /absolute/path/to/trials/page_store/pages
+  --catalog /absolute/path/to/advanced_gallery/catalog.json \
+            /absolute/path/to/advanced_gallery/pages
 ```
 
-Open /py/ and expand **PageStore and WebSocket**. Python source and explanations use the ordinary gallery panels. The installed common gallery package supplies the shell; these lessons belong to gramlot-examples.
+Open /py/ and expand **PageStore and WebSocket**. Python source and explanations use the ordinary gallery panels. The catalogue is the common catalogue of the Advanced gallery; these lessons belong to gramlot-examples.
 
 This Python/Uvicorn development catalog does not imply released support in other adapters. No database or dataSetter is used. The customer lesson keeps status and pkey in node attributes and preserves the last record on lookup failure.
 

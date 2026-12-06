@@ -8,6 +8,7 @@ class Page(MultiFramePage):
         self.openframe(bar, caption="Tutorial", icon="play", url="/tutorial_gallery/")
         self.openframe(bar, caption="Base", icon="home", url="/gallery/")
         self.openframe(bar, caption="Chart", icon="chart", url="/chart_gallery/")
+        self.openframe(bar, caption="Advanced", icon="code", url="/advanced_gallery/")
         bar.spacer(flex=1)
         self.opensettings(bar)
 

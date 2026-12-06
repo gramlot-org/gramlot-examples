@@ -1,0 +1,7 @@
+{
+  "key": "system-analysis",
+  "title": "Real-time",
+  "order": 3,
+  "catalog": "catalog.json",
+  "group": "server-demos"
+}

@@ -1,8 +1,8 @@
 """Introduction to the PageStore gallery lessons."""
-from gramlot import Page
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(Page):
+class Page(GalleryPage):
     title = "PageStore and WebSocket"
 
     def main(self, root):

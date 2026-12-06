@@ -1,10 +1,11 @@
 """Base chat with echo and a server-authored interactive Source response."""
 from time import sleep
 from genro_bag import Bag
-from gramlot import Page as BasePage, ChatPane, ChatPageStore
+from gramlot import ChatPane, ChatPageStore
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
 
     def main(self, root):
         ui = ChatPane(root, datapath='chat', height='100dvh', id='base-chat')

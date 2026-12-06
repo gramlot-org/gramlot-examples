@@ -1,7 +1,7 @@
 # System monitor
 
-The system monitor is the Python part of the **Real-time** family: its folder
-joins the common `pages/10-realtime` folder of the gallery. It is a development lesson. It requires connected development checkouts of
+The system monitor is the **Real-time** family of the Advanced gallery:
+`advanced_gallery/pages/10-realtime`. It is a development lesson. It requires connected development checkouts of
 Gramlot, gramlot-examples and gramlot-py-server with the chart collection.
 From the Python server checkout:
 
@@ -10,10 +10,10 @@ python -m pip install -e '.[system-monitor]'
 python -m gramlot_py_server.gallery.base.system_monitor --gallery --port 8905
 ```
 
-In the gallery, open **Real-time → System monitor**. The tabs
+In the gallery, open **System monitor**. The tabs
 show the working dashboard, a guided explanation and its Python source.
-The same folder also contains **Streaming sine waves** and **Microphone analysis**
-(`pages/10-realtime`), which need only the browser. This optional host binds only to localhost.
+**Streaming sine waves** and **Microphone analysis** are in the Base gallery
+(`pages/10-realtime`): they need only the browser. This optional host binds only to localhost.
 Read [the lesson](system_analysis.md), then `Page.main()` for the composition.
 The same page module includes `PageStore`, which owns the control/metrics
 boundary, and `PsutilHandler`, which returns a Bag for the controller to apply to Data. A fixed circular list

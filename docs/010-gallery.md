@@ -161,9 +161,9 @@ lesson. A group with no entry is omitted, so a host without the database or tria
 (the JavaScript and serverless galleries) shows only the groups it can fill.
 
 Families of two catalogues may share a folder: the tree lists one folder with the pages of
-both. The common `pages/10-realtime` (Streaming sine waves, Microphone analysis) and the Python
-`base/pages/10-realtime` of `system-monitor-catalog.json` (System monitor) form the
-**Real-time** folder; the JavaScript and serverless galleries list only the first two.
+both. The common `pages/10-realtime` (Streaming sine waves, Microphone analysis) is the
+**Real-time** folder of the Base gallery. The System monitor is in the Advanced gallery:
+`advanced_gallery/pages/10-realtime`.
 
 A family with `"public": false` in its `_family.json` is a local trial: the generator copies the
 flag, and the public Python gallery (`deploy/galleries/public_database.py`) does not stage its
@@ -1737,8 +1737,9 @@ updated core runtime; this local correction does not publish either package.
 <a id="ge-010-945"></a>
 ## 945 · PageStore WebSocket trial
 
-The additional Python catalogue at src/gramlot_examples/trials/page_store/catalog.json
-contains four lessons: bidirectional Bag binding, publication-driven customer lookup,
+The catalogue of the Advanced gallery at src/gramlot_examples/advanced_gallery/catalog.json
+contains the family **PageStore and WebSocket**. Its pages are in
+`advanced_gallery/pages/90-page_store`. The family has four lessons: bidirectional Bag binding, publication-driven customer lookup,
 publication from a family of iframes and connected windows, and publication to
 another same-owner page's PageStore.
 They use separate Page and PageStore classes, ordinary Source bindings and subscribed
@@ -1748,11 +1749,11 @@ Data and preservation of the last valid record. There is no dataSetter or databa
 Run the installed gramlot-py-server with:
 ```sh
 gramlot uvicorn gallery --websocket --port 8766 --mount /py \
-  --catalog /absolute/path/to/trials/page_store/catalog.json \
-            /absolute/path/to/trials/page_store/pages
+  --catalog /absolute/path/to/advanced_gallery/catalog.json \
+            /absolute/path/to/advanced_gallery/pages
 ```
 
-The installed common gallery supplies the shell. Expand **PageStore and WebSocket**;
+The catalogue is the common catalogue of the Advanced gallery. Expand **PageStore and WebSocket**;
 the ordinary source and explanation panels show the Python and teaching notes.
 The staging integration preserves PageStore and current route URLs. Every lesson
 has its own page ID and store, sharing the primary gallery socket. These Python lessons require a WebSocket-capable host. They do not run in
@@ -1892,7 +1893,7 @@ Run locally with the keys in the environment and the core manuals:
 
 ```sh
 GRAMLOT_DOCS_ROOT=/path/to/gramlot/docs_llm gramlot uvicorn gallery --websocket \
-  --catalog /absolute/path/to/trials/ai/catalog.json /absolute/path/to/trials/ai/pages
+  --catalog /absolute/path/to/advanced_gallery/catalog.json /absolute/path/to/advanced_gallery/pages
 ```
 
 The public Python gallery loads the catalogue and reads the variables from a

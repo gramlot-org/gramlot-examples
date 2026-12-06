@@ -1,8 +1,8 @@
-#[path = "../../../chat/chat_ui.rs"]
+#[path = "../../../trials/chat/chat_ui.rs"]
 mod chat_ui;
-#[path = "../../../chat/conversation.rs"]
+#[path = "../../../trials/chat/conversation.rs"]
 mod conversation;
-#[path = "../../../chat/providers.rs"]
+#[path = "../../../trials/chat/providers.rs"]
 mod providers;
 use gramlot_rust_server::{
     kw,
@@ -309,7 +309,7 @@ fn answer(
             );
         }
         let tools: Json =
-            serde_json::from_str(include_str!("../../../chat/anthropic_chat.tools.json")).unwrap();
+            serde_json::from_str(include_str!("../../../trials/chat/anthropic_chat.tools.json")).unwrap();
         let mut params = json!({"model":model.id,"max_tokens":4096,"messages":messages,"system":system,"tools":[tools["IMAGE_TOOL"]],"tool_choice":{"type":"auto","disable_parallel_tool_use":true}});
         if effort != "default" {
             params["output_config"] = json!({"effort":effort})

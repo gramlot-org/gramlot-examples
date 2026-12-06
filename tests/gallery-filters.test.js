@@ -8,18 +8,22 @@ import {availableFilters, buildGallery, filterMatches, mergeFilters, navigationD
 const root = join(process.cwd(), 'src/gramlot_examples');
 const ENDPOINT_USE = /@endpoint|registerEndpoint|@upload|registerUpload|@source|registerSource|dataRpc\(|dataRemote\(|\.remote\(/;
 const environments = [
-    ...['catalog', 'asqueel-catalog', 'cached-trial-catalog', 'selection-trial-catalog', 'chart-reports-catalog', 'system-monitor-catalog']
+    ...['catalog', 'asqueel-catalog', 'cached-trial-catalog', 'selection-trial-catalog', 'chart-reports-catalog']
         .map(name => [join(root, `base/${name}.json`), join(root, 'base/pages')]),
-    ...['page_store', 'chat_base', 'kajenn_db', 'ai', 'terminal'].map(name => [join(root, `trials/${name}/catalog.json`), join(root, `trials/${name}/pages`)]),
+    ...['kajenn_db', 'terminal'].map(name => [join(root, `trials/${name}/catalog.json`), join(root, `trials/${name}/pages`)]),
 ];
+// The Advanced gallery has its own common catalogue.
+const advanced = [join(root, 'advanced_gallery/catalog.json'), join(root, 'advanced_gallery/pages')];
 
 // The environment catalogues of this package hold Python pages only, so they are read, not built.
-const environmentFamilies = () => environments.flatMap(([catalog, pages]) => JSON.parse(readFileSync(catalog, 'utf8')).families
+const cataloguedFamilies = catalogs => catalogs.flatMap(([catalog, pages]) => JSON.parse(readFileSync(catalog, 'utf8')).families
     .map(family => ({...family, path: join(pages, family.folder)})));
+const environmentFamilies = () => cataloguedFamilies(environments);
+const advancedFamilies = () => cataloguedFamilies([advanced]);
 const allFamilies = () => [...buildGallery().families, ...environmentFamilies()];
 
 test('a lesson that uses an endpoint, dataRpc, remote or dataRemote requires "endpoint"', () => {
-    const families = allFamilies();
+    const families = [...allFamilies(), ...advancedFamilies()];
     let used = 0;
     for (const family of families) for (const example of family.examples) {
         const sources = ['py', 'js'].map(extension => join(family.path, `${example.folder}.${extension}`)).filter(existsSync);
@@ -102,16 +106,15 @@ test('navigation lists only the lessons of the selected filter and drops empty d
     }
 });
 
-test('the ai catalogue declares the AI (LLM) filter and its lessons need an endpoint and an LLM', () => {
-    const catalog = join(root, 'trials/ai/catalog.json');
-    assert.deepEqual(readFilters(catalog), [{label: 'AI (LLM)', any: ['llm']}]);
-    const filters = mergeFilters([join(root, 'catalog.json'), ...environments.map(([path]) => path)]);
-    assert.equal(filters.at(-1).label, 'AI (LLM)');
-    assert.deepEqual(availableFilters({families: allFamilies(), filters}).map(rule => rule.label), filters.map(rule => rule.label));
-    const lessons = JSON.parse(readFileSync(catalog, 'utf8')).families.flatMap(family => family.examples);
+test('the Advanced catalogue declares the AI (LLM) filter and its AI lessons need an endpoint and an LLM', () => {
+    const [catalog] = advanced;
+    const filters = readFilters(catalog);
+    assert.deepEqual(filters, [{label: 'All'}, {label: 'AI (LLM)', any: ['llm']}]);
+    assert.deepEqual(availableFilters({families: advancedFamilies(), filters}).map(rule => rule.label), filters.map(rule => rule.label));
+    const lessons = advancedFamilies().flatMap(family => family.examples).filter(example => (example.requires ?? []).includes('llm'));
     assert.deepEqual(lessons.map(example => example.key), ['ai-01', 'ai-02']);
     for (const example of lessons) assert.deepEqual(example.requires, ['endpoint', 'llm']);
-    const listed = allFamilies().flatMap(family => family.examples).filter(example => filterMatches(filters.at(-1), example.requires));
+    const listed = advancedFamilies().flatMap(family => family.examples).filter(example => filterMatches(filters.at(-1), example.requires));
     assert.deepEqual(listed.map(example => example.key), ['ai-01', 'ai-02']);
     // The common catalogue used by serverless exports has no AI lesson or filter.
     const common = buildGallery();

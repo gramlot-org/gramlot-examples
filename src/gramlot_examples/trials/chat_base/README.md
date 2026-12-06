@@ -18,9 +18,9 @@ Add and delete rows and watch the total; press Confirm.
 **New conversation** clears messages and their local Data; it preserves an unsent
 draft. Closing the page ends this in-memory conversation.
 
-`pages/92-chat/01-echo.py` shows Python composition and the processing hook. The outer top,
+`advanced_gallery/pages/92-chat/01-echo.py` shows Python composition and the processing hook. The outer top,
 composer top and composer bottom are authored by the Page. The composer center
-comes from the base component. `pages/92-chat/01-echo.js` delegates eight shared handlers
+comes from the base component. `advanced_gallery/pages/92-chat/01-echo.js` delegates eight shared handlers
 to core and implements only the Confirm and example-request actions.
 The order panel is built server-side by `order_panel` in `PageStore.process_message`
 with a `GramlotBuilder` that loads the standard and gallery collections; no LLM is called.

@@ -1,3 +1,4 @@
 [
-  {"label": "All"}
+  {"label": "All"},
+  {"label": "AI (LLM)", "any": ["llm"]}
 ]

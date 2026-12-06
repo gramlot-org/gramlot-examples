@@ -77,7 +77,7 @@ def catalogs():
     """The base catalogues of the public gallery, without the local trials."""
     return [(EXAMPLES / 'base' / name, EXAMPLES / 'base/pages') for name in
             ('catalog.json', 'asqueel-catalog.json', 'selection-trial-catalog.json',
-             'chart-reports-catalog.json', 'system-monitor-catalog.json')
+             'chart-reports-catalog.json')
             if public(EXAMPLES / 'base' / name)]
 
 

@@ -2,7 +2,8 @@
 import json
 from uuid import uuid4
 from genro_bag import Bag
-from gramlot import Page as BasePage, ChatPageStore, GramlotBuilder
+from gramlot import ChatPageStore, GramlotBuilder
+from gramlot_examples.gallery import GalleryPage
 from gramlot_examples.trials.ai.environment import SessionUsage, Unavailable, unavailable_notice
 from gramlot_examples.trials.chat.composition import chat_frame
 from gramlot_examples.trials.chat.anthropic_chat import ChatError, get_provider, user_content
@@ -10,7 +11,7 @@ from gramlot_examples.trials.chat.openai_images import get_images
 from gramlot_examples.trials.chat.prompts import system_prompt
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Conversation lab'
 
     def main(self, root):

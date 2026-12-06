@@ -1,7 +1,7 @@
 {
   "key": "chat-lessons",
   "title": "Chat",
-  "order": 0,
+  "order": 1,
   "catalog": "catalog.json",
   "group": "server-demos"
 }

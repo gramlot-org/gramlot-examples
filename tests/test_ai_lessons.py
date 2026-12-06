@@ -22,7 +22,7 @@ from gramlot_examples.trials.chat import anthropic_chat, openai_images
 from gramlot_examples.trials.chat.anthropic_chat import EFFORTS
 from gramlot_examples.trials.visual_editor_chat import assistant
 
-PAGES = Path(gramlot_examples.__file__).parent / 'trials/ai/pages/93-ai'
+PAGES = Path(gramlot_examples.__file__).parent / 'advanced_gallery/pages/93-ai'
 ANTHROPIC_SECRET = 'sk-ant-test-NEVER-IN-SOURCE-0123456789'
 OPENAI_SECRET = 'sk-openai-test-NEVER-IN-SOURCE-0123456789'
 VARIABLES = ('GRAMLOT_AI_MODELS', 'GRAMLOT_AI_MAX_MESSAGES', 'GRAMLOT_AI_MAX_IMAGES',

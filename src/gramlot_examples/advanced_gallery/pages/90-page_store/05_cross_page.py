@@ -1,8 +1,8 @@
 """A connected child window publishes to another same-owner page's store."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
 
     def main(self, root):
         pane = root.contentPane(class_="stack", padding="24px", gap="16px")

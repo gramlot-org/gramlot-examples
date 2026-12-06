@@ -1,6 +1,6 @@
-#[path = "../../../chat/chat_ui.rs"]
+#[path = "../../../trials/chat/chat_ui.rs"]
 mod chat_ui;
-#[path = "../../../chat/conversation.rs"]
+#[path = "../../../trials/chat/conversation.rs"]
 mod conversation;
 use gramlot_rust_server::{
     kw,

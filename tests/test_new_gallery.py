@@ -21,7 +21,8 @@ GRAMMARS = [json.loads(item.verify()[item.grammar]) for item in standard_collect
 RPC_HEADERS = {"content-type": "application/json"}
 # The galleries of the site: the code of the application, its folder in the package and the title of its index page.
 GALLERIES = {"tutorial_gallery": ("tutorial_gallery", "Tutorial"), "gallery": ("", "Base"),
-             "chart_gallery": ("chart_gallery", "Chart"), "documentation_gallery": ("documentation_gallery", "Documentation")}
+             "chart_gallery": ("chart_gallery", "Chart"), "advanced_gallery": ("advanced_gallery", "Advanced"),
+             "documentation_gallery": ("documentation_gallery", "Documentation")}
 
 
 def module_of(path):
@@ -91,7 +92,7 @@ def test_the_index_pages_and_the_start_page():
     # Each gallery shows all its catalogue.
     lessons = lambda branch: sum(lessons(node.value) if isinstance(node.value, Bag) else 1 for node in branch.nodes)
     shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
-    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "documentation_gallery")] == [4, 16, 4]
+    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 16, 8, 4]
     assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
     start = module_of(REPOSITORY / "deploy/new_gallery/start/index.py").Page
     assert issubclass(start, MultiFramePage)
@@ -99,7 +100,8 @@ def test_the_index_pages_and_the_start_page():
     builder = GramlotBuilder(collections=GRAMMARS)
     page.main(builder.root)
     assert [(frame["caption"], frame["url"]) for frame in page.frames] == [
-        ("Tutorial", "/tutorial_gallery/"), ("Base", "/gallery/"), ("Chart", "/chart_gallery/")]
+        ("Tutorial", "/tutorial_gallery/"), ("Base", "/gallery/"), ("Chart", "/chart_gallery/"),
+        ("Advanced", "/advanced_gallery/")]
     text = builder.to_tytx()
     assert "^_gramlot.settings.lbl_position" in text and "^_gramlot.settings.touchMode" in text
 
@@ -478,6 +480,15 @@ async def site_on(server, applications):
         with override_settings(ROOT_URLCONF=site), \
                 httpx.Client(transport=httpx.WSGITransport(app=WSGIHandler()), base_url="http://test") as client:
             yield ThreadClient(client), {application.code: application for application in site.applications}
+
+
+def test_the_advanced_gallery_has_the_websocket_channel_on_the_servers_that_have_it():
+    pytest.importorskip("gramlot_py_server")
+    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    for server in site.ADAPTERS:
+        with_channel = [application["code"] for application in site.applications(server) if application.get("websocket")]
+        # The lessons with a PageStore need the channel: only Kajenn and uvicorn have it.
+        assert with_channel == (["advanced_gallery"] if server in ("kajenn", "uvicorn") else []), server
 
 
 @pytest.mark.asyncio

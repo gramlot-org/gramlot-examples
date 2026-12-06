@@ -9,17 +9,18 @@ const targets = [
     {catalog:'tutorial_gallery/catalog.json', pages:'tutorial_gallery/pages'},
     {catalog:'chart_gallery/catalog.json', pages:'chart_gallery/pages'},
     {catalog:'documentation_gallery/catalog.json', pages:'documentation_gallery/pages'},
+    {catalog:'advanced_gallery/catalog.json', pages:'advanced_gallery/pages'},
     ...['catalog.json', 'asqueel-catalog.json', 'invoice-relations-catalog.json', 'cached-trial-catalog.json', 'selection-trial-catalog.json', 'chart-reports-catalog.json']
         .map(catalog => ({catalog:`base/${catalog}`, pages:'base/pages'})),
-    ...['page_store', 'chat_base', 'kajenn_db', 'ai', 'terminal'].map(name => ({catalog:`trials/${name}/catalog.json`, pages:`trials/${name}/pages`})),
+    ...['kajenn_db', 'terminal'].map(name => ({catalog:`trials/${name}/catalog.json`, pages:`trials/${name}/pages`})),
 ];
 const environments = new Map([
     ['base/chart-reports-catalog.json','chart-reports'], ['base/catalog.json','base'], ['base/asqueel-catalog.json','base-asqueel'],
     ['base/invoice-relations-catalog.json','asqueel-relations'], ['base/cached-trial-catalog.json','asqueel-only'], ['base/selection-trial-catalog.json','selection-trial'],
-    ['trials/page_store/catalog.json','pagestore'], ['trials/chat_base/catalog.json','chat'], ['trials/kajenn_db/catalog.json','kajenn-db'], ['trials/ai/catalog.json','ai'], ['trials/terminal/catalog.json','terminal'],
+    ['trials/kajenn_db/catalog.json','kajenn-db'], ['trials/terminal/catalog.json','terminal'],
 ]);
 // Common catalogues of separate galleries: they replace the package catalogue (galleryCatalogs).
-const commons = new Set(['tutorial_gallery/catalog.json', 'chart_gallery/catalog.json', 'documentation_gallery/catalog.json']);
+const commons = new Set(['tutorial_gallery/catalog.json', 'chart_gallery/catalog.json', 'documentation_gallery/catalog.json', 'advanced_gallery/catalog.json']);
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
 const groups = new Set(read(resolve(pkg, 'groups.json')).map(group => group.key));
 function walk(dir) {

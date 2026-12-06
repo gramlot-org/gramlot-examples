@@ -405,10 +405,10 @@ Work out who owns the shared state before wiring two pages together. A mirrored 
 
 | Lesson | Try this and observe the result | What you can now decide or explain |
 | --- | --- | --- |
-| [Bidirectional Bag binding](../../src/gramlot_examples/trials/page_store/pages/90-page_store/01_bidirectional.py) | Two client Bags share one server branch through dataBinder. | Bind two client Bags to one branch of a server store. |
-| [Publish a customer request](../../src/gramlot_examples/trials/page_store/pages/90-page_store/02_customer_lookup.py) | Publish a key; a subscribed PageStore controller puts the record and outcome in its Bag. | Publish a customer key and read the resulting record and outcome. |
-| [Publish from a page family](../../src/gramlot_examples/trials/page_store/pages/90-page_store/03_family.py) | Direct and nested iframes and connected windows publish through the primary's single WebSocket. | Share a primary page's WebSocket with connected frames or windows. |
-| [Publish to another page](../../src/gramlot_examples/trials/page_store/pages/90-page_store/05_cross_page.py) | A child window publishes to the PageStore of another page owned by the same owner. | Address a message to another page. |
+| [Bidirectional Bag binding](../../src/gramlot_examples/advanced_gallery/pages/90-page_store/01_bidirectional.py) | Two client Bags share one server branch through dataBinder. | Bind two client Bags to one branch of a server store. |
+| [Publish a customer request](../../src/gramlot_examples/advanced_gallery/pages/90-page_store/02_customer_lookup.py) | Publish a key; a subscribed PageStore controller puts the record and outcome in its Bag. | Publish a customer key and read the resulting record and outcome. |
+| [Publish from a page family](../../src/gramlot_examples/advanced_gallery/pages/90-page_store/03_family.py) | Direct and nested iframes and connected windows publish through the primary's single WebSocket. | Share a primary page's WebSocket with connected frames or windows. |
+| [Publish to another page](../../src/gramlot_examples/advanced_gallery/pages/90-page_store/05_cross_page.py) | A child window publishes to the PageStore of another page owned by the same owner. | Address a message to another page. |
 
 ### Chat
 
@@ -416,7 +416,7 @@ Use a conversation to inspect how replies reach the page after an action. Some r
 
 | Lesson | Try this and observe the result | What you can now decide or explain |
 | --- | --- | --- |
-| [Echo and interactive replies](../../src/gramlot_examples/trials/chat_base/pages/92-chat/01-echo.py) | A bound conversation with text, feedback and interactive Source replies. | Receive both text and interactive Source replies in a bound conversation. |
+| [Echo and interactive replies](../../src/gramlot_examples/advanced_gallery/pages/92-chat/01-echo.py) | A bound conversation with text, feedback and interactive Source replies. | Receive both text and interactive Source replies in a bound conversation. |
 
 ### AI assistants
 
@@ -424,5 +424,5 @@ These are service-backed integrations. Follow the user request and the returned 
 
 | Lesson | Try this and observe the result | What you can now decide or explain |
 | --- | --- | --- |
-| [AI chat with images](../../src/gramlot_examples/trials/ai/pages/93-ai/01-chat.py) | Talk with an Anthropic model and ask it to draw: the server PageStore calls Anthropic and OpenAI, the page receives text and Source. | Receive model text and generated images through a PageStore. |
-| [Visual editor with assistant](../../src/gramlot_examples/trials/ai/pages/93-ai/02-visual_editor.py) | Describe a change in words: the assistant reads the Gramlot manuals and edits the Source of the visual editor one validated step at a time. | Inspect how an assistant edits a visual Source tree in validated steps. |
+| [AI chat with images](../../src/gramlot_examples/advanced_gallery/pages/93-ai/01-chat.py) | Talk with an Anthropic model and ask it to draw: the server PageStore calls Anthropic and OpenAI, the page receives text and Source. | Receive model text and generated images through a PageStore. |
+| [Visual editor with assistant](../../src/gramlot_examples/advanced_gallery/pages/93-ai/02-visual_editor.py) | Describe a change in words: the assistant reads the Gramlot manuals and edits the Source of the visual editor one validated step at a time. | Inspect how an assistant edits a visual Source tree in validated steps. |

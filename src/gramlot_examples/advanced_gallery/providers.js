@@ -2,9 +2,9 @@ import {readFileSync} from 'node:fs';
 
 export const unavailable = 'AI examples are not configured on this server.';
 export const efforts = ['low', 'medium', 'high', 'xhigh', 'max'];
-export const basePrompt = readFileSync(new URL('../chat/base_prompt.txt', import.meta.url), 'utf8');
+export const basePrompt = readFileSync(new URL('../trials/chat/base_prompt.txt', import.meta.url), 'utf8');
 const imageNames = {'gpt-image-2.5-sunburst': 'Sunburst 2.5', 'gpt-image-2.5-flare': 'Flare 2.5'};
-const imageTool = JSON.parse(readFileSync(new URL('../chat/anthropic_chat.tools.json', import.meta.url))).IMAGE_TOOL;
+const imageTool = JSON.parse(readFileSync(new URL('../trials/chat/anthropic_chat.tools.json', import.meta.url))).IMAGE_TOOL;
 
 async function request(provider, path, body, query) {
     const anthropic = provider === 'Anthropic';

@@ -8,7 +8,8 @@ from time import monotonic, perf_counter
 
 import psutil
 from genro_bag import Bag
-from gramlot import Page as BasePage, PageStore as BasePageStore
+from gramlot import PageStore as BasePageStore
+from gramlot_examples.gallery import GalleryPage
 
 STORES = ('interfaces', 'cores', 'processes', 'cpu_history',
           'memory_history', 'disk_history', 'network_history', 'memory_usage',
@@ -23,7 +24,7 @@ ICONS = {
 }
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'System monitor'
     panels = [('cores', 'CPU cores'), ('memory', 'Memory'), ('processes', 'Processes'),
               ('network', 'Network activity'), ('cpu', 'CPU history'), ('disk', 'Disk activity'),

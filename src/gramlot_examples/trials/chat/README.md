@@ -13,8 +13,8 @@ Anthropic; visible image replies are Gramlot Source. Generated image pixels are 
 PDFs and text files are sent and retained in the server context. New conversation clears both message Source and provider
 context, title, instructions and notes; model choices remain selected.
 
-The page is the lesson `ai-01` of the `ai` gallery catalogue:
-`trials/ai/pages/93-ai/01-chat.py` with its `.js` Logic and `.css`. This folder keeps
+The page is the lesson `ai-01` of the Advanced gallery catalogue:
+`advanced_gallery/pages/93-ai/01-chat.py` with its `.js` Logic and `.css`. This folder keeps
 the provider code and the composition. `scripts/serve_chat.py` serves the lesson alone;
 open http://127.0.0.1:8772/01-chat. Ask naturally to draw an image, or use `/image`.
 The selected image model produces one PNG embedded with an ordinary Source img.
