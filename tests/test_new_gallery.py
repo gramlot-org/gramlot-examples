@@ -256,3 +256,80 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
         answer = await panel(client, "tutorial_gallery", page_id, "tutorial-customers.tutorial-01")
         assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust"]
         assert "index.lessons.tutorial-01" in answer
+
+
+INDEX_OF_ONE_LESSON = '''from genro_bag import Bag
+from gramlot_examples.gallery import GalleryIndexPage
+
+lessons = Bag()
+lessons.set_item("hello", None, title="Hello", url="hello")
+catalogue = Bag()
+catalogue.set_item("family", lessons, title="Family")
+
+
+class Page(GalleryIndexPage):
+    navigation = catalogue
+'''
+LESSON = '''from gramlot import Page as BasePage
+
+
+class Page(BasePage):
+    def main(self, root):
+        root.div("{text}")
+'''
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("remote_edit", [False, True])
+async def test_remote_edit_saves_the_python_file_of_a_lesson(tmp_path, remote_edit):
+    httpx = pytest.importorskip("httpx")
+    pytest.importorskip("kajenn")
+    pytest.importorskip("gramlot_py_server")
+    from hashlib import sha256
+    from kajenn import AsgiServer
+    from kajenn.config.templates import DefaultConfiguration
+    from gramlot_examples.gallery.gallery_application import GalleryApplication
+    pages = tmp_path / "pages"
+    pages.mkdir()
+    (pages / "index.py").write_text(INDEX_OF_ONE_LESSON)
+    first, second = LESSON.format(text="first text"), LESSON.format(text="second text")
+    (pages / "hello.py").write_text(first)
+
+    class Site(DefaultConfiguration):
+        def applications_section(self, cfg):
+            cfg.applications().application(code="gallery", mount="gallery", app_class=GalleryApplication, pages=pages,
+                                           remote_edit=remote_edit).request(body="raw")
+
+    server = AsgiServer(config=Site)
+    transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
+    revision = lambda text: sha256(text.encode()).hexdigest()
+    async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        _, _, page_id = await opened(client, "/gallery/")
+
+        async def call(content_type, name, **params):
+            response = await client.post("/gallery/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
+                {"id": uuid4().hex, "pageId": page_id, "contentType": content_type, "name": name, "params": params}))
+            return response.text
+
+        async def save(content, read_revision):
+            return await call("data", "lesson_save", lesson="hello", content=content, revision=read_revision)
+
+        panel = await call("source", "index_panel", selection=selection_of(module_of(pages / "index.py").Page.navigation, "family.hello"))
+        assert '"error"' not in panel and "first text" in panel
+        if not remote_edit:
+            # The Python file is read-only and the server refuses a save.
+            assert "lesson_save" not in panel and "frame_url" not in panel
+            assert "Remote editing is disabled" in await save(second, revision(first))
+            assert (pages / "hello.py").read_text() == first
+            return
+        # The Python tab has Save and Revert; the address of the frame has the revision of the file.
+        assert "lesson_save" in panel and "Revert" in panel and "frame_url" in panel and revision(first) in panel
+        assert json.loads(await save(second, revision(first)))["value"] == revision(second)
+        assert (pages / "hello.py").read_text() == second
+        # The server imports the page again: the lesson gives the saved text.
+        _, answer, _ = await opened(client, "/gallery/hello")
+        assert "second text" in answer
+        # A save with the revision of an older read, and a text with a syntax error, change nothing.
+        assert "File changed on disk" in await save(first, revision(first))
+        assert "Python syntax error" in await save("class Page(:", revision(second))
+        assert (pages / "hello.py").read_text() == second

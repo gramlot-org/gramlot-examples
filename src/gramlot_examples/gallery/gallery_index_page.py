@@ -1,6 +1,11 @@
 """The index page class of the galleries."""
 from genro_bag import Bag
-from gramlot import IndexPage
+from gramlot import IndexPage, endpoint
+
+# The callbacks of the Save call and the action of Revert: inline code of the browser.
+SAVED = "this.SET('.saved', content); this.SET('.status', 'Saved. The example starts again from its first state.')"
+SAVE_ERROR = "this.SET('.status', error.message)"
+REVERT = "this.SET('.python', saved); this.SET('.status', 'The last saved text is back.')"
 
 
 class GalleryIndexPage(IndexPage):
@@ -18,6 +23,10 @@ class GalleryIndexPage(IndexPage):
     The page reads the files from the storage mount of the gallery, which ``GalleryApplication`` adds. The texts
     are in the Data of the index page, below ``lessons`` at the page ``datapath``. The page of the lesson has
     only the example: it does not receive these texts.
+
+    When the application has ``remote_edit`` true, the ``Python`` tab of ``Code`` has ``Save`` and ``Revert``.
+    ``Save`` writes the file of the lesson on the server, then the example starts again. The other files are
+    read-only. See ``GalleryApplication``.
     """
 
     sidebar_tools = ("navigation",)
@@ -40,7 +49,13 @@ class GalleryIndexPage(IndexPage):
         tabs = pane.tabContainer(tabMode="underline", height="100%", datapath=f"{self.datapath}.lessons.{node.label}")
         example = tabs.contentPane(title="Example", pageName="example", height="100%", overflow="hidden",
                                    detachable=True)
-        self.openframe(example, caption=title, url=lesson)
+        if self.application.remote_edit:
+            # A new revision of the Python file changes the address of the frame: the example starts again.
+            example.dataFormula(".frame_url", "lesson + '?gallery_revision=' + revision", lesson=lesson,
+                                revision="^.revision", _init=True)
+            self.openframe(example, caption=title, url="^.frame_url")
+        else:
+            self.openframe(example, caption=title, url=lesson)
         if "explanation" in texts:
             explanation = tabs.contentPane(title="Explanation", pageName="explanation", height="100%",
                                            overflow="auto", detachable=True)
@@ -49,9 +64,36 @@ class GalleryIndexPage(IndexPage):
         files = code.tabContainer(tabMode="underline", height="100%")
         for caption, _, language in self.code_files:
             name = caption.lower()
-            if name in texts:
-                files.contentPane(title=caption, pageName=name, height="100%").codeMirror(
-                    value=f"^.{name}", language=language, readonly=True, height="100%")
+            if name not in texts:
+                continue
+            file = files.contentPane(title=caption, pageName=name, height="100%")
+            if name == "python" and self.application.remote_edit:
+                self.python_editor(file, lesson, language)
+            else:
+                file.codeMirror(value=f"^.{name}", language=language, readonly=True, height="100%")
+
+    def python_editor(self, pane, lesson, language):
+        """Write the Python file of ``lesson`` as a text that the user changes, with ``Save`` and ``Revert``.
+
+        The Data of the lesson has the text in ``python``, the last saved text in ``saved`` and the revision
+        of the file in ``revision``. ``Save`` writes the new revision."""
+        pane.dataFormula(".unchanged", "python == saved", python="^.python", saved="^.saved", _init=True)
+        frame = pane.borderContainer(height="100%")
+        bar = frame.contentPane(region="top", padding="6px")
+        bar.button("Save", disabled="^.unchanged").dataRpc(
+            "lesson_save", result_path=".revision", lesson=lesson, content="=.python", revision="=.revision",
+            _onResult=SAVED, _onError=SAVE_ERROR)
+        bar.button("Revert", disabled="^.unchanged", saved="=.saved", action=REVERT, margin_left="6px",
+                   ask=dict(title="Revert", msg="Discard the changes and go back to the last saved text?"))
+        bar.span("^.status", role="status", margin_left="12px")
+        frame.contentPane(region="center").codeMirror(value="^.python", language=language, height="100%")
+
+    @endpoint
+    def lesson_save(self, lesson, content, revision, **kwargs):
+        """Save ``content`` as the Python file of ``lesson``; return the new revision of the file.
+
+        The application refuses the call when its ``remote_edit`` is false."""
+        return self.application.lesson_save(lesson, content, revision)
 
     def lesson_texts(self, lesson):
         """Return the texts of the files of ``lesson`` that exist, from the storage mount of the gallery.
@@ -64,4 +106,8 @@ class GalleryIndexPage(IndexPage):
             file = self.storage.node(f"{self.application.code}:{lesson}{suffix}")
             if file.exists():
                 texts.set_item(name, file.read_text())
+        if self.application.remote_edit:
+            texts.set_item("saved", texts["python"])
+            texts.set_item("revision", self.application.lesson_document(lesson)["revision"])
+            texts.set_item("status", "")
         return texts
