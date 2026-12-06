@@ -12,7 +12,7 @@ class Page(MultiFramePage):
 
     def settings(self, pane):
         fields = super().settings(pane)
-        # The settings go to the galleries and to their lessons with ``settings_change``.
+        # Each gallery and each lesson subscribes to ``_gramlot.settings`` of its parent page.
         fields.filteringSelect(validate_notnull=True, lbl="Label position", id="gallery-label-position",
                                value="^_gramlot.settings.lbl_position", default="TL",
                                values="TL:Top left,TC:Top center,TR:Top right,"
