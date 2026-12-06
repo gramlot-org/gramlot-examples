@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         frame = root.frameGrid(datapath='report', storepath='.rows', rowMode='values',
                                searchOn=True, chart='surface', chart_engine='plotly',

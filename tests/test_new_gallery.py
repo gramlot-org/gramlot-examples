@@ -19,6 +19,9 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 EXAMPLES = REPOSITORY / "src" / "gramlot_examples"
 GRAMMARS = [json.loads(item.verify()[item.grammar]) for item in standard_collections()]
 RPC_HEADERS = {"content-type": "application/json"}
+# The galleries of the site: the code of the application, its folder in the package and the title of its index page.
+GALLERIES = {"tutorial_gallery": ("tutorial_gallery", "Tutorial"), "gallery": ("", "Base"),
+             "chart_gallery": ("chart_gallery", "Chart"), "documentation_gallery": ("documentation_gallery", "Documentation")}
 
 
 def module_of(path):
@@ -81,14 +84,14 @@ def test_catalog_navigation_gives_the_families_the_folders_and_the_lessons_to_sh
 
 
 def test_the_index_pages_and_the_start_page():
-    for folder, title in (("tutorial_gallery/pages", "Tutorial"), ("pages", "Base")):
-        page_class = module_of(EXAMPLES / folder / "index.py").Page
+    for folder, title in GALLERIES.values():
+        page_class = module_of(EXAMPLES / folder / "pages/index.py").Page
         assert issubclass(page_class, GalleryIndexPage) and issubclass(page_class, IndexPage)
         assert page_class.title == title
-    # The tutorial gallery shows the two lessons of the trial; the base gallery shows all its catalogue.
+    # Each gallery shows all its catalogue.
     lessons = lambda branch: sum(lessons(node.value) if isinstance(node.value, Bag) else 1 for node in branch.nodes)
     shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
-    assert shown("tutorial_gallery/pages") == 2
+    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "documentation_gallery")] == [4, 5, 4]
     assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
     start = module_of(REPOSITORY / "deploy/new_gallery/start/index.py").Page
     assert issubclass(start, MultiFramePage)
@@ -96,22 +99,22 @@ def test_the_index_pages_and_the_start_page():
     builder = GramlotBuilder(collections=GRAMMARS)
     page.main(builder.root)
     assert [(frame["caption"], frame["url"]) for frame in page.frames] == [
-        ("Tutorial", "/tutorial_gallery/"), ("Base", "/gallery/")]
+        ("Tutorial", "/tutorial_gallery/"), ("Base", "/gallery/"), ("Chart", "/chart_gallery/")]
     text = builder.to_tytx()
     assert "^_gramlot.settings.lbl_position" in text and "^_gramlot.settings.touchMode" in text
 
 
 def test_the_index_page_of_a_gallery_shows_its_introduction_while_no_lesson_is_open():
     assert GalleryIndexPage.index_url == "00-index"
-    for folder in ("tutorial_gallery/pages", "pages"):
-        page = module_of(EXAMPLES / folder / "index.py").Page()
+    for folder in (EXAMPLES / folder / "pages" for folder, _ in GALLERIES.values()):
+        page = module_of(folder / "index.py").Page()
         builder = GramlotBuilder(collections=GRAMMARS)
         page.main(builder.root)
         frame = builder.source.get_node_by_attr("id", "index-index")
         assert frame.node_tag == "iframe" and frame.attr["src"] == "00-index"
         assert frame.attr["title"] == page.title and frame.attr["copy_paths"] == "_gramlot.settings"
         # The page of the introduction is in the pages folder of the gallery.
-        assert (EXAMPLES / folder / "00-index.py").is_file()
+        assert (folder / "00-index.py").is_file()
 
 
 @asynccontextmanager
@@ -157,20 +160,23 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         # Each gallery adds its own storage mount; the site recipe declares no mount for them.
-        assert server.storage.has_mount("tutorial_gallery") and server.storage.has_mount("gallery")
+        assert all(server.storage.has_mount(code) for code in GALLERIES)
         assert not server.storage.has_mount("start")
         assert server.storage.node("gallery:03-controllers/01-logic/03-named_logic_data.tytx").exists()
         html, answer, _ = await opened(client, "/")
         assert "/gramlot/requires/gramlot.page.multi_frame_page/multi_frame_page.js" in html
         assert "/tutorial_gallery/" in answer and "/gallery/" in answer
-        for gallery in ("/tutorial_gallery/", "/gallery/"):
+        for gallery in (f"/{code}/" for code in GALLERIES):
             html, answer, _ = await opened(client, gallery)
             assert f"{gallery}index_aux.js" in html
             for suffix in ("js", "css"):
                 assert f"{gallery}gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.{suffix}" in html
             # While no lesson is open, the center shows the introduction of the gallery: the page ``00-index``.
             assert re.search(r'src\W+00-index\b', answer) and "index-index" in answer
-            await opened(client, f"{gallery}00-index")
+            html, _, _ = await opened(client, f"{gallery}00-index")
+            # The introduction is a ``GalleryPage``: ``00-index.js`` is its JavaScript version, not its browser file.
+            assert f"{gallery}gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html
+            assert "00-index.js" not in html
         # A lesson with the presentation ``content``: GalleryPage gives it the container.
         html, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name")
         assert "example-page stack" in answer
@@ -191,10 +197,33 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         assert json.loads(response.text)["value"] == 15.25
 
 
-def catalogue_lessons():
-    """The path of each lesson of the base gallery, from its catalogue."""
-    catalogue = json.loads((EXAMPLES / "catalog.json").read_text())
+def catalogue_lessons(gallery="gallery"):
+    """The path of each lesson of ``gallery``, from its catalogue."""
+    catalogue = json.loads((EXAMPLES / GALLERIES[gallery][0] / "catalog.json").read_text())
     return [f"{family['folder']}/{example['folder']}" for family in catalogue["families"] for example in family["examples"]]
+
+
+def gallery_pages():
+    """The gallery, the path and the pages folder of each lesson of the site that is a ``GalleryPage``."""
+    for gallery, (folder, _) in GALLERIES.items():
+        pages = EXAMPLES / folder / "pages"
+        for lesson in catalogue_lessons(gallery):
+            if issubclass(module_of(pages / f"{lesson}.py").Page, GalleryPage):
+                yield gallery, lesson, pages
+
+
+def test_the_introduction_of_each_folder_is_a_gallery_page():
+    for folder, _ in GALLERIES.values():
+        introductions = sorted((EXAMPLES / folder / "pages").rglob("00-index.py"))
+        assert introductions, folder
+        for introduction in introductions:
+            assert issubclass(module_of(introduction).Page, GalleryPage), introduction
+
+
+def test_each_lesson_of_the_other_galleries_is_a_gallery_page():
+    for gallery in ("tutorial_gallery", "chart_gallery", "documentation_gallery"):
+        moved = [lesson for code, lesson, _ in gallery_pages() if code == gallery]
+        assert moved == catalogue_lessons(gallery), gallery
 
 
 def test_a_lesson_that_is_not_a_gallery_page_has_a_logic_class():
@@ -210,7 +239,7 @@ def test_a_lesson_that_is_not_a_gallery_page_has_a_logic_class():
 
 
 @pytest.mark.asyncio
-async def test_the_base_gallery_opens_each_lesson_that_is_a_gallery_page():
+async def test_the_site_opens_each_lesson_that_is_a_gallery_page():
     httpx = pytest.importorskip("httpx")
     pytest.importorskip("kajenn")
     pytest.importorskip("gramlot_py_server")
@@ -219,13 +248,11 @@ async def test_the_base_gallery_opens_each_lesson_that_is_a_gallery_page():
     server = AsgiServer(config=site.kajenn_site())
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        for lesson in catalogue_lessons():
-            if not issubclass(module_of(EXAMPLES / "pages" / f"{lesson}.py").Page, GalleryPage):
-                continue
-            html, answer, _ = await opened(client, f"/gallery/{lesson}")
-            assert "/gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
+        for gallery, lesson, pages in gallery_pages():
+            html, answer, _ = await opened(client, f"/{gallery}/{lesson}")
+            assert f"/{gallery}/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
             # The start data of the lesson come from the storage mount of the gallery.
-            if (EXAMPLES / "pages" / f"{lesson}_data.tytx").exists():
+            if (pages / f"{lesson}_data.tytx").exists():
                 assert "dataSetter" in answer, lesson
 
 
@@ -239,7 +266,7 @@ def selection_of(navigation, path):
 
 async def index_panel(client, gallery, page_id, path):
     """The answer to ``index_panel`` for the lesson at ``path`` of the navigation, as text."""
-    navigation = module_of(EXAMPLES / ("pages" if gallery == "gallery" else f"{gallery}/pages") / "index.py").Page.navigation
+    navigation = module_of(EXAMPLES / GALLERIES[gallery][0] / "pages/index.py").Page.navigation
     response = await client.post(f"/{gallery}/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
         {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "index_panel",
          "params": {"selection": selection_of(navigation, path)}}))
@@ -460,8 +487,8 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
     site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
     async with site_on(server, site.applications(server)) as (client, applications):
         # Each gallery has its own storage mount; the start page has none.
-        assert sorted(applications) == ["gallery", "start", "tutorial_gallery"]
-        for code in ("gallery", "tutorial_gallery"):
+        assert sorted(applications) == sorted([*GALLERIES, "start"])
+        for code in GALLERIES:
             assert applications[code].storage.has_mount(code) and applications[code].mount_path == f"/{code}"
         assert not applications["start"].storage.has_mount("start") and applications["start"].mount_path == ""
         html, answer, _ = await opened(client, "/")
@@ -503,17 +530,15 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("server", SERVERS)
-async def test_the_base_gallery_opens_each_gallery_page_on_each_server_with_no_kajenn(server):
+async def test_the_site_opens_each_gallery_page_on_each_server_with_no_kajenn(server):
     pytest.importorskip("gramlot_py_server")
     site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
     async with site_on(server, site.applications(server)) as (client, _):
-        for lesson in catalogue_lessons():
-            if not issubclass(module_of(EXAMPLES / "pages" / f"{lesson}.py").Page, GalleryPage):
-                continue
-            html, answer, _ = await opened(client, f"/gallery/{lesson}")
-            assert "/gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
+        for gallery, lesson, pages in gallery_pages():
+            html, answer, _ = await opened(client, f"/{gallery}/{lesson}")
+            assert f"/{gallery}/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
             # The start data of the lesson come from the storage mount of the gallery.
-            if (EXAMPLES / "pages" / f"{lesson}_data.tytx").exists():
+            if (pages / f"{lesson}_data.tytx").exists():
                 assert "dataSetter" in answer, lesson
 
 

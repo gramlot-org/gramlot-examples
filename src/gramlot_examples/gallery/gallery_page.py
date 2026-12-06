@@ -10,8 +10,8 @@ from gramlot import Page
 class GalleryPage(Page):
     """The common behaviour of the lessons of the galleries.
 
-    A lesson is ``class Page(GalleryPage)`` and writes its ``main``. The lesson ``foo.py`` has these files
-    beside it:
+    A lesson is ``class Page(GalleryPage)`` and writes its ``main``. The introduction of a folder,
+    ``00-index.py``, is a ``GalleryPage`` too. The lesson ``foo.py`` has these files beside it:
 
     - ``foo.js`` and ``foo.rs``: the same page in the other languages;
     - ``foo_aux.js``: the browser file of the lesson, loaded without declaration;
@@ -49,8 +49,9 @@ class GalleryPage(Page):
         if data.exists():
             for node in from_tytx(data.read_text()).nodes:
                 root.dataSetter(node.label, node.value)
-        card = json.loads(self.lesson_file(".json").read_text())
-        if card.get("presentation") == "content":
+        card = self.lesson_file(".json")
+        # The introduction of a folder, ``00-index.py``, can be without a card.
+        if card.exists() and json.loads(card.read_text()).get("presentation") == "content":
             return root.main(class_="example-page stack")
         return root
 

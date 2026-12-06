@@ -1,7 +1,8 @@
-"""The site of the first trial of the new galleries, on each server of gramlot-py-server.
+"""The site of the new galleries, on each server of gramlot-py-server.
 
-The site has three applications. The start page is at the site root. Each gallery has its name in the URL
-and serves its pages folder of the package ``gramlot_examples``. The application class of a gallery adds its
+The site has one application for each gallery of ``GALLERIES`` and one for the start page. The start page is
+at the site root. Each gallery has its name in the URL and serves its pages folder of the package
+``gramlot_examples``. The application class of a gallery adds its
 own storage mount. The site writes no file: each application reads the files of the repository.
 
 Run it from the folder of the repository. The default server is Kajenn::
@@ -20,6 +21,9 @@ from gramlot_examples.gallery.gallery_application import gallery_application_cla
 
 EXAMPLES = Path(str(files("gramlot_examples")))
 START = Path(__file__).resolve().parent / "start"
+# The galleries of the site: the code of the application and its pages folder in the package.
+GALLERIES = {"tutorial_gallery": "tutorial_gallery/pages", "gallery": "pages", "chart_gallery": "chart_gallery/pages",
+             "documentation_gallery": "documentation_gallery/pages"}
 # The servers of gramlot-py-server: the name of the module and the name of its adapter class.
 ADAPTERS = {"kajenn": "Application", "uvicorn": "Application", "django": "Pages", "flask": "Pages",
             "fastapi": "Pages"}
@@ -35,12 +39,9 @@ def applications(server, remote_edit=False):
     """
     adapter = getattr(importlib.import_module(f"gramlot_py_server.{server}"), ADAPTERS[server])
     gallery = gallery_application_class(adapter)
-    return [
-        {"code": "tutorial_gallery", "pages": EXAMPLES / "tutorial_gallery" / "pages", "app_class": gallery,
-         "remote_edit": remote_edit},
-        {"code": "gallery", "pages": EXAMPLES / "pages", "app_class": gallery, "remote_edit": remote_edit},
-        {"code": "start", "mount": "", "pages": START, "app_class": adapter},
-    ]
+    galleries = [{"code": code, "pages": EXAMPLES / folder, "app_class": gallery, "remote_edit": remote_edit}
+                 for code, folder in GALLERIES.items()]
+    return [*galleries, {"code": "start", "mount": "", "pages": START, "app_class": adapter}]
 
 
 def kajenn_site(remote_edit=False):

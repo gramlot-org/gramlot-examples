@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         frame = root.framePane(datapath="customer", height="22rem")
         commands = frame.menu(region="top", presentation="bar", aria_label="Customer commands")

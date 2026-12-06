@@ -1,6 +1,6 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Editors'
     def main(self, root):
         pane = root.main(class_="example-page stack", padding="24px")

@@ -1,8 +1,8 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 from gramlot_examples.gallery.workspace import gallery_link
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Chart gallery'
 
     def main(self, root):

@@ -7,6 +7,7 @@ class Page(MultiFramePage):
     def menubar(self, bar):
         self.openframe(bar, caption="Tutorial", icon="play", url="/tutorial_gallery/")
         self.openframe(bar, caption="Base", icon="home", url="/gallery/")
+        self.openframe(bar, caption="Chart", icon="chart", url="/chart_gallery/")
         bar.spacer(flex=1)
         self.opensettings(bar)
 

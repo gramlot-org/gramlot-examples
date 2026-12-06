@@ -1,8 +1,8 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 from gramlot_examples.gallery.workspace import gallery_link
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         root.h1('Charts')
         root.p('Data drives the picture: both rows and chart configuration live in the Data store. Change either Bag and the chart updates through bindings.')

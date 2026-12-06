@@ -1,8 +1,8 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 from gramlot_examples.documentation_gallery.triangle import triangle
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = "Many triangles"
 
     def main(self, root):

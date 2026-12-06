@@ -1,8 +1,8 @@
 """Introduction to a gallery lesson group."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Data paths and updates'
 
     def main(self, root):
