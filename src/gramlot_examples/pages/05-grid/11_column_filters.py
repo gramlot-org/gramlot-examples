@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(datapath="sample", max_width="56rem")
         for caption, value in (("Tutti", ""), ("John", "john"), ("John e Fred", "john,fred")):

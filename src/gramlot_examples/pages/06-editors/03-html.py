@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(datapath="htmlDemo", padding="24px", class_="example-page stack")
         main_content.checkbox(value="^.readonly", label="Read only", default=False)

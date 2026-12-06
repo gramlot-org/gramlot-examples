@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         form = root.formlet(datapath="labels", columns=1, max_width="30rem")
         form.radioButtonText(lbl="Label position", value="^.position", cols=2,

@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 from gramlot import endpoint
 
 SHOW_ERROR = "this.SET('.error', error.code + ': ' + error.message)"
@@ -8,7 +8,7 @@ class OutOfStock(Exception):
     """The endpoint refuses the reservation; the class name reaches the page as error.remoteName."""
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="stock")
 

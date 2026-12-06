@@ -1,8 +1,8 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 from gramlot.collections.typst import mygramlot as typst
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     gramlots = [typst]
 
     def main(self, root):

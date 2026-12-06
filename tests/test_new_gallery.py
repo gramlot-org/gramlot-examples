@@ -70,7 +70,10 @@ def test_the_index_pages_and_the_start_page():
         page_class = module_of(EXAMPLES / folder / "index.py").Page
         assert issubclass(page_class, IndexPage)
         assert page_class.title == title
-        assert sum(len(node.value) for node in page_class.navigation.nodes) == 2
+    # The tutorial gallery shows the two lessons of the trial; the base gallery shows all its catalogue.
+    shown = lambda folder: sum(len(node.value) for node in module_of(EXAMPLES / folder / "index.py").Page.navigation.nodes)
+    assert shown("tutorial_gallery/pages") == 2
+    assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
     start = module_of(REPOSITORY / "deploy/new_gallery/start/index.py").Page
     assert issubclass(start, MultiFramePage)
     page = start()
@@ -152,3 +155,41 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
             {"id": uuid4().hex, "pageId": page_id, "contentType": "data", "name": "with_vat",
              "params": {"price": 12.5, "rate": 22}}))
         assert json.loads(response.text)["value"] == 15.25
+
+
+def catalogue_lessons():
+    """The path of each lesson of the base gallery, from its catalogue."""
+    catalogue = json.loads((EXAMPLES / "catalog.json").read_text())
+    return [f"{family['folder']}/{example['folder']}" for family in catalogue["families"] for example in family["examples"]]
+
+
+def test_a_lesson_that_is_not_a_gallery_page_has_a_logic_class():
+    """The lessons move to ``GalleryPage`` in two steps: a lesson with a Logic class in ``foo.js`` moves in the second."""
+    moved = 0
+    for lesson in catalogue_lessons():
+        if issubclass(module_of(EXAMPLES / "pages" / f"{lesson}.py").Page, GalleryPage):
+            moved += 1
+        else:
+            # ``export class Logic`` or the Logic of the core with another name: ``export {VisualEditorLogic as Logic}``.
+            assert re.search(r"^export (class Logic\b|\{[^}]*\bas Logic\})", (EXAMPLES / "pages" / f"{lesson}.js").read_text(), re.M), lesson
+    assert moved > 90
+
+
+@pytest.mark.asyncio
+async def test_the_base_gallery_opens_each_lesson_that_is_a_gallery_page():
+    httpx = pytest.importorskip("httpx")
+    pytest.importorskip("kajenn")
+    pytest.importorskip("gramlot_py_server")
+    from kajenn import AsgiServer
+    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    server = AsgiServer(config=site.Site)
+    transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
+    async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        for lesson in catalogue_lessons():
+            if not issubclass(module_of(EXAMPLES / "pages" / f"{lesson}.py").Page, GalleryPage):
+                continue
+            html, answer, _ = await opened(client, f"/gallery/{lesson}")
+            assert "/gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
+            # The start data of the lesson come from the storage mount of the gallery.
+            if (EXAMPLES / "pages" / f"{lesson}_data.tytx").exists():
+                assert "dataSetter" in answer, lesson

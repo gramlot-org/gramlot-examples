@@ -1,12 +1,12 @@
 from urllib.parse import quote
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
 def icon(drawing):
     return 'data:image/svg+xml,' + quote('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7b8795" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + drawing + '</svg>', safe='')
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     devices = ("desktop", "tablet", "phone")
 
     def main(self, root):

@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 ACTIONS = (
     ("SET: add 1", "set", "this.SET('.value', this.GET('.value') + 1)"),
@@ -8,7 +8,7 @@ ACTIONS = (
 )
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="methods")
         actions = pane.menu(presentation="bar")

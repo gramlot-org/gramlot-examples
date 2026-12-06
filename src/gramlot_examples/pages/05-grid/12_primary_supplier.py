@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(max_width="36rem")
         frame = pane.frameGrid(storepath="product.suppliers", rowMode="attributes",

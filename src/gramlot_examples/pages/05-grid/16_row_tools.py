@@ -1,8 +1,8 @@
 """Row tools: add, duplicate and delete rows, with the editing status."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(padding='20px', max_width='1080px', margin='0 auto')
         frame = main_content.frameGrid(datapath='sample', storepath='.rows', rowMode='attributes',

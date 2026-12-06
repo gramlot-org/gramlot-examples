@@ -1,11 +1,11 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 from gramlot_examples import PACKAGE, read_catalog
 
 EXAMPLES = [example for family in read_catalog(PACKAGE / "catalog.json", PACKAGE / "pages", common=True)
             for example in family["examples"]]
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     gallery_urls = {demo["key"]: f"../{family['folder']}/{demo['folder']}"
                    for family in read_catalog(PACKAGE / "catalog.json", PACKAGE / "pages", common=True)
                    for demo in family["examples"]}

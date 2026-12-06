@@ -1,4 +1,4 @@
-from gramlot import Page as GramlotPage
+from gramlot_examples.gallery import GalleryPage
 
 
 FAMILIES = {
@@ -12,7 +12,7 @@ FAMILIES = {
 }
 
 
-class Page(GramlotPage):
+class Page(GalleryPage):
     title = "Icons"
 
     def main(self, root):

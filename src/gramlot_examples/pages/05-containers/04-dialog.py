@@ -1,11 +1,11 @@
 from urllib.parse import quote
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
 STAGES = {'idea': 'M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11ZM9 21h6', 'review': 'M4 4h16v16H4ZM8 9h8M8 13h6', 'ready': 'm5 12 4 4L19 6'}
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     devices = ("desktop", "tablet", "phone")
 
     def main(self, root):

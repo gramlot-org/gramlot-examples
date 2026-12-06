@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         figure = root.figure(class_="card")
         drawing = figure.svg(viewBox="0 0 560 240", role="img", aria_labelledby="scene-title", class_="example-art")

@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 from gramlot import source
 
 PRODUCTS = {
@@ -10,7 +10,7 @@ RULES = {"lighting": "Ships in two days, bulbs not included.", "seating": "Ships
 ON_REMOTE = "this.SET('mounts', (this.GET('mounts') ?? 0) + 1); this.SET('status', 'Mounted the ' + category + ' rules')"
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack")
         pane.html_label("Product", for_="product")

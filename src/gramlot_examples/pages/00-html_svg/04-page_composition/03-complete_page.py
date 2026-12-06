@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
 SESSIONS = (
@@ -11,7 +11,7 @@ QUESTIONS = (("Do I need a service?", "This local example has no remote data."),
              ("Is the map interactive?", "No. It is a schematic SVG illustration."))
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page complete-page")
         self.header(pane)

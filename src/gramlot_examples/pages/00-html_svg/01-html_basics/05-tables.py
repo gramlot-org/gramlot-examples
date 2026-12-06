@@ -1,10 +1,10 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
 ROWS = [("North", 12, 8), ("South", 9, 11), ("West", 15, 6)]
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         root.h1("A small regional report")
         table = root.table()

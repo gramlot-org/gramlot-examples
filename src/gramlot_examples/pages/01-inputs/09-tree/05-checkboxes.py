@@ -1,8 +1,9 @@
 from genro_bag import Bag
-from gramlot import Page as BasePage, endpoint
+from gramlot import endpoint
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(class_="example-page stack", datapath="checks")
         main_content.dataRemote(".nodes.documents.catalog", "catalog_children", cacheTime=-1)

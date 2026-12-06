@@ -1,8 +1,9 @@
 from genro_bag import Bag
-from gramlot import Page as BasePage, endpoint
+from gramlot import endpoint
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         root.dataRemote("options.documents.catalog", "catalog_children", cacheTime=-1)
         root.checkBoxText(values="^options", value="^selected", hierarchical=True,
