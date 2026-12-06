@@ -1,9 +1,9 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 THRESHOLDS = '65:#e6a23c,85:#c23531'
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Charts · Gauges'
 
     def main(self, root):

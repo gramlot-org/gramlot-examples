@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 FIELDS = (
     ('open', 'Open'),
@@ -8,7 +8,7 @@ FIELDS = (
 )
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Charts · Candlestick'
 
     def main(self, root):

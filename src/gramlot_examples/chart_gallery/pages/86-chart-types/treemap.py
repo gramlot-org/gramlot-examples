@@ -1,9 +1,9 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
-from gramlot_examples.base.chart_branch_editor import branch_editor
+from gramlot_examples.chart_gallery.chart_branch_editor import branch_editor
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Charts · Treemap'
 
     def main(self, root):

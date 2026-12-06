@@ -131,8 +131,8 @@ Python gallery (`deploy/galleries/public_database.py`) does not stage it. Local 
   `filters.json` (All), `pages/` = introduction + `01-simple` (`chart-shares`,
   `chart-points`), `02-3d` (`chart-bars-3d`, `chart-surface`), `03-maps`
   (`chart-territories`), each with a Markdown folder page.
-- All three hosts consume `chart_gallery/catalogs.json`. The second entry
-  adds eleven native Python, JavaScript and Rust lessons from `base/pages/86-chart-types`.
+- All three hosts consume `chart_gallery/catalogs.json`. The family `86-chart-types`
+  of the same pages folder has eleven native Python, JavaScript and Rust lessons.
   Each of the sixteen lessons opens the running language in Code. Tab order is Python,
   JavaScript, Rust. Initial Data is shared across language versions.
 - Main Charts family keeps `chart-bars`, `chart-trends`, `grid-charts`; its folder page links

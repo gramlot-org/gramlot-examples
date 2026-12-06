@@ -1,4 +1,3 @@
 [
-  ["chart_gallery/catalog.json", "chart_gallery/pages"],
-  ["base/chart-types-catalog.json", "base/pages"]
+  ["chart_gallery/catalog.json", "chart_gallery/pages"]
 ]

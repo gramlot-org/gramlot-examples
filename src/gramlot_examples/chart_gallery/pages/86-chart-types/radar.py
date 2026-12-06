@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 CRITERIA = (
     ('speed', 'Speed'),
@@ -9,7 +9,7 @@ CRITERIA = (
 )
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Charts · Radar'
 
     def main(self, root):

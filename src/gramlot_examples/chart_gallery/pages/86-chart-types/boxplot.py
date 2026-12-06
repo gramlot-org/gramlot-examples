@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 FIELDS = (
     ('minimum', 'Min'),
@@ -9,7 +9,7 @@ FIELDS = (
 )
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Charts · Boxplot'
 
     def main(self, root):

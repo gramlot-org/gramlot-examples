@@ -210,9 +210,9 @@ families, each a folder with a Markdown folder page:
 | `02-3d` | 3D charts | 3D bars (`chart-bars-3d`), Points and surfaces (`chart-surface`) |
 | `03-maps` | Maps | Territories (`chart-territories`) |
 
-All three servers read `chart_gallery/catalogs.json`. Its second catalogue,
-`base/chart-types-catalog.json`, adds eleven chart-type lessons from
-`base/pages/86-chart-types`. The same sixteen lessons run natively in Python,
+All three servers read `chart_gallery/catalogs.json`. The family
+`86-chart-types` of the same pages folder has eleven chart-type lessons.
+The same sixteen lessons run natively in Python,
 JavaScript and Rust. Each lesson uses the same initial Data across hosts. Code
 lists Python, JavaScript and Rust in that order and selects the server's language.
 The chart types live only in the specialized gallery. The Charts family of the main gallery keeps Bars and live data, Lines and areas and

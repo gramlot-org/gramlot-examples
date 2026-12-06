@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 AXES = (
     ('power', 'Power (hp)'),
@@ -9,7 +9,7 @@ AXES = (
 )
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Charts · Parallel coordinates'
 
     def main(self, root):
