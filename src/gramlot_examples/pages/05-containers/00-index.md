@@ -12,7 +12,7 @@ In the gallery, expand **Containers → border** to find the six borderContainer
 
 Start with **Border regions and splitters**. Learn what a region is and how the center makes room when you resize a side panel. Continue with **Nested borders** to give part of a page its own layout, then **Rounded borders** to combine that layout with calendars and other popups.
 
-**Drawers** shows how to put tools away without losing their values. Its **Guide** handle opens a step-by-step demonstration, with optional voice. Once you are comfortable, **Nested regions playground** gives you a larger workspace to explore.
+**Drawers** shows how to put tools away without losing their values. Once you are comfortable, **Nested regions playground** gives you a larger workspace to explore.
 
 **Border events** explains how your page can hear about a change and react. **Tabs** introduces switching between panels and the different meaning of closing one. Finally, **Demo carousel** uses a slider to browse a stack of pages, with a short pause before opening the chosen page at full size.
 

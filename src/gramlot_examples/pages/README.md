@@ -48,8 +48,6 @@ Choose a lesson in the navigation tree. **Example** shows the running page;
 In **Settings**, choose Theme, Colors and Color mode independently. Compact,
 Mimi and Joanna provide different densities; color changes do not discard Data.
 
-The drawer lesson's **Guide** starts closed. Click its visible handle to open or
-close it; keeping it closed leaves the whole preview available for experimentation.
 Closing a region or changing tabs preserves the controls according to the owning
 container's contract. Application Save/Cancel semantics remain application logic.
 
