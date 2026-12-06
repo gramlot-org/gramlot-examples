@@ -34,6 +34,9 @@ class GalleryIndexPage(IndexPage):
     A branch of the navigation opens the introduction of its folder in a tab: the file ``00-index.py`` or
     ``00-index.md``. See ``introduction``.
 
+    While no lesson is open, the center shows the introduction of the gallery: the page ``00-index.py`` of the
+    pages folder (``index_url``).
+
     The page reads the files from the storage mount of the gallery, which the application class of the gallery adds. The texts
     are in the Data of the index page, below ``lessons`` at the page ``datapath``. The page of the lesson has
     only the example: it does not receive these texts.
@@ -44,6 +47,8 @@ class GalleryIndexPage(IndexPage):
     """
 
     sidebar_tools = ("navigation",)
+    # The introduction of the gallery, ``00-index.py`` of its pages folder, fills the center while no lesson is open.
+    index_url = INDEX
     # The files ``gallery_index_page.js`` and ``gallery_index_page.css``, beside this file.
     js_requires = "gallery_index_page"
     css_requires = "gallery_index_page"

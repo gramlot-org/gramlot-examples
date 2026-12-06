@@ -101,6 +101,19 @@ def test_the_index_pages_and_the_start_page():
     assert "^_gramlot.settings.lbl_position" in text and "^_gramlot.settings.touchMode" in text
 
 
+def test_the_index_page_of_a_gallery_shows_its_introduction_while_no_lesson_is_open():
+    assert GalleryIndexPage.index_url == "00-index"
+    for folder in ("tutorial_gallery/pages", "pages"):
+        page = module_of(EXAMPLES / folder / "index.py").Page()
+        builder = GramlotBuilder(collections=GRAMMARS)
+        page.main(builder.root)
+        frame = builder.source.get_node_by_attr("id", "index-index")
+        assert frame.node_tag == "iframe" and frame.attr["src"] == "00-index"
+        assert frame.attr["title"] == page.title and frame.attr["copy_paths"] == "_gramlot.settings"
+        # The page of the introduction is in the pages folder of the gallery.
+        assert (EXAMPLES / folder / "00-index.py").is_file()
+
+
 @asynccontextmanager
 async def running(server):
     """Start the Kajenn site and wait for its applications."""
@@ -155,6 +168,9 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
             assert f"{gallery}index_aux.js" in html
             for suffix in ("js", "css"):
                 assert f"{gallery}gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.{suffix}" in html
+            # While no lesson is open, the center shows the introduction of the gallery: the page ``00-index``.
+            assert re.search(r'src\W+00-index\b', answer) and "index-index" in answer
+            await opened(client, f"{gallery}00-index")
         # A lesson with the presentation ``content``: GalleryPage gives it the container.
         html, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name")
         assert "example-page stack" in answer
@@ -465,8 +481,11 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
              "params": {"price": 12.5, "rate": 22}}))
         assert json.loads(response.text)["value"] == 15.25
         # The index page of a gallery: the lesson, its explanation with the address of each lesson, its code.
-        html, _, page_id = await opened(client, "/gallery/")
+        html, answer, page_id = await opened(client, "/gallery/")
         assert "/gallery/gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.js" in html
+        # While no lesson is open, the center shows the introduction of the gallery: the page ``00-index``.
+        assert re.search(r'src\W+00-index\b', answer) and "index-index" in answer
+        await opened(client, "/gallery/00-index")
         answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic.c03")
         assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
         assert "# Organize behavior in a Logic class" in answer and "class Page(GalleryPage)" in answer
