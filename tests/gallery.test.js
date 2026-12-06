@@ -930,8 +930,8 @@ test('Features is the final navigation page and retains an opened lesson when sw
 
 test('tool entries occupy the gallery panel without teaching chrome', () => {
     const page = new NodeGalleryPage();
-    const entry = page.galleryItem('visual_source');
-    assert.equal(entry.presentation, 'tool');
+    // No lesson of the catalogue is a tool: the visual editor lesson is not catalogued.
+    const entry = {key: 'visual_source', title: 'Visual editor', presentation: 'tool'};
     const builder = new GramlotBuilder(null, {collections:[inputs, layout, tree]});
     page.examplePanel(builder.root, entry);
     const nodes = builder.source.getNodes();

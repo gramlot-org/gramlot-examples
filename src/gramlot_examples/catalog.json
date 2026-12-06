@@ -1921,23 +1921,6 @@
             "playground"
           ],
           "folder": "01-live_source"
-        },
-        {
-          "key": "visual_source",
-          "title": "Visual editor",
-          "description": "Drop widgets onto Source, enter required parameters, then edit their properties and preview.",
-          "tags": [
-            "tools",
-            "visual",
-            "editor",
-            "advanced",
-            "source"
-          ],
-          "requires": [
-            "endpoint"
-          ],
-          "presentation": "tool",
-          "folder": "02-visual_source"
         }
       ]
     },

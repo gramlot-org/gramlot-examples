@@ -61,10 +61,11 @@ class GalleryPageTests(unittest.TestCase):
                 self.assertEqual(code.attr["class_"], "language-javascript")
                 self.assertIn("form.accept()", code.value)
 
-    def test_visual_source_is_a_full_page_tool(self):
+    def test_a_tool_lesson_is_a_full_page_frame(self):
+        # No lesson of the catalogue is a tool: the visual editor lesson is not catalogued.
         page = Page()
         builder = page.source_builder("main", collections=GRAMMARS)
-        page.example_panel(builder.root, page.gallery_item("visual_source"))
+        page.example_panel(builder.root, {"key": "visual_source", "title": "Visual editor", "presentation": "tool"})
         nodes = builder.source.nodes
         self.assertEqual(len(nodes), 1)
         self.assertEqual(nodes[0].node_tag, "iframe")

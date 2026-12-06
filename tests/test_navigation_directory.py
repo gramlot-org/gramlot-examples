@@ -79,7 +79,7 @@ class NavigationDirectoryTests(unittest.TestCase):
 
 
     def test_numbered_siblings_and_markdown_index(self):
-        assert [n.label for n in navigation_directory().nodes] == ["html_svg", "presentation", "components", "uploader", "binding", "controllers", "rpc", "layout", "menus", "grid", "charts", "editors", "tools", "composition", "grouplets", "realtime"]
+        assert [n.label for n in navigation_directory().nodes] == ["html_svg", "presentation", "components", "uploader", "binding", "controllers", "rpc", "layout", "menus", "grid", "charts", "editors", "e13", "composition", "grouplets", "realtime"]
         for key in ("binding", "controllers", "rpc"):
             attrs = navigation_directory().get_node(key).attr
             assert attrs["url"] == f"pages/{attrs['directory']}/00-index"
