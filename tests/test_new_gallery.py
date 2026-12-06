@@ -8,11 +8,12 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from genro_bag import Bag
 from genro_tytx import to_tytx
 from gramlot import GramlotBuilder, IndexPage, MultiFramePage
 from gramlot.collection import standard_collections
 
-from gramlot_examples.gallery import GalleryPage, catalog_navigation
+from gramlot_examples.gallery import GalleryIndexPage, GalleryPage, catalog_navigation
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 EXAMPLES = REPOSITORY / "src" / "gramlot_examples"
@@ -68,7 +69,7 @@ def test_catalog_navigation_gives_the_families_and_the_lessons_to_show():
 def test_the_index_pages_and_the_start_page():
     for folder, title in (("tutorial_gallery/pages", "Tutorial"), ("pages", "Base")):
         page_class = module_of(EXAMPLES / folder / "index.py").Page
-        assert issubclass(page_class, IndexPage)
+        assert issubclass(page_class, GalleryIndexPage) and issubclass(page_class, IndexPage)
         assert page_class.title == title
     # The tutorial gallery shows the two lessons of the trial; the base gallery shows all its catalogue.
     shown = lambda folder: sum(len(node.value) for node in module_of(EXAMPLES / folder / "index.py").Page.navigation.nodes)
@@ -193,3 +194,65 @@ async def test_the_base_gallery_opens_each_lesson_that_is_a_gallery_page():
             # The start data of the lesson come from the storage mount of the gallery.
             if (EXAMPLES / "pages" / f"{lesson}_data.tytx").exists():
                 assert "dataSetter" in answer, lesson
+
+
+def selection_of(navigation, path):
+    """The Bag that the browser sends to ``index_panel``: the node of the navigation at ``path``."""
+    node = navigation.get_node(path)
+    selection = Bag()
+    selection.set_item(node.label, None, **node.attr)
+    return selection
+
+
+def test_an_index_page_with_no_application_shows_only_the_lesson():
+    page = module_of(EXAMPLES / "pages/index.py").Page()
+    assert page.application is None
+    builder = GramlotBuilder(collections=GRAMMARS)
+    page.index_panel(builder.source, selection_of(page.navigation, "controllers.c03"))
+    assert [node.node_tag for node in builder.source.nodes] == ["iframe"]
+    assert builder.source.nodes[0].attr["src"] == "03-controllers/01-logic/03-named_logic"
+
+
+@pytest.mark.asyncio
+async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_its_code():
+    httpx = pytest.importorskip("httpx")
+    pytest.importorskip("kajenn")
+    pytest.importorskip("gramlot_py_server")
+    from kajenn import AsgiServer
+    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    server = AsgiServer(config=site.Site)
+    transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
+
+    async def panel(client, gallery, page_id, path):
+        """The answer to ``index_panel`` for the lesson at ``path`` of the navigation, as text."""
+        navigation = module_of(EXAMPLES / ("pages" if gallery == "gallery" else f"{gallery}/pages") / "index.py").Page.navigation
+        response = await client.post(f"/{gallery}/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
+            {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "index_panel",
+             "params": {"selection": selection_of(navigation, path)}}))
+        assert response.status_code == 200 and '"error"' not in response.text, response.text
+        return response.text
+
+    def titles(answer):
+        """The titles of the panes of the answer, in the order of the Source."""
+        return re.findall(r'title\W+(Example|Explanation|Code|Python|JavaScript|Rust|Logic|CSS)\b', answer)
+
+    async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        _, _, page_id = await opened(client, "/gallery/")
+        # A lesson with a browser file: the texts go in the Data below ``lessons`` at the ``datapath`` of the page.
+        answer = await panel(client, "gallery", page_id, "controllers.c03")
+        assert ".lessons.c03" in answer and "index.lessons.c03" in answer
+        assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
+        assert "03-controllers/01-logic/03-named_logic" in answer and "copy_paths" in answer
+        assert "markdownPreview" in answer and "# Organize behavior in a Logic class" in answer
+        # The explanation shows the HTML of the file: ``<details>`` opens and closes.
+        assert "allowHtml" in answer
+        assert answer.count("gramlot-code-mirror") == 4 and "gramlot-py" in answer and "gramlot-rs" in answer
+        assert "class Page(GalleryPage)" in answer and "gramlot.addProxy(" in answer
+        # A lesson with a style sheet has the CSS file too.
+        answer = await panel(client, "gallery", page_id, "components.w26")
+        assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic", "CSS"]
+        # A lesson with no browser file and no style sheet, in the other gallery.
+        _, _, page_id = await opened(client, "/tutorial_gallery/")
+        answer = await panel(client, "tutorial_gallery", page_id, "tutorial-customers.tutorial-01")
+        assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust"]
+        assert "index.lessons.tutorial-01" in answer
