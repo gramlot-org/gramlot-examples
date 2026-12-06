@@ -28,14 +28,3 @@ export class Page extends BasePage {
     }
 }
 Page.registerUpload('inspect_file');
-export class Logic {
-    /** The bootstrap capabilities of this server decide whether Upload can transfer files. */
-    uploadNotice() {
-        return this.page.capabilities.includes('upload')
-            ? 'This server accepts uploads.'
-            : 'This server does not accept uploads: Upload marks each file "Upload is unavailable in this environment". '
-              + 'Choosing files and the browser queue still work. Run the gallery with gramlot uvicorn gallery, '
-              + 'or open the serverless download, to complete a transfer.';
-    }
-    uploadCompleted(node, {item}) { node.SET('.lastCompleted', `Last completed: ${item.value.getItem('name')}`); }
-}

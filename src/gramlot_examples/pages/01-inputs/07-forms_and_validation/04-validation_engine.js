@@ -52,11 +52,3 @@ export class Page extends BasePage {
     }
 }
 Page.registerEndpoint('check_name');
-
-export class Logic {
-    checkNickname(node, {value}) {
-        return value.toLowerCase() === 'admin' ? {errorcode:'reserved',message:'Choose a nickname other than admin.'} : true;
-    }
-    accepted(node, {value}) { node.SET('.validation_status', 'Accepted: ' + value); }
-    rejected(node, {result}) { node.SET('.validation_status', 'Rejected: ' + result.error); }
-}

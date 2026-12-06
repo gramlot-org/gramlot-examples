@@ -66,27 +66,3 @@ export class Page extends BasePage {
     }
 
 }
-
-/** Page-local editing behavior; all state is in Data and commands target the frame center. */
-export class Logic {
-    async save(node) {
-        const form = node.formState;
-        if (!await form.validate() || !form.accept()) return;
-        node.SET('editor.saved', form.data.deepcopy());
-        node.SET('editor.notice', 'Saved in page Data.');
-        node.SET('editor.open', false);
-    }
-    undo(node, message) {
-        node.formState.restore();
-        node.SET('editor.notice', 'Draft restored to the saved document.');
-        if (message.parameters.close) node.SET('editor.open', false);
-    }
-    toggleDetails(node) {
-        node.SET('editor.details', !node.GET('editor.details'));
-    }
-    discardOnClose(node) {
-        node.formState.restore();
-        node.SET('editor.notice', 'Draft discarded.');
-        return true;
-    }
-}

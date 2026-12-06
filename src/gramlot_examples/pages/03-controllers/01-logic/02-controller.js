@@ -63,11 +63,3 @@ export class Page extends BasePage {
     }
 
 }
-
-/** Named methods for the optional path-filtering exercise. */
-export class Logic {
-    countPath(node, {counter}) { node.SET(counter, node.GET(counter) + 1); }
-    setName(node) { node.SET('.filter.name', 'Grace'); }
-    replaceFilter(node) { node.SET('.filter', node.GET('.replacement').deepcopy()); }
-    changeCity(node) { node.SET('.filter.address.city', 'Milan'); }
-}

@@ -26,9 +26,3 @@ export class Page extends BasePage {
         main_content.p('^.reference', {id: 'reference-result'});
     }
 }
-
-export class Logic {
-    greet(node, {name}) { node.SET('.result', `Hello ${name}`); }
-    changeSource(node, {target}) { target.setValue('Changed through Source'); }
-    describeDom(node, {target}) { node.SET('.reference', `DOM element: ${target.tagName}`); }
-}

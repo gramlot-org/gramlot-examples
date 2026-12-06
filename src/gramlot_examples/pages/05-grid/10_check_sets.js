@@ -28,12 +28,3 @@ function addColumn(node, title) {
         columns.move(nodes.indexOf(columns.getNode(field)), nodes.indexOf(columns.getNode('name')));
     }
 }
-
-export class Logic {
-    addSet(node) { addColumn(node, node.getAttr('seller')); }
-    filterSets(node) {
-        const names = node.getAttr('names');
-        if (names) for (const name of names.split(',')) addColumn(node, name);
-        node.SET('.setFilter', names.toLowerCase());
-    }
-}

@@ -20,10 +20,3 @@ export class Page extends BasePage {
         }
     }
 }
-
-export class Logic {
-    save(node, {text, _reason}) { node.SET('.summary', `${text} (${_reason})`); }
-    publishMessage(node, {text}) { this.page.publish('saved', {text}); }
-    sendToNode(node, {target, text}) { target.publish('refresh', {text}); }
-    receive(node, {text}) { node.SET('.received', text); }
-}

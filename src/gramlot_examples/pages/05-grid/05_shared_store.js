@@ -22,10 +22,3 @@ export class Page extends BasePage {
         struct.column({field:'price',name:'Unit price',dtype:'N',format:'0.00',width:'120px'});
     }
 }
-
-export class Logic {
-    toggleQuantity(node) {
-        const row = node.GET('.rows').getNode('r3');
-        row.setAttr({quantity:row.getAttr('quantity') === 0 ? 12 : 0});
-    }
-}

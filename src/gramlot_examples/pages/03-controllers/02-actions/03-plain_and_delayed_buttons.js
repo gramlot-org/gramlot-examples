@@ -20,10 +20,3 @@ export class Page extends BasePage {
         main_content.output('^.runs', {id: 'runs'});
     }
 }
-
-export class Logic {
-    countBurst(node, {button_counter}) {
-        node.SET('.count', button_counter);
-        node.SET('.runs', node.GET('.runs') + 1);
-    }
-}

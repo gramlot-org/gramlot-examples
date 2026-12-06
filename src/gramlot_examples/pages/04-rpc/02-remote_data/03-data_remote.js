@@ -26,10 +26,3 @@ export class Page extends BasePage {
     load_menu({table}) { return MENUS[table].join(', '); }
 }
 Page.registerEndpoint('load_menu');
-
-/** The explicit read returns the stored value and may start a resolver refresh. */
-export class Logic {
-    readMenu(node) {
-        node.SET('.read_value', node.GET('.menu'));
-    }
-}

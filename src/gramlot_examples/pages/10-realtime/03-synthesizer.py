@@ -1,4 +1,4 @@
-"""A polyphonic synthesizer: Page in Python, Logic in 03-synthesizer.js beside it."""
+"""A polyphonic synthesizer: Page in Python. The browser file is 03-synthesizer_aux.js beside it."""
 
 from urllib.parse import quote
 

@@ -46,12 +46,3 @@ export class Page extends BasePage {
         this.action_button(toolbar, 'Remove animation', 'stop');
     }
 }
-
-/** Logic of 13_live_source.py and 13_live_source.js: the controller of the motion section. */
-export class Logic {
-    /** Every `_timing` tick: the ball moves along its line; the position depends on elapsed time, not on the tick count. */
-    animate(node) {
-        const ball = this.page.src.source.getNode('main.main_content.motion.scene.ball');
-        ball.setAttr({cx: 160 + 110 * Math.sin(performance.now() / 700)});
-    }
-}

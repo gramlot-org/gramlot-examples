@@ -23,18 +23,3 @@ export class Page extends BasePage {
         draft.p('^.name', {id: 'draft-preview'});
     }
 }
-
-export class Logic {
-    playSample(node) {
-        const sample = node.GET('customer').deepcopy();
-        const draft = sample.deepcopy();
-        draft.setItem('city', '');
-        node.SET('.', draft);
-        node.SET('ui.playSample', sample);
-    }
-
-    clearSample(node) {
-        node.SET('ui.playSample', null);
-        node.SET('.', null);
-    }
-}

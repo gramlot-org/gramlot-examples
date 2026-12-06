@@ -1,5 +1,4 @@
 import {Page as BasePage} from '@gramlot/gramlot/page';
-import {Bag} from '@gramlot/gramlot';
 export class Page extends BasePage {
     static devices = ['desktop', 'tablet', 'phone'];
     main(root) {
@@ -11,17 +10,4 @@ export class Page extends BasePage {
         main_content.button('Toggle rich Documents', {id: 'toggle-rich', action: "this.SET('.nodes.documents?rich', !this.GET('.nodes.documents?rich'))"});
         main_content.code('^.selection', {lbl: 'Selected path', id: 'callback-selection'});
     }
-}
-export class Logic {
-    plainCaption(source, {item}) { return {text: `${item.label} — ${item.staticValue instanceof Bag ? 'group' : 'entry'}`}; }
-    richCaption(source, {item, opened}) {
-        const caption = item.attr.caption ?? item.label;
-        return item.attr.rich ? {html: `<strong>${caption}</strong> <em>(${opened ? 'open' : 'ready'})</em>`} : {text: caption};
-    }
-    rowIcon(source, {item, opened}) {
-        if (item.label === 'starred') return 'favorite-icon';
-        if (item.staticValue instanceof Bag) return opened ? 'opened-icon' : 'branch-icon';
-        return 'leaf-icon';
-    }
-    rowClass(source, {opened}) { return opened ? 'expanded-caption' : 'regular-caption'; }
 }
