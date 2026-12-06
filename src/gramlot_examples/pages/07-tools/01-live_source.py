@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
 # These browser actions change Source, never DOM elements. `this` is the button node; its builder holds the Source.
@@ -12,7 +12,7 @@ ACTIONS = {
 }
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(node_label="main_content", class_="example-page stack")
         main_content.h1("Editable heading", node_label="heading")

@@ -1,11 +1,12 @@
-from gramlot import Page as BasePage, endpoint
+from gramlot import endpoint
+from gramlot_examples.gallery import GalleryPage
 
 
 class EmptyOrder(Exception):
     """The endpoint refuses an order without items; the class name reaches the page as error.remoteName."""
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="story")
         pane.h1("^.settings.caption", id="caption")

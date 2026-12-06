@@ -1,8 +1,8 @@
 """A bounded sine stream through the ordinary Bag store and the shared chartPane."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Streaming sine waves'
 
     def main(self, root):

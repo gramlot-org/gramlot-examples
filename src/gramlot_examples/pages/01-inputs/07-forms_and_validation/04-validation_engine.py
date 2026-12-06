@@ -1,8 +1,9 @@
 
-from gramlot import Page as BasePage, endpoint
+from gramlot import endpoint
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     devices = ("desktop", "tablet", "phone")
 
     def main(self, root):

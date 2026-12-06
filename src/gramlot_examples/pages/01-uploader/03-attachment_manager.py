@@ -2,7 +2,8 @@ from base64 import b64encode
 from uuid import uuid4
 
 from genro_bag import Bag
-from gramlot import Page as BasePage, endpoint, upload
+from gramlot import endpoint, upload
+from gramlot_examples.gallery import GalleryPage
 from gramlot.server import UploadTarget
 
 
@@ -41,7 +42,7 @@ class AttachmentTarget(UploadTarget):
         return self.outcome
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(datapath="attachmentsDemo", padding="16px")
 

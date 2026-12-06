@@ -1,14 +1,14 @@
 """One Source specimen shared by the three appearance preview pages."""
 from urllib.parse import quote
-from gramlot import Page as BasePage
 from gramlot_examples.collections.menu_trial import mygramlot
+from gramlot_examples.gallery import GalleryPage
 
 
 def icon(path):
     return "data:image/svg+xml," + quote('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7c899c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>', safe="")
 
 
-class PreviewPage(BasePage):
+class PreviewPage(GalleryPage):
     gramlots = [mygramlot]
     profile = "Compact"
     density = "28px controls / 13px text"

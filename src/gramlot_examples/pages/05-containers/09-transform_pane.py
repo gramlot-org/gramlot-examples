@@ -1,8 +1,8 @@
 """Share a transform between a gesture surface and ordinary numeric fields."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     devices = ("desktop", "tablet", "phone")
 
     def main(self, root):

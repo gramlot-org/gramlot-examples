@@ -1,5 +1,5 @@
 """An empty tray: add independent live pages from the shared catalogue."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 from gramlot_examples import PACKAGE, read_catalog
 
 FAMILIES = read_catalog(PACKAGE / "catalog.json", PACKAGE / "pages", common=True)
@@ -7,7 +7,7 @@ FAMILIES = read_catalog(PACKAGE / "catalog.json", PACKAGE / "pages", common=True
 EXCLUDED = {"gallery-tray", "l08"}
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     devices = ("desktop", "tablet", "phone")
     gallery_urls = {demo["key"]: f"../{family['folder']}/{demo['folder']}"
                     for family in FAMILIES for demo in family["examples"]}

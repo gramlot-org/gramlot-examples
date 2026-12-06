@@ -2,7 +2,7 @@
 
 from urllib.parse import quote
 
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 WHITE_WIDTH = 40
@@ -27,7 +27,7 @@ def wave_icon(path):
     return "data:image/svg+xml," + quote(svg, safe="-_.!~*'()")
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     """Three octaves, C3 to C6 before the Octave transpose. Each key writes the note and its intensity
     under `keyboard`. The intensity is 1 at the top of the key and 127 at its bottom edge.
     Every held note sounds: `keyboard.held` holds one node for each note, with its intensity.
