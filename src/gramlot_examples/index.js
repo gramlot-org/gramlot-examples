@@ -1,11 +1,12 @@
 import {collections} from './gallery/collections.js';
+import {directoryIndex, pageTitle} from './gallery/catalog-navigation.js';
+
+export {directoryIndex, pageTitle};
 /** Gramlot example pages, the gallery page and its catalogue. */
 import {existsSync, readFileSync, readdirSync, statSync, lstatSync, realpathSync} from 'node:fs';
 import {Bag} from '@gramlot/gramlot';
 import {basename, dirname, extname, join, relative, sep, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createRequire} from 'node:module';
-const require = createRequire(import.meta.url);
 
 const PACKAGE = fileURLToPath(new URL('./', import.meta.url));
 const MEDIA_TYPES = {'.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json'};
@@ -265,27 +266,6 @@ export function buildGallery({catalogs = []} = {}) {
         route.data = existsSync(data) ? data : null;
     }
     return {families, routes, assets, collections, filters};
-}
-
-/** Read the title from the actual page class, or the first Markdown H1. */
-export function pageTitle(path) {
-    const metadata = path.slice(0, -extname(path).length) + ".json";
-    if (existsSync(metadata)) {
-        const {title} = JSON.parse(readFileSync(metadata, "utf8"));
-        if (title) return title;
-    }
-    if (extname(path) === '.md') {
-        const match = readFileSync(path, 'utf8').match(/^# +(.+?)\s*#*\s*$/m);
-        if (!match) throw new Error(`Markdown index requires a level-one heading: ${path}`);
-        return match[1];
-    }
-    return require(path).Page.title;
-}
-
-export function directoryIndex(folder) {
-    const indexes = ['00-index.js', '00-index.md'].map(name => join(folder, name)).filter(existsSync);
-    if (indexes.length !== 1) throw new Error(`Directory requires exactly one executable or Markdown index: ${folder}`);
-    return indexes[0];
 }
 
 /**
