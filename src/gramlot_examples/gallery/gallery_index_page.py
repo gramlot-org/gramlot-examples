@@ -20,7 +20,9 @@ class GalleryIndexPage(IndexPage):
     from the card ``foo.json``. Below them the tab has three panels:
 
     - ``Example``: the page of the lesson, in a frame;
-    - ``Explanation``: the file ``foo.md`` of the lesson ``foo.py``;
+    - ``Explanation``: the file ``foo.md`` of the lesson ``foo.py``. A link of the text to another lesson
+      opens that lesson in the index: the application gives the address of the lesson (``lesson_links``) and
+      the browser method ``gramlot.gallery_index.showExplanation`` (``gallery_index_page.js``) writes the text;
     - ``Code``: the files of the lesson, one tab for each file that exists.
 
     The page reads the files from the storage mount of the gallery, which ``GalleryApplication`` adds. The texts
@@ -33,6 +35,9 @@ class GalleryIndexPage(IndexPage):
     """
 
     sidebar_tools = ("navigation",)
+    # The files ``gallery_index_page.js`` and ``gallery_index_page.css``, beside this file.
+    js_requires = "gallery_index_page"
+    css_requires = "gallery_index_page"
     # In a gallery folder ``index.js`` is the JavaScript version of the page: the browser file is ``index_aux.js``.
     js_auto_requires = "{page}_aux"
     # The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
@@ -69,7 +74,12 @@ class GalleryIndexPage(IndexPage):
         if "explanation" in texts:
             explanation = tabs.contentPane(title="Explanation", pageName="explanation", height="100%",
                                            overflow="auto", detachable=True)
-            explanation.markdownPreview(value="^.explanation", allowHtml=True, height="100%")
+            text = explanation.div(class_="gallery-explanation")
+            # ``_onBuilt``: the controller runs when the element of the text is in the page.
+            explanation.dataController(func="gramlot.gallery_index.showExplanation", text="=.explanation",
+                                       target=text.builder.reference(text, kind="dom"),
+                                       navigation=f"={self.datapath}.navigation",
+                                       selection=f"{self.datapath}.navigationSelection", _onBuilt=True)
         code = tabs.contentPane(title="Code", pageName="code", height="100%", detachable=True)
         files = code.tabContainer(tabMode="underline", height="100%")
         for caption, _, language in self.code_files:
@@ -116,6 +126,8 @@ class GalleryIndexPage(IndexPage):
             file = self.storage.node(f"{self.application.code}:{lesson}{suffix}")
             if file.exists():
                 texts.set_item(name, file.read_text())
+        if "explanation" in texts:
+            texts.set_item("explanation", self.application.lesson_links(lesson, texts["explanation"]))
         if self.application.remote_edit:
             texts.set_item("saved", texts["python"])
             texts.set_item("revision", self.application.lesson_document(lesson)["revision"])

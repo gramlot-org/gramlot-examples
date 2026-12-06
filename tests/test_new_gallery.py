@@ -138,6 +138,8 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         for gallery in ("/tutorial_gallery/", "/gallery/"):
             html, answer, _ = await opened(client, gallery)
             assert f"{gallery}index_aux.js" in html
+            for suffix in ("js", "css"):
+                assert f"{gallery}gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.{suffix}" in html
         # A lesson with the presentation ``content``: GalleryPage gives it the container.
         html, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name")
         assert "example-page stack" in answer
@@ -246,11 +248,21 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
         # The tab starts with the title and the description of the card of the lesson.
         card = json.loads((EXAMPLES / "pages/03-controllers/01-logic/03-named_logic.json").read_text())
         assert card["title"] in answer and "In this example: " + card["description"] in answer
-        assert "markdownPreview" in answer and "# Organize behavior in a Logic class" in answer
-        # The explanation shows the HTML of the file: ``<details>`` opens and closes.
-        assert "allowHtml" in answer
+        # The browser method of the gallery writes the explanation. A link to a lesson has the address of the lesson.
+        assert "gramlot.gallery_index.showExplanation" in answer and "# Organize behavior in a Logic class" in answer
+        assert "[c01 · Formula](03-controllers/01-logic/01-formula)" in answer and "01-formula.md" not in answer
         assert answer.count("gramlot-code-mirror") == 4 and "gramlot-py" in answer and "gramlot-rs" in answer
         assert "class Page(GalleryPage)" in answer and "gramlot.addProxy(" in answer
+        # The application knows the lessons: it gives the address of a lesson to each link to the text of a lesson.
+        links = server.applications["gallery"].lesson_links
+        lesson = "03-controllers/01-logic/03-named_logic"
+        assert links(lesson, "[a](01-formula.md) [b](02-controller.md#part)") == (
+            "[a](03-controllers/01-logic/01-formula) [b](03-controllers/01-logic/02-controller)")
+        assert links(lesson, "[a](../../00-html_svg/01-html_basics/01-hello_world.md)") == "[a](00-html_svg/01-html_basics/01-hello_world)"
+        assert links(lesson, "[a](README.md)") == "[a](03-controllers/01-logic/00-index)"
+        # A link to another file, a link out of the pages folder and a link to a site do not change.
+        for text in ("[a](no_lesson.md)", "[a](../../../catalog.md)", "[a](https://example.org/page.md)", "[a](/page.md)"):
+            assert links(lesson, text) == text
         # A lesson with a style sheet has the CSS file too.
         answer = await panel(client, "gallery", page_id, "components.w26")
         assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic", "CSS"]

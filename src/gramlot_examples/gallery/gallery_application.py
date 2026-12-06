@@ -1,6 +1,12 @@
 """The Kajenn application class of a gallery."""
+import posixpath
+import re
+
 from gramlot_py_server.filesystem import FileSystemPageMixin
 from gramlot_py_server.kajenn import Application
+
+# A Markdown link to a ``.md`` file with a relative path: ``](01-formula.md)`` or ``](../README.md#part)``.
+MARKDOWN_FILE_LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|/)(?P<path>[^)\s#]+)\.md(?:#[^)\s]*)?\)", re.IGNORECASE)
 
 
 class GalleryApplication(Application):
@@ -15,6 +21,9 @@ class GalleryApplication(Application):
     The attribute ``remote_edit=True`` of the application in the site recipe lets the index page save the
     Python file of a lesson. It is an option of the site, not a preference of the browser. Use it only on
     a local server: the saved file is Python code that the server runs. The default is ``False``.
+
+    The application knows the lessons of its pages folder. ``lesson_links`` changes the links of the text
+    ``foo.md`` of a lesson: a link to the text of another lesson becomes the address of that lesson.
 
     Import the class from this module. The package ``gramlot_examples.gallery`` does not export it: a lesson
     imports ``GalleryPage`` from the package and must not need Kajenn.
@@ -46,6 +55,20 @@ class GalleryApplication(Application):
         service.filesystem_roots = (self.pages_root,)
         service.remote_edit = self.remote_edit
         return service
+
+    def lesson_links(self, lesson, text):
+        """Return the Markdown ``text`` of ``lesson`` with the address of a lesson in each link to a lesson.
+
+        A link of the text to the file ``bar.md`` of a lesson ``bar.py`` becomes the path of that lesson below
+        the pages folder. The path of a link starts from the folder of ``lesson``. The file ``README.md`` of
+        a folder is the text of the lesson ``00-index`` of that folder. A link to another file does not change."""
+        def address(link):
+            path = posixpath.normpath(posixpath.join(posixpath.dirname(lesson), link["path"]))
+            path = re.sub(r"(^|/)README$", r"\g<1>00-index", path)
+            if path.startswith("../") or not self.storage.node(f"{self.code}:{path}.py").exists():
+                return link[0]
+            return f"]({path})"
+        return MARKDOWN_FILE_LINK.sub(address, text)
 
     def lesson_document(self, lesson):
         """Return the Python file of ``lesson``: its ``content``, its ``revision`` and ``writable``.
