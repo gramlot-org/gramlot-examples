@@ -140,7 +140,7 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
     pytest.importorskip("gramlot_py_server")
     from kajenn import AsgiServer
     site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
-    server = AsgiServer(config=site.Site)
+    server = AsgiServer(config=site.kajenn_site())
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         # Each gallery adds its own storage mount; the site recipe declares no mount for them.
@@ -200,7 +200,7 @@ async def test_the_base_gallery_opens_each_lesson_that_is_a_gallery_page():
     pytest.importorskip("gramlot_py_server")
     from kajenn import AsgiServer
     site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
-    server = AsgiServer(config=site.Site)
+    server = AsgiServer(config=site.kajenn_site())
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         for lesson in catalogue_lessons():
@@ -221,6 +221,21 @@ def selection_of(navigation, path):
     return selection
 
 
+async def index_panel(client, gallery, page_id, path):
+    """The answer to ``index_panel`` for the lesson at ``path`` of the navigation, as text."""
+    navigation = module_of(EXAMPLES / ("pages" if gallery == "gallery" else f"{gallery}/pages") / "index.py").Page.navigation
+    response = await client.post(f"/{gallery}/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
+        {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "index_panel",
+         "params": {"selection": selection_of(navigation, path)}}))
+    assert response.status_code == 200 and '"error"' not in response.text, response.text
+    return response.text
+
+
+def pane_titles(answer):
+    """The titles of the panes of the answer, in the order of the Source."""
+    return re.findall(r'title\W+(Example|Explanation|Code|Python|JavaScript|Rust|Logic|CSS)\b', answer)
+
+
 def test_an_index_page_with_no_application_shows_only_the_lesson():
     page = module_of(EXAMPLES / "pages/index.py").Page()
     assert page.application is None
@@ -237,28 +252,15 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
     pytest.importorskip("gramlot_py_server")
     from kajenn import AsgiServer
     site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
-    server = AsgiServer(config=site.Site)
+    server = AsgiServer(config=site.kajenn_site())
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
-
-    async def panel(client, gallery, page_id, path):
-        """The answer to ``index_panel`` for the lesson at ``path`` of the navigation, as text."""
-        navigation = module_of(EXAMPLES / ("pages" if gallery == "gallery" else f"{gallery}/pages") / "index.py").Page.navigation
-        response = await client.post(f"/{gallery}/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
-            {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "index_panel",
-             "params": {"selection": selection_of(navigation, path)}}))
-        assert response.status_code == 200 and '"error"' not in response.text, response.text
-        return response.text
-
-    def titles(answer):
-        """The titles of the panes of the answer, in the order of the Source."""
-        return re.findall(r'title\W+(Example|Explanation|Code|Python|JavaScript|Rust|Logic|CSS)\b', answer)
 
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         _, _, page_id = await opened(client, "/gallery/")
         # A lesson with a browser file: the texts go in the Data below ``lessons`` at the ``datapath`` of the page.
-        answer = await panel(client, "gallery", page_id, "controllers.controllers_01_logic.c03")
+        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic.c03")
         assert ".lessons.c03" in answer and "index.lessons.c03" in answer
-        assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
+        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
         assert "03-controllers/01-logic/03-named_logic" in answer and "copy_paths" in answer
         # The tab starts with the title and the description of the card of the lesson.
         card = json.loads((EXAMPLES / "pages/03-controllers/01-logic/03-named_logic.json").read_text())
@@ -284,19 +286,19 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
         for text in ("[a](no_lesson.md)", "[a](../../../catalog.md)", "[a](https://example.org/page.md)", "[a](/page.md)"):
             assert links(lesson, text) == text
         # A branch opens the introduction of its folder. The page ``00-index.py`` is in a frame.
-        answer = await panel(client, "gallery", page_id, "controllers.controllers_01_logic")
-        assert titles(answer) == [] and "03-controllers/01-logic/00-index" in answer and "iframe" in answer
+        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic")
+        assert pane_titles(answer) == [] and "03-controllers/01-logic/00-index" in answer and "iframe" in answer
         # A folder with no ``00-index.py`` shows the text of ``00-index.md``, with the address of each lesson.
-        answer = await panel(client, "gallery", page_id, "controllers")
-        assert titles(answer) == [] and "iframe" not in answer and "index.lessons.controllers" in answer
+        answer = await index_panel(client, "gallery", page_id, "controllers")
+        assert pane_titles(answer) == [] and "iframe" not in answer and "index.lessons.controllers" in answer
         assert "gramlot.gallery_index.showExplanation" in answer and "# Logic, actions and events" in answer
         # A lesson with a style sheet has the CSS file too.
-        answer = await panel(client, "gallery", page_id, "components.w26")
-        assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic", "CSS"]
+        answer = await index_panel(client, "gallery", page_id, "components.w26")
+        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic", "CSS"]
         # A lesson with no browser file and no style sheet, in the other gallery.
         _, _, page_id = await opened(client, "/tutorial_gallery/")
-        answer = await panel(client, "tutorial_gallery", page_id, "tutorial-customers.tutorial-01")
-        assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust"]
+        answer = await index_panel(client, "tutorial_gallery", page_id, "tutorial-customers.tutorial-01")
+        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust"]
         assert "index.lessons.tutorial-01" in answer
 
 
@@ -321,22 +323,64 @@ class Page(BasePage):
 '''
 
 
+def one_lesson_gallery(tmp_path):
+    """Write a gallery of one lesson in ``tmp_path``; return its pages folder."""
+    pages = tmp_path / "pages"
+    pages.mkdir()
+    (pages / "index.py").write_text(INDEX_OF_ONE_LESSON)
+    (pages / "hello.py").write_text(LESSON.format(text="first text"))
+    (pages / "hello.json").write_text(json.dumps({"title": "Hello", "description": "One text."}))
+    return pages
+
+
+async def check_remote_edit(client, pages, remote_edit):
+    """Check the save of the Python file of the lesson of ``one_lesson_gallery``, served at ``/gallery/``."""
+    from hashlib import sha256
+    first, second = LESSON.format(text="first text"), LESSON.format(text="second text")
+    revision = lambda text: sha256(text.encode()).hexdigest()
+    _, _, page_id = await opened(client, "/gallery/")
+
+    async def call(content_type, name, **params):
+        response = await client.post("/gallery/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
+            {"id": uuid4().hex, "pageId": page_id, "contentType": content_type, "name": name, "params": params}))
+        return response.text
+
+    async def save(content, read_revision):
+        return await call("data", "lesson_save", lesson="hello", content=content, revision=read_revision)
+
+    panel = await call("source", "index_panel", selection=selection_of(module_of(pages / "index.py").Page.navigation, "family.hello"))
+    assert '"error"' not in panel and "first text" in panel
+    if not remote_edit:
+        # The Python file is read-only and the server refuses a save.
+        assert "lesson_save" not in panel and "frame_url" not in panel
+        assert "Remote editing is disabled" in await save(second, revision(first))
+        assert (pages / "hello.py").read_text() == first
+        return
+    # The Python tab has Save and Revert; the address of the frame has the revision of the file.
+    assert "lesson_save" in panel and "Revert" in panel and "frame_url" in panel and revision(first) in panel
+    assert json.loads(await save(second, revision(first)))["value"] == revision(second)
+    assert (pages / "hello.py").read_text() == second
+    # The server imports the page again: the lesson gives the saved text.
+    _, answer, _ = await opened(client, "/gallery/hello")
+    assert "second text" in answer
+    # A save with the revision of an older read, and a text with a syntax error, change nothing.
+    assert "File changed on disk" in await save(first, revision(first))
+    assert "Python syntax error" in await save("class Page(:", revision(second))
+    assert (pages / "hello.py").read_text() == second
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("remote_edit", [False, True])
 async def test_remote_edit_saves_the_python_file_of_a_lesson(tmp_path, remote_edit):
     httpx = pytest.importorskip("httpx")
     pytest.importorskip("kajenn")
     pytest.importorskip("gramlot_py_server")
-    from hashlib import sha256
     from kajenn import AsgiServer
     from kajenn.config.templates import DefaultConfiguration
-    from gramlot_examples.gallery.gallery_application import GalleryApplication
-    pages = tmp_path / "pages"
-    pages.mkdir()
-    (pages / "index.py").write_text(INDEX_OF_ONE_LESSON)
-    first, second = LESSON.format(text="first text"), LESSON.format(text="second text")
-    (pages / "hello.py").write_text(first)
-    (pages / "hello.json").write_text(json.dumps({"title": "Hello", "description": "One text."}))
+    from gramlot_examples.gallery.gallery_application import gallery_application_class
+    from gramlot_py_server.kajenn import Application
+    GalleryApplication = gallery_application_class(Application)
+    pages = one_lesson_gallery(tmp_path)
 
     class Site(DefaultConfiguration):
         def applications_section(self, cfg):
@@ -345,34 +389,124 @@ async def test_remote_edit_saves_the_python_file_of_a_lesson(tmp_path, remote_ed
 
     server = AsgiServer(config=Site)
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
-    revision = lambda text: sha256(text.encode()).hexdigest()
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        _, _, page_id = await opened(client, "/gallery/")
+        await check_remote_edit(client, pages, remote_edit)
 
-        async def call(content_type, name, **params):
-            response = await client.post("/gallery/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
-                {"id": uuid4().hex, "pageId": page_id, "contentType": content_type, "name": name, "params": params}))
-            return response.text
 
-        async def save(content, read_revision):
-            return await call("data", "lesson_save", lesson="hello", content=content, revision=read_revision)
+# The servers of gramlot-py-server with no Kajenn: ``create_site`` of the module of each serves the site.
+SERVERS = ("uvicorn", "django", "flask", "fastapi")
 
-        panel = await call("source", "index_panel", selection=selection_of(module_of(pages / "index.py").Page.navigation, "family.hello"))
-        assert '"error"' not in panel and "first text" in panel
-        if not remote_edit:
-            # The Python file is read-only and the server refuses a save.
-            assert "lesson_save" not in panel and "frame_url" not in panel
-            assert "Remote editing is disabled" in await save(second, revision(first))
-            assert (pages / "hello.py").read_text() == first
-            return
-        # The Python tab has Save and Revert; the address of the frame has the revision of the file.
-        assert "lesson_save" in panel and "Revert" in panel and "frame_url" in panel and revision(first) in panel
-        assert json.loads(await save(second, revision(first)))["value"] == revision(second)
-        assert (pages / "hello.py").read_text() == second
-        # The server imports the page again: the lesson gives the saved text.
-        _, answer, _ = await opened(client, "/gallery/hello")
-        assert "second text" in answer
-        # A save with the revision of an older read, and a text with a syntax error, change nothing.
-        assert "File changed on disk" in await save(first, revision(first))
-        assert "Python syntax error" in await save("class Page(:", revision(second))
-        assert (pages / "hello.py").read_text() == second
+
+class ThreadClient:
+    """A synchronous HTTP client with ``get`` and ``post`` to await: each request runs in a worker thread."""
+
+    def __init__(self, client):
+        self.client = client
+
+    async def get(self, url):
+        return await asyncio.to_thread(self.client.get, url)
+
+    async def post(self, url, **options):
+        return await asyncio.to_thread(self.client.post, url, **options)
+
+
+@asynccontextmanager
+async def site_on(server, applications):
+    """Serve the site of ``applications`` with ``server``; give an HTTP client and the applications by code."""
+    httpx = pytest.importorskip("httpx")
+    site = pytest.importorskip(f"gramlot_py_server.{server}").create_site(applications)
+    if server in ("uvicorn", "fastapi"):
+        built = site.applications if server == "uvicorn" else site.state.gramlot_pages.values()
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=site), base_url="http://test") as client:
+            yield client, {application.code: application for application in built}
+    elif server == "flask":
+        with httpx.Client(transport=httpx.WSGITransport(app=site), base_url="http://test") as client:
+            yield ThreadClient(client), {application.code: application
+                                         for application in site.extensions["gramlot_pages"].values()}
+    else:
+        import django
+        from django.conf import settings
+        from django.core.handlers.wsgi import WSGIHandler
+        from django.test import override_settings
+        if not settings.configured:
+            settings.configure(SECRET_KEY="test-only", ALLOWED_HOSTS=["test"],
+                               MIDDLEWARE=["django.middleware.csrf.CsrfViewMiddleware"])
+            django.setup()
+        with override_settings(ROOT_URLCONF=site), \
+                httpx.Client(transport=httpx.WSGITransport(app=WSGIHandler()), base_url="http://test") as client:
+            yield ThreadClient(client), {application.code: application for application in site.applications}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("server", SERVERS)
+async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server):
+    pytest.importorskip("gramlot_py_server")
+    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    async with site_on(server, site.applications(server)) as (client, applications):
+        # Each gallery has its own storage mount; the start page has none.
+        assert sorted(applications) == ["gallery", "start", "tutorial_gallery"]
+        for code in ("gallery", "tutorial_gallery"):
+            assert applications[code].storage.has_mount(code) and applications[code].mount_path == f"/{code}"
+        assert not applications["start"].storage.has_mount("start") and applications["start"].mount_path == ""
+        html, answer, _ = await opened(client, "/")
+        assert "/gramlot/requires/gramlot.page.multi_frame_page/multi_frame_page.js" in html
+        assert "/tutorial_gallery/" in answer and "/gallery/" in answer
+        # A lesson with the presentation ``content``: GalleryPage gives it the container.
+        _, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name")
+        assert "example-page stack" in answer
+        # A lesson with start data and a browser file: the data comes from the storage mount of the gallery.
+        html, answer, _ = await opened(client, "/gallery/03-controllers/01-logic/03-named_logic")
+        assert "/gallery/03-controllers/01-logic/03-named_logic_aux.js" in html
+        assert "dataSetter" in answer and "price" in answer
+        # A lesson that calls the server.
+        _, _, page_id = await opened(client, "/gallery/04-rpc/01-server_calls/01-endpoint")
+        response = await client.post("/gallery/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
+            {"id": uuid4().hex, "pageId": page_id, "contentType": "data", "name": "with_vat",
+             "params": {"price": 12.5, "rate": 22}}))
+        assert json.loads(response.text)["value"] == 15.25
+        # The index page of a gallery: the lesson, its explanation with the address of each lesson, its code.
+        html, _, page_id = await opened(client, "/gallery/")
+        assert "/gallery/gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.js" in html
+        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic.c03")
+        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
+        assert "# Organize behavior in a Logic class" in answer and "class Page(GalleryPage)" in answer
+        assert "[c01 · Formula](03-controllers/01-logic/01-formula)" in answer and "01-formula.md" not in answer
+        # The introduction of a folder: the page ``00-index.py`` in a frame, or the text of ``00-index.md``.
+        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic")
+        assert pane_titles(answer) == [] and "03-controllers/01-logic/00-index" in answer and "iframe" in answer
+        answer = await index_panel(client, "gallery", page_id, "controllers")
+        assert pane_titles(answer) == [] and "iframe" not in answer and "# Logic, actions and events" in answer
+        # The other gallery of the site.
+        _, _, page_id = await opened(client, "/tutorial_gallery/")
+        answer = await index_panel(client, "tutorial_gallery", page_id, "tutorial-customers.tutorial-01")
+        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("server", SERVERS)
+async def test_the_base_gallery_opens_each_gallery_page_on_each_server_with_no_kajenn(server):
+    pytest.importorskip("gramlot_py_server")
+    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    async with site_on(server, site.applications(server)) as (client, _):
+        for lesson in catalogue_lessons():
+            if not issubclass(module_of(EXAMPLES / "pages" / f"{lesson}.py").Page, GalleryPage):
+                continue
+            html, answer, _ = await opened(client, f"/gallery/{lesson}")
+            assert "/gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
+            # The start data of the lesson come from the storage mount of the gallery.
+            if (EXAMPLES / "pages" / f"{lesson}_data.tytx").exists():
+                assert "dataSetter" in answer, lesson
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("remote_edit", [False, True])
+@pytest.mark.parametrize("server", SERVERS)
+async def test_remote_edit_saves_the_python_file_of_a_lesson_on_each_server_with_no_kajenn(tmp_path, server, remote_edit):
+    from gramlot_examples.gallery.gallery_application import gallery_application_class
+    module = pytest.importorskip(f"gramlot_py_server.{server}")
+    adapter = module.Application if server == "uvicorn" else module.Pages
+    pages = one_lesson_gallery(tmp_path)
+    declarations = [{"code": "gallery", "pages": pages, "app_class": gallery_application_class(adapter),
+                     "remote_edit": remote_edit}]
+    async with site_on(server, declarations) as (client, _):
+        await check_remote_edit(client, pages, remote_edit)

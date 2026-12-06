@@ -1,9 +1,8 @@
-"""The Kajenn application class of a gallery."""
+"""The application class of a gallery, for each adapter of gramlot-py-server."""
 import posixpath
 import re
 
 from gramlot_py_server.filesystem import FileSystemPageMixin
-from gramlot_py_server.kajenn import Application
 
 from .catalog_navigation import INDEX
 
@@ -11,24 +10,48 @@ from .catalog_navigation import INDEX
 MARKDOWN_FILE_LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|/)(?P<path>[^)\s#]+)\.md(?:#[^)\s]*)?\)", re.IGNORECASE)
 
 
-class GalleryApplication(Application):
-    """A gallery as a Kajenn application.
+def gallery_application_class(adapter_class):
+    """Return the application class of a gallery for ``adapter_class``.
 
-    The application adds its storage mount to the server at startup. The name of the mount is the ``code``
-    of the application. The folder of the mount is the pages folder of the application. The site recipe
-    declares the application and nothing about its storage.
+    ``adapter_class`` is the adapter class of a server of gramlot-py-server: ``Application`` of ``kajenn``
+    or of ``uvicorn``, ``Pages`` of ``django``, ``flask`` or ``fastapi``. The class is ``GalleryApplicationMixin``
+    on ``adapter_class``, and it adds the storage mount of the gallery. A Kajenn application gets its server
+    after its construction: there the class adds the mount in ``on_startup``. The other adapters have their
+    storage at construction: there the class adds the mount in ``__init__``.
+
+    Call the function one time for each site: each call makes a new class.
+    """
+    if hasattr(adapter_class, "on_startup"):
+        class GalleryApplication(GalleryApplicationMixin, adapter_class):
+            async def on_startup(self):
+                await super().on_startup()
+                self.add_storage_mount()
+    else:
+        class GalleryApplication(GalleryApplicationMixin, adapter_class):
+            def __init__(self, pages, **options):
+                super().__init__(pages, **options)
+                self.add_storage_mount()
+    return GalleryApplication
+
+
+class GalleryApplicationMixin:
+    """The gallery part of an application class: ``gallery_application_class`` puts it on an adapter class.
+
+    The application has a storage mount of its own. The name of the mount is the ``code`` of the application.
+    The folder of the mount is the pages folder of the application. The site declares the application and
+    nothing about its storage.
 
     ``GalleryPage`` reads the card and the start data of a lesson from this mount.
 
-    The attribute ``remote_edit=True`` of the application in the site recipe lets the index page save the
-    Python file of a lesson. It is an option of the site, not a preference of the browser. Use it only on
-    a local server: the saved file is Python code that the server runs. The default is ``False``.
+    The option ``remote_edit=True`` of the application in the site lets the index page save the Python file
+    of a lesson. It is an option of the site, not a preference of the browser. Use it only on a local
+    server: the saved file is Python code that the server runs. The default is ``False``.
 
     The application knows the lessons of its pages folder. ``lesson_links`` changes the links of the text
     ``foo.md`` of a lesson: a link to the text of another lesson becomes the address of that lesson.
 
-    Import the class from this module. The package ``gramlot_examples.gallery`` does not export it: a lesson
-    imports ``GalleryPage`` from the package and must not need Kajenn.
+    Import the names from this module. The package ``gramlot_examples.gallery`` does not export them: a
+    lesson imports ``GalleryPage`` from the package and must not need gramlot-py-server.
     """
 
     def __init__(self, pages, *, remote_edit=False, **options):
@@ -38,8 +61,8 @@ class GalleryApplication(Application):
         super().__init__(pages, **options)
         self.remote_edit = remote_edit
 
-    async def on_startup(self):
-        await super().on_startup()
+    def add_storage_mount(self):
+        """Add the storage mount of the gallery: its name is the ``code``, its folder is the pages folder."""
         self.storage.add_mount({"name": self.code, "protocol": "local", "base_path": self.pages_root})
 
     @property

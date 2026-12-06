@@ -1,53 +1,75 @@
-"""The Kajenn site of the first trial of the new galleries.
+"""The site of the first trial of the new galleries, on each server of gramlot-py-server.
 
 The site has three applications. The start page is at the site root. Each gallery has its name in the URL
-and serves its pages folder of the package ``gramlot_examples``. Each gallery is a ``GalleryApplication``: it
-adds its own storage mount at startup. The site writes no file: each application reads the files of the
-repository.
+and serves its pages folder of the package ``gramlot_examples``. The application class of a gallery adds its
+own storage mount. The site writes no file: each application reads the files of the repository.
 
-Run it from the folder of the repository::
+Run it from the folder of the repository. The default server is Kajenn::
 
     python deploy/new_gallery/site.py --port 8790
+    python deploy/new_gallery/site.py --server flask --port 8790
 
 With ``--remote-edit`` the Code panel of a lesson saves the Python file of the lesson in the repository.
 """
 import argparse
+import importlib
 from importlib.resources import files
 from pathlib import Path
 
-from kajenn import AsgiServer
-from kajenn.config.templates import DefaultConfiguration
-
-from gramlot_examples.gallery.gallery_application import GalleryApplication
-from gramlot_py_server.kajenn import Application
+from gramlot_examples.gallery.gallery_application import gallery_application_class
 
 EXAMPLES = Path(str(files("gramlot_examples")))
 START = Path(__file__).resolve().parent / "start"
+# The servers of gramlot-py-server: the name of the module and the name of its adapter class.
+ADAPTERS = {"kajenn": "Application", "uvicorn": "Application", "django": "Pages", "flask": "Pages",
+            "fastapi": "Pages"}
 
 
-class Site(DefaultConfiguration):
-    # True lets the index page of a gallery save the Python file of a lesson. Use it only on a local server.
-    remote_edit = False
+def applications(server, remote_edit=False):
+    """Return the applications of the site on ``server``.
 
-    def applications_section(self, cfg):
-        applications = cfg.applications()
-        applications.application(code="tutorial_gallery", mount="tutorial_gallery", app_class=GalleryApplication,
-                                 pages=EXAMPLES / "tutorial_gallery" / "pages",
-                                 remote_edit=self.remote_edit).request(body="raw")
-        applications.application(code="gallery", mount="gallery", app_class=GalleryApplication,
-                                 pages=EXAMPLES / "pages", remote_edit=self.remote_edit).request(body="raw")
-        applications.application(code="start", mount="", app_class=Application, pages=START).request(body="raw")
+    Each item has the keys of an application of a Kajenn site recipe. ``create_site`` and ``serve_site``
+    of the modules ``uvicorn``, ``django``, ``flask`` and ``fastapi`` take the same list. A gallery has no
+    ``mount``: its mount is its ``code``. ``remote_edit=True`` lets the index page of a gallery save the
+    Python file of a lesson: use it only on a local server.
+    """
+    adapter = getattr(importlib.import_module(f"gramlot_py_server.{server}"), ADAPTERS[server])
+    gallery = gallery_application_class(adapter)
+    return [
+        {"code": "tutorial_gallery", "pages": EXAMPLES / "tutorial_gallery" / "pages", "app_class": gallery,
+         "remote_edit": remote_edit},
+        {"code": "gallery", "pages": EXAMPLES / "pages", "app_class": gallery, "remote_edit": remote_edit},
+        {"code": "start", "mount": "", "pages": START, "app_class": adapter},
+    ]
+
+
+def kajenn_site(remote_edit=False):
+    """Return the configuration class of the Kajenn site."""
+    from kajenn.config.templates import DefaultConfiguration
+
+    class Site(DefaultConfiguration):
+        def applications_section(self, cfg):
+            section = cfg.applications()
+            for application in applications("kajenn", remote_edit):
+                section.application(**application).request(body="raw")
+
+    return Site
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--server", choices=list(ADAPTERS), default="kajenn")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8790)
     parser.add_argument("--remote-edit", action="store_true", help="let the galleries save the Python file of a lesson")
     options = parser.parse_args()
-    site = type("Site", (Site,), {"remote_edit": options.remote_edit})
-    print(f"New galleries: http://{options.host}:{options.port}/", flush=True)
-    AsgiServer(config=site).serve(host=options.host, port=options.port)
+    print(f"New galleries ({options.server}): http://{options.host}:{options.port}/", flush=True)
+    if options.server == "kajenn":
+        from kajenn import AsgiServer
+        AsgiServer(config=kajenn_site(options.remote_edit)).serve(host=options.host, port=options.port)
+    else:
+        serve_site = importlib.import_module(f"gramlot_py_server.{options.server}").serve_site
+        serve_site(applications(options.server, options.remote_edit), host=options.host, port=options.port)
 
 
 if __name__ == "__main__":

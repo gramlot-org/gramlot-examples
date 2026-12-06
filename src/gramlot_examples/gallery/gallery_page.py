@@ -21,7 +21,7 @@ class GalleryPage(Page):
 
     ``GalleryPage`` has ``main_wrapper``: the server calls it in place of the ``main`` of the lesson. It reads
     the card and the start data from the storage mount of the gallery (``lesson_root``), then it calls ``main``.
-    ``GalleryApplication`` adds that mount: its name is the ``code`` of the application.
+    The application class of the gallery adds that mount: its name is the ``code`` of the application.
     The page above the lesson sends its settings: they arrive below ``_gramlot.settings`` in the Data of the
     lesson. The label position (``lbl_position``) is the default of the fields of the lesson. The touch mode
     (``touchMode``) goes to the browser method ``gramlot.gallery.setTouchMode`` (``gallery_page.js``).

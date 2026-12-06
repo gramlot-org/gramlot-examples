@@ -34,13 +34,13 @@ class GalleryIndexPage(IndexPage):
     A branch of the navigation opens the introduction of its folder in a tab: the file ``00-index.py`` or
     ``00-index.md``. See ``introduction``.
 
-    The page reads the files from the storage mount of the gallery, which ``GalleryApplication`` adds. The texts
+    The page reads the files from the storage mount of the gallery, which the application class of the gallery adds. The texts
     are in the Data of the index page, below ``lessons`` at the page ``datapath``. The page of the lesson has
     only the example: it does not receive these texts.
 
     When the application has ``remote_edit`` true, the ``Python`` tab of ``Code`` has ``Save`` and ``Revert``.
     ``Save`` writes the file of the lesson on the server, then the example starts again. The other files are
-    read-only. See ``GalleryApplication``.
+    read-only. See ``GalleryApplicationMixin``.
     """
 
     sidebar_tools = ("navigation",)
