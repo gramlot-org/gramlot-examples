@@ -4,6 +4,7 @@ import json
 import re
 from importlib.resources import files
 from pathlib import Path
+from .gallery.catalog_navigation import directory_index, page_title
 from .gallery.collections import collections as gallery_collections
 
 PACKAGE = Path(__file__).resolve().parent
@@ -270,29 +271,6 @@ def build_gallery(catalogs=()):
 
 
 __all__ = ["build_gallery", "gallery_catalogs", "navigation_directory", "available_filters", "filter_matches", "read_groups"]
-
-def page_title(path):
-    """Read gallery metadata first, then the page class or Markdown heading."""
-    metadata = path.with_suffix(".json")
-    if metadata.is_file():
-        title = json.loads(metadata.read_text()).get("title")
-        if title:
-            return title
-    if path.suffix == ".md":
-        match = re.search(r"^# +(.+?)\s*#*\s*$", path.read_text(), re.MULTILINE)
-        if match is None:
-            raise ValueError(f"Markdown index requires a level-one heading: {path}")
-        return match.group(1)
-    from gramlot.server import GramlotFileServer
-    return GramlotFileServer(path.parent).resolve_page(path.stem).title
-
-
-def directory_index(folder):
-    indexes = [folder / name for name in ("00-index.py", "00-index.md") if (folder / name).is_file()]
-    if len(indexes) != 1:
-        raise ValueError(f"Directory requires exactly one executable or Markdown index: {folder}")
-    return indexes[0]
-
 
 def navigation_directory(directory="", catalogs=(), filter=None):
     """Read one numbered filesystem level, without exposing its own index.

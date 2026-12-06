@@ -55,15 +55,29 @@ def test_a_lesson_with_no_application_writes_only_its_main():
     assert [node.node_tag for node in builder.source.nodes] == ["formlet"]
 
 
-def test_catalog_navigation_gives_the_families_and_the_lessons_to_show():
-    lessons = ("03-controllers/01-logic/03-named_logic", "04-rpc/01-server_calls/01-endpoint")
+def test_catalog_navigation_gives_the_families_the_folders_and_the_lessons_to_show():
+    lessons = ("03-controllers/01-logic/01-formula", "03-controllers/01-logic/03-named_logic",
+               "03-controllers/02-actions/01-button_controller", "04-rpc/01-server_calls/01-endpoint")
     navigation = catalog_navigation(EXAMPLES / "catalog.json", lessons)
-    assert [node.label for node in navigation.nodes] == ["controllers", "rpc"]
-    lesson = navigation.get_node("controllers.c03")
-    assert lesson.attr == {"title": "Organize behavior in a Logic class", "url": lessons[0]}
-    assert navigation.get_node("controllers").attr["title"] == "Logic, actions and events"
-    everything = catalog_navigation(EXAMPLES / "tutorial_gallery/catalog.json")
-    assert len(everything.get_node("tutorial-customers").value) > 2
+    # A branch with only one item is not in the navigation: the lesson of ``04-rpc`` takes the place of its family.
+    assert [node.label for node in navigation.nodes] == ["controllers", "c09"]
+    assert navigation.get_node("c09").attr == {"title": "Define and call a server endpoint", "url": lessons[3]}
+    # A family is a branch with the address of its introduction; a folder of lessons is a branch in it.
+    family = navigation.get_node("controllers")
+    assert family.attr == {"title": "Logic, actions and events", "url": "03-controllers/00-index"}
+    assert [node.label for node in family.value.nodes] == ["controllers_01_logic", "c06"]
+    folder = navigation.get_node("controllers.controllers_01_logic")
+    assert folder.attr == {"title": "Formulas and page logic", "url": "03-controllers/01-logic/00-index"}
+    lesson = navigation.get_node("controllers.controllers_01_logic.c03")
+    assert lesson.attr == {"title": "Organize behavior in a Logic class", "url": lessons[1]}
+    # The families follow the order of their groups, then the names of their folders; the items follow the names.
+    everything = catalog_navigation(EXAMPLES / "catalog.json")
+    assert [node.label for node in everything.nodes][:3] == ["html_svg", "presentation", "components"]
+    assert [node.label for node in everything.nodes][7:11] == ["layout", "menus", "grid", "charts"]
+    assert [node.attr["url"] for node in everything.get_node("grid").value.nodes][:2] == ["05-grid/01_basic", "05-grid/02_attributes"]
+    assert [node.label for node in everything.get_node("rpc").value.nodes] == ["rpc_01_server_calls", "rpc_02_remote_data", "c17"]
+    tutorial = catalog_navigation(EXAMPLES / "tutorial_gallery/catalog.json")
+    assert len(tutorial.get_node("tutorial-customers").value) > 2
 
 
 def test_the_index_pages_and_the_start_page():
@@ -72,7 +86,8 @@ def test_the_index_pages_and_the_start_page():
         assert issubclass(page_class, GalleryIndexPage) and issubclass(page_class, IndexPage)
         assert page_class.title == title
     # The tutorial gallery shows the two lessons of the trial; the base gallery shows all its catalogue.
-    shown = lambda folder: sum(len(node.value) for node in module_of(EXAMPLES / folder / "index.py").Page.navigation.nodes)
+    lessons = lambda branch: sum(lessons(node.value) if isinstance(node.value, Bag) else 1 for node in branch.nodes)
+    shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
     assert shown("tutorial_gallery/pages") == 2
     assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
     start = module_of(REPOSITORY / "deploy/new_gallery/start/index.py").Page
@@ -210,7 +225,7 @@ def test_an_index_page_with_no_application_shows_only_the_lesson():
     page = module_of(EXAMPLES / "pages/index.py").Page()
     assert page.application is None
     builder = GramlotBuilder(collections=GRAMMARS)
-    page.index_panel(builder.source, selection_of(page.navigation, "controllers.c03"))
+    page.index_panel(builder.source, selection_of(page.navigation, "controllers.controllers_01_logic.c03"))
     assert [node.node_tag for node in builder.source.nodes] == ["iframe"]
     assert builder.source.nodes[0].attr["src"] == "03-controllers/01-logic/03-named_logic"
 
@@ -241,7 +256,7 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         _, _, page_id = await opened(client, "/gallery/")
         # A lesson with a browser file: the texts go in the Data below ``lessons`` at the ``datapath`` of the page.
-        answer = await panel(client, "gallery", page_id, "controllers.c03")
+        answer = await panel(client, "gallery", page_id, "controllers.controllers_01_logic.c03")
         assert ".lessons.c03" in answer and "index.lessons.c03" in answer
         assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
         assert "03-controllers/01-logic/03-named_logic" in answer and "copy_paths" in answer
@@ -263,9 +278,18 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
             "[a](03-controllers/01-logic/01-formula) [b](03-controllers/01-logic/02-controller)")
         assert links(lesson, "[a](../../00-html_svg/01-html_basics/01-hello_world.md)") == "[a](00-html_svg/01-html_basics/01-hello_world)"
         assert links(lesson, "[a](README.md)") == "[a](03-controllers/01-logic/00-index)"
+        # The introduction of a folder with no page is its Markdown file ``00-index.md``.
+        assert links(lesson, "[a](../00-index.md) [b](../README.md)") == "[a](03-controllers/00-index) [b](03-controllers/00-index)"
         # A link to another file, a link out of the pages folder and a link to a site do not change.
         for text in ("[a](no_lesson.md)", "[a](../../../catalog.md)", "[a](https://example.org/page.md)", "[a](/page.md)"):
             assert links(lesson, text) == text
+        # A branch opens the introduction of its folder. The page ``00-index.py`` is in a frame.
+        answer = await panel(client, "gallery", page_id, "controllers.controllers_01_logic")
+        assert titles(answer) == [] and "03-controllers/01-logic/00-index" in answer and "iframe" in answer
+        # A folder with no ``00-index.py`` shows the text of ``00-index.md``, with the address of each lesson.
+        answer = await panel(client, "gallery", page_id, "controllers")
+        assert titles(answer) == [] and "iframe" not in answer and "index.lessons.controllers" in answer
+        assert "gramlot.gallery_index.showExplanation" in answer and "# Logic, actions and events" in answer
         # A lesson with a style sheet has the CSS file too.
         answer = await panel(client, "gallery", page_id, "components.w26")
         assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic", "CSS"]

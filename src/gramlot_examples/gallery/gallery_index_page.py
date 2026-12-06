@@ -1,8 +1,11 @@
 """The index page class of the galleries."""
 import json
+import posixpath
 
 from genro_bag import Bag
 from gramlot import IndexPage, endpoint
+
+from .catalog_navigation import INDEX
 
 # The callbacks of the Save call and the action of Revert: inline code of the browser.
 SAVED = "this.SET('.saved', content); this.SET('.status', 'Saved. The example starts again from its first state.')"
@@ -27,6 +30,9 @@ class GalleryIndexPage(IndexPage):
       opens that lesson in the index: the application gives the address of the lesson (``lesson_links``) and
       the browser method ``gramlot.gallery_index.showExplanation`` (``gallery_index_page.js``) writes the text;
     - ``Code``: the files of the lesson, one tab for each file that exists.
+
+    A branch of the navigation opens the introduction of its folder in a tab: the file ``00-index.py`` or
+    ``00-index.md``. See ``introduction``.
 
     The page reads the files from the storage mount of the gallery, which ``GalleryApplication`` adds. The texts
     are in the Data of the index page, below ``lessons`` at the page ``datapath``. The page of the lesson has
@@ -55,6 +61,8 @@ class GalleryIndexPage(IndexPage):
         if self.application is None or not self.storage.has_mount(self.application.code):
             return super().panel(pane, node)
         lesson = node.attr["url"]
+        if posixpath.basename(lesson) == INDEX:
+            return self.introduction(pane, node)
         card = json.loads(self.storage.node(f"{self.application.code}:{lesson}.json").read_text())
         title = card["title"]
         texts = self.lesson_texts(lesson)
@@ -78,14 +86,8 @@ class GalleryIndexPage(IndexPage):
         heading.button(icon="inspector", aria_label="Inspector", title="Inspector", action=INSPECT,
                        frame=lesson_frame.builder.reference(lesson_frame, kind="dom"))
         if "explanation" in texts:
-            explanation = tabs.contentPane(title="Explanation", pageName="explanation", height="100%",
-                                           overflow="auto", detachable=True)
-            text = explanation.div(class_="gallery-explanation")
-            # ``_onBuilt``: the controller runs when the element of the text is in the page.
-            explanation.dataController(func="gramlot.gallery_index.showExplanation", text="=.explanation",
-                                       target=text.builder.reference(text, kind="dom"),
-                                       navigation=f"={self.datapath}.navigation",
-                                       selection=f"{self.datapath}.navigationSelection", _onBuilt=True)
+            self.explanation(tabs.contentPane(title="Explanation", pageName="explanation", height="100%",
+                                              overflow="auto", detachable=True))
         code = tabs.contentPane(title="Code", pageName="code", height="100%", detachable=True)
         files = code.tabContainer(tabMode="underline", height="100%")
         for caption, _, language in self.code_files:
@@ -97,6 +99,31 @@ class GalleryIndexPage(IndexPage):
                 self.python_editor(file, lesson, language)
             else:
                 file.codeMirror(value=f"^.{name}", language=language, readonly=True, height="100%")
+
+    def introduction(self, pane, node):
+        """Write the tab of the introduction of a folder: ``node`` is a branch of the navigation.
+
+        The file ``00-index.py`` of the folder is a page: the tab has that page in a frame. A folder with
+        no ``00-index.py`` has the Markdown file ``00-index.md``: the tab has that text."""
+        lesson = node.attr["url"]
+        if self.storage.node(f"{self.application.code}:{lesson}.py").exists():
+            return super().panel(pane, node)
+        text = self.storage.node(f"{self.application.code}:{lesson}.md").read_text()
+        pane.dataSetter(f".lessons.{node.label}.explanation", self.application.lesson_links(lesson, text),
+                        datapath=self.datapath)
+        self.explanation(pane.contentPane(height="100%", overflow="auto",
+                                          datapath=f"{self.datapath}.lessons.{node.label}"))
+
+    def explanation(self, pane):
+        """Write in ``pane`` the Markdown text at ``explanation`` of the datapath of ``pane``.
+
+        A click on a link to a lesson of the navigation opens that lesson in the index."""
+        text = pane.div(class_="gallery-explanation")
+        # ``_onBuilt``: the controller runs when the element of the text is in the page.
+        pane.dataController(func="gramlot.gallery_index.showExplanation", text="=.explanation",
+                            target=text.builder.reference(text, kind="dom"),
+                            navigation=f"={self.datapath}.navigation",
+                            selection=f"{self.datapath}.navigationSelection", _onBuilt=True)
 
     def python_editor(self, pane, lesson, language):
         """Write the Python file of ``lesson`` as a text that the user changes, with ``Save`` and ``Revert``.

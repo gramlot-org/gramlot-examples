@@ -5,6 +5,8 @@ import re
 from gramlot_py_server.filesystem import FileSystemPageMixin
 from gramlot_py_server.kajenn import Application
 
+from .catalog_navigation import INDEX
+
 # A Markdown link to a ``.md`` file with a relative path: ``](01-formula.md)`` or ``](../README.md#part)``.
 MARKDOWN_FILE_LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|/)(?P<path>[^)\s#]+)\.md(?:#[^)\s]*)?\)", re.IGNORECASE)
 
@@ -61,11 +63,14 @@ class GalleryApplication(Application):
 
         A link of the text to the file ``bar.md`` of a lesson ``bar.py`` becomes the path of that lesson below
         the pages folder. The path of a link starts from the folder of ``lesson``. The file ``README.md`` of
-        a folder is the text of the lesson ``00-index`` of that folder. A link to another file does not change."""
+        a folder is the text of the introduction ``00-index`` of that folder. A link to the Markdown file
+        ``00-index.md`` of a folder is the path of that introduction. A link to another file does not change."""
         def address(link):
             path = posixpath.normpath(posixpath.join(posixpath.dirname(lesson), link["path"]))
-            path = re.sub(r"(^|/)README$", r"\g<1>00-index", path)
-            if path.startswith("../") or not self.storage.node(f"{self.code}:{path}.py").exists():
+            path = re.sub(r"(^|/)README$", rf"\g<1>{INDEX}", path)
+            suffixes = (".py", ".md") if posixpath.basename(path) == INDEX else (".py",)
+            if path.startswith("../") or not any(self.storage.node(f"{self.code}:{path}{suffix}").exists()
+                                                 for suffix in suffixes):
                 return link[0]
             return f"]({path})"
         return MARKDOWN_FILE_LINK.sub(address, text)
