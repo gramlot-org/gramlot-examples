@@ -1,4 +1,6 @@
 """The index page class of the galleries."""
+import json
+
 from genro_bag import Bag
 from gramlot import IndexPage, endpoint
 
@@ -14,7 +16,8 @@ class GalleryIndexPage(IndexPage):
     A gallery folder has ``index.py`` with ``class Page(GalleryIndexPage)``. The page gives its ``title`` and
     its ``navigation``: ``catalog_navigation`` makes the navigation from the catalogue of the gallery.
 
-    A lesson opens in a tab of the index. The tab has three panels:
+    A lesson opens in a tab of the index. The tab starts with the title and the description of the lesson,
+    from the card ``foo.json``. Below them the tab has three panels:
 
     - ``Example``: the page of the lesson, in a frame;
     - ``Explanation``: the file ``foo.md`` of the lesson ``foo.py``;
@@ -43,10 +46,17 @@ class GalleryIndexPage(IndexPage):
         of the lesson, as ``IndexPage`` does."""
         if self.application is None or not self.storage.has_mount(self.application.code):
             return super().panel(pane, node)
-        lesson, title = node.attr["url"], node.attr.get("title", node.label)
+        lesson = node.attr["url"]
+        card = json.loads(self.storage.node(f"{self.application.code}:{lesson}.json").read_text())
+        title = card["title"]
         texts = self.lesson_texts(lesson)
         pane.dataSetter(f".lessons.{node.label}", texts, datapath=self.datapath)
-        tabs = pane.tabContainer(tabMode="underline", height="100%", datapath=f"{self.datapath}.lessons.{node.label}")
+        frame = pane.borderContainer(height="100%")
+        header = frame.contentPane(region="top", padding="8px 16px").header()
+        header.h2(title, margin="0", font_size="1.25rem")
+        header.p("In this example: " + card["description"], margin="4px 0 0")
+        tabs = frame.contentPane(region="center").tabContainer(
+            tabMode="underline", height="100%", datapath=f"{self.datapath}.lessons.{node.label}")
         example = tabs.contentPane(title="Example", pageName="example", height="100%", overflow="hidden",
                                    detachable=True)
         if self.application.remote_edit:

@@ -243,6 +243,9 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
         assert ".lessons.c03" in answer and "index.lessons.c03" in answer
         assert titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
         assert "03-controllers/01-logic/03-named_logic" in answer and "copy_paths" in answer
+        # The tab starts with the title and the description of the card of the lesson.
+        card = json.loads((EXAMPLES / "pages/03-controllers/01-logic/03-named_logic.json").read_text())
+        assert card["title"] in answer and "In this example: " + card["description"] in answer
         assert "markdownPreview" in answer and "# Organize behavior in a Logic class" in answer
         # The explanation shows the HTML of the file: ``<details>`` opens and closes.
         assert "allowHtml" in answer
@@ -294,6 +297,7 @@ async def test_remote_edit_saves_the_python_file_of_a_lesson(tmp_path, remote_ed
     (pages / "index.py").write_text(INDEX_OF_ONE_LESSON)
     first, second = LESSON.format(text="first text"), LESSON.format(text="second text")
     (pages / "hello.py").write_text(first)
+    (pages / "hello.json").write_text(json.dumps({"title": "Hello", "description": "One text."}))
 
     class Site(DefaultConfiguration):
         def applications_section(self, cfg):
