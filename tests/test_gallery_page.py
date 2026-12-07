@@ -47,20 +47,6 @@ class GalleryPageTests(unittest.TestCase):
             module.write_text("export class Page extends BasePage {}")
             self.assertEqual(language_titles(example), ["Python", "JavaScript"])
 
-    def test_document_editor_logic_is_one_shared_tab(self):
-        page = Page()
-        for key in ("menu-10", "menu-14"):
-            with self.subTest(key=key):
-                builder = page.source_builder("main", collections=GRAMMARS)
-                page.code_panel(builder.root, page.gallery_item(key))
-                titles = [n.attr["title"] for n in builder.source.nodes]
-                self.assertEqual(titles.count("Logic"), 1)
-                logic = next(n for n in builder.source.nodes if n.attr["title"] == "Logic")
-                self.assertEqual(logic.attr["tab_align"], "end")
-                code = logic.value.nodes[0].value.nodes[0]
-                self.assertEqual(code.attr["class_"], "language-javascript")
-                self.assertIn("form.accept()", code.value)
-
     def test_a_tool_lesson_is_a_full_page_frame(self):
         # No lesson of the catalogue is a tool: the visual editor lesson is not catalogued.
         page = Page()

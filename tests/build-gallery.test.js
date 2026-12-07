@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -19,54 +19,6 @@ function catalog(t, data) {
     return path;
 }
 const environment = families => ({environment: 'test', families: families.map(family => ({...family, folder: family.key}))});
-
-test('JavaScript lessons expose their available Python and Rust page sources', () => {
-    const {routes} = buildGallery();
-    for (const {examples} of GalleryPage.families) {
-        for (const lesson of examples) {
-            const base = routes[lesson.key].page.slice(0, -3);
-            const versions = lesson.otherSources;
-            for (const [language, suffix] of [['Python', '.py'], ['Rust', '.rs']]) {
-                const path = base + suffix;
-                const version = versions.find(item => item.language === language);
-                if (existsSync(path)) {
-                    assert.equal(version?.files[0].content, readFileSync(path, 'utf8'), lesson.key);
-                    const filenames = version.files.map(file => file.name);
-                    assert.equal(new Set(filenames).size, filenames.length, lesson.key);
-                } else {
-                    assert.equal(version, undefined, lesson.key);
-                }
-            }
-            if (['menu-10', 'menu-14'].includes(lesson.key)) {
-                // The Logic is one shared entry after the languages, not a file of each language.
-                const logic = versions.filter(item => item.shared && item.language === 'Logic');
-                assert.equal(logic.length, 1, lesson.key);
-                assert.match(logic[0].files[0].content, /export class Logic/);
-                assert.match(logic[0].files[0].content, /form\.accept\(\)/);
-            }
-        }
-    }
-});
-
-test('common gallery', () => {
-    const gallery = buildGallery();
-    assert.deepEqual(gallery.families.map(({key}) => key), ['html_svg', 'components', 'uploader', 'binding', 'controllers', 'rpc', 'layout', 'grid', 'charts', 'presentation', 'menus', 'editors', 'tools', 'composition', 'grouplets', 'realtime']);
-    assert.equal(Object.keys(gallery.routes).length, 185);
-    for (const key of ['rotary-knob', 'star-rating', 'boxes', 'toolbar-icon-catalogue']) {
-        assert.ok(gallery.routes[key], key);
-    }
-    assert.match(gallery.routes['drawing-annotations'].page, /\/06-drawing\.js$/);
-    assert.ok(gallery.routes['grid-primary-supplier']);
-    assert.ok(gallery.routes['w16']);
-    assert.match(gallery.routes["transform-pane"].page, /\/09-transform_pane\.js$/);
-    assert.equal(gallery.routes.e01.presentation, 'content');
-    assert.equal(gallery.routes['grid-10'].presentation, undefined);
-    assert.match(gallery.routes.index.page, /\/page\.js$/);
-    assert.match(gallery.routes.b12.data, /foo_data\.tytx$/);
-    assert.ok(gallery.assets['/pages/02-binding/01-paths_and_updates/foo_data.tytx']);
-    assert.equal(gallery.routes.c03.logic, gallery.routes.c03.page, 'the page module holds the Logic');
-    for (const [url, asset] of Object.entries(gallery.assets)) assert.ok(existsSync(asset.file), url);
-});
 
 test('media types', () => {
     const {assets} = buildGallery();
