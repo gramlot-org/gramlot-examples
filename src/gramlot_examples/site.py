@@ -44,7 +44,8 @@ def applications(server, remote_edit=False):
     Python file of a lesson: use it only on a local server.
 
     A gallery of ``WEBSOCKET_GALLERIES`` has ``websocket=True`` on a server of ``WEBSOCKET_SERVERS``. On the
-    other servers its lessons with a PageStore do not start: those servers have no WebSocket channel.
+    other servers its lessons with a PageStore do not work: those servers have no WebSocket channel.
+    Flask and Django refuse to open a lesson whose PageStore has ``on_startup``.
     """
     adapter = getattr(importlib.import_module(f"gramlot_py_server.{server}"), ADAPTERS[server])
     gallery = gallery_application_class(adapter)

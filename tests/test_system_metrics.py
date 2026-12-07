@@ -1,11 +1,13 @@
-"""Example-owned interval, circular readers and Bag results."""
+"""The task of ``on_startup``, circular readers and Bag results."""
 import asyncio
 from collections import namedtuple
 from types import SimpleNamespace
 from unittest.mock import patch
 from importlib import import_module
+from pathlib import Path
 import pytest
 from genro_bag import Bag
+from gramlot.server import GramlotFileServer
 module = import_module('gramlot_examples.advanced_gallery.pages.10-realtime.system_analysis')
 PageStore, PsutilHandler, counter_rate = module.PageStore, module.PsutilHandler, module.counter_rate
 
@@ -81,7 +83,7 @@ def test_readers_return_bags_and_rates_use_their_own_baseline(machine):
 
 @pytest.mark.asyncio
 async def test_fixed_ring_visits_one_position_even_if_disabled(machine):
-    page = PageStore(); page.start(); page.task.cancel()
+    page = PageStore(); page.start()
     try:
         names = [name for name, _, _ in page.readings]
         assert len(names) == len(set(names))
@@ -109,7 +111,7 @@ async def test_fixed_ring_visits_one_position_even_if_disabled(machine):
 
 @pytest.mark.asyncio
 async def test_controller_updates_existing_data_and_history(machine):
-    page = PageStore(); page.start(); page.task.cancel()
+    page = PageStore(); page.start()
     try:
         metrics = page.data['metrics']; history = metrics['cpu_history']
         for i in range(3):
@@ -127,52 +129,43 @@ async def test_controller_updates_existing_data_and_history(machine):
 
 
 @pytest.mark.asyncio
-async def test_interval_runs_without_client_and_closes(machine):
-    page = PageStore(); page.start()
-    await asyncio.sleep(.23)
-    assert page.data['clock.tick'] >= 2
-    assert page.data['metrics.samples'] >= 2
-    # The host calls binders from a worker: they must be serialized on this loop.
-    await asyncio.to_thread(page.subscribe, 'controls', 'control', lambda message: None)
-    await asyncio.to_thread(page.change, 'controls', dict(path='running', evt='upd_value', value=False, attr={}))
-    count = page.data['metrics.samples']
-    await asyncio.sleep(.15)
-    assert page.data['metrics.samples'] == count
-    await asyncio.to_thread(page.close)
-    tick = page.data['clock.tick']
-    await asyncio.sleep(.12)
-    assert page.task.cancelled()
-    assert page.data['clock.tick'] == tick
+async def test_the_task_of_on_startup_runs_without_client_and_closes_with_the_page(machine):
+    server = GramlotFileServer(Path(module.__file__).parents[1])
+    try:
+        page_id = (await server.open_page('/10-realtime/system_analysis', owner='owner')).page_id
+        page = server.page_store(page_id, owner='owner')
+        await asyncio.sleep(.23)
+        assert page.data['clock.tick'] >= 2
+        assert page.data['metrics.samples'] >= 2
+        # A binder change goes on the same path as the writes of the task.
+        messages = []
+        await server._invoke_store(page.subscribe, 'controls', 'control', messages.append)
+        assert len(messages) == 1
+        await server._invoke_store(page.change, 'controls', dict(path='running', evt='upd_value', value=False, attr={}))
+        count = page.data['metrics.samples']
+        await asyncio.sleep(.15)
+        assert page.data['metrics.samples'] == count
+        # Adapters close pages from their worker threads.
+        await asyncio.to_thread(server.close_page, page_id, owner='owner')
+        await asyncio.gather(page._startup_task, return_exceptions=True)
+        assert page._startup_task.cancelled()
+        tick = page.data['clock.tick']
+        await asyncio.sleep(.12)
+        assert page.data['clock.tick'] == tick
+    finally:
+        server.close_all()
 
 
 @pytest.mark.asyncio
-async def test_store_started_in_a_worker_thread_runs_its_own_loop(machine):
-    # Kajenn runs synchronous store code in a worker thread without an event loop.
-    page = PageStore()
-    await asyncio.to_thread(page.start)
-    assert page.loop_thread.is_alive() and page.loop is not asyncio.get_running_loop()
-    await asyncio.sleep(.23)
-    assert page.data['clock.tick'] >= 2
-    assert page.data['metrics.samples'] >= 2
-    messages = []
-    await asyncio.to_thread(page.subscribe, 'controls', 'control', messages.append)
-    assert len(messages) == 1
-    await asyncio.to_thread(page.change, 'controls', dict(path='running', evt='upd_value', value=False, attr={}))
-    count = page.data['metrics.samples']
-    await asyncio.sleep(.15)
-    assert page.data['metrics.samples'] == count
-    # The server loop may close the page: close() does not wait for the store loop.
-    page.close()
-    await asyncio.to_thread(page.loop_thread.join, 2)
-    assert not page.loop_thread.is_alive()
-    assert page.task.cancelled() and page.loop.is_closed()
-    tick = page.data['clock.tick']
-    await asyncio.sleep(.12)
-    assert page.data['clock.tick'] == tick
-    with pytest.raises(RuntimeError, match='closed'):
-        await asyncio.to_thread(page.change, 'controls', dict(path='running', evt='upd_value', value=True, attr={}))
-    assert await asyncio.to_thread(page.unsubscribe, 'controls') is None
-    page.close()
+async def test_an_invalid_interval_stops_the_sampling(machine):
+    page = PageStore(); page.start()
+    try:
+        assert page.tick_interval() == .1
+        page.data.set_item('control.interval', '7')
+        assert page.tick_interval() is None
+        assert page.data['error'] == 'Invalid tick interval' and page.data['control.running'] is False
+    finally:
+        page.close()
 
 
 def test_close_after_a_failed_start():
@@ -180,13 +173,13 @@ def test_close_after_a_failed_start():
     with patch.object(module, 'PsutilHandler', side_effect=RuntimeError('no psutil')):
         with pytest.raises(RuntimeError, match='no psutil'):
             page.start()
-    assert page.loop is None and page._closed
+    assert page._closed
     page.close()
 
 
 @pytest.mark.asyncio
 async def test_failure_stops_and_restart_reaches_next_handler(machine):
-    page = PageStore(); page.start(); page.task.cancel()
+    page = PageStore(); page.start()
     try:
         with patch.object(module.psutil, 'cpu_times', side_effect=RuntimeError('unavailable')):
             page.pulse()

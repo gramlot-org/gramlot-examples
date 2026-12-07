@@ -1,6 +1,5 @@
 """Live system dashboard. See system_analysis.md for the guided walkthrough."""
 import asyncio
-from threading import Thread, get_ident
 from urllib.parse import quote
 from collections import deque
 from datetime import datetime, timezone
@@ -175,15 +174,7 @@ class Page(GalleryPage):
 
 
 class PageStore(BasePageStore):
-    """An example-owned interval pulses Data; the controller visits one handler."""
-
-    def __init__(self):
-        super().__init__()
-        self.task = None
-        self.loop = None
-        self.thread = None
-        self.loop_thread = None
-        self.stopping = False
+    """The task of ``on_startup`` pulses Data; the controller visits one handler."""
 
     def main(self, root):
         panels = Bag({name: index < 4 for index, (name, _) in enumerate(Page.panels)})
@@ -200,70 +191,26 @@ class PageStore(BasePageStore):
                          for name in names]
         root.dataController(func='sample', tick='^clock.tick')
 
-    def start(self):
-        # Uvicorn starts the store on its event loop. Kajenn starts it in a worker
-        # thread without a loop: the store then runs its own loop in a daemon thread.
-        try:
-            loop = asyncio.get_running_loop()
-        except RuntimeError:
-            loop = None
-        super().start()
-        if loop is None:
-            loop = asyncio.new_event_loop()
-            self.loop_thread = Thread(target=self.run_loop, args=(loop,), name='system-monitor', daemon=True)
-            self.loop_thread.start()
-            self.thread = self.loop_thread.ident
-        else:
-            self.thread = get_ident()
-        self.loop = loop
-        self.task = self.on_loop(self.loop.create_task, self.interval())
-
-    @staticmethod
-    def run_loop(loop):
-        asyncio.set_event_loop(loop)
-        try:
-            loop.run_forever()
-        finally:
-            loop.close()
-
-    async def interval(self):
+    async def on_startup(self):
+        # The server runs this task on its event loop. It cancels the task when the page closes.
         while True:
-            interval = self.data['control.interval']
-            if interval not in ('0.1', '0.25', '0.5', '1'):
-                self.data.set_item('error', 'Invalid tick interval')
-                self.data.set_item('control.running', False)
+            interval = await self.run_sync(self.tick_interval)
+            if interval is None:
                 return
-            await asyncio.sleep(float(interval))
-            self.pulse()
+            await asyncio.sleep(interval)
+            await self.run_sync(self.pulse)
+
+    def tick_interval(self):
+        """Return the seconds to the next pulse. An invalid setting stops the sampling."""
+        interval = self.data['control.interval']
+        if interval not in ('0.1', '0.25', '0.5', '1'):
+            self.data.set_item('error', 'Invalid tick interval')
+            self.data.set_item('control.running', False)
+            return None
+        return float(interval)
 
     def pulse(self):
-        if not self._closed:
-            self.data.set_item('clock.tick', self.data['clock.tick'] + 1)
-
-    def on_loop(self, method, *args, **kwargs):
-        # Binder callbacks may arrive from a host worker. All page Data stays
-        # on the same event loop as the interval, without concurrent Bag writes.
-        if self.stopping:
-            raise RuntimeError('PageStore is closed')
-        return self.call_on_loop(method, *args, **kwargs)
-
-    def call_on_loop(self, method, *args, **kwargs):
-        if self.loop is None or get_ident() == self.thread:
-            return method(*args, **kwargs)
-        async def invoke():
-            return method(*args, **kwargs)
-        return asyncio.run_coroutine_threadsafe(invoke(), self.loop).result()
-
-    def change(self, *args, **kwargs):
-        return self.on_loop(super().change, *args, **kwargs)
-
-    def subscribe(self, *args, **kwargs):
-        return self.on_loop(super().subscribe, *args, **kwargs)
-
-    def unsubscribe(self, *args, **kwargs):
-        if self.stopping:
-            return None  # close() removes every binder.
-        return self.on_loop(super().unsubscribe, *args, **kwargs)
+        self.data.set_item('clock.tick', self.data['clock.tick'] + 1)
 
     def sample(self, node, tick):
         index = self.data['clock.index']
@@ -307,31 +254,6 @@ class PageStore(BasePageStore):
         except Exception as error:
             self.data.set_item('error', f'{type(error).__name__}: {error}')
             self.data.set_item('control.running', False)
-
-    def close(self):
-        if self.stopping:
-            return
-        self.stopping = True
-        if self.loop is None:
-            # start() failed before the interval existed.
-            super().close()
-            return
-
-        def finish():
-            if self.task is not None:
-                self.task.cancel()
-            super(PageStore, self).close()
-            if self.loop_thread is not None:
-                if self.task is None or self.task.done():
-                    self.loop.stop()
-                else:
-                    self.task.add_done_callback(lambda task: self.loop.stop())
-        if self.loop_thread is not None and get_ident() != self.thread:
-            # The caller may be the server loop, which this loop can be waiting for
-            # while it delivers a change: do not wait for the store loop here.
-            self.loop.call_soon_threadsafe(finish)
-        else:
-            self.call_on_loop(finish)
 
 
 class PsutilHandler:

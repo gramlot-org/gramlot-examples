@@ -10,7 +10,7 @@ from uuid import uuid4
 import pytest
 from genro_bag import Bag
 from genro_tytx import to_tytx
-from gramlot import GramlotBuilder, IndexPage, MultiFramePage
+from gramlot import GramlotBuilder, IndexPage, MultiFramePage, PageStore
 from gramlot.collection import standard_collections
 
 from gramlot_examples.gallery import GalleryIndexPage, GalleryPage, catalog_navigation
@@ -547,16 +547,26 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("server", SERVERS)
-async def test_the_site_opens_each_gallery_page_on_each_server_with_no_kajenn(server):
+async def test_the_site_opens_each_gallery_page_on_each_server_with_no_kajenn(server, caplog):
     pytest.importorskip("gramlot_py_server")
     site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     async with site_on(server, site.applications(server)) as (client, _):
+        refused = []
         for gallery, lesson, pages in gallery_pages():
+            store = getattr(module_of(pages / f"{lesson}.py"), "PageStore", PageStore)
+            if server in ("django", "flask") and store.on_startup is not PageStore.on_startup:
+                # Flask and Django end the event loop with the request: they refuse a PageStore with ``on_startup``.
+                caplog.clear()
+                assert (await client.get(f"/{gallery}/{lesson}")).status_code == 500, lesson
+                assert f"Uvicorn or Kajenn, not {server.capitalize()}" in caplog.text, lesson
+                refused.append(lesson)
+                continue
             html, answer, _ = await opened(client, f"/{gallery}/{lesson}")
             assert f"/{gallery}/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
             # The start data of the lesson come from the storage mount of the gallery.
             if (pages / f"{lesson}_data.tytx").exists():
                 assert "dataSetter" in answer, lesson
+        assert refused == (["10-realtime/system_analysis"] if server in ("django", "flask") else [])
 
 
 @pytest.mark.asyncio

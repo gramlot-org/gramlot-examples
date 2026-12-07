@@ -40,19 +40,21 @@ example's asyncio interval → clock.tick → dataController
   → WebSocket deltas → chartView / frameGrid
 ```
 
-The interval belongs only to this example. `start()` creates its asyncio task;
-`close()` cancels it. `asyncio.sleep()` gives the event loop time between ticks.
-Uvicorn calls `start()` on its event loop, and the task runs there. Kajenn calls
-`start()` in a worker thread without an event loop: the store then creates its own
-loop in a daemon thread, runs the task on it, and `close()` stops that loop.
+The interval is the task of `on_startup`, the hook of `PageStore` for work that
+lasts as long as the page. The server starts the task on its event loop after
+`main(root)`. The server cancels the task when the page closes.
+`asyncio.sleep()` gives the event loop time between ticks.
 The ordinary controller runs synchronously when `clock.tick` changes. There is
-no new `_timing` support or timer service in the core or server integration, and
+no `_timing` support or timer service in the core or server integration, and
 no browser polling or sample acknowledgement.
 
-The Python host can deliver binder operations from a worker. The example's
-`on_loop()` sends those operations to the loop of the interval, so page Data
-is never modified concurrently by the timer and a binder. This small adapter is
-local to this example; it adds no framework API.
+The task writes Data with `await self.run_sync(...)`. The server runs that
+function on the same path and under the same lock as controllers and binder
+changes. Thus the timer and a binder never modify page Data at the same time.
+
+The task needs an event loop that outlives the request. Uvicorn and Kajenn have
+that loop. Flask and Django refuse to open this lesson, with the error
+"PageStore.on_startup needs an event loop that outlives the request".
 
 `control` holds running, interval, history window, process limit and panel state.
 `metrics` holds the resulting rows and status. `clock` holds the pulse and cursor.
