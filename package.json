@@ -18,11 +18,18 @@
     "@gramlot/gramlot": ">=0.5.0 <0.6.0",
     "systeminformation": "5.33.31"
   },
+  "bin": {
+    "gramlot-gallery": "./src/gramlot_examples/site.js"
+  },
   "peerDependencies": {
-    "@asqueel/asqueel-js": ">=0.10.0 <0.11.0"
+    "@asqueel/asqueel-js": ">=0.10.0 <0.11.0",
+    "@gramlot/gramlot-js-server": ">=0.5.0 <0.6.0"
   },
   "peerDependenciesMeta": {
     "@asqueel/asqueel-js": {
+      "optional": true
+    },
+    "@gramlot/gramlot-js-server": {
       "optional": true
     }
   },
@@ -45,6 +52,8 @@
     "LICENSE",
     "NOTICE",
     "src/gramlot_examples/index.js",
+    "src/gramlot_examples/site.js",
+    "src/gramlot_examples/start/index.js",
     "src/gramlot_examples/catalog.json",
     "src/gramlot_examples/filters.json",
     "src/gramlot_examples/groups.json",

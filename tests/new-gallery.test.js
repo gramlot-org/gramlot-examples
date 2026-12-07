@@ -15,7 +15,7 @@ import editors from '@gramlot/gramlot/components/editors';
 import {Application, createSite} from '@gramlot/gramlot-js-server/node';
 import {GalleryIndexPage, GalleryPage, catalogNavigation} from '@gramlot/gramlot-examples/gallery';
 import {galleryApplicationClass} from '@gramlot/gramlot-examples/gallery/gallery-application.js';
-import {applications} from '../deploy/new_gallery/site.mjs';
+import {applications} from '../src/gramlot_examples/site.js';
 
 const REPOSITORY = fileURLToPath(new URL('..', import.meta.url));
 const EXAMPLES = join(REPOSITORY, 'src/gramlot_examples');
@@ -200,7 +200,7 @@ test('the index pages and the start page', async () => {
     assert.deepEqual(counts, [4, 16, 8, 4]);
     assert.equal(await shown('pages'), JSON.parse(readFileSync(join(EXAMPLES, 'catalog.json'), 'utf8')).families
         .reduce((sum, family) => sum + family.examples.length, 0));
-    const {Page: Start} = await moduleOf(join(REPOSITORY, 'deploy/new_gallery/start/index.js'));
+    const {Page: Start} = await moduleOf(join(EXAMPLES, 'start/index.js'));
     assert.ok(Start.prototype instanceof MultiFramePage);
     const page = new Start(), builder = builderOf();
     page.main(builder.root);
@@ -387,4 +387,16 @@ test('GalleryPage is a page class with the browser file and the style sheet of t
     assert.ok(GalleryPage.js_requires === 'gallery_page' && GalleryPage.css_requires === 'gallery_page');
     assert.equal(GalleryPage.js_auto_requires, '{page}_aux');
     assert.equal(typeof GalleryPage.prototype.mainWrapper, 'function');
+});
+
+test('the command of the package starts the site', async () => {
+    const site = await import('../src/gramlot_examples/site.js');
+    const project = JSON.parse(readFileSync(join(REPOSITORY, 'package.json'), 'utf8'));
+    assert.deepEqual(project.bin, {'gramlot-gallery': './src/gramlot_examples/site.js'});
+    assert.equal(typeof site.main, 'function');
+    // The start page is in the package: the site of an installed package has it.
+    assert.ok(existsSync(join(EXAMPLES, 'start/index.js')));
+    assert.ok(project.files.includes('src/gramlot_examples/site.js') && project.files.includes('src/gramlot_examples/start/index.js'));
+    // The hosts of the site are in an optional package.
+    assert.equal(project.peerDependenciesMeta['@gramlot/gramlot-js-server'].optional, true);
 });

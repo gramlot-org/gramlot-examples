@@ -16,6 +16,13 @@ test = ["pytest>=8", "pytest-asyncio>=0.24", "psutil>=7"]
 system-monitor = ["psutil>=7"]
 chat = ["anthropic>=2.0.0", "openai"]
 kajenn = ["gramlot-py-server[kajenn]"]
+uvicorn = ["gramlot-py-server[uvicorn]"]
+django = ["gramlot-py-server[django]"]
+flask = ["gramlot-py-server[flask]"]
+fastapi = ["gramlot-py-server[fastapi,uvicorn]"]
+
+[project.scripts]
+gramlot-gallery = "gramlot_examples.site:main"
 
 [project.urls]
 Documentation = "https://gramlot-examples.readthedocs.io/en/latest/"

@@ -94,7 +94,7 @@ def test_the_index_pages_and_the_start_page():
     shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
     assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 16, 8, 4]
     assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
-    start = module_of(REPOSITORY / "deploy/new_gallery/start/index.py").Page
+    start = module_of(REPOSITORY / "src/gramlot_examples/start/index.py").Page
     assert issubclass(start, MultiFramePage)
     page = start()
     builder = GramlotBuilder(collections=GRAMMARS)
@@ -157,7 +157,7 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
     pytest.importorskip("kajenn")
     pytest.importorskip("gramlot_py_server")
     from kajenn import AsgiServer
-    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     server = AsgiServer(config=site.kajenn_site())
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
@@ -246,7 +246,7 @@ async def test_the_site_opens_each_lesson_that_is_a_gallery_page():
     pytest.importorskip("kajenn")
     pytest.importorskip("gramlot_py_server")
     from kajenn import AsgiServer
-    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     server = AsgiServer(config=site.kajenn_site())
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
@@ -296,7 +296,7 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
     pytest.importorskip("kajenn")
     pytest.importorskip("gramlot_py_server")
     from kajenn import AsgiServer
-    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     server = AsgiServer(config=site.kajenn_site())
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
 
@@ -484,7 +484,7 @@ async def site_on(server, applications):
 
 def test_the_advanced_gallery_has_the_websocket_channel_on_the_servers_that_have_it():
     pytest.importorskip("gramlot_py_server")
-    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     for server in site.ADAPTERS:
         with_channel = [application["code"] for application in site.applications(server) if application.get("websocket")]
         # The lessons with a PageStore need the channel: only Kajenn and uvicorn have it.
@@ -495,7 +495,7 @@ def test_the_advanced_gallery_has_the_websocket_channel_on_the_servers_that_have
 @pytest.mark.parametrize("server", SERVERS)
 async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server):
     pytest.importorskip("gramlot_py_server")
-    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     async with site_on(server, site.applications(server)) as (client, applications):
         # Each gallery has its own storage mount; the start page has none.
         assert sorted(applications) == sorted([*GALLERIES, "start"])
@@ -543,7 +543,7 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
 @pytest.mark.parametrize("server", SERVERS)
 async def test_the_site_opens_each_gallery_page_on_each_server_with_no_kajenn(server):
     pytest.importorskip("gramlot_py_server")
-    site = module_of(REPOSITORY / "deploy/new_gallery/site.py")
+    site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     async with site_on(server, site.applications(server)) as (client, _):
         for gallery, lesson, pages in gallery_pages():
             html, answer, _ = await opened(client, f"/{gallery}/{lesson}")
@@ -565,3 +565,17 @@ async def test_remote_edit_saves_the_python_file_of_a_lesson_on_each_server_with
                      "remote_edit": remote_edit}]
     async with site_on(server, declarations) as (client, _):
         await check_remote_edit(client, pages, remote_edit)
+
+
+def test_the_command_of_the_package_starts_the_site():
+    import tomllib
+
+    from gramlot_examples import site
+    project = tomllib.loads((REPOSITORY / "pyproject.toml").read_text())["project"]
+    assert project["scripts"] == {"gramlot-gallery": "gramlot_examples.site:main"}
+    assert callable(site.main)
+    # The start page is in the package: the site of an installed package has it.
+    assert (site.START / "index.py").is_file()
+    assert site.START == site.EXAMPLES / "start"
+    # Each server of the site has its extra of the package.
+    assert set(site.ADAPTERS) <= set(project["optional-dependencies"])

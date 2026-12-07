@@ -3,14 +3,16 @@
 The site has one application for each gallery of ``GALLERIES`` and one for the start page. The start page is
 at the site root. Each gallery has its name in the URL and serves its pages folder of the package
 ``gramlot_examples``. The application class of a gallery adds its
-own storage mount. The site writes no file: each application reads the files of the repository.
+own storage mount. The site writes no file: each application reads the files of the package.
 
-Run it from the folder of the repository. The default server is Kajenn::
+The command ``gramlot-gallery`` of the package starts the site. The default server is Kajenn::
 
-    python deploy/new_gallery/site.py --port 8790
-    python deploy/new_gallery/site.py --server flask --port 8790
+    gramlot-gallery --port 8790
+    gramlot-gallery --server flask --port 8790
 
-With ``--remote-edit`` the Code panel of a lesson saves the Python file of the lesson in the repository.
+Each server needs its extra of the package: ``pip install "gramlot-examples[kajenn]"``.
+
+With ``--remote-edit`` the Code panel of a lesson saves the Python file of the lesson in the package.
 """
 import argparse
 import importlib
@@ -20,7 +22,7 @@ from pathlib import Path
 from gramlot_examples.gallery.gallery_application import gallery_application_class
 
 EXAMPLES = Path(str(files("gramlot_examples")))
-START = Path(__file__).resolve().parent / "start"
+START = EXAMPLES / "start"
 # The galleries of the site: the code of the application and its pages folder in the package.
 GALLERIES = {"tutorial_gallery": "tutorial_gallery/pages", "gallery": "pages", "chart_gallery": "chart_gallery/pages",
              "advanced_gallery": "advanced_gallery/pages", "documentation_gallery": "documentation_gallery/pages"}
