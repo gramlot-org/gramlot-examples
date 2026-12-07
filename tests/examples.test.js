@@ -46,8 +46,6 @@ async function mount(family, example, {hold = null} = {}) {
     // A Logic module runs in the Node global scope; browsers give it localStorage as a global.
     globalThis.localStorage = dom.window.localStorage;
 
-    // A page module that names no client method exports no Logic.
-    const {Logic} = await import(pathToFileURL(buildGallery().routes[example.key].logic));
     const server = new GramlotFileServer(fileURLToPath(folder(family.key)),
         {collections: buildGallery().collections});
     const {pageId} = await server.registerPage(`/${example.folder}`);
@@ -62,6 +60,10 @@ async function mount(family, example, {hold = null} = {}) {
     }, close() {}, dispose() {}};
     const app = new Gramlot({document: dom.window.document, pageId, transport, collections:[...browserCollections,menuCommands]});
     menuCommands.registerCommands(app);
+    // The browser file of the lesson finds the global `gramlot`, as in the browser: it can call `gramlot.addProxy`.
+    // Each mount imports the file again. A file that names no client method exports no Logic.
+    globalThis.gramlot = app;
+    const {Logic} = await import(`${pathToFileURL(buildGallery().routes[example.key].logic)}?mount=${++mounts}`);
     if (Logic) app.src.logicRegistry.register(Logic, {group: null, resource: `/${example.key}.js`});
     await app.start();
     const byId = id => dom.window.document.getElementById(id);
@@ -82,6 +84,7 @@ async function mount(family, example, {hold = null} = {}) {
     return {app, dom, window: dom.window, byId, data, edit, editField, click, calls, errors, release};
 }
 
+let mounts = 0;
 const tick = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
 // A Gramlot button ignores a new click for 200 ms after a click (gramlot-org/gramlot#192).
 // Wait this time before a test clicks the same button again.
@@ -1271,16 +1274,13 @@ test('every family folder has a README and every example its Python, JavaScript,
     }
 });
 
-test('every page module exports Page, and Logic only with methods; no page has a logic companion', async () => {
+// The browser code of a lesson `foo.js` is in `foo_aux.js`: the page file does not go to the browser.
+test('every page module exports Page and no Logic', async () => {
     for (const family of families) {
-        assert.deepEqual(readdirSync(folder(family.key)).filter(name => name.endsWith('_aux.js')), [], family.key);
         for (const example of family.examples) {
             const module = await import(new URL(`${example.folder}.js`, folder(family.key)));
             assert.equal(typeof module.Page, 'function', `${example.key} Page`);
-            if ('Logic' in module) {
-                assert.equal(typeof module.Logic, 'function', `${example.key} Logic`);
-                assert.ok(Reflect.ownKeys(module.Logic.prototype).some(name => name !== 'constructor'), `${example.key} exports an empty Logic`);
-            }
+            assert.ok(!('Logic' in module), `${example.key} exports Logic`);
         }
     }
 });
