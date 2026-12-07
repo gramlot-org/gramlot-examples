@@ -7,6 +7,8 @@ from genro_bag import Bag
 
 # The name of the introduction of a folder: the file ``00-index.py`` or ``00-index.md``.
 INDEX = "00-index"
+# The title of the entry that opens the introduction of a folder.
+OVERVIEW = "Overview"
 # The groups of the families, in the order of the navigation.
 GROUPS = Path(__file__).resolve().parents[1] / "groups.json"
 
@@ -41,14 +43,16 @@ def catalog_navigation(catalog, lessons=None):
     is one branch. Each folder of lessons in a family is one branch in the branch of the family. Each lesson is
     one item with its ``title`` and its ``url``: the path of the lesson below the pages folder.
 
-    A branch has the ``url`` of the introduction of its folder, the file ``00-index.py`` or ``00-index.md``.
-    The branch of a folder has the title of that introduction.
+    A branch has no ``url``: a click on a branch only opens or closes it. The first item of a branch is the
+    entry ``Overview``. It has the ``url`` of the introduction of the folder, the file ``00-index.py`` or
+    ``00-index.md``. The branch of a folder has the title of that introduction.
 
     The families follow the order of their groups in ``groups.json``; a family with no group comes after them.
     The families of a group, and the items of a branch, follow the order of the names of their folders.
 
     ``lessons`` is the list of the paths to show; ``None`` shows all the lessons. A branch with no lesson to
-    show is not in the navigation. A branch with only one item is not in the navigation: the item takes its place.
+    show is not in the navigation. A branch with only one lesson is not in the navigation: the lesson takes its
+    place, with no entry ``Overview``.
     """
     pages = Path(catalog).parent / "pages"
     groups = [group["key"] for group in json.loads(GROUPS.read_text())]
@@ -73,7 +77,7 @@ def catalog_navigation(catalog, lessons=None):
             level.set_item(example["key"], None, title=example["title"], url=url)
         if len(branch):
             navigation.set_item(family["key"], branch, title=family["title"], url=f"{family['folder']}/{INDEX}")
-    return only_item(navigation)
+    return with_overview(only_item(navigation))
 
 
 def only_item(branch):
@@ -87,4 +91,22 @@ def only_item(branch):
                 node = value.nodes[0]
                 value = node.value
         result.set_item(node.label, value, **node.attr)
+    return result
+
+
+def with_overview(branch):
+    """Return ``branch`` with the entry ``Overview`` as the first item of each branch, at each level.
+
+    The entry takes the ``url`` of its branch: the introduction of the folder. Its label is the label of the
+    branch with the suffix ``_overview``."""
+    result = Bag()
+    for node in branch.nodes:
+        value, attr = node.value, dict(node.attr)
+        if isinstance(value, Bag):
+            items = Bag()
+            items.set_item(f"{node.label}_overview", None, title=OVERVIEW, url=attr.pop("url"))
+            for item in with_overview(value).nodes:
+                items.set_item(item.label, item.value, **item.attr)
+            value = items
+        result.set_item(node.label, value, **attr)
     return result

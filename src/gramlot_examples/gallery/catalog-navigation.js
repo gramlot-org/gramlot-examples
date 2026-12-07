@@ -9,6 +9,8 @@ const require = createRequire(import.meta.url);
 
 // The name of the introduction of a folder: the file `00-index.js` or `00-index.md`.
 export const INDEX = '00-index';
+// The title of the entry that opens the introduction of a folder.
+export const OVERVIEW = 'Overview';
 // The groups of the families, in the order of the navigation.
 export const GROUPS = fileURLToPath(new URL('../groups.json', import.meta.url));
 
@@ -52,14 +54,16 @@ function byNames(first, second) {
  * is one branch. Each folder of lessons in a family is one branch in the branch of the family. Each lesson is
  * one item with its `title` and its `url`: the path of the lesson below the pages folder.
  *
- * A branch has the `url` of the introduction of its folder, the file `00-index.js` or `00-index.md`.
- * The branch of a folder has the title of that introduction.
+ * A branch has no `url`: a click on a branch only opens or closes it. The first item of a branch is the
+ * entry `Overview`. It has the `url` of the introduction of the folder, the file `00-index.js` or
+ * `00-index.md`. The branch of a folder has the title of that introduction.
  *
  * The families follow the order of their groups in `groups.json`; a family with no group comes after them.
  * The families of a group, and the items of a branch, follow the order of the names of their folders.
  *
  * `lessons` is the list of the paths to show; `null` shows all the lessons. A branch with no lesson to
- * show is not in the navigation. A branch with only one item is not in the navigation: the item takes its place.
+ * show is not in the navigation. A branch with only one lesson is not in the navigation: the lesson takes its
+ * place, with no entry `Overview`.
  */
 export function catalogNavigation(catalog, lessons = null) {
     const pages = join(dirname(catalog), 'pages');
@@ -92,7 +96,7 @@ export function catalogNavigation(catalog, lessons = null) {
             navigation.setItem(family.key, branch, {title: family.title, url: `${family.folder}/${INDEX}`});
         }
     }
-    return onlyItem(navigation);
+    return withOverview(onlyItem(navigation));
 }
 
 /** Return `branch` with each branch of only one item replaced by that item, at each level. */
@@ -108,6 +112,29 @@ export function onlyItem(branch) {
             }
         }
         result.setItem(node.label, value, {...node.attr});
+    }
+    return result;
+}
+
+/**
+ * Return `branch` with the entry `Overview` as the first item of each branch, at each level.
+ *
+ * The entry takes the `url` of its branch: the introduction of the folder. Its label is the label of the
+ * branch with the suffix `_overview`.
+ */
+export function withOverview(branch) {
+    const result = new Bag();
+    for (const node of branch.getNodes()) {
+        let value = node.getValue();
+        const attr = {...node.attr};
+        if (value instanceof Bag) {
+            const items = new Bag();
+            items.setItem(`${node.label}_overview`, null, {title: OVERVIEW, url: attr.url});
+            delete attr.url;
+            for (const item of withOverview(value).getNodes()) items.setItem(item.label, item.getValue(), {...item.attr});
+            value = items;
+        }
+        result.setItem(node.label, value, attr);
     }
     return result;
 }

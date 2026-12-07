@@ -164,12 +164,15 @@ test('catalogNavigation gives the families, the folders and the lessons to show'
     // A branch with only one item is not in the navigation: the lesson of `04-rpc` takes the place of its family.
     assert.deepEqual(navigation.getNodes().map(node => node.label), ['controllers', 'c09']);
     assert.deepEqual({...navigation.getNode('c09').attr}, {title: 'Define and call a server endpoint', url: lessons[3]});
-    // A family is a branch with the address of its introduction; a folder of lessons is a branch in it.
+    // A family is a branch with no address; a folder of lessons is a branch in it. The first item of a branch
+    // is the entry `Overview` with the address of the introduction.
     const family = navigation.getNode('controllers');
-    assert.deepEqual({...family.attr}, {title: 'Logic, actions and events', url: '03-controllers/00-index'});
-    assert.deepEqual(family.getValue().getNodes().map(node => node.label), ['controllers_01_logic', 'c06']);
+    assert.deepEqual({...family.attr}, {title: 'Logic, actions and events'});
+    assert.deepEqual(family.getValue().getNodes().map(node => node.label), ['controllers_overview', 'controllers_01_logic', 'c06']);
+    assert.deepEqual({...family.getValue().getNode('controllers_overview').attr}, {title: 'Overview', url: '03-controllers/00-index'});
     const folder = navigation.getNode('controllers.controllers_01_logic');
-    assert.deepEqual({...folder.attr}, {title: 'Formulas and page logic', url: '03-controllers/01-logic/00-index'});
+    assert.deepEqual({...folder.attr}, {title: 'Formulas and page logic'});
+    assert.deepEqual({...folder.getValue().getNodes()[0].attr}, {title: 'Overview', url: '03-controllers/01-logic/00-index'});
     const lesson = navigation.getNode('controllers.controllers_01_logic.c03');
     assert.deepEqual({...lesson.attr}, {title: 'Organize behavior in a Logic class', url: lessons[1]});
     // The families follow the order of their groups, then the names of their folders; the items follow the names.
@@ -177,10 +180,10 @@ test('catalogNavigation gives the families, the folders and the lessons to show'
     const labels = everything.getNodes().map(node => node.label);
     assert.deepEqual(labels.slice(0, 3), ['html_svg', 'presentation', 'components']);
     assert.deepEqual(labels.slice(7, 11), ['layout', 'menus', 'grid', 'charts']);
-    assert.deepEqual(everything.getNode('grid').getValue().getNodes().slice(0, 2).map(node => node.attr.url),
-        ['05-grid/01_basic', '05-grid/02_attributes']);
+    assert.deepEqual(everything.getNode('grid').getValue().getNodes().slice(0, 3).map(node => node.attr.url),
+        ['05-grid/00-index', '05-grid/01_basic', '05-grid/02_attributes']);
     assert.deepEqual(everything.getNode('rpc').getValue().getNodes().map(node => node.label),
-        ['rpc_01_server_calls', 'rpc_02_remote_data', 'c17']);
+        ['rpc_overview', 'rpc_01_server_calls', 'rpc_02_remote_data', 'c17']);
     const tutorial = catalogNavigation(join(EXAMPLES, 'tutorial_gallery/catalog.json'));
     assert.ok(tutorial.getNode('tutorial-customers').getValue().length > 2);
 });
@@ -191,9 +194,9 @@ test('the index pages and the start page', async () => {
         assert.ok(Page.prototype instanceof GalleryIndexPage && Page.prototype instanceof IndexPage);
         assert.equal(Page.title, title);
     }
-    // Each gallery shows all its catalogue.
+    // Each gallery shows all its catalogue. The entry `Overview` of a branch is not a lesson.
     const lessons = branch => branch.getNodes().reduce((sum, node) =>
-        sum + (node.getValue() instanceof Bag ? lessons(node.getValue()) : 1), 0);
+        sum + (node.getValue() instanceof Bag ? lessons(node.getValue()) : Number(node.attr.title !== 'Overview')), 0);
     const shown = async folder => lessons((await moduleOf(join(EXAMPLES, folder, 'index.js'))).Page.navigation);
     const counts = [];
     for (const folder of ['tutorial_gallery', 'chart_gallery', 'advanced_gallery', 'documentation_gallery']) counts.push(await shown(`${folder}/pages`));
@@ -305,12 +308,12 @@ test('the index page of a gallery shows the lesson, its explanation and its code
     for (const text of ['[a](no_lesson.md)', '[a](../../../catalog.md)', '[a](https://example.org/page.md)', '[a](/page.md)']) {
         assert.equal(links(lesson, text), text);
     }
-    // A branch opens the introduction of its folder. The page `00-index.js` is in a frame.
-    answer = await indexPanel(site, 'gallery', page, 'controllers.controllers_01_logic');
+    // The entry `Overview` of a branch opens the introduction of its folder. The page `00-index.js` is in a frame.
+    answer = await indexPanel(site, 'gallery', page, 'controllers.controllers_01_logic.controllers_01_logic_overview');
     assert.ok(paneTitles(answer).length === 0 && answer.includes('03-controllers/01-logic/00-index') && answer.includes('iframe'));
     // A folder with no `00-index.js` shows the text of `00-index.md`, with the address of each lesson.
-    answer = await indexPanel(site, 'gallery', page, 'controllers');
-    assert.ok(paneTitles(answer).length === 0 && !answer.includes('iframe') && answer.includes('index.lessons.controllers'));
+    answer = await indexPanel(site, 'gallery', page, 'controllers.controllers_overview');
+    assert.ok(paneTitles(answer).length === 0 && !answer.includes('iframe') && answer.includes('index.lessons.controllers_overview'));
     assert.ok(answer.includes('gramlot.gallery_index.showExplanation') && answer.includes('# Logic, actions and events'));
     // A lesson with a style sheet has the CSS file too.
     answer = await indexPanel(site, 'gallery', page, 'components.w26');

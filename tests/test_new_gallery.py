@@ -66,20 +66,25 @@ def test_catalog_navigation_gives_the_families_the_folders_and_the_lessons_to_sh
     # A branch with only one item is not in the navigation: the lesson of ``04-rpc`` takes the place of its family.
     assert [node.label for node in navigation.nodes] == ["controllers", "c09"]
     assert navigation.get_node("c09").attr == {"title": "Define and call a server endpoint", "url": lessons[3]}
-    # A family is a branch with the address of its introduction; a folder of lessons is a branch in it.
+    # A family is a branch with no address; a folder of lessons is a branch in it. The first item of a branch
+    # is the entry ``Overview`` with the address of the introduction.
     family = navigation.get_node("controllers")
-    assert family.attr == {"title": "Logic, actions and events", "url": "03-controllers/00-index"}
-    assert [node.label for node in family.value.nodes] == ["controllers_01_logic", "c06"]
+    assert family.attr == {"title": "Logic, actions and events"}
+    assert [node.label for node in family.value.nodes] == ["controllers_overview", "controllers_01_logic", "c06"]
+    assert family.value.get_node("controllers_overview").attr == {"title": "Overview", "url": "03-controllers/00-index"}
     folder = navigation.get_node("controllers.controllers_01_logic")
-    assert folder.attr == {"title": "Formulas and page logic", "url": "03-controllers/01-logic/00-index"}
+    assert folder.attr == {"title": "Formulas and page logic"}
+    assert folder.value.nodes[0].attr == {"title": "Overview", "url": "03-controllers/01-logic/00-index"}
     lesson = navigation.get_node("controllers.controllers_01_logic.c03")
     assert lesson.attr == {"title": "Organize behavior in a Logic class", "url": lessons[1]}
     # The families follow the order of their groups, then the names of their folders; the items follow the names.
     everything = catalog_navigation(EXAMPLES / "catalog.json")
     assert [node.label for node in everything.nodes][:3] == ["html_svg", "presentation", "components"]
     assert [node.label for node in everything.nodes][7:11] == ["layout", "menus", "grid", "charts"]
-    assert [node.attr["url"] for node in everything.get_node("grid").value.nodes][:2] == ["05-grid/01_basic", "05-grid/02_attributes"]
-    assert [node.label for node in everything.get_node("rpc").value.nodes] == ["rpc_01_server_calls", "rpc_02_remote_data", "c17"]
+    assert [node.attr["url"] for node in everything.get_node("grid").value.nodes][:3] == [
+        "05-grid/00-index", "05-grid/01_basic", "05-grid/02_attributes"]
+    assert [node.label for node in everything.get_node("rpc").value.nodes] == [
+        "rpc_overview", "rpc_01_server_calls", "rpc_02_remote_data", "c17"]
     tutorial = catalog_navigation(EXAMPLES / "tutorial_gallery/catalog.json")
     assert len(tutorial.get_node("tutorial-customers").value) > 2
 
@@ -89,8 +94,9 @@ def test_the_index_pages_and_the_start_page():
         page_class = module_of(EXAMPLES / folder / "pages/index.py").Page
         assert issubclass(page_class, GalleryIndexPage) and issubclass(page_class, IndexPage)
         assert page_class.title == title
-    # Each gallery shows all its catalogue.
-    lessons = lambda branch: sum(lessons(node.value) if isinstance(node.value, Bag) else 1 for node in branch.nodes)
+    # Each gallery shows all its catalogue. The entry ``Overview`` of a branch is not a lesson.
+    lessons = lambda branch: sum(lessons(node.value) if isinstance(node.value, Bag) else node.attr["title"] != "Overview"
+                                 for node in branch.nodes)
     shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
     assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 16, 8, 4]
     assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
@@ -330,12 +336,12 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
         # A link to another file, a link out of the pages folder and a link to a site do not change.
         for text in ("[a](no_lesson.md)", "[a](../../../catalog.md)", "[a](https://example.org/page.md)", "[a](/page.md)"):
             assert links(lesson, text) == text
-        # A branch opens the introduction of its folder. The page ``00-index.py`` is in a frame.
-        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic")
+        # The entry ``Overview`` of a branch opens the introduction of its folder. The page ``00-index.py`` is in a frame.
+        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic.controllers_01_logic_overview")
         assert pane_titles(answer) == [] and "03-controllers/01-logic/00-index" in answer and "iframe" in answer
         # A folder with no ``00-index.py`` shows the text of ``00-index.md``, with the address of each lesson.
-        answer = await index_panel(client, "gallery", page_id, "controllers")
-        assert pane_titles(answer) == [] and "iframe" not in answer and "index.lessons.controllers" in answer
+        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_overview")
+        assert pane_titles(answer) == [] and "iframe" not in answer and "index.lessons.controllers_overview" in answer
         assert "gramlot.gallery_index.showExplanation" in answer and "# Logic, actions and events" in answer
         # A lesson with a style sheet has the CSS file too.
         answer = await index_panel(client, "gallery", page_id, "components.w26")
@@ -529,9 +535,9 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
         assert "# Organize behavior in a Logic class" in answer and "class Page(GalleryPage)" in answer
         assert "[c01 · Formula](03-controllers/01-logic/01-formula)" in answer and "01-formula.md" not in answer
         # The introduction of a folder: the page ``00-index.py`` in a frame, or the text of ``00-index.md``.
-        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic")
+        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic.controllers_01_logic_overview")
         assert pane_titles(answer) == [] and "03-controllers/01-logic/00-index" in answer and "iframe" in answer
-        answer = await index_panel(client, "gallery", page_id, "controllers")
+        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_overview")
         assert pane_titles(answer) == [] and "iframe" not in answer and "# Logic, actions and events" in answer
         # The other gallery of the site.
         _, _, page_id = await opened(client, "/tutorial_gallery/")

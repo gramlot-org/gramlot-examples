@@ -27,8 +27,8 @@ const INSPECT = "this.SET('.panel', 'example'); frame.contentWindow.gramlot.dev.
  *   the browser method `gramlot.gallery_index.showExplanation` (`gallery_index_page.js`) writes the text;
  * - `Code`: the files of the lesson, one tab for each file that exists.
  *
- * A branch of the navigation opens the introduction of its folder in a tab: the file `00-index.js` or
- * `00-index.md`. See `introduction`.
+ * The entry `Overview` of a branch of the navigation opens the introduction of its folder in a tab: the
+ * file `00-index.js` or `00-index.md`. See `introduction`.
  *
  * While no lesson is open, the center shows the introduction of the gallery: the page `00-index.js` of the
  * pages folder (`indexUrl`).
@@ -104,7 +104,7 @@ export class GalleryIndexPage extends IndexPage {
     }
 
     /**
-     * Write the tab of the introduction of a folder: `node` is a branch of the navigation.
+     * Write the tab of the introduction of a folder: `node` is the entry `Overview` of a branch.
      *
      * The file `00-index.js` of the folder is a page: the tab has that page in a frame. A folder with
      * no `00-index.js` has the Markdown file `00-index.md`: the tab has that text.
