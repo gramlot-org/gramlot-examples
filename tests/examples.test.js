@@ -1,9 +1,10 @@
 import {registerCollectionModules} from '../scripts/register-collection-modules.mjs';
 import menuCommands from '../src/gramlot_examples/collections/menu_trial/assets/index.js';
 import {buildGallery} from '../src/gramlot_examples/index.js';
+import {galleryApplicationClass} from '../src/gramlot_examples/gallery/gallery-application.js';
 import assert from 'node:assert/strict';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
-import test from 'node:test';
+import test, {after} from 'node:test';
 import {createRequire} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {JSDOM, VirtualConsole} from 'jsdom';
@@ -22,8 +23,17 @@ const browserCollections = await Promise.all(assets.map(async ({file}) => (await
 const {families} = JSON.parse(readFileSync(new URL('../src/gramlot_examples/catalog.json', import.meta.url), 'utf8'));
 const folder = key => new URL(`../src/gramlot_examples/pages/${families.find(f => f.key === key).folder}/`, import.meta.url);
 
+// The site of the gallery. A lesson gets its start data from the gallery application: the core does not
+// load `foo_data.tytx`.
+const {Application, createSite} = await import('@gramlot/gramlot-js-server/node');
+const site = await createSite([{code: 'gallery', appClass: galleryApplicationClass(Application),
+    pages: fileURLToPath(new URL('../src/gramlot_examples/pages/', import.meta.url))}]);
+after(() => site.shutdown());
+// The browser file of GalleryPage: the proxy `gramlot.gallery`.
+const galleryPageFile = new URL('../src/gramlot_examples/gallery/gallery_page.js', import.meta.url).href;
+
 /**
- * Mount one JavaScript example as its server would: the core GramlotFileServer of the family folder answers
+ * Mount one JavaScript example as its server would: the server of the gallery application answers
  * the request envelopes (`main` and the endpoints), the module's Logic, when it has one, is registered as the root group.
  */
 async function mount(family, example, {hold = null} = {}) {
@@ -46,9 +56,8 @@ async function mount(family, example, {hold = null} = {}) {
     // A Logic module runs in the Node global scope; browsers give it localStorage as a global.
     globalThis.localStorage = dom.window.localStorage;
 
-    const server = new GramlotFileServer(fileURLToPath(folder(family.key)),
-        {collections: buildGallery().collections});
-    const {pageId} = await server.registerPage(`/${example.folder}`);
+    const server = site.applications[0].gramlotServer;
+    const {pageId} = await server.registerPage(`/${family.folder}/${example.folder}`);
     const calls = [];
     // `hold(request)` true keeps the answer of that request until `release()`, to observe a request in flight.
     const held = [];
@@ -63,6 +72,7 @@ async function mount(family, example, {hold = null} = {}) {
     // The browser file of the lesson finds the global `gramlot`, as in the browser: it can call `gramlot.addProxy`.
     // Each mount imports the file again. A file that names no client method exports no Logic.
     globalThis.gramlot = app;
+    await import(`${galleryPageFile}?mount=${mounts + 1}`);
     const {Logic} = await import(`${pathToFileURL(buildGallery().routes[example.key].logic)}?mount=${++mounts}`);
     if (Logic) app.src.logicRegistry.register(Logic, {group: null, resource: `/${example.key}.js`});
     await app.start();

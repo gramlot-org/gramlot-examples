@@ -1,8 +1,10 @@
 """Interactive review of the proposed Base appearance and widget focus."""
 from functools import lru_cache
+from pathlib import Path
 from uuid import uuid4
 
 from genro_bag import Bag
+from genro_tytx import from_tytx
 from gramlot import Page as BasePage, PageStore as BasePageStore, endpoint, upload
 from gramlot.db import DatabaseSelectors
 from gramlot.page import terminal
@@ -50,6 +52,10 @@ class Page(DatabaseSelectors, BasePage):
     title = 'Widget focus · Gramlot'
 
     def main(self, root):
+        # The page reads its start values from the file beside it.
+        start = from_tytx(Path(__file__).with_name('index_data.tytx').read_text())
+        for node in start.nodes:
+            root.dataSetter(node.label, node.value)
         page = root.main(id='focus-lab', datapath='review', class_='^.appearance')
         header = page.header(class_='lab-header')
         heading = header.div(class_='lab-heading')
