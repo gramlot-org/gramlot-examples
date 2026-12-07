@@ -14,20 +14,32 @@ npm install @gramlot/gramlot-examples
 
 Current release: 0.5.1.
 
-## Try the local candidate on three servers
+## The gallery
 
-The 0.4.0 candidate includes Docker galleries for Python, JavaScript (Node)
-and Rust. The workspace opens Tutorial, where four lessons build a customer
-directory. Use Base as the component reference, Chart for plotting, and
-Advanced for server calls, database controls and Asqueel invoice relations. The three servers share the catalogue order. Open **Code** to see
-the available implementations, starting with the language of the running server.
+The gallery is a site with four galleries: Tutorial, Base, Chart and Advanced. Each
+lesson shows an example that runs, its explanation and its source in Python,
+JavaScript and Rust.
 
-The [local Docker guide](deploy/galleries/local/README.md) includes the build
-commands, PostgreSQL fixture and editing options. Python supports saving from
-Code when remote editing is enabled. Node has a separate Visual Editor. On
-Rust, edit the source file and rebuild the gallery to try the change.
+- Public gallery: [gallery-py.gramlot.dev](https://gallery-py.gramlot.dev/).
+- Guide: [Using the gallery](docs/030-using-the-gallery.md) (GE-030).
 
-## Run the Python gallery locally
+## Run the gallery locally
+
+Install the package with one server and start the gallery:
+
+```sh
+python -m pip install "gramlot-examples[kajenn]"
+gramlot-gallery
+```
+
+With Node.js 22 or newer:
+
+```sh
+npm install @gramlot/gramlot-examples @gramlot/gramlot-js-server
+npx gramlot-gallery
+```
+
+The [guide](docs/030-using-the-gallery.md#ge-030-015) lists the options and the servers.
 
 Clone the examples to keep an editable copy. Install Python 3.11 or newer,
 Git and Node.js 22 or newer with npm, then run (macOS/Linux):
@@ -54,11 +66,9 @@ sources of the lessons are read-only.
 
 Database examples may require additional services and configuration.
 
-[Documentation and learning sequence](https://gramlot-examples.readthedocs.io/en/latest/)
-cover the published examples and their gallery guide.
-To run the examples, choose the [Python server](https://gramlot-py-server.readthedocs.io/en/latest/),
-[Node.js/Bun server](https://gramlot-js-server.readthedocs.io/en/latest/010-tutorial.html)
-or [serverless exporter](https://gramlot-js-server.readthedocs.io/en/latest/135-serverless-tutorial.html).
+[The manual](https://gramlot-examples.readthedocs.io/en/latest/) is the guide to the gallery.
+For your own pages, read the manual of the [Python server](https://gramlot-py-server.readthedocs.io/en/latest/)
+or of the [Node.js/Bun server](https://gramlot-js-server.readthedocs.io/en/latest/010-tutorial.html).
 
 The repositories of the family are described in
 [The Gramlot family](https://github.com/gramlot-org/gramlot/blob/main/docs/public/055-family.md)
@@ -68,36 +78,27 @@ The repositories of the family are described in
 
 Choose [packaged or source-checkout updates](docs/010-gallery.md#ge-010-050). A Python gallery installed from source also needs its JavaScript bundles rebuilt; updating Python files alone does not update the footer inspector.
 
-## Pages
+## Lessons
 
-[`src/gramlot_examples/pages/`](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/pages/README.md) holds five
-families. Each example is a Python page and its JavaScript equivalent, with a
-same-name README:
+Each gallery has its pages folder in the package:
 
-- `html_svg/`: thirteen HTML and SVG pages, without binding (`e01`–`e13`);
-- `binding/`: eleven pages whose DOM follows the Data (`b01`–`b11`);
-- `controllers/`: twenty-three pages with formulas, controllers, named logic, events, the
-  end-to-end story, `dataRpc` calls to the endpoints of the page, `remote` fragments and
-  `dataRemote` values (`c01`–`c23`). Later lessons introduce topics, authored references, native ask,
-  parent/child messages, plain HTML buttons and delayed Gramlot clicks. The package
-  requires the current core release; each lesson states which features it uses.
+| Gallery | Folder |
+| --- | --- |
+| Tutorial | `src/gramlot_examples/tutorial_gallery/pages/` |
+| Base | `src/gramlot_examples/pages/` |
+| Chart | `src/gramlot_examples/chart_gallery/pages/` |
+| Advanced | `src/gramlot_examples/advanced_gallery/pages/` |
 
-- `components/`: thirty-four lessons for inputs, labelbox, formlet, group copy,
-  command buttons and field validation (`w01`–`w25`), with compact controls.
-- `layout/`: eight container lessons (`l01`–`l08`), with live splitters, drawers,
-  nested layouts, selection and closing events, fourteen tab presentations,
-  a guided drawer tour and a lazy carousel with retained live previews.
+A lesson `foo` has these files in its folder:
 
-Each `NN_name.js` exports `Page`, and `Logic` when the page names client methods; the
-Python page `NN_name.py` takes that `Logic` from the module beside it.
+- `foo.py`, `foo.js` and `foo.rs`: the same page in Python, JavaScript and Rust;
+- `foo.md`: the explanation;
+- `foo.json`: the title, the description and the search tags;
+- `foo_aux.js`: the browser file, when the page names browser methods;
+- `foo.css`: the style sheet, when the lesson has one;
+- `foo_data.tytx`: the start data, when the lesson has them.
 
-## Gallery
-
-The gallery page lists the families and opens each example beside its README and
-source. `build_gallery` (Python) and `buildGallery` (JavaScript) return its routes and
-static assets. The Rust candidate compiles the native page implementations and
-serves them alongside the shared gallery shell. Guide:
-[GE-010](https://github.com/gramlot-org/gramlot-examples/blob/main/docs/010-gallery.md).
+## Develop
 
 ```sh
 npm install --no-package-lock
