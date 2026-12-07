@@ -314,13 +314,9 @@ An environment serves the gallery with its own server and static-file mechanism:
 The gallery page links each example by its key relative to the page URL, so the
 examples stay under the same mount (`/py/e01`, `/js/e01`).
 
-These gallery commands follow the steps above:
-
-- `gramlot <environment> gallery` of `gramlot-py-server` (extra `gallery`), for
-  example `gramlot django gallery`;
-- `gramlot node gallery` and `gramlot bun gallery` of `@gramlot/gramlot-js-server`;
-- `gramlot-serverless gallery <folder>` of `@gramlot/gramlot-serverless`: a static
-  folder that opens from disk (`<folder>/index.html`), with no server.
+This gallery command follows the steps above: `gramlot-serverless gallery <folder>` of
+`@gramlot/gramlot-serverless`. It writes a static folder that opens from disk
+(`<folder>/index.html`), with no server.
 
 The development runner that served the examples before this package
 (`runner/serve.py`, `runner/server.mjs`, `runner/build-standalone.mjs`) remains only in
@@ -680,11 +676,11 @@ python -m pip install --upgrade "gramlot-py-server[uvicorn,gallery]"
 python -m pip install --upgrade -e ./gramlot -e ./gramlot-examples
 python -m pip check
 python -c "import sys, gramlot, gramlot_examples; print(sys.executable); print(gramlot.__file__); print(gramlot_examples.__file__)"
-python -m gramlot_py_server.cli uvicorn gallery --port 8080
+gramlot-gallery --server uvicorn --port 8080
 ```
 
 This core/examples development setup updates the published Uvicorn adapter first.
-For another adapter, keep its extras and command, plus your port/mount options. The core
+For another server, install its extra and give its name to `--server`. The core
 build in step 1 is necessary for editable Python sources too.
 
 **3b. Node/Bun or serverless host, from `gramlot-js-server/`:**
@@ -1746,14 +1742,12 @@ They use separate Page and PageStore classes, ordinary Source bindings and subsc
 controllers. The customer example uses pkey/status node attributes, explicit error
 Data and preservation of the last valid record. There is no dataSetter or database dependency.
 
-Run the installed gramlot-py-server with:
+Start the gallery with the command of gramlot-examples, on Kajenn or on Uvicorn:
 ```sh
-gramlot uvicorn gallery --websocket --port 8766 --mount /py \
-  --catalog /absolute/path/to/advanced_gallery/catalog.json \
-            /absolute/path/to/advanced_gallery/pages
+gramlot-gallery --port 8766
 ```
 
-The catalogue is the common catalogue of the Advanced gallery. Expand **PageStore and WebSocket**;
+Select **Advanced**. The catalogue is the common catalogue of the Advanced gallery. Expand **PageStore and WebSocket**;
 the ordinary source and explanation panels show the Python and teaching notes.
 The staging integration preserves PageStore and current route URLs. Every lesson
 has its own page ID and store, sharing the primary gallery socket. These Python lessons require a WebSocket-capable host. They do not run in
@@ -1892,8 +1886,7 @@ as the assistant reply (`ai-02`). The page code is in `trials/ai/environment.py`
 Run locally with the keys in the environment and the core manuals:
 
 ```sh
-GRAMLOT_DOCS_ROOT=/path/to/gramlot/docs_llm gramlot uvicorn gallery --websocket \
-  --catalog /absolute/path/to/advanced_gallery/catalog.json /absolute/path/to/advanced_gallery/pages
+GRAMLOT_DOCS_ROOT=/path/to/gramlot/docs_llm gramlot-gallery
 ```
 
 The public Python gallery loads the catalogue and reads the variables from a

@@ -15,8 +15,7 @@ shows “AI examples are not configured on this server.”
 
 ```sh
 export ANTHROPIC_API_KEY=… OPENAI_API_KEY=… GRAMLOT_DOCS_ROOT=/path/to/gramlot/docs_llm
-gramlot uvicorn gallery --websocket \
-  --catalog "$PWD/src/gramlot_examples/advanced_gallery/catalog.json" "$PWD/src/gramlot_examples/advanced_gallery/pages"
+gramlot-gallery
 ```
 
 The public Python gallery reads the variables from a root-owned env file; see

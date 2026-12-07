@@ -6,4 +6,4 @@ The page explicitly attaches the browser camera provider. If camera access is av
 
 Where screen capture is available, **Capture screen** opens the browser picker. Select a screen, window or tab; sharing stops after one frame and the same editor lets you frame the result. Browser and operating-system permissions may be required.
 
-Uploads need a server that accepts them. The Python Uvicorn server (`gramlot uvicorn gallery`) and the serverless export accept uploads. The hosted public galleries, the Kajenn server and the Node.js/Bun server do not: there **Upload** marks each file "Upload is unavailable in this environment". The line under **Application upload** says which case applies; the **Browser only** control works in both.
+Uploads need a server that accepts them. The Kajenn server and the Python Uvicorn server of `gramlot-gallery` accept uploads. The serverless export accepts them too. The hosted public galleries, the other Python servers and the Node.js/Bun server do not: there **Upload** marks each file "Upload is unavailable in this environment". The line under **Application upload** says which case applies; the **Browser only** control works in both.

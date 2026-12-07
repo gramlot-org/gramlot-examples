@@ -6,4 +6,4 @@ This is an application-owned in-memory demonstration, not permanent storage: the
 
 The uploader reads the saved record identifier from the application’s shared context Bag when each upload starts. File-specific metadata remains separate.
 
-Uploads need a server that accepts them. The Python Uvicorn server (`gramlot uvicorn gallery`) and the serverless export accept uploads. The hosted public galleries, the Kajenn server and the Node.js/Bun server do not: there **Upload** marks each file "Upload is unavailable in this environment". The line at the top of the page says which case applies; choosing files and editing the queue work in both.
+Uploads need a server that accepts them. The Kajenn server and the Python Uvicorn server of `gramlot-gallery` accept uploads. The serverless export accepts them too. The hosted public galleries, the other Python servers and the Node.js/Bun server do not: there **Upload** marks each file "Upload is unavailable in this environment". The line at the top of the page says which case applies; choosing files and editing the queue work in both.

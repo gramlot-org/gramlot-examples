@@ -13,7 +13,7 @@ import {parseArgs} from 'node:util';
 import {startServer} from '@gramlot/gramlot-js-server/node';
 import {openInvoiceSelectors} from '@gramlot/gramlot-js-server/gallery/base/asqueel';
 
-// startGallery is the launcher used by `gramlot node gallery`.
+// startGallery is the launcher of the gallery in @gramlot/gramlot-js-server.
 const {startGallery} = await import(new URL('./gallery.mjs', import.meta.resolve('@gramlot/gramlot-js-server/node')));
 const examples = dirname(fileURLToPath(import.meta.resolve('@gramlot/gramlot-examples')));
 const workspaceModule = import.meta.resolve('@gramlot/gramlot-examples/gallery/workspace.js');

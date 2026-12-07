@@ -183,9 +183,7 @@ Nothing is written or served.
 4. Serve `assets` with their media types; a server that links `Page.css` under its mount
    (`/py/themes/…`) serves the stylesheets under the mount too.
 
-Gallery commands that follow these steps: `gramlot <environment> gallery`
-(`gramlot-py-server`, extra `gallery`); `gramlot node|bun gallery`
-(`@gramlot/gramlot-js-server`); `gramlot-serverless gallery <folder>`
+Gallery command that follows these steps: `gramlot-serverless gallery <folder>`
 (`@gramlot/gramlot-serverless`, a static folder opened from disk). The earlier runner
 (`runner/serve.py`, `server.mjs`, `build-standalone.mjs`) remains only in the history
 of this repository.
@@ -502,11 +500,11 @@ python -m pip install --upgrade "gramlot-py-server[uvicorn,gallery]"
 python -m pip install --upgrade -e ./gramlot -e ./gramlot-examples
 python -m pip check
 python -c "import sys, gramlot, gramlot_examples; print(sys.executable); print(gramlot.__file__); print(gramlot_examples.__file__)"
-python -m gramlot_py_server.cli uvicorn gallery --port 8080
+gramlot-gallery --server uvicorn --port 8080
 ```
 
 This core/examples development setup updates the published Uvicorn adapter first.
-For another adapter, keep its extras and command, plus your port/mount options. The core
+For another server, install its extra and give its name to `--server`. The core
 build in step 1 is necessary for editable Python sources too.
 
 **3b. Node/Bun or serverless host, from `gramlot-js-server/`:**
@@ -1568,14 +1566,12 @@ They use separate Page and PageStore classes, ordinary Source bindings and subsc
 controllers. The customer example uses pkey/status node attributes, explicit error
 Data and preservation of the last valid record. There is no dataSetter or database dependency.
 
-Run the installed gramlot-py-server with:
+Start the gallery with the command of gramlot-examples, on Kajenn or on Uvicorn:
 ```sh
-gramlot uvicorn gallery --websocket --port 8766 --mount /py \
-  --catalog /absolute/path/to/advanced_gallery/catalog.json \
-            /absolute/path/to/advanced_gallery/pages
+gramlot-gallery --port 8766
 ```
 
-The catalogue is the common catalogue of the Advanced gallery. Expand **PageStore and WebSocket**;
+Select **Advanced**. The catalogue is the common catalogue of the Advanced gallery. Expand **PageStore and WebSocket**;
 the ordinary source and explanation panels show the Python and teaching notes.
 The staging integration preserves PageStore and current route URLs. Every lesson
 has its own page ID and store, sharing the primary gallery socket. These Python lessons require a WebSocket-capable host. They do not run in
@@ -1704,8 +1700,7 @@ Server environment only (`trials/ai/environment.py`):
 - `GRAMLOT_AI_MAX_MESSAGES` / `GRAMLOT_AI_MAX_IMAGES`: per page session; default 20 / 5
   when `GRAMLOT_AI_MODELS` is set, otherwise unlimited. New conversation does not reset them.
 
-Keys never reach Source, Data, HTML or logs. Local run: `GRAMLOT_DOCS_ROOT=… gramlot uvicorn
-gallery --websocket --catalog <advanced_gallery/catalog.json> <advanced_gallery/pages>`. Hosted setup:
+Keys never reach Source, Data, HTML or logs. Local run: `GRAMLOT_DOCS_ROOT=… gramlot-gallery`. Hosted setup:
 `deploy/galleries/README.md`, “AI lessons”.
 
 <a id="ge-010-form-state"></a>
