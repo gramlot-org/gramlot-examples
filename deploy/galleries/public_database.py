@@ -1,5 +1,4 @@
 """Public demo database wiring; credentials belong to the deployment, never assets."""
-from contextlib import closing
 import atexit
 import json
 from importlib.resources import files
@@ -49,8 +48,8 @@ def create_database(*, cached=False, catalog_only=False):
 
 def configure():
     database = create_database()
-    with closing(database.session()) as session:
-        if session.execute('SHOW transaction_read_only').fetchone()[0] != 'on':
+    with database.open() as mydb:
+        if mydb.execute('SHOW transaction_read_only').fetchone()[0] != 'on':
             raise RuntimeError('Read-only connection required')
     atexit.register(database.close)
     chart_data = Path(__file__).resolve().with_name("chart-data")

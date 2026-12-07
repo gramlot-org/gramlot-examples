@@ -1,5 +1,4 @@
 """Asqueel only: materialized invoice selection and a bounded browser window."""
-from contextlib import closing
 from time import perf_counter
 from uuid import uuid4
 
@@ -80,7 +79,7 @@ class PageStore(BasePageStore):
         self.data.set_item('selection_window', Bag())
         root.dataController(func='selection_request', subscribe_selection_request=True)
 
-    def _load_selection(self, session, table, limit):
+    def _load_selection(self, mydb, table, limit):
         tick = perf_counter()
         selected = min(int(limit), table.query().count())
         self._timings = dict(count_ms=(perf_counter() - tick) * 1000,
@@ -94,7 +93,7 @@ class PageStore(BasePageStore):
             self._records = self._resident = None
         else:
             if self._cached:
-                session.cleanup_cached_tables(owner=self._owner)
+                mydb.cleanup_cached_tables(owner=self._owner)
             self._cached = False
             self._records = [dict(row.items()) for row in query.fetch()]
             self._total = len(self._records)
@@ -143,11 +142,11 @@ class PageStore(BasePageStore):
             if not isinstance(seed, str) or not isinstance(sorted_by, str):
                 raise ValueError('Invalid selection criteria')
             criteria = sort_criteria(sorted_by)
-            with closing(self.database.session()) as session:
-                table = session.table('invc.invoice_row')
+            with self.database.open() as mydb:
+                table = mydb.table('invc.invoice_row')
                 changed = refresh or limit != self._limit
                 if changed:
-                    self._load_selection(session, table, limit)
+                    self._load_selection(mydb, table, limit)
                 criteria_changed = changed or seed != self._seed or sorted_by != self._sort
                 if self._cached:
                     start, records, window_ms = self._cached_window(
@@ -173,8 +172,8 @@ class PageStore(BasePageStore):
     def close(self):
         try:
             if self._cached:
-                with closing(self.database.session()) as session:
-                    session.cleanup_cached_tables(owner=self._owner)
+                with self.database.open() as mydb:
+                    mydb.cleanup_cached_tables(owner=self._owner)
                 self._cached = False
             self._records = self._resident = None
         finally:
