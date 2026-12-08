@@ -33,8 +33,8 @@ export const toolBehaviors = {
         const source = page.locator('#visual-source-tree');
         await source.waitFor();
         await page.getByRole('button', {name:'Catalogue', exact:true}).click();
-        await page.getByRole('searchbox', {name:'Search widgets', exact:true}).fill('tabContainer');
-        await page.locator('#visual-widget-tree [data-path$=".tabContainer"] > .row').dragTo(source.locator('[data-path="pageRoot"] > .row'));
+        await page.getByRole('searchbox', {name:'Search components', exact:true}).fill('tabContainer');
+        await page.locator('#visual-catalog [data-path$=".tabContainer"] > .row').dragTo(source.locator('[data-path="pageRoot"] > .row'));
         await source.locator('[data-path="pageRoot.tabContainer_0"][aria-selected="true"]').waitFor();
         assert.equal(await page.getByRole('heading', {name:'Required parameters', exact:true}).count(), 0);
     }

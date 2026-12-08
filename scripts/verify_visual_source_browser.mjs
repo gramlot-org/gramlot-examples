@@ -7,9 +7,9 @@ export async function verifyVisualSource(page, engineName) {
 await page.locator('#visual-source-tree').waitFor();
 await page.locator('#visual-data-tree').waitFor();
 await page.getByRole('button', {name:'Catalogue', exact:true}).click();
-const catalogue = page.locator('#visual-widget-tree');
+const catalogue = page.locator('#visual-catalog');
 const source = page.locator('#visual-source-tree');
-const search = page.getByRole('searchbox', {name:'Search widgets', exact:true});
+const search = page.getByRole('searchbox', {name:'Search components', exact:true});
 const dragWidget = async (tag, target) => {
     await search.fill(tag);
     const row = catalogue.locator(`[data-path$=".${tag}"] > .row`);

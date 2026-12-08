@@ -13,6 +13,5 @@
     "endpoint"
   ],
   "order": 1,
-  "presentation": "tool",
-  "catalogued": false
+  "presentation": "tool"
 }

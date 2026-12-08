@@ -2,9 +2,11 @@
 
 ## Try it
 
-Open **Tools → Advanced tools → Visual editor**. This is a full-page tool.
+Open **Examples → Tools → Visual editor**. This is a full-page tool.
 
-1. Open **Catalogue**, search for `tabContainer`, and drag it onto `pageRoot` in Source.
+1. Open **Catalogue**, select **Gramlot**, search for `tabContainer`, and drag it onto `pageRoot` in Source.
+   The toolbar searches one root at a time. Select **HTML** or **SVG** to reuse the
+   query there. To draw a circle, drag `svg` onto `pageRoot` and `circle` onto that SVG node.
 2. Drop `formlet` onto the new container. Enter the required tab title and choose **Insert**.
 3. Select the formlet. In **Properties → Container**, change its title or pageName.
    Other property tabs cover styles, behavior and validation. Changes update Source.

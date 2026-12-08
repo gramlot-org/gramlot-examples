@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {Gramlot, GramlotBuilder, Bag} from '@gramlot/gramlot';
+import catalog from '@gramlot/gramlot/components/catalog';
 import inputs from '@gramlot/gramlot/components/inputs';
 import layout from '@gramlot/gramlot/components/layout';
 import tree from '@gramlot/gramlot/components/tree';
 import uploads from '@gramlot/gramlot/components/uploads';
-import {Page, Logic} from '../src/gramlot_examples/pages/07-tools/02-visual_source.js';
+import {Page} from '../src/gramlot_examples/pages/07-tools/02-visual_source.js';
+import {Logic} from '../src/gramlot_examples/pages/07-tools/02-visual_source_aux.js';
 
 const rootPath = 'main.visual.layout.center.design.pageRoot';
 const tick = () => new Promise(resolve => setTimeout(resolve, 30));
@@ -17,7 +19,7 @@ function fixture(t, dataRoot = 'pageData', seed = true) {
     window.HTMLDialogElement.prototype.show = window.HTMLDialogElement.prototype.showModal = function () {this.open = true;};
     window.HTMLDialogElement.prototype.close = function () {this.open = false;};
     window.HTMLElement.prototype.showPopover = function () {};
-    const collections = [inputs, layout, tree, uploads];
+    const collections = [inputs, layout, tree, uploads, catalog];
     const app = new Gramlot({document:window.document, transport:false, collections});
     app.src.logicRegistry.register(Logic, {group:null, resource:'visual-source-test'});
     const builder = new GramlotBuilder(null, {collections});
@@ -47,6 +49,12 @@ test('gallery editor composes the shared component and edits its page-only Sourc
     const f = fixture(t);
     await tick();
     assert.ok(f.window.document.getElementById('visual-source-tree'));
+    const picker = f.window.document.querySelector('gramlot-catalog#visual-catalog');
+    assert.equal(picker.parameters.draggable, true);
+    assert.equal(f.app.data.getItem('__editor.catalogue.components.root'), 'gramlot');
+    const roots = [...picker.querySelectorAll('gramlot-menu-line')];
+    assert.deepEqual(roots.map(line => line.parameters.caption), ['Gramlot', 'HTML', 'SVG']);
+    assert.deepEqual(roots.filter(line => line.parameters.checked).map(line => line.parameters.caption), ['Gramlot']);
     f.drop('textbox');
     assert.equal(f.app.data.getItem('__editor.error'), '');
     assert.ok(f.source.getNode(rootPath).value.getNodes().some(node => node.nodeTag === 'textbox'));

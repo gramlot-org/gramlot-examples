@@ -1,5 +1,4 @@
 import {Page as BasePage, VisualEditor, SourceImport} from '@gramlot/gramlot/page';
-export {VisualEditorLogic as Logic} from '@gramlot/gramlot';
 export class Page extends BasePage {
     static devices = ['desktop', 'tablet'];
     dataRoot = '';

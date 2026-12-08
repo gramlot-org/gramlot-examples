@@ -2,6 +2,7 @@ from gramlot import Page as BasePage, upload, VisualEditor, SourceImport
 
 
 class Page(BasePage):
+    js_auto_requires = "{page}_aux"
     devices = ("desktop", "tablet")
     data_root = ""
     editor_chat = False
