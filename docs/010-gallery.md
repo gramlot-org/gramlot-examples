@@ -31,8 +31,8 @@ node scripts/verify_advanced_gallery_parity.mjs http://localhost:8093 http://loc
 ## 005 · Contents
 
 `gramlot-examples` is published on PyPI as `gramlot-examples` (module
-`gramlot_examples`) and on npm as `@gramlot/gramlot-examples`. It depends only on the
-Gramlot core: `gramlot` 0.3.6 or later, `@gramlot/gramlot` 0.3.6 or later. It
+`gramlot_examples`) and on npm as `@gramlot/gramlot-examples`. The Python package requires
+`gramlot` and the npm package requires `@gramlot/gramlot`. The gallery
 contains no server code.
 
 | Content | Source | PyPI | npm |

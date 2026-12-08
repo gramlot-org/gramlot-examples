@@ -31,7 +31,7 @@ node scripts/verify_advanced_gallery_parity.mjs http://localhost:8093 http://loc
 ## 005 · Contents
 
 - PyPI `gramlot-examples` (module `gramlot_examples`), npm `@gramlot/gramlot-examples`.
-  Depends only on `gramlot` / `@gramlot/gramlot` 0.3.6 or later. No server code.
+  Requires `gramlot` on PyPI and `@gramlot/gramlot` on npm. No server code.
 - Pages `src/gramlot_examples/pages/<family>/NN_name.{py,js}` (each registry its
   language; `NN_name.js` exports `Page`, and `Logic` when the page names client methods, in both packages) with `.md`,
   `.css`; family READMEs; `catalog.json`; `filters.json`.
