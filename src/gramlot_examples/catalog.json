@@ -478,6 +478,21 @@
             "binding"
           ],
           "folder": "05-numbers_and_sliders/05-star_rating"
+        },
+        {
+          "key": "multi-value-editor",
+          "title": "Edit a counter with multiValueEditor",
+          "description": "Customize a button and its counter. Press the button to see the new count in the editor.",
+          "tags": [
+            "multiValueEditor",
+            "attributes",
+            "Bag",
+            "fields",
+            "button",
+            "variant",
+            "colorpicker"
+          ],
+          "folder": "07-forms_and_validation/06-multi_value_editor"
         }
       ]
     },
@@ -1901,6 +1916,26 @@
             "Bag"
           ],
           "folder": "06-drawing"
+        },
+        {
+          "key": "gramlot-catalog",
+          "title": "Explore components with gramlotCatalog",
+          "description": "Press the palette icon to open the catalog. Try a button variant or browse themes, styles and icons.",
+          "tags": [
+            "gramlotCatalog",
+            "catalog",
+            "components",
+            "widgets",
+            "button",
+            "variants",
+            "preview",
+            "visual resources",
+            "themes",
+            "palettes",
+            "styles",
+            "icons"
+          ],
+          "folder": "07-gramlot_catalog"
         }
       ]
     },

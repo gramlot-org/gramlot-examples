@@ -23,3 +23,6 @@ class Page(GalleryPage):
         item = lessons.li()
         item.strong('Validation rules and callbacks')
         item.p('Transformations, conditions, warnings, local callbacks and remote validation.')
+        item = lessons.li()
+        item.strong('Edit a counter with multiValueEditor')
+        item.p('Change button attributes and counter values, then use the button to update the count.')
