@@ -25,7 +25,8 @@ EXAMPLES = Path(str(files("gramlot_examples")))
 START = EXAMPLES / "start"
 # The galleries of the site: the code of the application and its pages folder in the package.
 GALLERIES = {"tutorial_gallery": "tutorial_gallery/pages", "gallery": "pages", "chart_gallery": "chart_gallery/pages",
-             "advanced_gallery": "advanced_gallery/pages", "documentation_gallery": "documentation_gallery/pages"}
+             "advanced_gallery": "advanced_gallery/pages", "examples_gallery": "examples_gallery/pages",
+             "documentation_gallery": "documentation_gallery/pages"}
 # The galleries with lessons that use a PageStore: their application has the WebSocket channel.
 WEBSOCKET_GALLERIES = ("advanced_gallery",)
 # The servers of gramlot-py-server that have the WebSocket channel of a PageStore.

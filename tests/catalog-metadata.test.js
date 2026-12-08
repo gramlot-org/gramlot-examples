@@ -6,6 +6,7 @@ import {join} from 'node:path';
 const root = 'src/gramlot_examples';
 const targets = [
     ['catalog.json','pages'],
+    ['examples_gallery/catalog.json','pages'],
     ['tutorial_gallery/catalog.json','tutorial_gallery/pages'],
     ['chart_gallery/catalog.json','chart_gallery/pages'],
     ['documentation_gallery/catalog.json','documentation_gallery/pages'],
@@ -50,6 +51,10 @@ test('catalogue generation uses lesson files, detects drift and requires a lesso
         writeFileSync(join(dir,'01-example.json'),JSON.stringify({key,title:'Original',description:'Short description',tags:['example'],order:0}));
         writeFileSync(join(dir,'01-example.py'),'');writeFileSync(join(dir,'01-example.md'),'# Lesson');
     }
+    mkdirSync(join(base,'src/gramlot_examples/examples_gallery'));
+    const tool = join(base,'src/gramlot_examples/pages/family-0/02-tool');
+    writeFileSync(tool+'.json',JSON.stringify({key:'tool',title:'Editor',description:'Editor',tags:['tool'],order:1,presentation:'tool'}));
+    writeFileSync(tool+'.py','');writeFileSync(tool+'.md','# Editor');
     const run=(...args)=>spawnSync(process.execPath,[join(base,'scripts/generate-catalog.mjs'),...args],{encoding:'utf8'});
     assert.equal(run().status,0);assert.equal(run('--check').status,0);
     const metadata=join(base,'src/gramlot_examples/pages/family-0/01-example.json');

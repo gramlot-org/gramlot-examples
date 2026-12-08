@@ -58,6 +58,11 @@ class GalleryIndexPage(IndexPage):
     code_files = (("Python", ".py", "gramlot-py"), ("JavaScript", ".js", "gramlot-js"), ("Rust", ".rs", "gramlot-rs"),
                   ("Logic", "_aux.js", "javascript"), ("CSS", ".css", "css"))
 
+    def behavior(self, shell):
+        super().behavior(shell)
+        shell.dataController(func="gramlot.gallery_index.openLesson", subscribe_galleryOpen=True,
+                             navigation="=.navigation", tree=shell.value.get_node("frame.left.tree"))
+
     def panel(self, pane, node):
         """Write the tab of the lesson of ``node``: the example, the explanation and the code.
 

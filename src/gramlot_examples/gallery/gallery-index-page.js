@@ -53,6 +53,12 @@ export class GalleryIndexPage extends IndexPage {
     static codeFiles = [['Python', '.py', 'gramlot-py'], ['JavaScript', '.js', 'gramlot-js'], ['Rust', '.rs', 'gramlot-rs'],
         ['Logic', '_aux.js', 'javascript'], ['CSS', '.css', 'css']];
 
+    behavior(shell) {
+        super.behavior(shell);
+        shell.dataController({func: 'gramlot.gallery_index.openLesson', subscribe_galleryOpen: true,
+            navigation: '=.navigation', tree: shell.value.getNode('frame.left.tree')});
+    }
+
     /**
      * Write the tab of the lesson of `node`: the example, the explanation and the code.
      *

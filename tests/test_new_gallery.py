@@ -107,7 +107,16 @@ def test_the_index_pages_and_the_start_page():
     page.main(builder.root)
     assert [(frame["caption"], frame["url"]) for frame in page.frames] == [
         ("Tutorial", "/tutorial_gallery/"), ("Base", "/gallery/"), ("Chart", "/chart_gallery/"),
-        ("Advanced", "/advanced_gallery/")]
+        ("Advanced", "/advanced_gallery/"), ("Examples", "/examples_gallery/")]
+    search = builder.source.get_node_by_attr("id", "gallery-search")
+    choices = search.attr["values"].split(search.attr["separator"])
+    assert {choice.split("|")[0] for choice in choices} == {frame["code"] for frame in page.frames}
+    assert len({choice.split(":")[0] for choice in choices}) == len(choices)
+    assert "frame_4|/gallery/07-tools/02-visual_source:Visual editor  ·  Examples › Tools" in choices
+    assert any("Hello, Gramlot!  ·  Base › HTML and SVG basics › HTML basics" in choice for choice in choices)
+    for frame in page.frames:
+        child = builder.source.get_node_by_attr("id", f"multiframe-{frame['code']}-iframe")
+        assert child.attr["onStarted"] == f"this.SET('.ready.{frame['code']}', true)"
     text = builder.to_tytx()
     assert "^_gramlot.settings.lbl_position" in text and "^_gramlot.settings.touchMode" in text
 
@@ -174,6 +183,9 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         html, answer, _ = await opened(client, "/")
         assert "/gramlot/requires/gramlot.page.multi_frame_page/multi_frame_page.js" in html
         assert "/tutorial_gallery/" in answer and "/gallery/" in answer
+        html, answer, _ = await opened(client, "/examples_gallery/")
+        assert "/examples_gallery/index_aux.js" in html
+        assert "/gallery/07-tools/02-visual_source" in answer and "wrapper=" not in answer
         for gallery in (f"/{code}/" for code in GALLERIES):
             html, answer, _ = await opened(client, gallery)
             assert f"{gallery}index_aux.js" in html
@@ -504,7 +516,7 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
     site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     async with site_on(server, site.applications(server)) as (client, applications):
         # Each gallery has its own storage mount; the start page has none.
-        assert sorted(applications) == sorted([*GALLERIES, "start"])
+        assert sorted(applications) == sorted([*GALLERIES, "examples_gallery", "start"])
         for code in GALLERIES:
             assert applications[code].storage.has_mount(code) and applications[code].mount_path == f"/{code}"
         assert not applications["start"].storage.has_mount("start") and applications["start"].mount_path == ""

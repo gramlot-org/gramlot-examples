@@ -27,7 +27,8 @@ const EXAMPLES = fileURLToPath(new URL('.', import.meta.url));
 const START = join(EXAMPLES, 'start');
 // The galleries of the site: the code of the application and its pages folder in the package.
 export const GALLERIES = {tutorial_gallery: 'tutorial_gallery/pages', gallery: 'pages', chart_gallery: 'chart_gallery/pages',
-    advanced_gallery: 'advanced_gallery/pages', documentation_gallery: 'documentation_gallery/pages'};
+    advanced_gallery: 'advanced_gallery/pages', examples_gallery: 'examples_gallery/pages',
+    documentation_gallery: 'documentation_gallery/pages'};
 // The hosts of gramlot-js-server: the name of the module and the name of its adapter class.
 export const ADAPTERS = {node: 'Application', bun: 'Application'};
 

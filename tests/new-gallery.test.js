@@ -208,7 +208,18 @@ test('the index pages and the start page', async () => {
     const page = new Start(), builder = builderOf();
     page.main(builder.root);
     assert.deepEqual(page.frames.map(frame => [frame.caption, frame.url]), [
-        ['Tutorial', '/tutorial_gallery/'], ['Base', '/gallery/'], ['Chart', '/chart_gallery/'], ['Advanced', '/advanced_gallery/']]);
+        ['Tutorial', '/tutorial_gallery/'], ['Base', '/gallery/'], ['Chart', '/chart_gallery/'], ['Advanced', '/advanced_gallery/'],
+        ['Examples', '/examples_gallery/']]);
+    const search = builder.source.getNodeByAttr('id', 'gallery-search');
+    const choices = search.getAttr('values').split(search.getAttr('separator'));
+    assert.deepEqual(new Set(choices.map(choice => choice.split('|')[0])), new Set(page.frames.map(frame => frame.code)));
+    assert.equal(new Set(choices.map(choice => choice.split(':')[0])).size, choices.length);
+    assert.ok(choices.includes('frame_4|/gallery/07-tools/02-visual_source:Visual editor  ·  Examples › Tools'));
+    assert.ok(choices.some(choice => choice.includes('Hello, Gramlot!  ·  Base › HTML and SVG basics › HTML basics')));
+    for (const {code} of page.frames) {
+        const child = builder.source.getNodeByAttr('id', `multiframe-${code}-iframe`);
+        assert.equal(child.getAttr('onStarted'), `this.SET('.ready.${code}', true)`);
+    }
     const text = builder.source.toTytx();
     assert.ok(text.includes('^_gramlot.settings.lbl_position') && text.includes('^_gramlot.settings.touchMode'));
 });
@@ -239,8 +250,12 @@ test('the site serves the start page, the galleries and the lessons', async t =>
     const site = await createSite(await applications('node'));
     t.after(() => site.shutdown());
     assert.deepEqual(site.applications.map(application => application.code).sort(),
-        [...Object.keys(GALLERIES), 'start'].sort());
+        [...Object.keys(GALLERIES), 'examples_gallery', 'start'].sort());
     assert.match((await opened(site, '/')).text, /<title>Gramlot galleries<\/title>/);
+    const examples = await opened(site, '/examples_gallery/');
+    assert.ok(examples.text.includes('/examples_gallery/index_aux.js'));
+    const navigation = await call(site, 'examples_gallery', examples, 'source', 'main', {});
+    assert.ok(navigation.includes('/gallery/07-tools/02-visual_source') && !navigation.includes('wrapper='));
     for (const [gallery, [, title]] of Object.entries(GALLERIES)) {
         const application = site.applications.find(item => item.code === gallery);
         // The application has its storage mount: its name is the code, its folder is the pages folder.

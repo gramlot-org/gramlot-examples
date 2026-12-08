@@ -12,7 +12,7 @@ The gallery is a site. Each lesson of the gallery is one Gramlot page that runs 
 your browser. The public gallery is at
 [gallery-py.gramlot.dev](https://gallery-py.gramlot.dev/).
 
-The site has four galleries:
+The local gallery bar offers these sections.
 
 | Gallery | Contents |
 | --- | --- |
@@ -20,6 +20,10 @@ The site has four galleries:
 | **Base** | The reference of the components: fields, bindings, logic, server calls, containers, grids, menus and editors. |
 | **Chart** | Simple charts, 3D charts, maps and the chart types. |
 | **Advanced** | Real-time pages, PageStore and WebSocket, chat and AI assistants. |
+| **Examples** | Full-page applications. Open **Tools → Visual editor** to build a page and save its Source. |
+
+In **Examples**, choose an application in the tree. It fills the page without
+the Example, Explanation and Code panels. The Visual editor opens first.
 
 A lesson has these parts:
 
@@ -32,6 +36,15 @@ For the components and their attributes, read the
 
 <a id="ge-030-010"></a>
 ## 010 · Use the gallery
+
+Use the magnifying glass in the outer bar to **Search all galleries**.
+Type part of a title or folder name. For example, type `Visual editor` and
+choose the result under **Examples › Tools**. The gallery opens that section,
+expands the path and selects the application.
+
+The search above each tree filters only that section. Global search always
+uses every section, even ones you have never opened. Choosing a result clears
+the destination filter and leaves the other filters in place.
 
 1. Select a gallery in the bar at the top, or with its icon on the left.
 2. Open a folder of the tree. Write a word in **Search** to find a lesson.
@@ -135,6 +148,10 @@ repository and `pip install -e`, it writes the files of your clone.
 
 <a id="ge-030-025"></a>
 ## 025 · For maintainers
+
+The Examples index reads `examples_gallery/catalog.json`. The catalog generator
+routes Base pages with `presentation: "tool"` to this index and records their
+original URLs. The managed iframe uses the URL as `src` and omits `src_wrapper`.
 
 [The repository map](005-repository-map.md) tells how this manual is built.
 [The feature coverage checklist](035-feature-coverage.md) maps the components to
