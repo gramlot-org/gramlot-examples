@@ -45,7 +45,10 @@
     "./catalog.json": "./src/gramlot_examples/catalog.json",
     "./filters.json": "./src/gramlot_examples/filters.json",
     "./pages/*": "./src/gramlot_examples/pages/*",
-    "./gallery": "./src/gramlot_examples/gallery/index.js",
+    "./gallery": {
+      "browser": "./src/gramlot_examples/gallery/gallery-worker.js",
+      "default": "./src/gramlot_examples/gallery/index.js"
+    },
     "./gallery/*": "./src/gramlot_examples/gallery/*"
   },
   "files": [
@@ -109,6 +112,10 @@
     "src/gramlot_examples/gallery/workspace-logic.js",
     "src/gramlot_examples/gallery/page.js",
     "src/gramlot_examples/gallery/gallery-page.js",
+    "src/gramlot_examples/gallery/gallery-start.js",
+    "src/gramlot_examples/gallery/gallery-worker.js",
+    "src/gramlot_examples/gallery/gallery-lesson.js",
+    "src/gramlot_examples/gallery/lesson-url.js",
     "src/gramlot_examples/gallery/index.js",
     "src/gramlot_examples/gallery/catalog-navigation.js",
     "src/gramlot_examples/gallery/gallery-application.js",
@@ -116,7 +123,6 @@
     "src/gramlot_examples/gallery/gallery_page.js",
     "src/gramlot_examples/gallery/gallery_page.css",
     "src/gramlot_examples/gallery/gallery_index_page.js",
-    "src/gramlot_examples/gallery/gallery_index_page.css",
     "src/gramlot_examples/gallery/logic-source.js",
     "src/gramlot_examples/gallery/source-versions.js",
     "src/gramlot_examples/gallery/lesson-code.js",
