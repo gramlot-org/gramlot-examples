@@ -14,7 +14,7 @@ class Page(GalleryPage):
         search = border.contentPane(region="top", height="80px", minSize=36, splitter=True,
                                     drawer="^.drawerSearch", drawer_label="Search", drawer_icon="search",
                                     padding="10px", background=surface)
-        search.textbox(lbl="Search customers", value="^.search", placeholder="Type a name")
+        search.textbox(variant="search", lbl="Search customers", value="^.search", placeholder="Type a name")
 
         filters = border.contentPane(region="left", width="^.filtersWidth", minSize=70, splitter=True,
                                      drawer="^.drawerFilters", drawer_label="Filters",

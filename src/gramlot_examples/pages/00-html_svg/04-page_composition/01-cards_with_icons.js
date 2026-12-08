@@ -14,7 +14,7 @@ export class Page extends GalleryPage {
         for (const [title, description, kind] of CARDS) {
             const card = cards.article({node_label: kind, class: 'card stack'});
             card.html_button('×', {type: 'button', class: 'card-remove', aria_label: `Remove ${title}`,
-                connect_onclick: `this.builder.source.getItem('main.main_content.cards').popNode('${kind}')`});
+                connect_onclick: 'const card = this.parentNode; card.parentBag.popNode(card.label)'});
             const icon = card.svg({viewBox: '0 0 64 64', width: 64, height: 64, aria_hidden: 'true'});
             this.icon(icon, kind);
             card.h2(title);

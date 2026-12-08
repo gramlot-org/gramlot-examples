@@ -2,7 +2,7 @@
 
 Document ID: **GE-030**.
 
-This manual is a guide to the gallery. The gallery shows each example with its
+This manual is a guide to the gallery. The gallery shows each lesson with its
 explanation and its source. This manual does not repeat them.
 
 <a id="ge-030-005"></a>
@@ -135,7 +135,7 @@ result. Use it only on your own local server. The public gallery is read-only.
 1. Start the gallery with `gramlot-gallery --remote-edit`.
 2. Open a lesson and select **Code**.
 3. Change the source in the **Python** tab. With the JavaScript gallery, change the **JavaScript** tab.
-4. Select **Save**. The server writes the file of the lesson, then the example starts again.
+4. Select **Save**. The server writes the file and reloads the lesson in its tab. Unsaved example values reset.
 5. Select **Revert** to discard your changes and go back to the last saved text.
 
 The other files of the lesson are read-only. Without `--remote-edit`, all the
@@ -147,9 +147,48 @@ repository and `pip install -e`, it writes the files of your clone.
 <a id="ge-030-025"></a>
 ## 025 · For maintainers
 
+`GalleryIndexPage` provides the catalogue and selects URLs. The browser opens
+one iframe per distinct URL. Following a lesson link publishes `galleryOpen`
+to the parent, which resolves the URL against its own navigation Bag.
+
 The Examples index reads `examples_gallery/catalog.json`. The catalog generator
 routes Base pages with `presentation: "tool"` to this index and records their
 original URLs. The managed iframe uses the URL as `src` and omits `src_wrapper`.
+
+The lesson index and links in Explanation use the framework's iframe query builder
+to set `wrapper=data,gallery`. It replaces any existing wrapper, preserves
+other query parameters and keeps the fragment last. The comma stays literal
+because the index compares lesson URLs as strings. The lesson URL controls
+how `GalleryPage` builds its Source.
+
+Explanation uses the core Markdown renderer and HTML sanitizer. The gallery
+handles links to other lessons after sanitization.
+
+| Query | Result |
+| --- | --- |
+| None | The lesson's own `main` runs at the root. |
+| `?wrapper=data` | Load the optional `_data.tytx` file, then build the lesson at the root. |
+| `?wrapper=gallery` | Build the gallery presentation without loading the start data. |
+| `?wrapper=data,gallery` | Load the start data, then build the lesson inside Example. |
+
+`wrapper_data` and `wrapper_gallery` in Python correspond to `wrapperData` and
+`wrapperGallery` in JavaScript. Each calls the next stage with its chosen
+container. The frame keeps its state under `_gramlot.gallery`. The example
+retains its own Data paths and Inspector opens in the lesson page.
+An embedded page chooses its own URL. Copying the entire parent URL also
+copies its wrapper selection.
+
+The gallery frame fills the document's available height. Its sizing rules
+apply only when the frame is a direct child of the page root. Example and
+Explanation scroll in their panes. Code gives both the editor and its outer
+Labelbox the height of the file pane, including in remote editing mode.
+Plain and data-only URLs keep the lesson's own document layout.
+
+Explanation displays sanitized Markdown when available. Code lists the files
+that exist. With remote editing enabled, saving reloads the lesson page and
+resets its local state. The server checks the file revision and the lesson path.
+A folder with a Markdown-only overview opens the gallery welcome page with a
+fragment selecting the text. Executable introductions keep their own URLs.
 
 [The repository map](005-repository-map.md) tells how this manual is built.
 [The feature coverage checklist](035-feature-coverage.md) maps the components to

@@ -4,7 +4,8 @@ import {SystemSampler, initialControl} from '../../system_sampler.js';
 
 export class Page extends GalleryPage {
     main(root) {
-        const n1 = root.main({"datapath": "monitor", "padding": "12px 20px"});
+        const n1 = root.main({datapath: 'monitor', class: 'system-monitor', padding: '12px 20px',
+            display: 'flex', flex_direction: 'column'});
         n1.dataSetter({"destination_path": ".metrics", "value": {"interfaces": {}, "cores": {}, "processes": {}, "cpu_history": {}, "memory_history": {}, "disk_history": {}, "network_history": {}, "memory_usage": {}, "swap_usage": {}, "disk_usage": {}, "process_memory": {}}});
         n1.dataBinder({"destination_path": ".control", "server_path": "control"});
         n1.dataBinder({"destination_path": ".metrics", "server_path": "metrics"});
@@ -44,7 +45,8 @@ export class Page extends GalleryPage {
         n35.span("^.metrics.updated", {});
         n1.div("^.error", {"role": "alert"});
         n1.p("Move, resize or maximize panels. Reopen them from Add panel.", {"margin": "8px 0"});
-        const n41 = n1.floatingPane({"id": "monitor-window-cores", "title": "CPU cores", "open": "^.control.panels.cores", "left": "16px", "top": "150px", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const workspace = n1.div({id: 'monitor-workspace', flex: 1, min_height: 0});
+        const n41 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-cores", "title": "CPU cores", "open": "^.control.panels.cores", "left": "0px", "top": "0px", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n42 = n41.frame;
         const n43 = n42.center;
         n43.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});
@@ -52,7 +54,7 @@ export class Page extends GalleryPage {
         n43.chartView({"id": "monitor-cores", "engine": "echarts", "chartType": "stackedBar", "captionField": "core", "storepath": ".metrics.cores", "rowMode": "attributes", "seriesOptions": "^.options.cores", "valueFields": "active,idle", "flex": 1, "min_height": 0, "min_width": 0, "height": "100%"});
         const n46 = n42.bottom;
         n46.div("^.metrics.cpu_text", {"padding": "4px 8px", "mask": "Total CPU: {} · logical cores · active + idle = 100%"});
-        const n48 = n1.floatingPane({"id": "monitor-window-memory", "title": "Memory", "open": "^.control.panels.memory", "left": "calc(50vw + 4px)", "top": "150px", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const n48 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-memory", "title": "Memory", "open": "^.control.panels.memory", "left": "calc(50% + 5px)", "top": "0px", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n49 = n48.frame;
         const n50 = n49.center;
         n50.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});
@@ -69,7 +71,7 @@ export class Page extends GalleryPage {
         const n61 = n60.div({"display": "flex", "gap": "16px", "padding": "4px 8px"});
         n61.span("^.metrics.ram_text", {"mask": "RAM: {}"});
         n61.span("^.metrics.swap_text", {"mask": "Swap: {}"});
-        const n64 = n1.floatingPane({"id": "monitor-window-processes", "title": "Processes", "open": "^.control.panels.processes", "left": "16px", "top": "calc(50vh + 70px)", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const n64 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-processes", "title": "Processes", "open": "^.control.panels.processes", "left": "0px", "top": "calc(50% + 5px)", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n65 = n64.frame;
         const n66 = n65.center;
         n66.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});
@@ -84,7 +86,7 @@ export class Page extends GalleryPage {
         n69.column({"field": "state","name": "State", "width": "18%", "dtype": "T"});
         const n75 = n65.bottom;
         n75.div("^.metrics.process_status", {"padding": "4px 8px"});
-        const n77 = n1.floatingPane({"id": "monitor-window-network", "title": "Network activity", "open": "^.control.panels.network", "left": "calc(50vw + 4px)", "top": "calc(50vh + 70px)", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const n77 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-network", "title": "Network activity", "open": "^.control.panels.network", "left": "calc(50% + 5px)", "top": "calc(50% + 5px)", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n78 = n77.frame;
         const n79 = n78.center;
         n79.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});
@@ -92,13 +94,13 @@ export class Page extends GalleryPage {
         n79.chartView({"id": "monitor-network_history", "engine": "uplot", "chartType": "line", "captionField": "seconds", "storepath": ".metrics.network_history", "rowMode": "attributes", "seriesOptions": "^.options.network_history", "valueFields": "download_kib,upload_kib", "flex": 1, "min_height": 0, "min_width": 0, "height": "100%"});
         const n82 = n78.bottom;
         n82.div("All interfaces, including loopback. Rates per second.", {"padding": "4px 8px"});
-        const n84 = n1.floatingPane({"id": "monitor-window-cpu", "title": "CPU history", "open": "^.control.panels.cpu", "left": "16px", "top": "150px", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const n84 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-cpu", "title": "CPU history", "open": "^.control.panels.cpu", "left": "0px", "top": "0px", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n85 = n84.frame;
         const n86 = n85.center;
         n86.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});
         n86.dataSetter({"destination_path": ".options.cpu_history", "value": {"cpu": {"selected": true, "caption": "CPU %", "color": "#5470c6", "axis": "left"}}});
         n86.chartView({"id": "monitor-cpu_history", "engine": "uplot", "chartType": "line", "captionField": "seconds", "storepath": ".metrics.cpu_history", "rowMode": "attributes", "seriesOptions": "^.options.cpu_history", "valueFields": "cpu", "flex": 1, "min_height": 0, "min_width": 0, "height": "100%"});
-        const n89 = n1.floatingPane({"id": "monitor-window-disk", "title": "Disk activity", "open": "^.control.panels.disk", "left": "calc(50vw + 4px)", "top": "150px", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const n89 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-disk", "title": "Disk activity", "open": "^.control.panels.disk", "left": "calc(50% + 5px)", "top": "0px", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n90 = n89.frame;
         const n91 = n90.center;
         n91.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});
@@ -106,7 +108,7 @@ export class Page extends GalleryPage {
         n91.chartView({"id": "monitor-disk_history", "engine": "uplot", "chartType": "line", "captionField": "seconds", "storepath": ".metrics.disk_history", "rowMode": "attributes", "seriesOptions": "^.options.disk_history", "valueFields": "read_mib,write_mib", "flex": 1, "min_height": 0, "min_width": 0, "height": "100%"});
         const n94 = n90.bottom;
         n94.div("^.metrics.disk_status", {"padding": "4px 8px"});
-        const n96 = n1.floatingPane({"id": "monitor-window-capacity", "title": "Disk capacity", "open": "^.control.panels.capacity", "left": "16px", "top": "calc(50vh + 70px)", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const n96 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-capacity", "title": "Disk capacity", "open": "^.control.panels.capacity", "left": "0px", "top": "calc(50% + 5px)", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n97 = n96.frame;
         const n98 = n97.center;
         n98.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});
@@ -114,7 +116,7 @@ export class Page extends GalleryPage {
         n98.chartView({"id": "monitor-disk_usage", "engine": "echarts", "chartType": "stackedBar", "captionField": "mount", "storepath": ".metrics.disk_usage", "rowMode": "attributes", "seriesOptions": "^.options.disk_usage", "valueFields": "used,free", "flex": 1, "min_height": 0, "min_width": 0, "height": "100%"});
         const n101 = n97.bottom;
         n101.div("Per mount point. Shared volumes are not summed.", {"padding": "4px 8px"});
-        const n103 = n1.floatingPane({"id": "monitor-window-interfaces", "title": "Interfaces", "open": "^.control.panels.interfaces", "left": "calc(50vw + 4px)", "top": "calc(50vh + 70px)", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const n103 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-interfaces", "title": "Interfaces", "open": "^.control.panels.interfaces", "left": "calc(50% + 5px)", "top": "calc(50% + 5px)", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n104 = n103.frame;
         const n105 = n104.center;
         n105.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});
@@ -127,13 +129,13 @@ export class Page extends GalleryPage {
         n108.column({"field": "upload_kib","name": "Out KiB/s", "width": "20%", "dtype": "N", "format": "0.00"});
         n108.column({"field": "packets_received","name": "Packets in/s", "width": "20%", "dtype": "N", "format": "0.00"});
         n108.column({"field": "packets_sent","name": "Packets out/s", "width": "20%", "dtype": "N", "format": "0.00"});
-        const n114 = n1.floatingPane({"id": "monitor-window-memory_history", "title": "Memory history", "open": "^.control.panels.memory_history", "left": "16px", "top": "150px", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const n114 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-memory_history", "title": "Memory history", "open": "^.control.panels.memory_history", "left": "0px", "top": "0px", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n115 = n114.frame;
         const n116 = n115.center;
         n116.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});
         n116.dataSetter({"destination_path": ".options.memory_history", "value": {"ram": {"selected": true, "caption": "RAM %", "color": "#3ba272", "axis": "left"}, "swap": {"selected": true, "caption": "Swap %", "color": "#ee6666", "axis": "left"}}});
         n116.chartView({"id": "monitor-memory_history", "engine": "uplot", "chartType": "line", "captionField": "seconds", "storepath": ".metrics.memory_history", "rowMode": "attributes", "seriesOptions": "^.options.memory_history", "valueFields": "ram,swap", "flex": 1, "min_height": 0, "min_width": 0, "height": "100%"});
-        const n119 = n1.floatingPane({"id": "monitor-window-process_memory", "title": "Process memory", "open": "^.control.panels.process_memory", "left": "calc(50vw + 4px)", "top": "150px", "width": "calc(50vw - 24px)", "height": "max(300px, calc(50vh - 90px))", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
+        const n119 = workspace.floatingPane({constrainTo: workspace, "id": "monitor-window-process_memory", "title": "Process memory", "open": "^.control.panels.process_memory", "left": "calc(50% + 5px)", "top": "0px", "width": "calc(50% - 5px)", "height": "calc(50% - 5px)", "movable": true, "resizable": true, "maximizable": true, "collapsible": true});
         const n120 = n119.frame;
         const n121 = n120.center;
         n121.setAttr({"display": "flex", "flex_direction": "column", "min_height": 0, "min_width": 0, "overflow": "hidden"});

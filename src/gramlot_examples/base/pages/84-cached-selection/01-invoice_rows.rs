@@ -41,7 +41,7 @@ pub fn main()->Vec<El> {
     let mut n36 = n35.top();
     let mut n37 = n36.menu(kw! { presentation: "bar", padding: "4px 8px", aria_label: "Selection trial tools" });
     let mut n38 = n37.menuline(kw! { group: true });
-    n38.input(kw! { type: "search", value: "^.seed", live: true, placeholder: "Search all text columns", aria_label: "Server search", width: "280px", padding: "6px 12px", border_radius: "18px", border: "1px solid var(--gramlot-border)", background: "var(--gramlot-surface)", color: "var(--gramlot-text)" });
+    n38.textbox(kw! { variant: "search", value: "^.seed", live: true, placeholder: "Search all text columns", aria_label: "Server search", width: "280px" });
     n37.spacer(kw! { flex: 1 });
     let mut n41 = n37.menuline(kw! { group: true });
     let mut n42 = n41.select(kw! { value: "^.limit", default: "1000", lbl: "Max rows", lbl_position: "L", width: "7rem" });

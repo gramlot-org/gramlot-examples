@@ -1,4 +1,7 @@
-:root {
+/* Fill the host pane, or the viewport when opened directly. */
+#gramlot-root > .synth-frame { height: 100dvh; }
+.synth-frame {
+    height: 100%;
     /* Graphite surfaces, one orange accent. */
     --synth-body: #1b1b1d;
     --synth-panel: #262628;
@@ -8,9 +11,8 @@
     --synth-accent: #ff8a1f;
     --synth-warm: #ff8a1f;
     --synth-accent-soft: #ff8a1f40;
-}
-body { margin: 0; background: radial-gradient(circle at 50% 0, #2c2c2f, #111112 70%); color: var(--synth-ink); }
-.synth-frame {
+    background: radial-gradient(circle at 50% 0, #2c2c2f, #111112 70%);
+    color: var(--synth-ink);
     /* Gramlot theme tokens: widgets inside the synth follow the graphite and orange palette. */
     --gramlot-background: var(--synth-body); --gramlot-surface: var(--synth-panel); --gramlot-surface-subtle: #2e2e31;
     --gramlot-ink: var(--synth-ink); --gramlot-text-secondary: var(--synth-muted);

@@ -20,7 +20,7 @@ gramlot.addProxy('logic', {
         const sample=node.GET('.sample')+1;
         const t=node.GET('.time')+1/Number(node.GET('.rate'));
         const rows=node.GET('.rows');
-        rows.popNode(rows.getNodes()[0].label);
+        rows.popNode('#0');
         rows.setItem(`r${sample}`,null,this.curves(t));
         node.SET('.sample',sample);node.SET('.time',t);
         const ticks=node.GET('.measuredTicks')+1,elapsed=performance.now()-node.GET('.measuredAt');

@@ -36,14 +36,42 @@ const galleryPageFile = new URL('../src/gramlot_examples/gallery/gallery_page.js
  * Mount one JavaScript example as its server would: the server of the gallery application answers
  * the request envelopes (`main` and the endpoints), the module's Logic, when it has one, is registered as the root group.
  */
-async function mount(family, example, {hold = null} = {}) {
+async function mount(t, family, example, {hold = null} = {}) {
     const errors = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => errors.push(error));
-    const dom = new JSDOM('<main id="gramlot-root"></main>', {url: `https://gallery.test/js/${example.key}`,
+    const dom = new JSDOM('<main id="gramlot-root"></main>', {url: `https://gallery.test/js/${example.key}?wrapper=data`,
         virtualConsole, pretendToBeVisual:true});
-    // Geometry is qualified in real browsers; JSDOM needs these layout surfaces.
-    dom.window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+    // JSDOM has no layout. Only the test that displays an iframe supplies its size.
+    const observers = new Set();
+    dom.window.ResizeObserver = class {
+        targets = new Set();
+        constructor(callback) { this.callback = callback; }
+        observe(element) { this.targets.add(element); observers.add(this); }
+        unobserve(element) { this.targets.delete(element); if (!this.targets.size) observers.delete(this); }
+        disconnect() { this.targets.clear(); observers.delete(this); }
+    };
+    function resize(target, width, height) {
+        for (const observer of observers) {
+            if (observer.targets.has(target)) observer.callback([{target, contentRect: {width, height}}]);
+        }
+    }
+    if (family.key === 'editors') {
+        // CodeMirror reads these globals even when mounted into another document.
+        const {window} = dom;
+        const names = ['window','document','MutationObserver','Window','HTMLElement','Node','getComputedStyle','customElements'];
+        const previous = new Map(names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+        for (const name of names) globalThis[name] = window[name];
+        window.Range.prototype.getClientRects = () => [];
+        window.Range.prototype.getBoundingClientRect = () => new window.DOMRect();
+        t.after(() => {
+            window.close();
+            for (const [name, original] of previous) {
+                if (original) Object.defineProperty(globalThis, name, original);
+                else delete globalThis[name];
+            }
+        });
+    }
     Object.defineProperty(dom.window.document, 'fonts', {value:new dom.window.EventTarget()});
     dom.window.HTMLElement.prototype.scrollIntoView = function () {};
     // jsdom has no native popover API; real positioning is covered in browser checks.
@@ -68,7 +96,7 @@ async function mount(family, example, {hold = null} = {}) {
         return new Promise(resolve => held.push(() => resolve(server.call(text))));
     }, close() {}, dispose() {}};
     const app = new Gramlot({document: dom.window.document, pageId, transport, collections:[...browserCollections,menuCommands]});
-    menuCommands.registerCommands(app);
+    for (const collection of [...browserCollections, menuCommands]) collection.registerCommands(app);
     // The browser file of the lesson finds the global `gramlot`, as in the browser: it can call `gramlot.addProxy`.
     // Each mount imports the file again. A file that names no client method exports no Logic.
     globalThis.gramlot = app;
@@ -91,7 +119,7 @@ async function mount(family, example, {hold = null} = {}) {
     const click = (id, options = {}) => byId(id).dispatchEvent(new dom.window.MouseEvent('click',
         {bubbles: true, cancelable: true, ...options}));
     const release = () => held.splice(0).forEach(answer => answer());
-    return {app, dom, window: dom.window, byId, data, edit, editField, click, calls, errors, release};
+    return {app, dom, window: dom.window, resize, byId, data, edit, editField, click, calls, errors, release};
 }
 
 let mounts = 0;
@@ -1192,7 +1220,7 @@ CHECKS.c15 = async ({byId, click, data}) => {
     assert.equal(byId('trace').textContent, 'init → built → start');
     click('inspect'); assert.equal(byId('lookup').textContent, 'Source branch absent');
 };
-CHECKS.c16 = async ({byId, edit}) => {
+CHECKS.c16 = async ({byId, edit, resize}) => {
     assert.equal(byId('greeting').textContent, 'Hello, Ada');
     assert.equal(byId('card').title, 'Customer: Ada');
     assert.equal(byId('card').getAttribute('customer'), 'Ada');
@@ -1202,6 +1230,8 @@ CHECKS.c16 = async ({byId, edit}) => {
     assert.equal(byId('card').getAttribute('customer'), 'Grace');
     edit('name', '', 'input'); assert.equal(byId('greeting').textContent, '');
     assert.equal(byId('preview').getAttribute('sandbox'), '');
+    assert.equal(byId('preview').hasAttribute('srcdoc'), false);
+    resize(byId('preview'), 360, 180);
     edit('html', '<h2>Preview two</h2>', 'input');
     assert.equal(byId('preview').srcdoc, '<h2>Preview two</h2>');
 };
@@ -1237,10 +1267,10 @@ CHECKS.c17 = async ({window, app, byId, editField, click, data}) => {
     assert.equal(links.length, 3, 'preview sends no mail');
 };
 
-test('c13: a request in flight is never cancelled; a change during the flight discards its answer, and _cachedRemote skips the unchanged request', async () => {
+test('c13: a request in flight is never cancelled; a change during the flight discards its answer, and _cachedRemote skips the unchanged request', async t => {
     const family = families.find(({key}) => key === 'rpc');
     const example = family.examples.find(({key}) => key === 'c13');
-    const page = await mount(family, example, {hold: ({contentType, name, params}) => contentType === 'source' && name === 'rules' && params.category === 'seating'});
+    const page = await mount(t, family, example, {hold: ({contentType, name, params}) => contentType === 'source' && name === 'rules' && params.category === 'seating'});
     try {
         const {byId, edit, release, calls} = page;
         const rules = () => calls.filter(({contentType, name}) => contentType === 'source' && name === 'rules').map(({params}) => params.category);
@@ -1308,10 +1338,11 @@ test('the pages follow the naming and theme conventions (GC-225)', () => {
 for (const family of families.filter(({key}) => key !== 'html_svg')) {
     for (const example of family.examples) {
         // c14 observes expiry of a five-second cache; Bun defaults to five seconds per test.
-        test(`${family.key}/${example.folder}: mounts without errors and behaves as its README says`, {timeout: 10000, skip: example.folder.startsWith('10-code_editors/') ? 'Qualified by the every-page Chromium suite: editor CSS and WASM require a browser' : false}, async () => {
-            const page = await mount(family, example);
+        test(`${family.key}/${example.folder}: mounts without errors and behaves as its README says`, {timeout: 10000}, async t => {
+            const page = await mount(t, family, example);
             try {
                 assert.ok(page.byId('gramlot-root').childElementCount > 0);
+                for (const editor of page.dom.window.document.querySelectorAll('gramlot-code-mirror')) await editor.ready;
                 await CHECKS[example.key]?.(page);
                 assert.deepEqual(page.errors, []);
             } finally {

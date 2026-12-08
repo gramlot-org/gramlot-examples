@@ -6,8 +6,8 @@ export class Page extends GalleryPage {
     main(root) {
         const pane = root.main({padding:'24px', class:'gallery-directory-page'});
         pane.h1(this.constructor.title);
-        pane.p('What do you need from the server? Choose DB Select for a customer ID, DB Selection for a list, or DB Record to read one customer after confirmation.');
-        pane.p('Use the Asqueel lessons to distinguish the model from the data. The model tree shows which relationships exist; the customer tree lets you open an actual invoice and inspect its products.');
-        pane.p('For two views that must stay synchronized, open Bidirectional Bag binding. For an operation that should happen once when requested, open Publish a customer request.');
+        pane.p('Start with Bidirectional Bag binding to keep two views in sync. Publish a customer request shows how to ask the server for a single result. The other PageStore lessons connect pages and frames.');
+        pane.p('Try Echo and interactive replies for a conversation, or open System monitor to explore live data. These examples and the PageStore lessons require a WebSocket connection. Run them with Kajenn or Uvicorn.');
+        pane.p('AI chat with images and Visual editor with assistant also need a configured AI provider.');
     }
 }

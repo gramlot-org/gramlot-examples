@@ -45,7 +45,7 @@ fn spacing(pane: &mut impl Pane) {
     command(&mut bar, "Save", "save");
     bar.spacer(kw! {flex: 1});
     let mut slot = bar.menuline(kw! {group: true});
-    slot.textbox(kw! {value: "^.query", live: true, lbl: "Find", id: "toolbar-search"});
+    slot.textbox(kw! {value: "^.query", live: true, lbl: "Find", variant: "search", id: "toolbar-search"});
     frame
         .contentPane(kw! {region: "center"})
         .p(kw! {mask: "Search: {}", id: "query-result"})

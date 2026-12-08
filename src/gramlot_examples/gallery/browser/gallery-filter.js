@@ -75,8 +75,7 @@ export function mountGalleryFilter(renderer, root, state) {
         if (!(received instanceof Bag)) throw new TypeError('Directory navigation must return a Bag');
         const navigation = state.getItem('navigation');
         for (const resolver of registry.resolvers) resolver.abort();
-        for (const node of navigation.getNodes()) navigation.popNode(node.label);
-        for (const node of received.getNodes()) navigation.setItem(node.label, node.value, {...node.attr});
+        navigation.replace(received);
         registry.resolvers = installResolvers(renderer, navigation, filter);
     };
     let saved = null;

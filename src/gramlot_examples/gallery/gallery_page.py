@@ -4,7 +4,16 @@ import sys
 from pathlib import Path
 
 from genro_tytx import from_tytx
-from gramlot import Page
+from genro_bag import Bag
+from gramlot import Page, endpoint
+
+from .catalog_navigation import INDEX
+
+
+SAVED = "window.location.reload()"
+SAVE_ERROR = "this.SET('.status', error.message)"
+REVERT = "this.SET('.python', saved); this.SET('.status', 'The last saved text is back.')"
+INSPECT = "this.SET('.panel', 'example'); gramlot.dev.openInspector()"
 
 
 class GalleryPage(Page):
@@ -19,8 +28,8 @@ class GalleryPage(Page):
     - ``foo.json``: the card of the lesson;
     - ``foo_data.tytx``: the start data of the lesson.
 
-    ``GalleryPage`` has ``main_wrapper``: the server calls it in place of the ``main`` of the lesson. It reads
-    the card and the start data from the storage mount of the gallery (``lesson_root``), then it calls ``main``.
+    The index selects ``data,gallery``. The first wrapper loads initial Data. The second
+    prepares the surrounding controls and passes the example container to the next stage.
     The application class of the gallery adds that mount: its name is the ``code`` of the application.
     The page above the lesson sends its settings: they arrive below ``_gramlot.settings`` in the Data of the
     lesson. The label position (``lbl_position``) is the default of the fields of the lesson. The touch mode
@@ -32,32 +41,129 @@ class GalleryPage(Page):
     js_requires = "gallery_page"
     css_requires = "gallery_page"
 
-    def main_wrapper(self, root):
-        """The server calls this method in place of ``main``: prepare the lesson, then call its ``main``."""
-        return self.main(self.lesson_root(root))
+    # The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
+    code_files = (("Python", ".py", "gramlot-py"), ("JavaScript", ".js", "gramlot-js"), ("Rust", ".rs", "gramlot-rs"),
+                  ("Logic", "_aux.js", "javascript"), ("CSS", ".css", "css"))
 
-    def lesson_root(self, root):
-        """Write the start data and the controller of the touch mode; return the element that receives the lesson.
+    def lesson_path(self):
+        """The extensionless path below the gallery mount."""
+        page_file = Path(sys.modules[type(self).__module__].__file__).resolve()
+        return page_file.relative_to(self.application.gramlot_server.pages_dir.resolve()).with_suffix("").as_posix()
 
-        A page with no application, or an application with no storage mount of its own, gets ``root``
-        with no change: the lesson then works as a plain page.
-        """
-        if self.application is None or not self.storage.has_mount(self.application.code):
-            return root
-        root.dataController(func="gramlot.gallery.setTouchMode", mode="^_gramlot.settings.touchMode")
-        data = self.lesson_file("_data.tytx")
+    def wrapper_data(self, root, next):
+        lesson = self.lesson_path()
+        data = self.storage.node(f"{self.application.code}:{lesson}_data.tytx")
         if data.exists():
             for node in from_tytx(data.read_text()).nodes:
                 root.dataSetter(node.label, node.value)
-        card = self.lesson_file(".json")
-        # The introduction of a folder, ``00-index.py``, can be without a card.
-        if card.exists() and json.loads(card.read_text()).get("presentation") == "content":
-            return root.main(class_="example-page stack")
-        return root
+        return next(root)
 
-    def lesson_file(self, suffix):
-        """The storage node of the file ``foo<suffix>`` beside the file ``foo.py`` of the lesson."""
-        application = self.application
-        page_file = Path(sys.modules[type(self).__module__].__file__).resolve()
-        lesson = page_file.relative_to(application.gramlot_server.pages_dir.resolve()).with_suffix("").as_posix()
-        return self.storage.node(f"{application.code}:{lesson}{suffix}")
+    def wrapper_gallery(self, root, next):
+        lesson = self.lesson_path()
+        root.dataController(func="gramlot.gallery.setTouchMode", mode="^_gramlot.settings.touchMode")
+        if lesson == INDEX:
+            root = self.introduction(root)
+        elif not lesson.endswith("/" + INDEX):
+            root = self.example_pane(root, lesson)
+        return next(root)
+
+    def example_pane(self, root, lesson):
+        """Build the lesson frame without assigning a Data scope to the example."""
+        card = json.loads(self.storage.node(f"{self.application.code}:{lesson}.json").read_text())
+        texts = self.lesson_texts(lesson)
+        root.dataSetter("_gramlot.gallery", texts)
+        frame = root.borderContainer(class_="gramlot-gallery-frame", height="100%")
+        header = frame.contentPane(region="top", padding="8px 16px", datapath="_gramlot.gallery").header()
+        heading = header.div(display="flex", align_items="center", gap="8px")
+        heading.h2(card["title"], margin="0", font_size="1.25rem")
+        header.p("In this example: " + card["description"], margin="4px 0 0")
+        heading.button(icon="inspector", aria_label="Inspector", title="Inspector", action=INSPECT)
+        tabs = frame.contentPane(region="center").tabContainer(
+            tabMode="underline", height="100%", selectedPage="^_gramlot.gallery.panel")
+        example = tabs.contentPane(title="Example", pageName="example", height="100%", overflow="auto",
+                                   detachable=True)
+        if "explanation" in texts:
+            self.gallery_explanation(tabs.contentPane(title="Explanation", pageName="explanation", height="100%",
+                                              datapath="_gramlot.gallery", overflow="auto", detachable=True))
+        code = tabs.contentPane(title="Code", pageName="code", height="100%", detachable=True,
+                                datapath="_gramlot.gallery")
+        files = code.tabContainer(tabMode="underline", height="100%")
+        for caption, _, language in self.code_files:
+            name = caption.lower()
+            if name not in texts:
+                continue
+            file = files.contentPane(title=caption, pageName=name, height="100%")
+            if name == "python" and self.application.remote_edit:
+                self.python_editor(file, lesson, language)
+            else:
+                file.codeMirror(value=f"^.{name}", language=language, readonly=True, height="100%", box_height="100%")
+
+        if card.get("presentation") == "content":
+            return example.main(class_="example-page stack")
+        return example
+
+    def introduction(self, root):
+        """Markdown folders share the welcome page. The URL fragment selects an authored text."""
+        texts = Bag()
+        pages = self.application.gramlot_server.pages_dir
+        for path in sorted(pages.rglob(f"*/{INDEX}.md")):
+            key = path.relative_to(pages).with_suffix("").as_posix()
+            text = self.storage.node(f"{self.application.code}:{key}.md").read_text()
+            texts.set_item(key, self.application.lesson_links(key, text))
+        if not texts:
+            return root
+        root.dataSetter("_gramlot.gallery.overviews", texts)
+        welcome = root.div(hidden="^_gramlot.gallery.overview", height="100%")
+        pane = root.div(datapath="_gramlot.gallery", hidden="^.overview:=!{}", height="100%", overflow="auto")
+        pane.dataController(func="gramlot.gallery.overview", texts="=.overviews", _onStart=True)
+        self.gallery_explanation(pane)
+        return welcome
+
+    def gallery_explanation(self, pane):
+        text = pane.div(class_="gallery-explanation")
+        pane.dataController(func="gramlot.gallery.showExplanation", text="^.explanation", lesson=self.lesson_path(),
+                            target=text.builder.reference(text, kind="dom"), _onBuilt=True)
+
+    def python_editor(self, pane, lesson, language):
+        """Write the Python file of ``lesson`` as a text that the user changes, with ``Save`` and ``Revert``.
+
+        The Data of the lesson has the text in ``python``, the last saved text in ``saved`` and the revision
+        of the file in ``revision``. ``Save`` writes the new revision."""
+        pane.dataFormula(".unchanged", "python == saved", python="^.python", saved="^.saved", _init=True)
+        frame = pane.borderContainer(height="100%")
+        bar = frame.contentPane(region="top", padding="6px")
+        bar.button("Save", disabled="^.unchanged").dataRpc(
+            "lesson_save", result_path=".revision", lesson=lesson, content="=.python", revision="=.revision",
+            _onResult=SAVED, _onError=SAVE_ERROR)
+        bar.button("Revert", disabled="^.unchanged", saved="=.saved", action=REVERT, margin_left="6px",
+                   ask=dict(title="Revert", msg="Discard the changes and go back to the last saved text?"))
+        bar.span("^.status", role="status", margin_left="12px")
+        frame.contentPane(region="center").codeMirror(value="^.python", language=language, height="100%", box_height="100%")
+
+    @endpoint
+    def lesson_save(self, lesson, content, revision, **kwargs):
+        """Save ``content`` as the Python file of ``lesson``; return the new revision of the file.
+
+        The application refuses the call when its ``remote_edit`` is false."""
+        if lesson != self.lesson_path():
+            raise ValueError("A lesson can only save its own file")
+        return self.application.lesson_save(lesson, content, revision)
+
+    def lesson_texts(self, lesson):
+        """Return the texts of the files of ``lesson`` that exist, from the storage mount of the gallery.
+
+        ``lesson`` is the path of the lesson below the pages folder, without extension. The Bag has
+        ``explanation`` for ``foo.md`` and one item for each file of ``code_files``."""
+        texts = Bag()
+        files = (("explanation", ".md"), *((caption.lower(), suffix) for caption, suffix, _ in self.code_files))
+        for name, suffix in files:
+            file = self.storage.node(f"{self.application.code}:{lesson}{suffix}")
+            if file.exists():
+                texts.set_item(name, file.read_text())
+        if "explanation" in texts:
+            texts.set_item("explanation", self.application.lesson_links(lesson, texts["explanation"]))
+        if self.application.remote_edit:
+            texts.set_item("saved", texts["python"])
+            texts.set_item("revision", self.application.lesson_document(lesson)["revision"])
+            texts.set_item("status", "")
+        return texts

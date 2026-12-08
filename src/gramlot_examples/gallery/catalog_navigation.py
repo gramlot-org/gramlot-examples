@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 from genro_bag import Bag
+from gramlot.renderer.attributes import with_frame_query
 
 # The name of the introduction of a folder: the file ``00-index.py`` or ``00-index.md``.
 INDEX = "00-index"
@@ -77,7 +78,7 @@ def catalog_navigation(catalog, lessons=None):
             level.set_item(example["key"], None, title=example["title"], url=url)
         if len(branch):
             navigation.set_item(family["key"], branch, title=family["title"], url=f"{family['folder']}/{INDEX}")
-    return with_overview(only_item(navigation))
+    return with_overview(only_item(navigation), pages)
 
 
 def only_item(branch):
@@ -94,7 +95,12 @@ def only_item(branch):
     return result
 
 
-def with_overview(branch):
+def lesson_url(path):
+    """Select both middleware before the optional Markdown fragment."""
+    return with_frame_query(dict(src=path, src_wrapper="data,gallery"))["src"]
+
+
+def with_overview(branch, pages):
     """Return ``branch`` with the entry ``Overview`` as the first item of each branch, at each level.
 
     The entry takes the ``url`` of its branch: the introduction of the folder. Its label is the label of the
@@ -104,9 +110,14 @@ def with_overview(branch):
         value, attr = node.value, dict(node.attr)
         if isinstance(value, Bag):
             items = Bag()
-            items.set_item(f"{node.label}_overview", None, title=OVERVIEW, url=attr.pop("url"))
-            for item in with_overview(value).nodes:
+            url = attr.pop("url")
+            if (pages / f"{url}.md").is_file() and not (pages / f"{url}.py").is_file():
+                url = f"{INDEX}#{url}"
+            items.set_item(f"{node.label}_overview", None, title=OVERVIEW, url=lesson_url(url))
+            for item in with_overview(value, pages).nodes:
                 items.set_item(item.label, item.value, **item.attr)
             value = items
+        else:
+            attr["url"] = lesson_url(attr["url"])
         result.set_item(node.label, value, **attr)
     return result

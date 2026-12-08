@@ -2,14 +2,11 @@
  * The Python counterpart is gallery_application.py. */
 import {createHash} from 'node:crypto';
 import {realpathSync} from 'node:fs';
-import {posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {VisualEditorDocuments} from '@gramlot/gramlot-js-server/visual-editor';
-import {INDEX} from './catalog-navigation.js';
+import {lessonLinks} from './catalog-navigation.js';
+export {MARKDOWN_FILE_LINK} from './catalog-navigation.js';
 import {collections} from './collections.js';
-
-// A Markdown link to a `.md` file with a relative path: `](01-formula.md)` or `](../README.md#part)`.
-export const MARKDOWN_FILE_LINK = /\]\((?![a-z][a-z0-9+.-]*:|\/)(?<path>[^)\s#]+)\.md(?:#[^)\s]*)?\)/gi;
 
 /**
  * The entry file of each collection of the gallery (`collections.js`), by its URL: an `assets` option of the
@@ -33,7 +30,7 @@ export function collectionAssets() {
  *
  * `GalleryPage` reads the card and the start data of a lesson from this mount.
  *
- * The option `remoteEdit: true` of the application in the site lets the index page save the JavaScript file
+ * The option `remoteEdit: true` of the application in the site lets the lesson page save the JavaScript file
  * of a lesson. It is an option of the site, not a preference of the browser. Use it only on a local
  * server: the saved file is JavaScript code that the server runs. The default is `false`.
  *
@@ -83,15 +80,7 @@ export function galleryApplicationClass(adapterClass) {
          * `00-index.md` of a folder is the path of that introduction. A link to another file does not change.
          */
         lessonLinks(lesson, text) {
-            const address = (link, linked) => {
-                let path = posix.normalize(posix.join(posix.dirname(lesson), linked));
-                path = path.replace(/(^|\/)README$/, `$1${INDEX}`);
-                const suffixes = posix.basename(path) === INDEX ? ['.js', '.md'] : ['.js'];
-                if (path.startsWith('../') || !suffixes.some(suffix =>
-                    this.storage.node(`${this.code}:${path}${suffix}`).exists())) return link;
-                return `](${path})`;
-            };
-            return text.replace(MARKDOWN_FILE_LINK, address);
+            return lessonLinks(lesson, text, path => this.storage.node(`${this.code}:${path}`).exists());
         }
 
         /**

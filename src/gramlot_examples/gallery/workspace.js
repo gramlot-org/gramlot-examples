@@ -76,8 +76,8 @@ export class GalleryWorkspace extends Page {
 }
 
 /** Ordinary links also work outside the workspace and with a modifier key. */
-export function galleryLink(parent, label, {current, target}) {
-    parent.a(label, {href:`/${target}/`, target:'_top', connect_onclick:`
+export function galleryLink(parent, label, {current, target, href = `/${target}/`}) {
+    parent.a(label, {href, target:'_top', connect_onclick:`
         if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
             && document.referrer && [new URL('/${current}/catalogue', location.href).href,
                 new URL('/${current}/catalogue/', location.href).href].includes(document.referrer)) {

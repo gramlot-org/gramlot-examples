@@ -33,7 +33,7 @@ export class Page extends GalleryPage {
     delayed_search(pane) {
         const delayed = pane.section({class: 'card stack'});
         delayed.h2('Wait for a pause (_delay)');
-        delayed.textbox({lbl: 'Search', value: '^.query', live: true, id: 'query'});
+        delayed.textbox({lbl: 'Search', value: '^.query', live: true, variant: "search", id: 'query'});
         delayed.p('^.searched', {id: 'searched'});
         delayed.dataController({script: "this.SET('.searched', 'Searching for ' + query)", query: '^.query', _delay: 400});
     }

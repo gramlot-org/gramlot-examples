@@ -14,13 +14,9 @@ export class Page extends GalleryPage {
         for (const [key, value] of [['active', demos[0].key], ['activeCaption', demos[0].title]]) {
             main_content.dataSetter({destination_path:`.${key}`, value});
         }
-        // These URLs are supplied by the host, not static example records.
-        main_content.dataSetter({destination_path:'.urls',
-            value:Object.fromEntries(demos.map(demo => [demo.key, this.constructor.galleryUrls[demo.key]]))});
-        main_content.dataSetter({destination_path:'.titles', value:Object.fromEntries(demos.map(demo => [demo.key, demo.title]))});
         main_content.dataController({
-            script:"const demo = keys[panel]; this.SET('.opened.' + demo, this.GET('.urls.' + demo)); this.SET('.active', demo); this.SET('.activeCaption', this.GET('.titles.' + demo));",
-            panel:'^.panel', keys:demos.map(demo => demo.key), _delay:350, _onStart:true,
+            script:"this.SET('.active', keys[panel]); this.SET('.activeCaption', titles[panel]);",
+            panel:'^.panel', keys:demos.map(demo => demo.key), titles:demos.map(demo => demo.title), _delay:350,
         });
         main_content.p(`Use the slider to choose among ${demos.length} demos. Pause briefly to open your choice in the single central view.`);
         const border = main_content.borderContainer({id:'carousel-layout', height:'min(76vh, 680px)', min_height:'320px',
@@ -34,8 +30,8 @@ export class Page extends GalleryPage {
         const center = border.contentPane({region:'center', background:'var(--gramlot-surface, #fff)'});
         const full = center.stackContainer({id:'stack-full', selectedPage:'^.active', height:'100%'});
         for (const demo of demos) {
-            full.contentPane({pageName:demo.key}).iframe({id:`live-${demo.key}`, src:`^.opened.${demo.key}`,
-                title:demo.title, width:'100%', height:'100%', border:0, display:'block'});
+            full.contentPane({pageName:demo.key}).iframe({id:`live-${demo.key}`, src:this.constructor.galleryUrls[demo.key],
+                src_wrapper:'data', title:demo.title, width:'100%', height:'100%', border:0, display:'block'});
         }
     }
 }

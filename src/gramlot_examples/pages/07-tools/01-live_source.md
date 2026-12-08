@@ -1,10 +1,10 @@
 # Live Source playground
 
-**Try this:** Create an item, change its content and remove it. Compare the Source tree and rendered page; removing the animated section also disposes its timer.
+**Try this** — Add a list item, change the heading and remove the animation. Watch how the Source tree and rendered page change together.
 
 A playground for adding, removing and changing parts of a running page, including a small SVG animation. You learn how Source changes affect the screen and how a controller with `_timing` drives an animation that stops with its section. Try this after **Events** and **Lifecycle**.
 
-**Uses:** Live Source, browser actions and a `_timing` controller with named Logic (0.2.0), with the `src` name from 0.2.10. No Data binding.
+**Uses** — Live Source, menu actions and a timed controller with shared browser Logic. No Data binding.
 
 <details>
 <summary>More detail</summary>
@@ -15,9 +15,9 @@ A playground for adding, removing and changing parts of a running page, includin
 
 ## Read the page
 
-Buttons declare browser actions on Source: `wrapSource(...).li(...)` adds an item; `popNode`/`clear` remove children; `setValue` changes text; `setAttr` changes the circle. They never build application DOM directly. The `this` of an action is its button node, and `this.builder.source` is the Source.
+In Python and JavaScript, each menu action receives its target Source node directly. For example, `items` identifies the list within this instance of the lesson. `this.builder.wrapSource(items).li(...)` adds a child. The list’s Bag, `items.value`, supports `popNode` and `clear`. The other actions update the heading with `setValue`, change the circle with `setAttr` and remove the motion section from its parent Bag.
 
-The `animate` controller is a child of the motion section. Its `_timing` of 0.05 seconds runs it every 50 ms, and it updates the Source `cx` of the circle. Removing the section removes the controller and stops its timer, so the page has no timer to clear. `animate` is a method of the page `Logic`, which the Python and JavaScript pages share. The actions are browser JavaScript, including when declared by Python.
+The `animate` controller and the SVG scene share a parent section. The controller finds `scene.ball` in that section’s Source Bag and updates its `cx` every 50 ms. Removing the section disposes the controller and its timer. Python and JavaScript share the same browser Logic.
 
 Python builds Source on the server; its JavaScript counterpart builds it on Node/Bun or in a standalone Worker. Bindings, actions and any Logic execute in the browser; Python strings containing JavaScript are not executed by Python.
 

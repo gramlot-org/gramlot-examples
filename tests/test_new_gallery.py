@@ -5,6 +5,7 @@ import json
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import pytest
@@ -53,10 +54,6 @@ def test_a_lesson_with_no_application_writes_only_its_main():
     lesson = module_of(EXAMPLES / "tutorial_gallery/pages/01-customer-directory/01-customer_name.py").Page()
     assert lesson.application is None
     assert tags(lesson) == ["formlet"]
-    # The server calls ``main_wrapper``: with no application it gives the same Source.
-    builder = GramlotBuilder(collections=GRAMMARS)
-    lesson.main_wrapper(builder.root)
-    assert [node.node_tag for node in builder.source.nodes] == ["formlet"]
 
 
 def test_catalog_navigation_gives_the_families_the_folders_and_the_lessons_to_show():
@@ -65,24 +62,24 @@ def test_catalog_navigation_gives_the_families_the_folders_and_the_lessons_to_sh
     navigation = catalog_navigation(EXAMPLES / "catalog.json", lessons)
     # A branch with only one item is not in the navigation: the lesson of ``04-rpc`` takes the place of its family.
     assert [node.label for node in navigation.nodes] == ["controllers", "c09"]
-    assert navigation.get_node("c09").attr == {"title": "Define and call a server endpoint", "url": lessons[3]}
+    assert navigation.get_node("c09").attr == {"title": "Define and call a server endpoint", "url": lessons[3] + "?wrapper=data,gallery"}
     # A family is a branch with no address; a folder of lessons is a branch in it. The first item of a branch
     # is the entry ``Overview`` with the address of the introduction.
     family = navigation.get_node("controllers")
     assert family.attr == {"title": "Logic, actions and events"}
     assert [node.label for node in family.value.nodes] == ["controllers_overview", "controllers_01_logic", "c06"]
-    assert family.value.get_node("controllers_overview").attr == {"title": "Overview", "url": "03-controllers/00-index"}
+    assert family.value.get_node("controllers_overview").attr == {"title": "Overview", "url": "00-index?wrapper=data,gallery#03-controllers/00-index"}
     folder = navigation.get_node("controllers.controllers_01_logic")
     assert folder.attr == {"title": "Formulas and page logic"}
-    assert folder.value.nodes[0].attr == {"title": "Overview", "url": "03-controllers/01-logic/00-index"}
+    assert folder.value.nodes[0].attr == {"title": "Overview", "url": "03-controllers/01-logic/00-index?wrapper=data,gallery"}
     lesson = navigation.get_node("controllers.controllers_01_logic.c03")
-    assert lesson.attr == {"title": "Organize behavior in a Logic class", "url": lessons[1]}
+    assert lesson.attr == {"title": "Organize behavior in a Logic class", "url": lessons[1] + "?wrapper=data,gallery"}
     # The families follow the order of their groups, then the names of their folders; the items follow the names.
     everything = catalog_navigation(EXAMPLES / "catalog.json")
     assert [node.label for node in everything.nodes][:3] == ["html_svg", "presentation", "components"]
     assert [node.label for node in everything.nodes][7:11] == ["layout", "menus", "grid", "charts"]
     assert [node.attr["url"] for node in everything.get_node("grid").value.nodes][:3] == [
-        "05-grid/00-index", "05-grid/01_basic", "05-grid/02_attributes"]
+        "00-index?wrapper=data,gallery#05-grid/00-index", "05-grid/01_basic?wrapper=data,gallery", "05-grid/02_attributes?wrapper=data,gallery"]
     assert [node.label for node in everything.get_node("rpc").value.nodes] == [
         "rpc_overview", "rpc_01_server_calls", "rpc_02_remote_data", "c17"]
     tutorial = catalog_navigation(EXAMPLES / "tutorial_gallery/catalog.json")
@@ -122,13 +119,13 @@ def test_the_index_pages_and_the_start_page():
 
 
 def test_the_index_page_of_a_gallery_shows_its_introduction_while_no_lesson_is_open():
-    assert GalleryIndexPage.index_url == "00-index"
+    assert GalleryIndexPage.index_url == "00-index?wrapper=data,gallery"
     for folder in (EXAMPLES / folder / "pages" for folder, _ in GALLERIES.values()):
         page = module_of(folder / "index.py").Page()
         builder = GramlotBuilder(collections=GRAMMARS)
         page.main(builder.root)
         frame = builder.source.get_node_by_attr("id", "index-index")
-        assert frame.node_tag == "iframe" and frame.attr["src"] == "00-index"
+        assert frame.node_tag == "iframe" and frame.attr["src"] == "00-index?wrapper=data,gallery"
         assert frame.attr["title"] == page.title and frame.attr["copy_paths"] == "_gramlot.settings"
         # The page of the introduction is in the pages folder of the gallery.
         assert (folder / "00-index.py").is_file()
@@ -156,12 +153,14 @@ async def running(server):
 
 async def opened(client, url):
     """Open the page ``url``; return its HTML, the answer to its ``main`` as text and the id of the page."""
+    query = parse_qs(urlsplit(url).query, keep_blank_values=True)
+    params = {"wrapper": query["wrapper"][0]} if "wrapper" in query else {}
     document = await client.get(url)
     assert document.status_code == 200, url
     page_id = re.search(r'"pageId":"([^"]+)"', document.text).group(1)
     mount = "/" + url.strip("/").split("/")[0] if url.strip("/") else ""
     response = await client.post(f"{mount}/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
-        {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "main", "params": {}}))
+        {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "main", "params": params}))
     assert response.status_code == 200 and '"error"' not in response.text, response.text
     return document.text, response.text, page_id
 
@@ -189,22 +188,21 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         for gallery in (f"/{code}/" for code in GALLERIES):
             html, answer, _ = await opened(client, gallery)
             assert f"{gallery}index_aux.js" in html
-            for suffix in ("js", "css"):
-                assert f"{gallery}gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.{suffix}" in html
+            assert f"{gallery}gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.js" in html
             # While no lesson is open, the center shows the introduction of the gallery: the page ``00-index``.
             assert re.search(r'src\W+00-index\b', answer) and "index-index" in answer
-            html, _, _ = await opened(client, f"{gallery}00-index")
+            html, _, _ = await opened(client, f"{gallery}00-index?wrapper=data,gallery")
             # The introduction is a ``GalleryPage``: ``00-index.js`` is its JavaScript version, not its browser file.
             assert f"{gallery}gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html
             assert "00-index.js" not in html
         # A lesson with the presentation ``content``: GalleryPage gives it the container.
-        html, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name")
+        html, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name?wrapper=data,gallery")
         assert "example-page stack" in answer
         assert "/tutorial_gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html
         assert "/tutorial_gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.css" in html
         assert "_aux.js" not in html
         # A lesson with start data and a browser file: the data comes from the storage mount of the gallery.
-        html, answer, _ = await opened(client, "/gallery/03-controllers/01-logic/03-named_logic")
+        html, answer, _ = await opened(client, "/gallery/03-controllers/01-logic/03-named_logic?wrapper=data,gallery")
         assert "/gallery/03-controllers/01-logic/03-named_logic_aux.js" in html
         assert "dataSetter" in answer and "price" in answer
         browser_file = await client.get("/gallery/03-controllers/01-logic/03-named_logic_aux.js")
@@ -240,22 +238,10 @@ def test_the_introduction_of_each_folder_is_a_gallery_page():
             assert issubclass(module_of(introduction).Page, GalleryPage), introduction
 
 
-def test_each_lesson_of_the_other_galleries_is_a_gallery_page():
-    for gallery in ("tutorial_gallery", "chart_gallery", "documentation_gallery"):
-        moved = [lesson for code, lesson, _ in gallery_pages() if code == gallery]
-        assert moved == catalogue_lessons(gallery), gallery
-
-
-def test_a_lesson_that_is_not_a_gallery_page_has_a_logic_class():
-    """The lessons move to ``GalleryPage`` in two steps: a lesson with a Logic class in ``foo.js`` moves in the second."""
-    moved = 0
-    for lesson in catalogue_lessons():
-        if issubclass(module_of(EXAMPLES / "pages" / f"{lesson}.py").Page, GalleryPage):
-            moved += 1
-        else:
-            # ``export class Logic`` or the Logic of the core with another name: ``export {VisualEditorLogic as Logic}``.
-            assert re.search(r"^export (class Logic\b|\{[^}]*\bas Logic\})", (EXAMPLES / "pages" / f"{lesson}.js").read_text(), re.M), lesson
-    assert moved > 90
+def test_all_catalogue_lessons_use_the_wrapper():
+    pages = list(gallery_pages())
+    for gallery in GALLERIES:
+        assert [lesson for code, lesson, _ in pages if code == gallery] == catalogue_lessons(gallery)
 
 
 @pytest.mark.asyncio
@@ -269,29 +255,21 @@ async def test_the_site_opens_each_lesson_that_is_a_gallery_page():
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         for gallery, lesson, pages in gallery_pages():
-            html, answer, _ = await opened(client, f"/{gallery}/{lesson}")
+            html, answer, _ = await opened(client, f"/{gallery}/{lesson}?wrapper=data,gallery")
             assert f"/{gallery}/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
+            assert "_gramlot.gallery" in answer and "gramlot.dev.openInspector()" in answer, lesson
+            assert "Example" in answer and "Code" in answer, lesson
             # The start data of the lesson come from the storage mount of the gallery.
             if (pages / f"{lesson}_data.tytx").exists():
                 assert "dataSetter" in answer, lesson
 
 
-def selection_of(navigation, path):
-    """The Bag that the browser sends to ``index_panel``: the node of the navigation at ``path``."""
-    node = navigation.get_node(path)
-    selection = Bag()
-    selection.set_item(node.label, None, **node.attr)
-    return selection
-
-
-async def index_panel(client, gallery, page_id, path):
-    """The answer to ``index_panel`` for the lesson at ``path`` of the navigation, as text."""
+async def lesson_source(client, gallery, path):
+    """Follow the selected URL, as the local index does, and read the destination Source."""
     navigation = module_of(EXAMPLES / GALLERIES[gallery][0] / "pages/index.py").Page.navigation
-    response = await client.post(f"/{gallery}/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
-        {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "index_panel",
-         "params": {"selection": selection_of(navigation, path)}}))
-    assert response.status_code == 200 and '"error"' not in response.text, response.text
-    return response.text
+    url = navigation.get_node(path).attr["url"]
+    _, answer, _ = await opened(client, f"/{gallery}/{url}")
+    return answer
 
 
 def pane_titles(answer):
@@ -299,17 +277,35 @@ def pane_titles(answer):
     return re.findall(r'title\W+(Example|Explanation|Code|Python|JavaScript|Rust|Logic|CSS)\b', answer)
 
 
-def test_an_index_page_with_no_application_shows_only_the_lesson():
-    page = module_of(EXAMPLES / "pages/index.py").Page()
-    assert page.application is None
-    builder = GramlotBuilder(collections=GRAMMARS)
-    page.index_panel(builder.source, selection_of(page.navigation, "controllers.controllers_01_logic.c03"))
-    assert [node.node_tag for node in builder.source.nodes] == ["iframe"]
-    assert builder.source.nodes[0].attr["src"] == "03-controllers/01-logic/03-named_logic"
+def test_gallery_index_has_no_lesson_endpoint():
+    assert not hasattr(GalleryIndexPage, "index_panel")
+    assert not hasattr(GalleryIndexPage, "lesson_save")
 
 
 @pytest.mark.asyncio
-async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_its_code():
+async def test_lesson_modes():
+    httpx = pytest.importorskip("httpx")
+    pytest.importorskip("kajenn")
+    pytest.importorskip("gramlot_py_server")
+    from kajenn import AsgiServer
+    site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
+    server = AsgiServer(config=site.kajenn_site())
+    transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
+
+    async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        for suffix, data, frame in [("", False, False), ("?wrapper=data", True, False),
+                                    ("?wrapper=gallery", False, True), ("?wrapper=data,gallery", True, True)]:
+            _, answer, _ = await opened(client, "/gallery/03-controllers/01-logic/03-named_logic" + suffix)
+            assert "price" in answer
+            assert bool(re.search(r"destination_path\W+cart\b", answer)) == data
+            assert ("gramlot.dev.openInspector()" in answer) == frame
+            assert ("gramlot-gallery-frame" in answer) == frame
+            if frame:
+                assert answer.count("box_height") == answer.count("codeMirror_") > 0
+
+
+@pytest.mark.asyncio
+async def test_lesson_wrapper_shows_example_explanation_and_code():
     httpx = pytest.importorskip("httpx")
     pytest.importorskip("kajenn")
     pytest.importorskip("gramlot_py_server")
@@ -320,49 +316,49 @@ async def test_the_index_page_of_a_gallery_shows_the_lesson_its_explanation_and_
 
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         _, _, page_id = await opened(client, "/gallery/")
-        # A lesson with a browser file: the texts go in the Data below ``lessons`` at the ``datapath`` of the page.
-        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic.c03")
-        assert ".lessons.c03" in answer and "index.lessons.c03" in answer
+        # A lesson with a browser file: the lesson owns the texts.
+        answer = await lesson_source(client, "gallery", "controllers.controllers_01_logic.c03")
+        assert "_gramlot.gallery" in answer and "index.lessons" not in answer
         assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
-        assert "03-controllers/01-logic/03-named_logic" in answer and "copy_paths" in answer
+        assert "cart" in answer and "iframe" not in answer
         # The tab starts with the title and the description of the card of the lesson.
         card = json.loads((EXAMPLES / "pages/03-controllers/01-logic/03-named_logic.json").read_text())
         assert card["title"] in answer and "In this example: " + card["description"] in answer
-        # The symbol beside the title opens the inspector on the page of the lesson: the page in the frame.
-        assert "frame.contentWindow.gramlot.dev.openInspector()" in answer and "Inspector" in answer
-        assert re.search(r'selectedPage\W+\^\.panel', answer)
+        # The symbol beside the title opens the inspector on the same page.
+        assert "gramlot.dev.openInspector()" in answer and "Inspector" in answer
+        assert re.search(r'selectedPage\W+\^_gramlot\.gallery\.panel', answer)
         # The browser method of the gallery writes the explanation. A link to a lesson has the address of the lesson.
-        assert "gramlot.gallery_index.showExplanation" in answer and "# Organize behavior in a Logic class" in answer
-        assert "[c01 · Formula](03-controllers/01-logic/01-formula)" in answer and "01-formula.md" not in answer
+        assert "gramlot.gallery.showExplanation" in answer and "# Organize behavior in a Logic class" in answer
+        assert "[c01 · Formula](03-controllers/01-logic/01-formula?wrapper=data,gallery " in answer and "01-formula.md" not in answer
         assert answer.count("gramlot-code-mirror") == 4 and "gramlot-py" in answer and "gramlot-rs" in answer
         assert "class Page(GalleryPage)" in answer and "gramlot.addProxy(" in answer
         # The application knows the lessons: it gives the address of a lesson to each link to the text of a lesson.
         links = server.applications["gallery"].lesson_links
         lesson = "03-controllers/01-logic/03-named_logic"
         assert links(lesson, "[a](01-formula.md) [b](02-controller.md#part)") == (
-            "[a](03-controllers/01-logic/01-formula) [b](03-controllers/01-logic/02-controller)")
-        assert links(lesson, "[a](../../00-html_svg/01-html_basics/01-hello_world.md)") == "[a](00-html_svg/01-html_basics/01-hello_world)"
-        assert links(lesson, "[a](README.md)") == "[a](03-controllers/01-logic/00-index)"
+            "[a](03-controllers/01-logic/01-formula?wrapper=data,gallery \"gallery\") [b](03-controllers/01-logic/02-controller?wrapper=data,gallery \"gallery\")")
+        assert links(lesson, "[a](../../00-html_svg/01-html_basics/01-hello_world.md)") == "[a](00-html_svg/01-html_basics/01-hello_world?wrapper=data,gallery \"gallery\")"
+        assert links(lesson, "[a](README.md)") == "[a](03-controllers/01-logic/00-index?wrapper=data,gallery \"gallery\")"
         # The introduction of a folder with no page is its Markdown file ``00-index.md``.
-        assert links(lesson, "[a](../00-index.md) [b](../README.md)") == "[a](03-controllers/00-index) [b](03-controllers/00-index)"
+        assert links(lesson, "[a](../00-index.md) [b](../README.md)") == "[a](00-index?wrapper=data,gallery#03-controllers/00-index \"gallery\") [b](00-index?wrapper=data,gallery#03-controllers/00-index \"gallery\")"
         # A link to another file, a link out of the pages folder and a link to a site do not change.
         for text in ("[a](no_lesson.md)", "[a](../../../catalog.md)", "[a](https://example.org/page.md)", "[a](/page.md)"):
             assert links(lesson, text) == text
         # The entry ``Overview`` of a branch opens the introduction of its folder. The page ``00-index.py`` is in a frame.
-        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic.controllers_01_logic_overview")
-        assert pane_titles(answer) == [] and "03-controllers/01-logic/00-index" in answer and "iframe" in answer
+        answer = await lesson_source(client, "gallery", "controllers.controllers_01_logic.controllers_01_logic_overview")
+        assert pane_titles(answer) == [] and "Start with derived values" in answer and "iframe" not in answer
         # A folder with no ``00-index.py`` shows the text of ``00-index.md``, with the address of each lesson.
-        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_overview")
-        assert pane_titles(answer) == [] and "iframe" not in answer and "index.lessons.controllers_overview" in answer
-        assert "gramlot.gallery_index.showExplanation" in answer and "# Logic, actions and events" in answer
+        answer = await lesson_source(client, "gallery", "controllers.controllers_overview")
+        assert pane_titles(answer) == [] and "iframe" not in answer and "_gramlot.gallery.overviews" in answer
+        assert "gramlot.gallery.showExplanation" in answer and "# Logic, actions and events" in answer
         # A lesson with a style sheet has the CSS file too.
-        answer = await index_panel(client, "gallery", page_id, "components.w26")
+        answer = await lesson_source(client, "gallery", "components.w26")
         assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic", "CSS"]
         # A lesson with no browser file and no style sheet, in the other gallery.
         _, _, page_id = await opened(client, "/tutorial_gallery/")
-        answer = await index_panel(client, "tutorial_gallery", page_id, "tutorial-customers.tutorial-01")
+        answer = await lesson_source(client, "tutorial_gallery", "tutorial-customers.tutorial-01")
         assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust"]
-        assert "index.lessons.tutorial-01" in answer
+        assert "_gramlot.gallery" in answer
 
 
 INDEX_OF_ONE_LESSON = '''from genro_bag import Bag
@@ -377,7 +373,7 @@ catalogue.set_item("family", lessons, title="Family")
 class Page(GalleryIndexPage):
     navigation = catalogue
 '''
-LESSON = '''from gramlot import Page as BasePage
+LESSON = '''from gramlot_examples.gallery import GalleryPage as BasePage
 
 
 class Page(BasePage):
@@ -401,7 +397,7 @@ async def check_remote_edit(client, pages, remote_edit):
     from hashlib import sha256
     first, second = LESSON.format(text="first text"), LESSON.format(text="second text")
     revision = lambda text: sha256(text.encode()).hexdigest()
-    _, _, page_id = await opened(client, "/gallery/")
+    _, panel, page_id = await opened(client, "/gallery/hello?wrapper=data,gallery")
 
     async def call(content_type, name, **params):
         response = await client.post("/gallery/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
@@ -411,7 +407,6 @@ async def check_remote_edit(client, pages, remote_edit):
     async def save(content, read_revision):
         return await call("data", "lesson_save", lesson="hello", content=content, revision=read_revision)
 
-    panel = await call("source", "index_panel", selection=selection_of(module_of(pages / "index.py").Page.navigation, "family.hello"))
     assert '"error"' not in panel and "first text" in panel
     if not remote_edit:
         # The Python file is read-only and the server refuses a save.
@@ -419,12 +414,14 @@ async def check_remote_edit(client, pages, remote_edit):
         assert "Remote editing is disabled" in await save(second, revision(first))
         assert (pages / "hello.py").read_text() == first
         return
-    # The Python tab has Save and Revert; the address of the frame has the revision of the file.
-    assert "lesson_save" in panel and "Revert" in panel and "frame_url" in panel and revision(first) in panel
+    # The Python tab has Save and Revert; a successful save reloads the lesson.
+    assert "lesson_save" in panel and "Revert" in panel and "window.location.reload()" in panel and revision(first) in panel
+    assert "only save its own file" in await call("data", "lesson_save", lesson="other", content=second,
+                                                  revision=revision(first))
     assert json.loads(await save(second, revision(first)))["value"] == revision(second)
     assert (pages / "hello.py").read_text() == second
     # The server imports the page again: the lesson gives the saved text.
-    _, answer, _ = await opened(client, "/gallery/hello")
+    _, answer, _ = await opened(client, "/gallery/hello?wrapper=data,gallery")
     assert "second text" in answer
     # A save with the revision of an older read, and a text with a syntax error, change nothing.
     assert "File changed on disk" in await save(first, revision(first))
@@ -524,10 +521,10 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
         assert "/gramlot/requires/gramlot.page.multi_frame_page/multi_frame_page.js" in html
         assert "/tutorial_gallery/" in answer and "/gallery/" in answer
         # A lesson with the presentation ``content``: GalleryPage gives it the container.
-        _, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name")
+        _, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name?wrapper=data,gallery")
         assert "example-page stack" in answer
         # A lesson with start data and a browser file: the data comes from the storage mount of the gallery.
-        html, answer, _ = await opened(client, "/gallery/03-controllers/01-logic/03-named_logic")
+        html, answer, _ = await opened(client, "/gallery/03-controllers/01-logic/03-named_logic?wrapper=data,gallery")
         assert "/gallery/03-controllers/01-logic/03-named_logic_aux.js" in html
         assert "dataSetter" in answer and "price" in answer
         # A lesson that calls the server.
@@ -541,19 +538,19 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
         assert "/gallery/gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.js" in html
         # While no lesson is open, the center shows the introduction of the gallery: the page ``00-index``.
         assert re.search(r'src\W+00-index\b', answer) and "index-index" in answer
-        await opened(client, "/gallery/00-index")
-        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic.c03")
+        await opened(client, "/gallery/00-index?wrapper=data,gallery")
+        answer = await lesson_source(client, "gallery", "controllers.controllers_01_logic.c03")
         assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
         assert "# Organize behavior in a Logic class" in answer and "class Page(GalleryPage)" in answer
-        assert "[c01 · Formula](03-controllers/01-logic/01-formula)" in answer and "01-formula.md" not in answer
+        assert "[c01 · Formula](03-controllers/01-logic/01-formula?wrapper=data,gallery " in answer and "01-formula.md" not in answer
         # The introduction of a folder: the page ``00-index.py`` in a frame, or the text of ``00-index.md``.
-        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_01_logic.controllers_01_logic_overview")
-        assert pane_titles(answer) == [] and "03-controllers/01-logic/00-index" in answer and "iframe" in answer
-        answer = await index_panel(client, "gallery", page_id, "controllers.controllers_overview")
+        answer = await lesson_source(client, "gallery", "controllers.controllers_01_logic.controllers_01_logic_overview")
+        assert pane_titles(answer) == [] and "Start with derived values" in answer and "iframe" not in answer
+        answer = await lesson_source(client, "gallery", "controllers.controllers_overview")
         assert pane_titles(answer) == [] and "iframe" not in answer and "# Logic, actions and events" in answer
         # The other gallery of the site.
         _, _, page_id = await opened(client, "/tutorial_gallery/")
-        answer = await index_panel(client, "tutorial_gallery", page_id, "tutorial-customers.tutorial-01")
+        answer = await lesson_source(client, "tutorial_gallery", "tutorial-customers.tutorial-01")
         assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust"]
 
 
@@ -573,8 +570,10 @@ async def test_the_site_opens_each_gallery_page_on_each_server_with_no_kajenn(se
                 assert f"Uvicorn or Kajenn, not {server.capitalize()}" in caplog.text, lesson
                 refused.append(lesson)
                 continue
-            html, answer, _ = await opened(client, f"/{gallery}/{lesson}")
+            html, answer, _ = await opened(client, f"/{gallery}/{lesson}?wrapper=data,gallery")
             assert f"/{gallery}/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
+            assert "_gramlot.gallery" in answer and "gramlot.dev.openInspector()" in answer, lesson
+            assert "Example" in answer and "Code" in answer, lesson
             # The start data of the lesson come from the storage mount of the gallery.
             if (pages / f"{lesson}_data.tytx").exists():
                 assert "dataSetter" in answer, lesson
@@ -607,3 +606,9 @@ def test_the_command_of_the_package_starts_the_site():
     assert site.START == site.EXAMPLES / "start"
     # Each server of the site has its extra of the package.
     assert set(site.ADAPTERS) <= set(project["optional-dependencies"])
+
+
+def test_lesson_url_preserves_query_and_fragment():
+    from gramlot_examples.gallery.catalog_navigation import lesson_url
+
+    assert lesson_url("a?lang=it%20IT&wrapper=old#b") == "a?lang=it%20IT&wrapper=data,gallery#b"

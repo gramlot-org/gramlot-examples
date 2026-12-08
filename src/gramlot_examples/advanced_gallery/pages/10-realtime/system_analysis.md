@@ -13,6 +13,11 @@ maximize their windows. **Add panel** opens the other views. **Stop** disables
 readings; **Play** enables them again. Close a window to stop its readings unless
 another open window needs the same handler.
 
+Each window uses `constrainTo` with the Source reference of the workspace
+below the controls. Percentages refer to the workspace, so the
+initial four panels share the available space and maximizing one leaves
+the sampling controls accessible.
+
 **Tick every** is the interval between positions in the list, not a whole scan.
 The list is built once and never shortened when panels close. Every tick advances
 one position, including skipped positions; after the last, it returns to the first.

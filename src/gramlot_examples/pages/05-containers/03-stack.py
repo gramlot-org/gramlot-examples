@@ -1,28 +1,24 @@
 from gramlot_examples.gallery import GalleryPage
 from gramlot_examples import PACKAGE, read_catalog
 
-EXAMPLES = [example for family in read_catalog(PACKAGE / "catalog.json", PACKAGE / "pages", common=True)
-            for example in family["examples"]]
+FAMILIES = read_catalog(PACKAGE / "catalog.json", PACKAGE / "pages", common=True)
 
 
 class Page(GalleryPage):
     gallery_urls = {demo["key"]: f"../{family['folder']}/{demo['folder']}"
-                   for family in read_catalog(PACKAGE / "catalog.json", PACKAGE / "pages", common=True)
+                   for family in FAMILIES
                    for demo in family["examples"]}
     devices = ("desktop", "tablet", "phone")
 
     def main(self, root):
-        demos = [demo for demo in EXAMPLES if demo["key"] != "l08"]
+        demos = [demo for family in FAMILIES for demo in family["examples"] if demo["key"] != "l08"]
         main_content = root.main(class_="example-page stack", datapath="stackDemo")
         for key, value in (("active", demos[0]["key"]), ("activeCaption", demos[0]["title"])):
             main_content.dataSetter(f".{key}", value)
-        # These URLs are supplied by the host, not static example records.
-        main_content.dataSetter(".urls", {demo["key"]: self.gallery_urls[demo["key"]] for demo in demos})
-        main_content.dataSetter(".titles", {demo["key"]: demo["title"] for demo in demos})
         main_content.dataController(
-            "const demo = keys[panel]; this.SET('.opened.' + demo, this.GET('.urls.' + demo)); "
-            "this.SET('.active', demo); this.SET('.activeCaption', this.GET('.titles.' + demo));",
-            panel="^.panel", keys=[demo["key"] for demo in demos], _delay=350, _onStart=True)
+            "this.SET('.active', keys[panel]); this.SET('.activeCaption', titles[panel]);",
+            panel="^.panel", keys=[demo["key"] for demo in demos], titles=[demo["title"] for demo in demos],
+            _delay=350)
         main_content.p(f"Use the slider to choose among {len(demos)} demos. Pause briefly to open your choice in the single central view.")
         border = main_content.borderContainer(id="carousel-layout", height="min(76vh, 680px)", min_height="320px",
                                               rounded=6, border="1px solid var(--gramlot-border-control, #aaa)")
@@ -37,5 +33,6 @@ class Page(GalleryPage):
         full = center.stackContainer(id="stack-full", selectedPage="^.active", height="100%")
         for demo in demos:
             full.contentPane(pageName=demo["key"]).iframe(
-                id=f"live-{demo['key']}", src=f"^.opened.{demo['key']}", title=demo["title"],
+                id=f"live-{demo['key']}", src=self.gallery_urls[demo["key"]], src_wrapper="data",
+                title=demo["title"],
                 width="100%", height="100%", border=0, display="block")

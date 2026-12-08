@@ -21,7 +21,8 @@ class Trial(Page):
         return dict(content='value = 1\\n', revision='r1', writable=key != 'readonly')
 b = GramlotBuilder(collections=[json.loads(entry.verify()[entry.grammar]) for entry in (*standard_collections(), *collections())])
 for key in ['first', 'second', 'readonly']:
-    b.root.iframe(id='frame-' + key, src='pages/' + key)
+    # This fixture tests reloading an already open preview. JSDOM has no layout.
+    b.root.iframe(id='frame-' + key, src='pages/' + key, lazy=False)
     Trial().python_source(b.root.contentPane(), key)
 print(b.to_tytx())
 `], {encoding:'utf8'}).trim();

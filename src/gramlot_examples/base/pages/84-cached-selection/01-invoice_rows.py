@@ -35,10 +35,8 @@ class Page(SelectionTrialPage):
             metrics='^.metrics',status='^.status',display='none')
 
     def search_control(self, bar):
-        bar.menuline(group=True).input(type='search',value='^.seed',live=True,
-            placeholder='Search all text columns',aria_label='Server search',width='280px',
-            padding='6px 12px',border_radius='18px',border='1px solid var(--gramlot-border)',
-            background='var(--gramlot-surface)',color='var(--gramlot-text)')
+        bar.menuline(group=True).textbox(variant="search", value="^.seed", live=True,
+            placeholder="Search all text columns", aria_label="Server search", width="280px")
 
     row_limits = LIMITS
 

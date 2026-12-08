@@ -17,7 +17,7 @@ gramlot.addProxy('logic', {
         tray.setAttr({min_height:`${Math.max(700, (row + 1) * 340 + 180)}px`});
         const card = tray.div({node_label:key, lbl:example.getItem('title'), closable:true, height:'100%',
             minWidth:300, minHeight:220, box_c_padding:0});
-        card.iframe({src:example.getItem('url'), title:example.getItem('title'),
+        card.iframe({src:example.getItem('url'), src_wrapper:'data', title:example.getItem('title'),
             width:'100%', height:'100%', border:0, display:'block'});
         node.SET('.sequence', index + 1);
     },

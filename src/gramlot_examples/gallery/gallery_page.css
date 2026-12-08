@@ -1,3 +1,11 @@
+/* Give the gallery a definite height. Plain and data-only lessons keep their own layout. */
+html:has(> body > #gramlot-root > .gramlot-gallery-frame),
+body:has(> #gramlot-root > .gramlot-gallery-frame),
+#gramlot-root:has(> .gramlot-gallery-frame) {
+    height: 100%;
+    box-sizing: border-box;
+}
+
 /* The style sheet of GalleryPage (gallery_page.py): the size of the fields and of the buttons of a lesson. */
 .example-page :where(input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=reset]), select, textarea,
     gramlot-textbox, gramlot-passwordbox, gramlot-text-box-area, gramlot-number-text-box,
@@ -14,3 +22,13 @@
     justify-self: start;
     align-self: start;
 }
+
+.gallery-explanation { padding: 24px; line-height: 1.6; overflow-wrap: anywhere; }
+.gallery-explanation h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+.gallery-explanation h2 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; }
+.gallery-explanation pre { overflow: auto; padding: 12px; border-radius: 4px; background: #edf1f7; }
+.gallery-explanation code { font-size: .9em; }
+.gallery-explanation table { border-collapse: collapse; }
+.gallery-explanation :is(td, th) { border: 1px solid #ccd3dd; padding: 6px 12px; }
+.gallery-explanation img { max-width: 100%; }
+.gallery-explanation summary { cursor: pointer; }

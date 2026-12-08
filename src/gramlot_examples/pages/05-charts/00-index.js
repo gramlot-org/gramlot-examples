@@ -3,6 +3,8 @@ import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import {galleryLink} from '@gramlot/gramlot-examples/gallery/workspace.js';
 
 export class Page extends GalleryPage {
+    static galleryTarget = 'chart_gallery';
+
     main(root) {
         root.h1("Charts");
         root.p("Data drives the picture: both rows and chart configuration live in the Data store. Change either Bag and the chart updates through bindings.");
@@ -16,6 +18,6 @@ export class Page extends GalleryPage {
         root.p("Open the chart icon in the toolbar, then Chart settings. Filter the grid or change the input values. Code contains only the declarations; Explanation describes each choice and the adjacent TYTX supplies sample data. No database is required.");
         root.h2("Chart gallery");
         const links = root.p("Pie and donut, scatter points, 3D charts, maps and the chart types (gauges, funnel, radar, heatmap, sankey and more) are in the chart gallery. ");
-        galleryLink(links, 'Open the chart gallery', {current:'gallery', target:'chart_gallery'});
+        galleryLink(links, 'Open the chart gallery', {current:'gallery', target:this.constructor.galleryTarget, href:this.constructor.galleryHref});
     }
 }

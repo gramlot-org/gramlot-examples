@@ -7,7 +7,11 @@ gramlot.addProxy('logic', {
         const url = new URL(this.page.dom.getDomNode(node.parentNode).ownerDocument.location.href);
         const child = url.hash === '#child';
         node.SET('.child', child);
-        if (!child) { url.hash = 'child'; node.SET('.frame_url', url.href); }
+        if (!child) {
+            node.SET('.childReady', false);
+            url.hash = 'child';
+            node.SET('.frame_url', url.href);
+        }
     },
     sendChild(node, {target, text}) {
         try { this.page.publish({topic: 'message', iframe: target}, {text}); }

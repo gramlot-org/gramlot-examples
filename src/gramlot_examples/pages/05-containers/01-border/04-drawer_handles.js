@@ -26,7 +26,7 @@ export class Page extends GalleryPage {
         });
         search.textbox({
             value: '^.search',
-            lbl: 'Search customers',
+            variant: "search", lbl: 'Search customers',
             placeholder: 'Type a name',
         });
         const filters = border.contentPane({

@@ -30,7 +30,7 @@ class Page(GalleryPage):
     def delayed_search(self, pane):
         delayed = pane.section(class_="card stack")
         delayed.h2("Wait for a pause (_delay)")
-        delayed.textbox(lbl="Search", value="^.query", live=True, id="query")
+        delayed.textbox(lbl="Search", value="^.query", live=True, variant="search", id="query")
         delayed.p("^.searched", id="searched")
         delayed.dataController("this.SET('.searched', 'Searching for ' + query)", query="^.query", _delay=400)
 

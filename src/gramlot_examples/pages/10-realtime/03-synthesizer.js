@@ -32,7 +32,7 @@ export class Page extends GalleryPage {
     static title = 'Synthesizer';
 
     main(root) {
-        const border = root.borderContainer({height: '100vh', design: 'sidebar', datapath: 'keyboard', class: 'synth-frame'});
+        const border = root.borderContainer({design: 'sidebar', datapath: 'keyboard', class: 'synth-frame'});
         this.soundsDrawer(border.contentPane({region: 'left', width: 220, splitter: true, minSize: 160, maxSize: 360,
             drawer: true, drawer_label: 'Sounds', class: 'sounds-drawer'}));
         this.soundDrawer(border.contentPane({region: 'right', width: 340, splitter: true, minSize: 280, maxSize: 520,
@@ -73,7 +73,7 @@ export class Page extends GalleryPage {
     /** The sound library: factory sounds and the ones saved in this browser, with a search field. */
     soundsDrawer(drawer) {
         drawer.h2('Sounds', {class: 'drawer-title'});
-        drawer.textbox({value: '^.soundSearch', placeholder: 'Search', id: 'sound-search', width: '100%', live: true});
+        drawer.textbox({value: '^.soundSearch', placeholder: 'Search', variant: "search", id: 'sound-search', width: '100%', live: true});
         drawer.tree({storepath: '.library', selectedPath: '^.librarySelection', labelAttribute: 'caption',
             hideValues: true, searchText: '^.soundSearch', selectedLabelClass: 'chosen-sound', id: 'sound-library'});
     }

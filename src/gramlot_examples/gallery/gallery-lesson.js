@@ -1,0 +1,78 @@
+/** The same middleware builds a lesson on the host and in an exported Worker. */
+import {Bag} from '@gramlot/gramlot/page';
+import {INDEX} from './lesson-url.js';
+
+const INSPECT = "this.SET('.panel', 'example'); gramlot.dev.openInspector()";
+
+export const galleryLesson = Base => class extends Base {
+    // The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
+    static codeFiles = [['Python', '.py', 'gramlot-py'], ['JavaScript', '.js', 'gramlot-js'], ['Rust', '.rs', 'gramlot-rs'],
+        ['Logic', '_aux.js', 'javascript'], ['CSS', '.css', 'css']];
+
+    wrapperData(root, next) {
+        const text = this.lessonData(this.lessonPath());
+        if (text !== null) {
+            for (const node of Bag.fromTytx(text).getNodes()) {
+                root.dataSetter({destination_path: node.label, value: node.getValue()});
+            }
+        }
+        return next(root);
+    }
+
+    wrapperGallery(root, next) {
+        const lesson = this.lessonPath();
+        root.dataController({func: 'gramlot.gallery.setTouchMode', mode: '^_gramlot.settings.touchMode'});
+        if (lesson === INDEX) root = this.introduction(root);
+        else if (!lesson.endsWith('/' + INDEX)) root = this.examplePane(root, lesson);
+        return next(root);
+    }
+
+    /** Keep Example at the original Data root. Only the surrounding controls have a gallery scope. */
+    examplePane(root, lesson) {
+        const card = this.lessonCard(lesson);
+        const texts = this.lessonTexts(lesson);
+        root.dataSetter({destination_path: '_gramlot.gallery', value: texts});
+        const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100%'});
+        const header = frame.contentPane({region: 'top', padding: '8px 16px', datapath: '_gramlot.gallery'}).header();
+        const heading = header.div({display: 'flex', align_items: 'center', gap: '8px'});
+        heading.h2(card.title, {margin: '0', font_size: '1.25rem'});
+        header.p('In this example: ' + card.description, {margin: '4px 0 0'});
+        heading.button({icon: 'inspector', aria_label: 'Inspector', title: 'Inspector', action: INSPECT});
+        const tabs = frame.contentPane({region: 'center'}).tabContainer(
+            {tabMode: 'underline', height: '100%', selectedPage: '^_gramlot.gallery.panel'});
+        const example = tabs.contentPane({title: 'Example', pageName: 'example', height: '100%', overflow: 'auto',
+            detachable: true});
+        if (texts.getNode('explanation') !== null) {
+            this.galleryExplanation(tabs.contentPane({title: 'Explanation', pageName: 'explanation', height: '100%',
+                datapath: '_gramlot.gallery', overflow: 'auto', detachable: true}));
+        }
+        const code = tabs.contentPane({title: 'Code', pageName: 'code', height: '100%', detachable: true,
+            datapath: '_gramlot.gallery'});
+        const files = code.tabContainer({tabMode: 'underline', height: '100%'});
+        for (const [caption, , language] of this.constructor.codeFiles) {
+            const name = caption.toLowerCase();
+            if (texts.getNode(name) === null) continue;
+            const file = files.contentPane({title: caption, pageName: name, height: '100%'});
+            if (name === 'javascript' && this.remoteEdit) this.javascriptEditor(file, lesson, language);
+            else file.codeMirror({value: `^.${name}`, language, readonly: true, height: '100%', box_height: '100%'});
+        }
+        return card.presentation === 'content' ? example.main({class: 'example-page stack'}) : example;
+    }
+
+    introduction(root) {
+        const texts = this.overviews();
+        if (!texts.length) return root;
+        root.dataSetter({destination_path: '_gramlot.gallery.overviews', value: texts});
+        const welcome = root.div({hidden: '^_gramlot.gallery.overview', height: '100%'});
+        const pane = root.div({datapath: '_gramlot.gallery', hidden: '^.overview:=!{}', height: '100%', overflow: 'auto'});
+        pane.dataController({func: 'gramlot.gallery.overview', texts: '=.overviews', _onStart: true});
+        this.galleryExplanation(pane);
+        return welcome;
+    }
+
+    galleryExplanation(pane) {
+        const text = pane.div({class: 'gallery-explanation'});
+        pane.dataController({func: 'gramlot.gallery.showExplanation', text: '^.explanation', lesson: this.lessonPath(),
+            target: text.builder.reference(text, 'dom'), _onBuilt: true});
+    }
+};

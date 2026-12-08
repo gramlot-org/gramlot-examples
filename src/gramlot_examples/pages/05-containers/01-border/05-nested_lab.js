@@ -122,7 +122,7 @@ export class Page extends GalleryPage {
         });
         nav.contentPane({ region: 'top', height: '40px', padding: '10px' }).strong('Navigation');
         const navbody = nav.contentPane({ region: 'center', padding: '12px' });
-        navbody.textbox({default: "",  id: 'lab-search', value: '^search', lbl: 'Search', width: '100%' });
+        navbody.textbox({default: "",  variant: "search", id: 'lab-search', value: '^search', lbl: 'Search', width: '100%' });
         navbody.radioButtonText({default: "profile",
             value: '^section',
             lbl: 'Section',

@@ -20,7 +20,6 @@ import {applications} from '../src/gramlot_examples/site.js';
 const REPOSITORY = fileURLToPath(new URL('..', import.meta.url));
 const EXAMPLES = join(REPOSITORY, 'src/gramlot_examples');
 const GALLERY_MODULE = pathToFileURL(join(EXAMPLES, 'gallery/index.js')).href;
-const PAGE_MODULE = import.meta.resolve('@gramlot/gramlot/page');
 const GALLERIES = {tutorial_gallery: ['tutorial_gallery', 'Tutorial'], gallery: ['', 'Base'],
     chart_gallery: ['chart_gallery', 'Chart'], advanced_gallery: ['advanced_gallery', 'Advanced'],
     documentation_gallery: ['documentation_gallery', 'Documentation']};
@@ -43,11 +42,12 @@ async function opened(site, url) {
     const text = await response.text();
     assert.equal(response.status, 200, `${url}: ${text.slice(0, 200)}`);
     const {config} = JSON.parse(text.match(/new PageBootstrap\((.*)\)\.run\(\)/s)[1]);
-    return {text, pageId: config.pageId, cookie: response.headers.getSetCookie()[0].split(';')[0]};
+    return {text, wrapper: new URL(url, 'http://test').searchParams.get('wrapper'), pageId: config.pageId, cookie: response.headers.getSetCookie()[0].split(';')[0]};
 }
 
 /** Call `name` of the page; return the text of the answer. */
 async function call(site, gallery, page, contentType, name, params) {
+    if (contentType === 'source' && name === 'main' && page.wrapper !== null) params = {...params, wrapper: page.wrapper};
     const response = await site.fetch(new Request(`http://test/${gallery}/gramlot/rpc`, {method: 'POST',
         headers: {'content-type': 'application/json', cookie: page.cookie},
         body: toTytx({id: 'r1', pageId: page.pageId, contentType, name, params})}));
@@ -55,18 +55,11 @@ async function call(site, gallery, page, contentType, name, params) {
     return response.text();
 }
 
-/** The Bag that the browser sends to `index_panel`: the node of the navigation at `path`. */
-function selectionOf(navigation, path) {
-    const node = navigation.getNode(path);
-    const selection = new Bag();
-    selection.setItem(node.label, null, {...node.attr});
-    return selection;
-}
-
-/** The answer to `index_panel` for the lesson at `path` of the navigation, as text. */
-async function indexPanel(site, gallery, page, path) {
+async function lessonSource(site, gallery, path) {
     const {Page} = await moduleOf(join(EXAMPLES, GALLERIES[gallery][0], 'pages/index.js'));
-    const answer = await call(site, gallery, page, 'source', 'index_panel', {selection: selectionOf(Page.navigation, path)});
+    const url = Page.navigation.getNode(path).attr.url;
+    const page = await opened(site, `/${gallery}/${url}`);
+    const answer = await call(site, gallery, page, 'source', 'main', {});
     assert.ok(!answer.includes('"error"'), answer.slice(0, 400));
     return answer;
 }
@@ -123,8 +116,7 @@ test('a lesson with no application writes only its main', async () => {
     const lesson = new Page();
     assert.equal(lesson.application, null);
     assert.deepEqual(tags(root => lesson.main(root)), ['formlet']);
-    // The server calls `mainWrapper`: with no application it gives the same Source.
-    assert.deepEqual(tags(root => lesson.mainWrapper(root)), ['formlet']);
+
 });
 
 test('the introduction of each folder is a gallery page', async () => {
@@ -148,10 +140,12 @@ test('the site opens each lesson that is a gallery page', async t => {
     const site = await createSite(await applications('node'));
     t.after(() => site.shutdown());
     for (const [gallery, lesson, pages] of await galleryPages()) {
-        const page = await opened(site, `/${gallery}/${lesson}`);
+        const page = await opened(site, `/${gallery}/${lesson}?wrapper=data,gallery`);
         assert.ok(page.text.includes(`/${gallery}/gramlot/requires/GalleryPage/gallery_page.js`), lesson);
         const answer = await call(site, gallery, page, 'source', 'main', {});
         assert.ok(!answer.includes('"error"'), `${lesson}: ${answer.slice(0, 300)}`);
+        assert.ok(answer.includes('_gramlot.gallery') && answer.includes('gramlot.dev.openInspector()'), lesson);
+        assert.ok(answer.includes('Example') && answer.includes('Code'), lesson);
         // The start data of the lesson come from the storage mount of the gallery.
         if (existsSync(join(pages, `${lesson}_data.tytx`))) assert.ok(answer.includes('dataSetter'), lesson);
     }
@@ -163,25 +157,25 @@ test('catalogNavigation gives the families, the folders and the lessons to show'
     const navigation = catalogNavigation(join(EXAMPLES, 'catalog.json'), lessons);
     // A branch with only one item is not in the navigation: the lesson of `04-rpc` takes the place of its family.
     assert.deepEqual(navigation.getNodes().map(node => node.label), ['controllers', 'c09']);
-    assert.deepEqual({...navigation.getNode('c09').attr}, {title: 'Define and call a server endpoint', url: lessons[3]});
+    assert.deepEqual({...navigation.getNode('c09').attr}, {title: 'Define and call a server endpoint', url: lessons[3] + "?wrapper=data,gallery"});
     // A family is a branch with no address; a folder of lessons is a branch in it. The first item of a branch
     // is the entry `Overview` with the address of the introduction.
     const family = navigation.getNode('controllers');
     assert.deepEqual({...family.attr}, {title: 'Logic, actions and events'});
     assert.deepEqual(family.getValue().getNodes().map(node => node.label), ['controllers_overview', 'controllers_01_logic', 'c06']);
-    assert.deepEqual({...family.getValue().getNode('controllers_overview').attr}, {title: 'Overview', url: '03-controllers/00-index'});
+    assert.deepEqual({...family.getValue().getNode('controllers_overview').attr}, {title: 'Overview', url: '00-index?wrapper=data,gallery#03-controllers/00-index'});
     const folder = navigation.getNode('controllers.controllers_01_logic');
     assert.deepEqual({...folder.attr}, {title: 'Formulas and page logic'});
-    assert.deepEqual({...folder.getValue().getNodes()[0].attr}, {title: 'Overview', url: '03-controllers/01-logic/00-index'});
+    assert.deepEqual({...folder.getValue().getNodes()[0].attr}, {title: 'Overview', url: '03-controllers/01-logic/00-index?wrapper=data,gallery'});
     const lesson = navigation.getNode('controllers.controllers_01_logic.c03');
-    assert.deepEqual({...lesson.attr}, {title: 'Organize behavior in a Logic class', url: lessons[1]});
+    assert.deepEqual({...lesson.attr}, {title: 'Organize behavior in a Logic class', url: lessons[1] + "?wrapper=data,gallery"});
     // The families follow the order of their groups, then the names of their folders; the items follow the names.
     const everything = catalogNavigation(join(EXAMPLES, 'catalog.json'));
     const labels = everything.getNodes().map(node => node.label);
     assert.deepEqual(labels.slice(0, 3), ['html_svg', 'presentation', 'components']);
     assert.deepEqual(labels.slice(7, 11), ['layout', 'menus', 'grid', 'charts']);
     assert.deepEqual(everything.getNode('grid').getValue().getNodes().slice(0, 3).map(node => node.attr.url),
-        ['05-grid/00-index', '05-grid/01_basic', '05-grid/02_attributes']);
+        ['00-index?wrapper=data,gallery#05-grid/00-index', '05-grid/01_basic?wrapper=data,gallery', '05-grid/02_attributes?wrapper=data,gallery']);
     assert.deepEqual(everything.getNode('rpc').getValue().getNodes().map(node => node.label),
         ['rpc_overview', 'rpc_01_server_calls', 'rpc_02_remote_data', 'c17']);
     const tutorial = catalogNavigation(join(EXAMPLES, 'tutorial_gallery/catalog.json'));
@@ -225,25 +219,22 @@ test('the index pages and the start page', async () => {
 });
 
 test('the index page of a gallery shows its introduction while no lesson is open', async () => {
-    assert.equal(GalleryIndexPage.indexUrl, '00-index');
+    assert.equal(GalleryIndexPage.indexUrl, '00-index?wrapper=data,gallery');
     for (const [folder] of Object.values(GALLERIES)) {
         const pages = join(EXAMPLES, folder, 'pages');
         const page = new (await moduleOf(join(pages, 'index.js'))).Page(), builder = builderOf();
         page.main(builder.root);
         const frame = nodes(builder.source).find(node => node.getAttr('id') === 'index-index');
-        assert.ok(frame.nodeTag === 'iframe' && frame.getAttr('src') === '00-index');
+        assert.ok(frame.nodeTag === 'iframe' && frame.getAttr('src') === '00-index?wrapper=data,gallery');
         assert.ok(frame.getAttr('title') === page.constructor.title && frame.getAttr('copy_paths') === '_gramlot.settings');
         // The page of the introduction is in the pages folder of the gallery.
         assert.ok(existsSync(join(pages, '00-index.js')));
     }
 });
 
-test('an index page with no application shows only the lesson', async () => {
-    const {Page} = await moduleOf(join(EXAMPLES, 'pages/index.js'));
-    const page = new Page(), builder = builderOf();
-    assert.equal(page.application, null);
-    page.panel(builder.root, Page.navigation.getNode('controllers.controllers_01_logic.c03'));
-    assert.deepEqual(builder.source.getNodes().map(node => node.nodeTag), ['iframe']);
+test('the gallery index has no lesson endpoint', () => {
+    assert.equal(GalleryIndexPage.prototype.index_panel, undefined);
+    assert.equal(GalleryIndexPage.prototype.lesson_save, undefined);
 });
 
 test('the site serves the start page, the galleries and the lessons', async t => {
@@ -266,11 +257,11 @@ test('the site serves the start page, the galleries and the lessons', async t =>
         assert.ok(index.text.includes(`/${gallery}/gramlot/requires/GalleryIndexPage/gallery_index_page.js`));
         assert.ok(index.text.includes(`/${gallery}/index_aux.js`));
         // The introduction is a `GalleryPage`.
-        assert.ok((await opened(site, `/${gallery}/00-index`)).text.includes(`/${gallery}/gramlot/requires/GalleryPage/gallery_page.js`));
+        assert.ok((await opened(site, `/${gallery}/00-index?wrapper=data,gallery`)).text.includes(`/${gallery}/gramlot/requires/GalleryPage/gallery_page.js`));
     }
     assert.equal((await site.fetch(new Request('http://test/gallery/gramlot/requires/GalleryIndexPage/gallery_index_page.js'))).status, 200);
     // A lesson with the presentation `content`: GalleryPage gives it the container.
-    let page = await opened(site, '/tutorial_gallery/01-customer-directory/01-customer_name');
+    let page = await opened(site, '/tutorial_gallery/01-customer-directory/01-customer_name?wrapper=data,gallery');
     assert.ok((await call(site, 'tutorial_gallery', page, 'source', 'main', {})).includes('example-page stack'));
     assert.ok(page.text.includes('/tutorial_gallery/gramlot/requires/GalleryPage/gallery_page.js'));
     assert.ok(page.text.includes('/tutorial_gallery/gramlot/requires/GalleryPage/gallery_page.css'));
@@ -278,7 +269,7 @@ test('the site serves the start page, the galleries and the lessons', async t =>
     // A lesson with start data and a browser file: the data comes from the storage mount of the gallery.
     const gallery = site.applications.find(item => item.code === 'gallery');
     assert.ok(gallery.storage.node('gallery:03-controllers/01-logic/03-named_logic_data.tytx').exists());
-    page = await opened(site, '/gallery/03-controllers/01-logic/03-named_logic');
+    page = await opened(site, '/gallery/03-controllers/01-logic/03-named_logic?wrapper=data,gallery');
     assert.ok(page.text.includes('/gallery/03-controllers/01-logic/03-named_logic_aux.js'));
     const answer = await call(site, 'gallery', page, 'source', 'main', {});
     assert.ok(answer.includes('dataSetter') && answer.includes('price'));
@@ -289,24 +280,42 @@ test('the site serves the start page, the galleries and the lessons', async t =>
     assert.equal(JSON.parse(await call(site, 'gallery', page, 'data', 'with_vat', {price: 12.5, rate: 22})).value, 15.25);
 });
 
-test('the index page of a gallery shows the lesson, its explanation and its code', async t => {
+test('lesson data and frame can be selected independently', async t => {
     const site = await createSite(await applications('node'));
     t.after(() => site.shutdown());
-    let page = await opened(site, '/gallery/');
-    // A lesson with a browser file: the texts go in the Data below `lessons` at the `datapath` of the page.
-    let answer = await indexPanel(site, 'gallery', page, 'controllers.controllers_01_logic.c03');
-    assert.ok(answer.includes('.lessons.c03') && answer.includes('index.lessons.c03'));
+    for (const [suffix, data, frame] of [['', false, false], ['?wrapper=data', true, false],
+        ['?wrapper=gallery', false, true], ['?wrapper=data,gallery', true, true]]) {
+        const page = await opened(site, '/gallery/03-controllers/01-logic/03-named_logic' + suffix);
+        const answer = await call(site, 'gallery', page, 'source', 'main', {});
+        assert.ok(answer.includes('price'));
+        assert.equal(/destination_path\W+cart\b/.test(answer), data);
+        assert.equal(answer.includes('gramlot.dev.openInspector()'), frame);
+        assert.equal(answer.includes('gramlot-gallery-frame'), frame);
+        if (frame) {
+            const editors = answer.match(/codeMirror_/g);
+            assert.ok(editors);
+            assert.equal(answer.match(/box_height/g)?.length, editors.length);
+        }
+    }
+});
+
+test('the lesson wrapper shows the example, explanation and code', async t => {
+    const site = await createSite(await applications('node'));
+    t.after(() => site.shutdown());
+    // The destination page owns the texts.
+    let answer = await lessonSource(site, 'gallery', 'controllers.controllers_01_logic.c03');
+    assert.ok(answer.includes('_gramlot.gallery') && !answer.includes('index.lessons'));
     assert.deepEqual(paneTitles(answer), ['Example', 'Explanation', 'Code', 'Python', 'JavaScript', 'Rust', 'Logic']);
-    assert.ok(answer.includes('03-controllers/01-logic/03-named_logic') && answer.includes('copy_paths'));
+    assert.ok(answer.includes('cart') && !answer.includes('iframe'));
     // The tab starts with the title and the description of the card of the lesson.
     const card = JSON.parse(readFileSync(join(EXAMPLES, 'pages/03-controllers/01-logic/03-named_logic.json'), 'utf8'));
     assert.ok(answer.includes(card.title) && answer.includes('In this example: ' + card.description));
-    // The symbol beside the title opens the inspector on the page of the lesson: the page in the frame.
-    assert.ok(answer.includes('frame.contentWindow.gramlot.dev.openInspector()') && answer.includes('Inspector'));
-    assert.match(answer, /selectedPage\W+\^\.panel/);
+    // The symbol beside the title opens the inspector on the same page.
+    assert.ok(answer.includes('gramlot.dev.openInspector()') && answer.includes('Inspector'));
+    assert.match(answer, /selectedPage\W+\^_gramlot\.gallery\.panel/);
     // The browser method of the gallery writes the explanation. A link to a lesson has the address of the lesson.
-    assert.ok(answer.includes('gramlot.gallery_index.showExplanation') && answer.includes('# Organize behavior in a Logic class'));
-    assert.ok(answer.includes('[c01 · Formula](03-controllers/01-logic/01-formula)') && !answer.includes('01-formula.md'));
+    assert.ok(answer.includes('gramlot.gallery.showExplanation') && answer.includes('# Organize behavior in a Logic class'));
+    assert.ok(answer.includes('[c01 · Formula](03-controllers/01-logic/01-formula?wrapper=data,gallery ') && !answer.includes('01-formula.md'));
     assert.ok(answer.split('gramlot-code-mirror').length - 1 === 4 && answer.includes('gramlot-py') && answer.includes('gramlot-rs'));
     assert.ok(answer.includes('gramlot.addProxy('));
     // The application knows the lessons: it gives the address of a lesson to each link to the text of a lesson.
@@ -314,30 +323,29 @@ test('the index page of a gallery shows the lesson, its explanation and its code
     const links = (lesson, text) => application.lessonLinks(lesson, text);
     const lesson = '03-controllers/01-logic/03-named_logic';
     assert.equal(links(lesson, '[a](01-formula.md) [b](02-controller.md#part)'),
-        '[a](03-controllers/01-logic/01-formula) [b](03-controllers/01-logic/02-controller)');
-    assert.equal(links(lesson, '[a](../../00-html_svg/01-html_basics/01-hello_world.md)'), '[a](00-html_svg/01-html_basics/01-hello_world)');
-    assert.equal(links(lesson, '[a](README.md)'), '[a](03-controllers/01-logic/00-index)');
+        '[a](03-controllers/01-logic/01-formula?wrapper=data,gallery "gallery") [b](03-controllers/01-logic/02-controller?wrapper=data,gallery "gallery")');
+    assert.equal(links(lesson, '[a](../../00-html_svg/01-html_basics/01-hello_world.md)'), '[a](00-html_svg/01-html_basics/01-hello_world?wrapper=data,gallery "gallery")');
+    assert.equal(links(lesson, '[a](README.md)'), '[a](03-controllers/01-logic/00-index?wrapper=data,gallery "gallery")');
     // The introduction of a folder with no page is its Markdown file `00-index.md`.
-    assert.equal(links(lesson, '[a](../00-index.md) [b](../README.md)'), '[a](03-controllers/00-index) [b](03-controllers/00-index)');
+    assert.equal(links(lesson, '[a](../00-index.md) [b](../README.md)'), '[a](00-index?wrapper=data,gallery#03-controllers/00-index "gallery") [b](00-index?wrapper=data,gallery#03-controllers/00-index "gallery")');
     // A link to another file, a link out of the pages folder and a link to a site do not change.
     for (const text of ['[a](no_lesson.md)', '[a](../../../catalog.md)', '[a](https://example.org/page.md)', '[a](/page.md)']) {
         assert.equal(links(lesson, text), text);
     }
     // The entry `Overview` of a branch opens the introduction of its folder. The page `00-index.js` is in a frame.
-    answer = await indexPanel(site, 'gallery', page, 'controllers.controllers_01_logic.controllers_01_logic_overview');
-    assert.ok(paneTitles(answer).length === 0 && answer.includes('03-controllers/01-logic/00-index') && answer.includes('iframe'));
+    answer = await lessonSource(site, 'gallery', 'controllers.controllers_01_logic.controllers_01_logic_overview');
+    assert.ok(paneTitles(answer).length === 0 && answer.includes('Start with derived values') && !answer.includes('iframe'));
     // A folder with no `00-index.js` shows the text of `00-index.md`, with the address of each lesson.
-    answer = await indexPanel(site, 'gallery', page, 'controllers.controllers_overview');
-    assert.ok(paneTitles(answer).length === 0 && !answer.includes('iframe') && answer.includes('index.lessons.controllers_overview'));
-    assert.ok(answer.includes('gramlot.gallery_index.showExplanation') && answer.includes('# Logic, actions and events'));
+    answer = await lessonSource(site, 'gallery', 'controllers.controllers_overview');
+    assert.ok(paneTitles(answer).length === 0 && !answer.includes('iframe') && answer.includes('_gramlot.gallery.overviews'));
+    assert.ok(answer.includes('gramlot.gallery.showExplanation') && answer.includes('# Logic, actions and events'));
     // A lesson with a style sheet has the CSS file too.
-    answer = await indexPanel(site, 'gallery', page, 'components.w26');
+    answer = await lessonSource(site, 'gallery', 'components.w26');
     assert.deepEqual(paneTitles(answer), ['Example', 'Explanation', 'Code', 'Python', 'JavaScript', 'Rust', 'Logic', 'CSS']);
     // A lesson with no browser file and no style sheet, in the other gallery.
-    page = await opened(site, '/tutorial_gallery/');
-    answer = await indexPanel(site, 'tutorial_gallery', page, 'tutorial-customers.tutorial-01');
+    answer = await lessonSource(site, 'tutorial_gallery', 'tutorial-customers.tutorial-01');
     assert.deepEqual(paneTitles(answer), ['Example', 'Explanation', 'Code', 'Python', 'JavaScript', 'Rust']);
-    assert.ok(answer.includes('index.lessons.tutorial-01'));
+    assert.ok(answer.includes('_gramlot.gallery'));
 });
 
 const INDEX_OF_ONE_LESSON = `import {Bag} from ${JSON.stringify(import.meta.resolve('@gramlot/gramlot'))};
@@ -352,7 +360,7 @@ export class Page extends GalleryIndexPage {
     static navigation = catalogue;
 }
 `;
-const lessonText = text => `import {Page as BasePage} from ${JSON.stringify(PAGE_MODULE)};
+const lessonText = text => `import {GalleryPage as BasePage} from ${JSON.stringify(GALLERY_MODULE)};
 
 export class Page extends BasePage {
     main(root) {
@@ -375,10 +383,9 @@ for (const remoteEdit of [false, true]) {
         const site = await createSite([{code: 'gallery', mount: 'gallery', appClass: galleryApplicationClass(Application), pages, remoteEdit}]);
         t.after(() => site.shutdown());
         const revision = text => createHash('sha256').update(text).digest('hex');
-        const page = await opened(site, '/gallery/');
+        const page = await opened(site, '/gallery/hello?wrapper=data,gallery');
         const save = (content, readRevision) => call(site, 'gallery', page, 'data', 'lesson_save', {lesson: 'hello', content, revision: readRevision});
-        const {Page} = await moduleOf(join(pages, 'index.js'));
-        const panel = await call(site, 'gallery', page, 'source', 'index_panel', {selection: selectionOf(Page.navigation, 'family.hello')});
+        const panel = await call(site, 'gallery', page, 'source', 'main', {});
         assert.ok(!panel.includes('"error"') && panel.includes('first text'), panel.slice(0, 400));
         if (!remoteEdit) {
             // The JavaScript file is read-only and the server refuses a save.
@@ -388,11 +395,13 @@ for (const remoteEdit of [false, true]) {
             return;
         }
         // The JavaScript tab has Save and Revert; the address of the frame has the revision of the file.
-        assert.ok(panel.includes('lesson_save') && panel.includes('Revert') && panel.includes('frame_url') && panel.includes(revision(first)));
+        assert.ok(panel.includes('lesson_save') && panel.includes('Revert') && panel.includes('window.location.reload()') && panel.includes(revision(first)));
+        assert.match(await call(site, 'gallery', page, 'data', 'lesson_save',
+            {lesson: 'other', content: second, revision: revision(first)}), /only save its own file/);
         assert.equal(JSON.parse(await save(second, revision(first))).value, revision(second));
         assert.equal(readFileSync(join(pages, 'hello.js'), 'utf8'), second);
         // The server imports the page again: the lesson gives the saved text.
-        const lesson = await opened(site, '/gallery/hello');
+        const lesson = await opened(site, '/gallery/hello?wrapper=data,gallery');
         assert.match(await call(site, 'gallery', lesson, 'source', 'main', {}), /second text/);
         // A save with the revision of an older read, and a text with a syntax error, change nothing.
         assert.match(await save(first, revision(first)), /File changed on disk/);
@@ -404,7 +413,8 @@ for (const remoteEdit of [false, true]) {
 test('GalleryPage is a page class with the browser file and the style sheet of the galleries', () => {
     assert.ok(GalleryPage.js_requires === 'gallery_page' && GalleryPage.css_requires === 'gallery_page');
     assert.equal(GalleryPage.js_auto_requires, '{page}_aux');
-    assert.equal(typeof GalleryPage.prototype.mainWrapper, 'function');
+    assert.equal(typeof GalleryPage.prototype.wrapperData, 'function');
+    assert.equal(typeof GalleryPage.prototype.wrapperGallery, 'function');
 });
 
 test('the command of the package starts the site', async () => {
@@ -417,4 +427,9 @@ test('the command of the package starts the site', async () => {
     assert.ok(project.files.includes('src/gramlot_examples/site.js') && project.files.includes('src/gramlot_examples/start/index.js'));
     // The hosts of the site are in an optional package.
     assert.equal(project.peerDependenciesMeta['@gramlot/gramlot-js-server'].optional, true);
+});
+
+test('lesson URLs preserve existing parameters and fragments and replace a previous wrapper', async () => {
+    const {lessonUrl} = await import('../src/gramlot_examples/gallery/lesson-url.js');
+    assert.equal(lessonUrl('a?lang=it%20IT&wrapper=old#b'), 'a?lang=it%20IT&wrapper=data,gallery#b');
 });

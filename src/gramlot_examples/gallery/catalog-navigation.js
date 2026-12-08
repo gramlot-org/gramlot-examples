@@ -1,14 +1,14 @@
 /** The navigation tree of a gallery, from its catalogue. The Python counterpart is catalog_navigation.py. */
 import {existsSync, readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {dirname, extname, join} from 'node:path';
+import {dirname, extname, join, posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Bag} from '@gramlot/gramlot';
 
 const require = createRequire(import.meta.url);
 
-// The name of the introduction of a folder: the file `00-index.js` or `00-index.md`.
-export const INDEX = '00-index';
+import {INDEX, lessonUrl} from './lesson-url.js';
+export {INDEX, lessonUrl};
 // The title of the entry that opens the introduction of a folder.
 export const OVERVIEW = 'Overview';
 // The groups of the families, in the order of the navigation.
@@ -65,8 +65,7 @@ function byNames(first, second) {
  * show is not in the navigation. A branch with only one lesson is not in the navigation: the lesson takes its
  * place, with no entry `Overview`.
  */
-export function catalogNavigation(catalog, lessons = null) {
-    const pages = join(dirname(catalog), 'pages');
+export function catalogNavigation(catalog, lessons = null, pages = join(dirname(catalog), 'pages')) {
     const groups = JSON.parse(readFileSync(GROUPS, 'utf8')).map(group => group.key);
     const families = JSON.parse(readFileSync(catalog, 'utf8')).families;
     const navigation = new Bag();
@@ -96,7 +95,7 @@ export function catalogNavigation(catalog, lessons = null) {
             navigation.setItem(family.key, branch, {title: family.title, url: `${family.folder}/${INDEX}`});
         }
     }
-    return withOverview(onlyItem(navigation));
+    return withOverview(onlyItem(navigation), pages);
 }
 
 /** Return `branch` with each branch of only one item replaced by that item, at each level. */
@@ -122,19 +121,41 @@ export function onlyItem(branch) {
  * The entry takes the `url` of its branch: the introduction of the folder. Its label is the label of the
  * branch with the suffix `_overview`.
  */
-export function withOverview(branch) {
+export function withOverview(branch, pages) {
     const result = new Bag();
     for (const node of branch.getNodes()) {
         let value = node.getValue();
         const attr = {...node.attr};
         if (value instanceof Bag) {
             const items = new Bag();
-            items.setItem(`${node.label}_overview`, null, {title: OVERVIEW, url: attr.url});
+            const markdown = existsSync(join(pages, attr.url + '.md')) && !existsSync(join(pages, attr.url + '.js'));
+            items.setItem(`${node.label}_overview`, null, {title: OVERVIEW, url: lessonUrl(markdown ? INDEX + '#' + attr.url : attr.url)});
             delete attr.url;
-            for (const item of withOverview(value).getNodes()) items.setItem(item.label, item.getValue(), {...item.attr});
+            for (const item of withOverview(value, pages).getNodes()) items.setItem(item.label, item.getValue(), {...item.attr});
             value = items;
+        } else {
+            attr.url = lessonUrl(attr.url);
         }
         result.setItem(node.label, value, attr);
     }
     return result;
+}
+
+// A Markdown link to a `.md` file with a relative path: `](01-formula.md)` or `](../README.md#part)`.
+export const MARKDOWN_FILE_LINK = /\]\((?![a-z][a-z0-9+.-]*:|\/)(?<path>[^)\s#]+)\.md(?:#[^)\s]*)?\)/gi;
+
+/** Resolve only links to known lessons and overviews. The host supplies the route format. */
+export function lessonLinks(lesson, text, exists, url = lessonUrl) {
+    const address = (link, linked) => {
+        let path = posix.normalize(posix.join(posix.dirname(lesson), linked));
+        path = path.replace(/(^|\/)README$/, `$1${INDEX}`);
+        const suffixes = posix.basename(path) === INDEX ? ['.js', '.md'] : ['.js'];
+        if (path.startsWith('../') || !suffixes.some(suffix =>
+            exists(path + suffix))) return link;
+        if (posix.basename(path) === INDEX && !exists(path + '.js')) {
+            path = `${INDEX}#${path}`;
+        }
+        return `](${url(path)} "gallery")`;
+    };
+    return text.replace(MARKDOWN_FILE_LINK, address);
 }

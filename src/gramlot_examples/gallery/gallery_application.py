@@ -4,7 +4,7 @@ import re
 
 from gramlot_py_server.filesystem import FileSystemPageMixin
 
-from .catalog_navigation import INDEX
+from .catalog_navigation import INDEX, lesson_url
 
 # A Markdown link to a ``.md`` file with a relative path: ``](01-formula.md)`` or ``](../README.md#part)``.
 MARKDOWN_FILE_LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|/)(?P<path>[^)\s#]+)\.md(?:#[^)\s]*)?\)", re.IGNORECASE)
@@ -43,7 +43,7 @@ class GalleryApplicationMixin:
 
     ``GalleryPage`` reads the card and the start data of a lesson from this mount.
 
-    The option ``remote_edit=True`` of the application in the site lets the index page save the Python file
+    The option ``remote_edit=True`` of the application in the site lets the lesson page save the Python file
     of a lesson. It is an option of the site, not a preference of the browser. Use it only on a local
     server: the saved file is Python code that the server runs. The default is ``False``.
 
@@ -95,7 +95,9 @@ class GalleryApplicationMixin:
             if path.startswith("../") or not any(self.storage.node(f"{self.code}:{path}{suffix}").exists()
                                                  for suffix in suffixes):
                 return link[0]
-            return f"]({path})"
+            if posixpath.basename(path) == INDEX and not self.storage.node(f"{self.code}:{path}.py").exists():
+                path = f"{INDEX}#{path}"
+            return f']({lesson_url(path)} "gallery")'
         return MARKDOWN_FILE_LINK.sub(address, text)
 
     def lesson_document(self, lesson):

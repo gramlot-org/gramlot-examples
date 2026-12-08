@@ -37,7 +37,7 @@ export class Page extends GalleryPage {
         this.command(bar, "Save", "save");
         bar.spacer({flex: 1});
         const slot = bar.menuline({group: true});
-        slot.textbox({value: "^.query", live: true, lbl: "Find", id: "toolbar-search"});
+        slot.textbox({value: "^.query", live: true, lbl: "Find", variant: "search", id: "toolbar-search"});
         frame.contentPane({region: "center"}).p("^.query", {mask: "Search: {}", id: "query-result"});
     }
 

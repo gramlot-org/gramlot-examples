@@ -121,3 +121,44 @@ test('the Advanced catalogue declares the AI (LLM) filter and its AI lessons nee
     assert.ok(!common.families.some(family => family.examples.some(example => (example.requires ?? []).includes('llm'))));
     assert.ok(!availableFilters(common).some(rule => rule.label === 'AI (LLM)'));
 });
+
+test('changing the filter refreshes the tree in place and renews directory resolvers', async t => {
+    const {JSDOM} = await import('jsdom');
+    const {Bag, Gramlot, GramlotBuilder} = await import('@gramlot/gramlot');
+    const {default: tree} = await import('@gramlot/gramlot/components/tree');
+    const {GalleryState} = await import('../src/gramlot_examples/gallery/browser/gallery-state.js');
+    const {initializeNavigation, mountGalleryFilter} = await import('../src/gramlot_examples/gallery/browser/gallery-filter.js');
+    const {window} = new JSDOM('<main id="gramlot-root"></main>', {url: 'https://gallery.test/'});
+    const app = new Gramlot({document: window.document, transport: false, collections: [tree]});
+    t.after(() => { app.dispose(); window.close(); });
+    const builder = new GramlotBuilder(null, {collections: [tree]});
+    builder.root.div({id: 'gallery', datapath: 'galleryIndex'}).tree({id: 'navigation', storepath: '.navigation'});
+    const directory = name => {
+        const bag = new Bag();
+        bag.setItem(name, null, {directory: name});
+        return bag;
+    };
+    app.data.setItem('galleryIndex.navigation', directory('all'));
+    app.data.setItem('galleryIndex.filters.all', null, {label: 'All'});
+    app.data.setItem('galleryIndex.filters.plain', null, {label: 'Plain'});
+    app.data.setItem('galleryIndex.filter', 'All');
+    app.src.startSource(builder.toTytx());
+    const renderer = app.src.renderer;
+    const root = renderer.elements.get(window.document.getElementById('gallery')).node;
+    const state = new GalleryState(root.rootBuilder);
+    const navigation = state.getItem('navigation');
+    initializeNavigation(renderer, root);
+    app.rpc.call = async (type, method, {filter}) => directory(filter ?? 'all');
+    const control = mountGalleryFilter(renderer, root, state);
+    t.after(() => control.dispose());
+    const view = window.document.getElementById('navigation').shadowRoot;
+    for (const [label, expected] of [['Plain', 'Plain'], ['All', 'all']]) {
+        const previous = navigation.node(0).resolver;
+        state.setItem('filter', label);
+        await new Promise(resolve => setTimeout(resolve, 0));
+        assert.equal(state.getItem('navigation'), navigation);
+        assert.equal(previous.closed, true);
+        assert.equal(navigation.node(0).resolver.params.filter, label === 'All' ? null : label);
+        assert.deepEqual([...view.querySelectorAll('[role=treeitem]')].map(row => row.dataset.path), [expected]);
+    }
+});

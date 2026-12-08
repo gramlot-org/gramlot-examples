@@ -40,10 +40,12 @@ class Page(GalleryPage):
     }
 
     def main(self, root):
-        pane = root.main(datapath='monitor', padding='12px 20px')
+        pane = root.main(datapath='monitor', class_='system-monitor', padding='12px 20px',
+                         display='flex', flex_direction='column')
         self.setup_data(pane)
         self.header(pane)
-        frames = self.floating_panels(pane)
+        workspace = pane.div(id='monitor-workspace', flex=1, min_height=0)
+        frames = self.floating_panels(workspace)
         self.cpu_panel(frames['cores'])
         self.memory_panel(frames['memory'])
         self.processes_panel(frames['processes'])
@@ -87,11 +89,11 @@ class Page(GalleryPage):
     def floating_panels(self, pane):
         frames = {}
         for index, (key, title) in enumerate(self.panels):
-            window = pane.floatingPane(
+            window = pane.floatingPane(constrainTo=pane,
                 id=f'monitor-window-{key}', title=title, open=f'^.control.panels.{key}',
-                left='16px' if index % 2 == 0 else 'calc(50vw + 4px)',
-                top='150px' if index % 4 < 2 else 'calc(50vh + 70px)',
-                width='calc(50vw - 24px)', height='max(300px, calc(50vh - 90px))',
+                left='0px' if index % 2 == 0 else 'calc(50% + 5px)',
+                top='0px' if index % 4 < 2 else 'calc(50% + 5px)',
+                width='calc(50% - 5px)', height='calc(50% - 5px)',
                 movable=True, resizable=True, maximizable=True, collapsible=True)
             window.frame.center.set_attr(display='flex', flex_direction='column',
                                          min_height=0, min_width=0, overflow='hidden')

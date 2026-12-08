@@ -1,0 +1,3 @@
+/* An embedded monitor fills its pane. A standalone monitor fills its page. */
+.system-monitor { height: 100%; box-sizing: border-box; }
+#gramlot-root > .system-monitor { height: 100dvh; }

@@ -232,27 +232,6 @@ body:has(#gramlot-root > #gallery-frame) { margin:0; overflow:hidden; }
 .gallery-navigation-filter > select:hover { background-color:var(--gramlot-selected); }
 .gallery-navigation-filter > select:focus-visible { outline:2px solid var(--gramlot-action);outline-offset:1px; }
 
-/* One search field: decorative lens, live input and an internal clear action. */
-.gallery-search-field { display:flex;align-items:center;gap:6px;width:100%;min-width:0;box-sizing:border-box;
-  min-height:30px;padding:0 7px;border:1px solid var(--gramlot-border);
-  border-radius:999px;background:var(--gramlot-field-background,var(--gramlot-surface));color:var(--gramlot-ink); }
-.gallery-search-field:focus-within { border-color:var(--gramlot-action);box-shadow:inset 0 0 0 1px var(--gramlot-action); }
-.gallery-search-icon { flex:none;display:block;width:15px;height:15px;background:currentColor;opacity:.6;
-  mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='m15 15 6 6' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
-.gallery-search-field input[type=search] { flex:1;width:100%;min-width:0;box-sizing:border-box;min-height:0;
-  margin:0;padding:3px 0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;color:inherit;font:inherit; }
-.gallery-search-field input[type=search]:focus,
-.gallery-search-field input[type=search]:focus-visible { outline:none;box-shadow:none;background:transparent; }
-.gallery-search-field input[type=search]::-webkit-search-cancel-button,
-.gallery-search-field input[type=search]::-webkit-search-decoration { -webkit-appearance:none; }
-.gallery-search-field .gallery-search-clear { display:grid;place-items:center;flex:none;width:24px;min-width:24px;height:24px;min-height:24px;
-  padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:inherit;box-shadow:none;cursor:pointer; }
-.gallery-search-clear::before { content:'';width:14px;height:14px;background:currentColor;opacity:.6;
-  mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M10 1a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M6 7.2L7.2 6L10 8.8L12.8 6L14 7.2L11.2 10L14 12.8L12.8 14L10 11.2L7.2 14L6 12.8L8.8 10z'/%3E%3C/svg%3E"); }
-.gallery-search-clear:hover { background:var(--gramlot-selected); }
-.gallery-search-clear:focus-visible { outline:2px solid var(--gramlot-action);outline-offset:1px; }
-.gallery-search-clear[hidden] { display:none; }
-
 /* Feature-first learning index: the same lessons, a second way to discover them. */
 .gallery-features { height:100%; overflow:auto; box-sizing:border-box; padding:16px; }
 .gallery-features > h2 { margin:0 0 8px; }

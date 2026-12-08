@@ -1,9 +1,15 @@
 /** The page class of the lessons of the galleries. The Python counterpart is gallery_page.py. */
-import {realpathSync} from 'node:fs';
+import {readdirSync, realpathSync} from 'node:fs';
 import {relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {fromTytx} from '@gramlot/gramlot';
+import {Bag} from '@gramlot/gramlot';
 import {Page} from '@gramlot/gramlot/page';
+import {INDEX} from './lesson-url.js';
+import {galleryLesson} from './gallery-lesson.js';
+
+const SAVED = "window.location.reload()";
+const SAVE_ERROR = "this.SET('.status', error.message)";
+const REVERT = "this.SET('.javascript', saved); this.SET('.status', 'The last saved text is back.')";
 
 /**
  * The common behaviour of the lessons of the galleries.
@@ -17,54 +23,101 @@ import {Page} from '@gramlot/gramlot/page';
  * - `foo.json`: the card of the lesson;
  * - `foo_data.tytx`: the start data of the lesson.
  *
- * `GalleryPage` has `mainWrapper`: the server calls it in place of the `main` of the lesson. It reads
- * the card and the start data from the storage mount of the gallery (`lessonRoot`), then it calls `main`.
+ * The index selects `data,gallery`. The first wrapper loads initial Data. The second
+ * prepares the surrounding controls and passes the example container to the next stage.
  * The application class of the gallery adds that mount: its name is the `code` of the application.
  * The page above the lesson sends its settings: they arrive below `_gramlot.settings` in the Data of the
  * lesson. The label position (`lbl_position`) is the default of the fields of the lesson. The touch mode
  * (`touchMode`) goes to the browser method `gramlot.gallery.setTouchMode` (`gallery_page.js`).
  */
-export class GalleryPage extends Page {
+export class GalleryPage extends galleryLesson(Page) {
     // The files `gallery_page.js` and `gallery_page.css`, beside this file.
     static module_url = import.meta.url;
     static js_requires = 'gallery_page';
     static css_requires = 'gallery_page';
 
-    /** The server calls this method in place of `main`: prepare the lesson, then call its `main`. */
-    mainWrapper(root) {
-        return this.main(this.lessonRoot(root));
+    lessonPath() {
+        const pageFile = realpathSync(fileURLToPath(this.constructor.module_url));
+        return relative(realpathSync(this.application.gramlotServer.pagesDir), pageFile)
+            .replace(/\.[^./\\]+$/, '').split(sep).join('/');
+    }
+
+    get remoteEdit() { return this.application.remoteEdit; }
+
+    lessonCard(lesson) {
+        return JSON.parse(this.storage.node(`${this.application.code}:${lesson}.json`).readText());
+    }
+
+    lessonData(lesson) {
+        const data = this.storage.node(`${this.application.code}:${lesson}_data.tytx`);
+        return data.exists() ? data.readText() : null;
+    }
+
+    overviews() {
+        const texts = new Bag();
+        for (const file of readdirSync(this.application.gramlotServer.pagesDir, {recursive: true}).sort()) {
+            const path = file.split(sep).join('/');
+            if (!path.endsWith('/' + INDEX + '.md')) continue;
+            const key = path.slice(0, -3);
+            const text = this.storage.node(`${this.application.code}:${path}`).readText();
+            texts.setItem(key, this.application.lessonLinks(key, text));
+        }
+        return texts;
     }
 
     /**
-     * Write the start data and the controller of the touch mode; return the element that receives the lesson.
+     * Write the JavaScript file of `lesson` as a text that the user changes, with `Save` and `Revert`.
      *
-     * A page with no application, or an application with no storage mount of its own, gets `root`
-     * with no change: the lesson then works as a plain page.
+     * The Data of the lesson has the text in `javascript`, the last saved text in `saved` and the revision
+     * of the file in `revision`. `Save` writes the new revision. The Python method is `python_editor`:
+     * each language saves the file of the lesson in that language.
      */
-    lessonRoot(root) {
-        if (this.application === null || !this.storage.hasMount(this.application.code)) return root;
-        root.dataController({func: 'gramlot.gallery.setTouchMode', mode: '^_gramlot.settings.touchMode'});
-        const data = this.lessonFile('_data.tytx');
-        if (data.exists()) {
-            for (const node of fromTytx(data.readText()).getNodes()) {
-                root.dataSetter({destination_path: node.label, value: node.getValue()});
-            }
-        }
-        const card = this.lessonFile('.json');
-        // The introduction of a folder, `00-index.js`, can be without a card.
-        if (card.exists() && JSON.parse(card.readText()).presentation === 'content') {
-            return root.main({class: 'example-page stack'});
-        }
-        return root;
+    javascriptEditor(pane, lesson, language) {
+        pane.dataFormula({result_path: '.unchanged', formula: 'javascript == saved', javascript: '^.javascript',
+            saved: '^.saved', _init: true});
+        const frame = pane.borderContainer({height: '100%'});
+        const bar = frame.contentPane({region: 'top', padding: '6px'});
+        bar.button('Save', {disabled: '^.unchanged'}).dataRpc(
+            {method: 'lesson_save', result_path: '.revision', lesson, content: '=.javascript', revision: '=.revision',
+                _onResult: SAVED, _onError: SAVE_ERROR});
+        bar.button('Revert', {disabled: '^.unchanged', saved: '=.saved', action: REVERT, margin_left: '6px',
+            ask: {title: 'Revert', msg: 'Discard the changes and go back to the last saved text?'}});
+        bar.span('^.status', {role: 'status', margin_left: '12px'});
+        frame.contentPane({region: 'center'}).codeMirror({value: '^.javascript', language, height: '100%', box_height: '100%'});
     }
 
-    /** The storage node of the file `foo<suffix>` beside the file `foo.js` of the lesson.
-     * The class of the lesson says its file with `module_url`; Python reads it from the module of the class. */
-    lessonFile(suffix) {
-        const application = this.application;
-        const pageFile = realpathSync(fileURLToPath(this.constructor.module_url));
-        const lesson = relative(realpathSync(application.gramlotServer.pagesDir), pageFile)
-            .replace(/\.[^./\\]+$/, '').split(sep).join('/');
-        return this.storage.node(`${application.code}:${lesson}${suffix}`);
+    /**
+     * Save `content` as the JavaScript file of `lesson`; return the new revision of the file.
+     *
+     * The application refuses the call when its `remoteEdit` is false.
+     */
+    lesson_save({lesson, content, revision}) {
+        if (lesson !== this.lessonPath()) throw new Error('A lesson can only save its own file');
+        return this.application.lessonSave(lesson, content, revision);
+    }
+
+    /**
+     * Return the texts of the files of `lesson` that exist, from the storage mount of the gallery.
+     *
+     * `lesson` is the path of the lesson below the pages folder, without extension. The Bag has
+     * `explanation` for `foo.md` and one item for each file of `codeFiles`.
+     */
+    lessonTexts(lesson) {
+        const texts = new Bag();
+        const files = [['explanation', '.md'], ...this.constructor.codeFiles.map(([caption, suffix]) => [caption.toLowerCase(), suffix])];
+        for (const [name, suffix] of files) {
+            const file = this.storage.node(`${this.application.code}:${lesson}${suffix}`);
+            if (file.exists()) texts.setItem(name, file.readText());
+        }
+        if (texts.getNode('explanation') !== null) {
+            texts.setItem('explanation', this.application.lessonLinks(lesson, texts.getItem('explanation')));
+        }
+        if (this.application.remoteEdit) {
+            texts.setItem('saved', texts.getItem('javascript'));
+            texts.setItem('revision', this.application.lessonDocument(lesson).revision);
+            texts.setItem('status', '');
+        }
+        return texts;
     }
 }
+GalleryPage.registerEndpoint('lesson_save');
