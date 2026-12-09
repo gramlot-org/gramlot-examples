@@ -1,8 +1,6 @@
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 export class Page extends GalleryPage {
-    static devices = ['desktop', 'tablet', 'phone'];
-
     main(root) {
         const tabs = root.tabContainer({height: "min(38rem, 70vh)", tabMode: "underline"});
         this.commands(tabs.contentPane({title: "Actions and timing", pageName: "commands", datapath: "commands", padding: "12px", class: "example-page stack"}));

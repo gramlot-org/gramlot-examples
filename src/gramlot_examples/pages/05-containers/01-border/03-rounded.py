@@ -2,8 +2,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         main_content = root.main(class_="example-page stack")
         controls = main_content.formlet(max_width="24rem", columns=1)

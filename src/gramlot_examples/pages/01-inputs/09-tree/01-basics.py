@@ -2,8 +2,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         tabs = root.tabContainer(height="min(38rem, 70vh)", tabMode="underline")
         self.navigation(tabs.contentPane(title="Navigation", pageName="navigation", datapath="treeDemo", padding="12px", class_="example-page stack"))

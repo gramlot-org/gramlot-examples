@@ -1,7 +1,6 @@
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 export class Page extends GalleryPage {
-    static devices = ['desktop', 'tablet', 'phone'];
     main(root) {
         const main_content = root.main({class:'example-page stack'});
         const group = main_content.groupBox({id:'validation-group',datapath:'profile',copy:true,lbl:'Profile · field validations',max_width:'64rem'});

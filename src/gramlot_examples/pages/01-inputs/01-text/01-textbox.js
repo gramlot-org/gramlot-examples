@@ -1,8 +1,6 @@
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 export class Page extends GalleryPage {
-    static devices = ['desktop', 'tablet', 'phone'];
-
     main(root) {
         this.options(root);
         const comparison = root.div({display: 'grid', gap: '12px', max_width: '56rem',

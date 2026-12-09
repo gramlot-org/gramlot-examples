@@ -688,8 +688,6 @@ constrains its width to 390 CSS pixels (or the available space), and activates
 Gramlot touch sizing. Normal restores the available width and automatic device touch sizing.
 Switching preserves accepted Data, rejected drafts and the running page; changing
 lesson tabs also retains each preview choice. Preview mode is session-only.
-The Mobile button's tooltip reports Page.devices when declared; unspecified does
-not mean incompatible. w01, w17 and w18 demonstrate declarations.
 
 Themes and light/dark mode remain independent. The same bridge and preview work
 with Python, Node and serverless exports. This checks layout and control sizing;

@@ -7,8 +7,6 @@ def icon(drawing):
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         content = root.main(class_="example-page stack", max_width="760px")
         panel = content.framePane(height="320px", border="1px solid var(--gramlot-border)", border_radius="var(--gramlot-radius)", overflow="hidden")

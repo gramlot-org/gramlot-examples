@@ -2,8 +2,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         main_content = root.main(datapath="estimate", class_="estimate-page")
         fields = main_content.formlet(columns=1, lbl_position="TL", box_c_width="100%")

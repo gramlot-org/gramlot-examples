@@ -1,6 +1,5 @@
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 export class Page extends GalleryPage {
-    static devices = ['desktop', 'tablet', 'phone'];
     main(root) {
         const main_content = root.main({class:'example-page stack'});
         const fields = main_content.formlet({columns:1,max_width:'26rem',lbl_position:'L'});

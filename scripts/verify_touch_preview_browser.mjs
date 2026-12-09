@@ -31,7 +31,6 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]) {
   assert.equal(await input.inputValue(),'A');
   assert.equal(await frame.evaluate(()=>gramlot.data.getItem('name')),'Grace');
   assert.deepEqual(await frame.evaluate(()=>[gramlot===previewSnapshot.app,gramlot.data===previewSnapshot.data,gramlot.src.source===previewSnapshot.source]),[true,true,true]);
-  assert.deepEqual(await frame.evaluate(()=>[...gramlot.devices]),['desktop','tablet','phone']);
   await page.locator('.drawer[aria-label="Open bottom region"]').click();await page.locator('#index-appearance').selectOption('joanna');
   await page.locator('.drawer[aria-label="Close bottom region"]').click();
   assert((await input.boundingBox()).height>=44);

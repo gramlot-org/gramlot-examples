@@ -6,7 +6,6 @@ export class Page extends GalleryPage {
     static galleryUrls = Object.fromEntries(
         catalog.families.flatMap((family) => family.examples.map((demo) => [demo.key, `../${family.folder}/${demo.folder}`])),
     );
-    static devices = ['desktop', 'tablet', 'phone'];
 
     main(root) {
         const demos = catalog.families.flatMap(family => family.examples).filter(demo => demo.key !== 'l08');

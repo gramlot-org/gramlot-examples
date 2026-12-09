@@ -1,7 +1,6 @@
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 export class Page extends GalleryPage {
-    static devices = ['desktop', 'tablet', 'phone'];
     main(root) {
         const main_content = root.main({datapath: 'estimate', class: 'estimate-page'});
         const fields = main_content.formlet({columns: 1, lbl_position: 'TL', box_c_width: '100%'});

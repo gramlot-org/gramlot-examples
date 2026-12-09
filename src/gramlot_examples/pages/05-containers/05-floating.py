@@ -6,8 +6,6 @@ STAGES = {'idea': 'M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11ZM9 21h6', 'review'
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         content = root.main(datapath="workspace", class_="example-content stack", max_width="48rem", padding="12px")
         actions = content.div(display="flex", flex_wrap="wrap", gap="8px")

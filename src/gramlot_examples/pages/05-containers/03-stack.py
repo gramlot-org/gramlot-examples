@@ -8,7 +8,6 @@ class Page(GalleryPage):
     gallery_urls = {demo["key"]: f"../{family['folder']}/{demo['folder']}"
                    for family in FAMILIES
                    for demo in family["examples"]}
-    devices = ("desktop", "tablet", "phone")
 
     def main(self, root):
         demos = [demo for family in FAMILIES for demo in family["examples"] if demo["key"] != "l08"]

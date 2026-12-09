@@ -4,8 +4,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         main_content = root.main(class_="example-page stack")
         group = main_content.groupBox(id="validation-group", datapath="profile", copy=True, lbl="Profile · field validations", max_width="64rem")

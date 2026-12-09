@@ -1,8 +1,6 @@
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 export class Page extends GalleryPage {
-    static devices = ['desktop', 'tablet', 'phone'];
-
     main(root) {
         const content = root.main({class: 'example-page stack', datapath: 'rowActionsDemo'});
         content.h2('Act on a row without selecting it');
