@@ -14,5 +14,6 @@ export class Page extends GalleryPage {
         { const item = lessons.li(); item.strong("Formlet and shared labels"); item.p("Arrange fields in columns and share label settings. Changing the layout preserves each field and its draft."); }
         { const item = lessons.li(); item.strong("GroupBox and typed copy"); item.p("Group customer data under a heading. Copy TYTX with its types or choose plain JSON from the copy menu."); }
         { const item = lessons.li(); item.strong("Validation rules and callbacks"); item.p("Transformations, conditions, warnings, local callbacks and remote validation."); }
+        { const item = lessons.li(); item.strong("Edit a counter with multiValueEditor"); item.p("Change button attributes and counter values, then use the button to update the count."); }
     }
 }

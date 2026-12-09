@@ -105,7 +105,7 @@ class GalleryPageTests(unittest.TestCase):
         self.assertEqual(controls["gallery-settings"].attr["datapath"], "galleryIndex")
         self.assertEqual(appearance.attr["value"], "^.appearance")
         self.assertEqual(color.attr["value"], "^.theme")
-        self.assertEqual([choice.split(":")[0] for choice in appearance.attr["values"].split(",")], ["base", "compact", "mimi", "joanna", "mela"])
+        self.assertEqual([choice.split(":")[0] for choice in appearance.attr["values"].split(",")], ["base", "tonal", "outlined", "elevated"])
         self.assertEqual(controls["gallery-settings"].node_tag, "floatingPane")
         self.assertEqual(appearance.parent_node.node_tag, "formlet")
         self.assertEqual(controls["index-sidebar"].attr["drawer_display"], "none")

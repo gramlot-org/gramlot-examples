@@ -70,7 +70,7 @@ test('every catalogue lesson is reachable with its title, route and nested sourc
 
 
 test('numbered siblings mix directories and pages, hide indexes and use Markdown headings', () => {
-    assert.deepEqual(navigationDirectory().getNodes().map(n => n.label), ['html_svg', 'presentation', 'components', 'uploader', 'binding', 'controllers', 'rpc', 'layout', 'menus', 'grid', 'charts', 'editors', 'e13', 'composition', 'grouplets', 'realtime']);
+    assert.deepEqual(navigationDirectory().getNodes().map(n => n.label), ['html_svg', 'presentation', 'components', 'uploader', 'binding', 'controllers', 'rpc', 'layout', 'menus', 'grid', 'charts', 'editors', 'tools', 'composition', 'grouplets', 'realtime']);
     for (const key of ['binding', 'controllers', 'rpc']) {
         const node = navigationDirectory().getNode(key);
         assert.equal(node.attr.url, `pages/${node.attr.directory}/00-index`);

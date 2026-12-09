@@ -125,7 +125,7 @@ class UpdaterTests(unittest.TestCase):
         # The repository name first; the server installs the same recipe as automation/Dockerfile.python.
         here=Path(__file__).parent
         recipe=(here/'Dockerfile.python').read_text()
-        self.assertIn("'gramlot-examples[chat]'",recipe)
+        self.assertIn("'gramlot-examples[kajenn,chat,system-monitor]'",recipe)
         self.assertIn('GRAMLOT_DOCS_ROOT=/app/gramlot-docs',recipe)
         self.assertNotIn('API_KEY',recipe)
         self.assertNotIn('llm.env',(Path(__file__).parent/'Dockerfile.node').read_text())
@@ -143,8 +143,8 @@ class UpdaterTests(unittest.TestCase):
         self.assertEqual(config.count('location /mobile-application/ { return 301 /gallery$request_uri; }'),1)
         self.assertIn('serve-node.mjs',(here/'Dockerfile.node').read_text())
         python=(here/'Dockerfile.python').read_text()
-        for name in ('galleries.py','tab_page/'):
-            self.assertIn(name,python)
+        self.assertIn('CMD ["gramlot-gallery", "--host", "0.0.0.0", "--port", "8080"]',python)
+        self.assertIn('http://127.0.0.1:8080/gallery/',python)
     def test_failed_check_is_reported_and_does_not_raise(self):
         report=[]
         with patch('subprocess.run',side_effect=[subprocess.CalledProcessError(1,['docker'])]) as run:

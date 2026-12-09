@@ -44,10 +44,15 @@ test('microphone starts stopped with configured axes and empty sample streams', 
     }
 });
 
-test('explicit setters in lessons are confined to Data/Bag teaching and host-generated gallery metadata', () => {
+test('explicit setters are confined to Data lessons, editor state and gallery metadata', () => {
     for (const [key, route] of Object.entries(gallery.routes)) {
         if (!route.page.includes('/pages/') || ['b03', 'fundamentals-bindings', 'l08', 'gallery-tray'].includes(key)) continue;
         const text = readFileSync(route.page, 'utf8');
-        assert.doesNotMatch(text, /\.dataSetter\s*\(/, key);
+        const paths = {
+            'multi-value-editor': ['.props', '.score', '.buttonFields', '.scoreFields'],
+            'gramlot-catalog': ['.components.selectedPath'],
+        }[key] ?? [];
+        assert.equal([...text.matchAll(/\.dataSetter\s*\(/g)].length, paths.length, key);
+        for (const path of paths) assert.ok(text.includes(`.dataSetter({destination_path:'${path}'`), key);
     }
 });
