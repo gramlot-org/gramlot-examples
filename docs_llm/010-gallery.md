@@ -33,7 +33,7 @@ node scripts/verify_advanced_gallery_parity.mjs http://localhost:8093 http://loc
 - PyPI `gramlot-examples` (module `gramlot_examples`), npm `@gramlot/gramlot-examples`.
   Requires `gramlot` on PyPI and `@gramlot/gramlot` on npm. No server code.
 - Pages `src/gramlot_examples/pages/<family>/NN_name.{py,js}` (each registry its
-  language; `NN_name.js` exports `Page`, and `Logic` when the page names client methods, in both packages) with `.md`,
+  language, `NN_name.js` exports `Page`, optional `NN_name_aux.js` supplies browser behavior) with `.md`,
   `.css`; family READMEs; `catalog.json`; `filters.json`.
 - Gallery page `gallery/page.py` / `gallery/page.js` + `gallery-page.js`,
   `gallery.css`, built bundle `gallery/dist/`. `gallery/browser/` is not published.
@@ -160,8 +160,8 @@ compatibility.
 (environment `catalog.json`, pages folder). Result:
 
 - `families`: all families, each with `path`;
-- `routes`: key → `page` (`.py` / `.js`), `url` (nested path), `stylesheet`, `logic` (`NN_name_aux.js`, else
-  `NN_name.js`, else `None`; the server reports both); `index` = gallery page;
+- `routes`: key → `page` (`.py` / `.js`), `url` (nested path), `stylesheet`, `logic` (common JavaScript lessons use
+  `NN_name_aux.js` or null, environment pages may export `Logic` from the page module); `index` = gallery page;
 - `assets`: URL → `file`, `type` (theme, logo, `/gallery/gallery.css`,
   `/gallery/dist/*`, `/pages/<family>/<file>`). Only `gallery/dist/*.js` is
   `application/javascript`.
@@ -174,12 +174,11 @@ Nothing is written or served.
 
 1. Stage one module at each route `url`: extend the Page, append
    `script(src="/gallery/dist/frame.js")`.
-2. Copy `stylesheet` beside it as `<key>.css`; serve `logic` as JavaScript and stage
-   `<url>_aux.js` = `export {Logic} from "<its URL>";` (`export * from` also serves a module
-   without `Logic`).
-3. Stage `index` as a gallery page subclass with `catalogs`, and `logoUrl` /
-   `galleryScript` when served elsewhere (e.g. under the mount); same names and defaults
-   in `page.py` and `page.js`.
+2. Copy the stylesheet beside the page. Only when `logic` exists, serve it as
+   JavaScript and re-export its names from `<url>_aux.js`.
+3. The hosted JavaScript index extends `IndexPage` with `catalogs`, mounted `logoUrl`
+   and a branch per family linking to lesson routes. Its `index_aux.js` exports
+   `IndexLogic` as `Logic` from `@gramlot/gramlot/page`.
 4. Serve `assets` with their media types; a server that links `Page.css` under its mount
    (`/py/themes/…`) serves the stylesheets under the mount too.
 

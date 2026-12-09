@@ -4,22 +4,33 @@ import {readFileSync} from 'node:fs';
 import {basename, extname, join} from 'node:path';
 import {availableFilters, buildGallery, navigationDirectory, resolveSourceFiles} from '../index.js';
 import {otherSourceVersions} from './source-versions.js';
-import {GalleryPage} from './gallery-page.js';
+import {Bag} from '@gramlot/gramlot';
+import {IndexPage} from '@gramlot/gramlot/page';
 
 /** An environment subclass sets `catalogs`, the pairs `[catalog.json, pages folder]` of `buildGallery`. */
-export class Page extends GalleryPage {
+export class Page extends IndexPage {
+    static title = 'Gramlot examples';
+    static installable = true;
+    static appIcon = '/assets/branding/app-icon.png';
     static gramlots = collections;
     static logoUrl = '/assets/branding/svg/gramlot-horizontal-primary.svg';
     static catalogs = [];
     /** The filters that match at least one lesson of this host, the first one being the default. */
     static get filters() { return availableFilters(buildGallery({catalogs: this.catalogs})); }
-    static get navigation() { return this.navigationRoot(); }
-    static navigationRoot(filter = null) {
-        return this.rootNavigation(navigationDirectory('', this.catalogs, filter));
+    static get navigation() {
+        const tree = new Bag();
+        for (const family of this.families) {
+            const branch = new Bag();
+            for (const lesson of family.examples) {
+                branch.setItem(lesson.key, null, {title: lesson.title, url: lesson.frameUrl});
+            }
+            tree.setItem(family.key, branch, {title: family.title});
+        }
+        return tree;
     }
+
     navigation_section({directory, filter = null}) {
-        const {catalogs} = this.constructor;
-        return directory === '' ? this.constructor.navigationRoot(filter) : navigationDirectory(directory, catalogs, filter);
+        return navigationDirectory(directory, this.constructor.catalogs, filter);
     }
 
     static get families() {

@@ -42,6 +42,8 @@ async function mount(t, family, example, {hold = null} = {}) {
     virtualConsole.on('jsdomError', error => errors.push(error));
     const dom = new JSDOM('<main id="gramlot-root"></main>', {url: `https://gallery.test/js/${example.key}?wrapper=data`,
         virtualConsole, pretendToBeVisual:true});
+    // JSDOM does not implement the media query listener used by the chart theme.
+    dom.window.matchMedia = () => new dom.window.EventTarget();
     // JSDOM has no layout. Only the test that displays an iframe supplies its size.
     const observers = new Set();
     dom.window.ResizeObserver = class {
@@ -100,9 +102,13 @@ async function mount(t, family, example, {hold = null} = {}) {
     // The browser file of the lesson finds the global `gramlot`, as in the browser: it can call `gramlot.addProxy`.
     // Each mount imports the file again. A file that names no client method exports no Logic.
     globalThis.gramlot = app;
-    await import(`${galleryPageFile}?mount=${mounts + 1}`);
-    const {Logic} = await import(`${pathToFileURL(buildGallery().routes[example.key].logic)}?mount=${++mounts}`);
-    if (Logic) app.src.logicRegistry.register(Logic, {group: null, resource: `/${example.key}.js`});
+    const mountId = ++mounts;
+    await import(`${galleryPageFile}?mount=${mountId}`);
+    const {logic} = buildGallery().routes[example.key];
+    if (logic) {
+        const {Logic} = await import(`${pathToFileURL(logic)}?mount=${mountId}`);
+        if (Logic) app.src.logicRegistry.register(Logic, {group: null, resource: `/${example.key}.js`});
+    }
     await app.start();
     const byId = id => dom.window.document.getElementById(id);
     const data = path => app.data.getItem(path);

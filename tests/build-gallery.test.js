@@ -21,7 +21,9 @@ function catalog(t, data) {
 const environment = families => ({environment: 'test', families: families.map(family => ({...family, folder: family.key}))});
 
 test('media types', () => {
-    const {assets} = buildGallery();
+    const {assets, routes} = buildGallery();
+    assert.equal(routes.e01.logic, null);
+    assert.ok(routes.c03.logic.endsWith('/03-named_logic_aux.js'));
     assert.equal(assets['/gallery/dist/gallery.js'].type, 'application/javascript');
     assert.equal(assets['/pages/03-controllers/01-logic/03-named_logic.js'].type, 'text/plain');
     assert.equal(assets['/gallery/gallery.css'].type, 'text/css');
@@ -32,6 +34,8 @@ test('media types', () => {
 
 test('environment catalogue', () => {
     const gallery = buildGallery({catalogs: [[join(FIXTURE, 'catalog.json'), PAGES]]});
+    class HostedIndex extends GalleryPage { static catalogs = [[join(FIXTURE, 'catalog.json'), PAGES]]; }
+    assert.equal(HostedIndex.navigation.getNode('test_family.test-01').attr.url, gallery.routes['test-01'].url);
     assert.equal(gallery.families.at(-1).key, 'test_family');
     assert.equal(gallery.families.at(-1).path, join(PAGES, 'test_family'));
     assert.deepEqual(gallery.routes['test-01'], {

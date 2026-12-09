@@ -270,10 +270,10 @@ result has three parts:
 - `families`: the families of all catalogues, each with `path`, its pages folder;
 - `routes`: key → `page`, `stylesheet`, `logic`, `url`. `page` is the `.py` file in Python
   and the `.js` file in JavaScript; `stylesheet` is the same-name `.css` file, or
-  `None`/`null`. `logic` is the module whose `Logic` export the server takes:
-  `NN_name_aux.js` when it exists, else `NN_name.js` (in JavaScript the page module
-  itself), else `None`. Every common example has `NN_name.js` and no `_aux.js`; an
-  environment page can still use `NN_name_aux.js`. The server reports a page with both.
+  `None`/`null`. `logic` identifies the browser module.
+  Common JavaScript lessons use a separate `NN_name_aux.js` for browser logic.
+  When it is absent, `logic` is null. The page itself imports server modules.
+  Environment pages can supply a companion or export `Logic` in the page module.
   The `index` route is the gallery page; other routes have a nested `url` used by the host.
 - `assets`: URL → `file`, `type`. The theme, the logo, `/gallery/gallery.css`,
   `/gallery/dist/*` and the source files of every example under
@@ -292,21 +292,14 @@ An environment serves the gallery with its own server and static-file mechanism:
    extends the original Page and appends `script(src="/gallery/dist/frame.js")` to the
    root, so the example frame follows the gallery theme. The teaching pages are not
    changed.
-2. It copies `stylesheet` beside the staged module, at the same nested path:
-   the core `GramlotFileServer` links it as the same-name stylesheet. It serves `logic` as
-   JavaScript at a URL of its own and stages a one-line `<url>_aux.js` that re-exports
-   `Logic` from that URL (`export {Logic} from "/…/03_named_logic.js";`). A module that
-   exports no `Logic` has no methods to stage: `export * from "/…/01_hello_world.js";` serves it
-   as well. The page
-   module imports `@gramlot/gramlot/page`, which the import map of the bootstrap
-   resolves to the runtime (core 0.2.5).
-3. For `index` it stages a subclass of the gallery page that sets `catalogs` to the
-   environment catalogues, so the gallery lists the common families and its own. The
-   same subclass sets `logoUrl` when the logo is served under a mount.
-   Stage `index_aux.js` to re-export Logic from the mounted
-   `/gallery/dist/gallery.js`; the gallery uses ordinary `_onBuilt` / `_onStart`
-   controllers, without a late application script. Nested routes are staged in
-   corresponding subdirectories.
+2. It copies the stylesheet beside the staged page. When a lesson has a browser
+   module, the host serves that module as JavaScript. The companion at
+   `<url>_aux.js` re-exports its names. A common lesson without a companion
+   keeps its page module on the server.
+3. For the hosted JavaScript index, the adapter sets `catalogs` and the mounted
+   `logoUrl` on a subclass of the gallery's `IndexPage`. Each family is a branch.
+   Each lesson points to its nested route. The generated `index_aux.js` exports
+   `IndexLogic` as `Logic` from `@gramlot/gramlot/page`.
 4. It serves every URL of `assets` with its media type. A server mounted under a prefix
    that links `Page.css` under that prefix (`/py/themes/gramlot-base/theme.css`) serves
    the stylesheet assets under the prefix too.

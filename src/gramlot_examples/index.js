@@ -175,8 +175,8 @@ export function availableFilters(gallery) {
  * Each item of `catalogs` is a pair `[catalog.json, pages folder]` of one environment, or of the
  * common catalogue of a separate gallery (`"common": true`, see `galleryCatalogs`).
  * `routes` maps each key to its JavaScript page, its same-name stylesheet and its logic
- * module: `NN_name_aux.js`, else `NN_name.js`, the page module itself, whose `Logic` export
- * the server takes (the server throws when both hold a `Logic`). `assets` maps each URL to its
+ * module. Common lessons keep browser code in a separate `NN_name_aux.js` file.
+ * Environment pages may export Logic from their page module. `assets` maps each URL to its
  * file and media type. `filters` are the declared lesson filters of the `filters.json` files beside
  * the catalogues (see `availableFilters`). Nothing is written or served here.
  */
@@ -225,7 +225,10 @@ export function buildGallery({catalogs = []} = {}) {
             const page = example.requires?.includes('python') ? join(gallery, 'python-lesson.js') : join(folder, `${example.folder}.js`);
             if (!existsSync(page)) throw new Error(`Missing page: ${page}`);
             const stylesheet = join(folder, `${example.folder}.css`);
-            const logic = example.requires?.includes('python') ? null : [join(folder, `${example.folder}_aux.js`), page].find(path => existsSync(path));
+            const companion = join(folder, `${example.folder}_aux.js`);
+            const commonLesson = folder === join(PACKAGE, 'pages', family.folder);
+            const logic = example.requires?.includes('python') ? null
+                : existsSync(companion) ? companion : commonLesson ? null : page;
             routes[example.key] = {page, stylesheet: existsSync(stylesheet) ? stylesheet : null, logic, url: `pages/${family.folder}/${example.folder}`};
             if (Object.hasOwn(example, 'presentation')) routes[example.key].presentation = example.presentation;
             if (Object.hasOwn(example, 'sourceFiles')) {
