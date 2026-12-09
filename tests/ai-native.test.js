@@ -30,7 +30,9 @@ test('native AI sessions call providers, enforce server limits and continue only
     }
     const answers = [];
     const messages = [];
-    t.mock.method(globalThis,'fetch',async (url, options) => {
+    const originalFetch = globalThis.fetch;
+    t.after(() => { globalThis.fetch = originalFetch; });
+    globalThis.fetch = async (url, options) => {
         if (url.hostname === 'openai.test' && url.pathname === '/v1/models') return Response.json({data:[{id:'gpt-image-2.5-flare'}]});
         if (url.hostname === 'anthropic.test' && url.pathname === '/v1/models') {
             const data = ['chosen','other'].map(id => ({id,display_name:id,lifecycle:'active'}));
@@ -46,7 +48,7 @@ test('native AI sessions call providers, enforce server limits and continue only
         messages.push(body.messages);
         assert.ok(answers.length,'an unexpected model request was sent');
         return Response.json(answers.shift());
-    });
+    };
     const chat = await load('01-chat');
     const store = new chat.PageStore();
     store._sourceBuilder = () => new Page.sourceBuilder();
