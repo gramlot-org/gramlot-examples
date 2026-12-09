@@ -3,16 +3,20 @@ import assert from 'node:assert/strict';
 import {readFile, mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
 
 test('documentation tools have no extra inspector and retain the full collection export', async t => {
     const scriptUrl = new URL('../scripts/build-docs-example.mjs', import.meta.url);
     const script = await readFile(scriptUrl, 'utf8');
-    const moduleUrl = code => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
-    const pageUrl = moduleUrl('export class Page { async main(root) { root.example(); } }');
     const temp = await mkdtemp(join(tmpdir(), 'gramlot-docs-tool-'));
     t.after(() => rm(temp, {recursive:true, force:true}));
+    const moduleUrl = async (name, code) => {
+        const path = join(await mkdtemp(join(temp, 'module-')), name + '.mjs');
+        await writeFile(path, code);
+        return pathToFileURL(path).href;
+    };
+    const pageUrl = await moduleUrl('page', 'export class Page { async main(root) { root.example(); } }');
     const logicUrl = join(temp, 'logic.mjs');
     await writeFile(logicUrl, 'export const fixture = true;');
     const capture = `export const writes=new Map(), exports=[];
@@ -37,7 +41,7 @@ test('documentation tools have no extra inspector and retain the full collection
             build.onResolve({filter:/gramlot_examples\/index\.js$/},()=>({path:'gallery',namespace:'fixture'}));
             build.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:args.path==='capture'?capture:fixture}));
         }}]});
-    const result = await import(moduleUrl(bundled.outputFiles[0].text));
+    const result = await import(await moduleUrl('bundle', bundled.outputFiles[0].text));
     const ordinary = result.exports.find(item => item.pages.text);
     const visual = result.exports.find(item => item.output.endsWith('/visual_source'));
     assert.ok(ordinary);
@@ -48,7 +52,7 @@ test('documentation tools have no extra inspector and retain the full collection
     assert.deepEqual(Object.keys(visual.pages),['index']);
     for (const [pagePath, expected] of [[ordinary.pages.text,['inspector','example','script']],
                                       [visual.pages.index,['example']]]) {
-        const {Page} = await import(moduleUrl(result.writes.get(pagePath)));
+        const {Page} = await import(await moduleUrl('lesson', result.writes.get(pagePath)));
         const calls=[];
         await new Page().main({example(){calls.push('example');},script(){calls.push('script');},
             div(){calls.push('inspector');return {button(){return {span(){}};}};}});
