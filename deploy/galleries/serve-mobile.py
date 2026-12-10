@@ -17,9 +17,15 @@ from kajenn import AsgiServer
 from kajenn.config.templates import DefaultConfiguration
 from public_database import invoice_model, configure, catalogs, wire_pages, customer_model
 from galleries import (
-    ASQUEEL_GALLERY, GALLERY, declare_applications, install_gallery_workspace, stage_advanced_gallery, stage_asqueel_gallery,
-    stage_chart_gallery, stage_documentation_gallery, stage_site_catalogs, stage_tutorial_gallery, TUTORIAL_GALLERY,
+    ADVANCED_GALLERY, ASQUEEL_GALLERY, CHART_GALLERY, DOCUMENTATION_GALLERY, GALLERY, GalleriesMixin,
+    WEBSOCKET_GALLERIES, declare_application, install_gallery_workspace, merge_galleries, stage_advanced_gallery,
+    stage_asqueel_gallery, stage_chart_gallery, stage_documentation_gallery, stage_site_catalogs,
+    stage_tutorial_gallery, TUTORIAL_GALLERY,
 )
+
+
+class MobileGalleries(GalleriesMixin, SelectionTrialApplication):
+    """The application of all the galleries, with the JSONL selection route of the Base gallery."""
 
 
 def trust_container_proxy():
@@ -53,18 +59,16 @@ def main():
     db_trial = trials / 'kajenn_db'
     page_catalogs = catalogs() + [(db_trial / 'catalog.json', db_trial / 'pages')]
     with TemporaryDirectory(prefix='gramlot-mobile-gallery-') as temporary:
-        root = Path(temporary) / GALLERY
-        tutorial_root = Path(temporary) / TUTORIAL_GALLERY
-        tutorial_root.mkdir()
-        advanced_root = Path(temporary) / 'advanced_gallery'
-        advanced_root.mkdir()
-        asqueel_root = Path(temporary) / ASQUEEL_GALLERY
-        asqueel_root.mkdir()
-        chart_root = Path(temporary) / 'chart_gallery'
-        documentation_root = Path(temporary) / 'documentation_gallery'
-        root.mkdir()
-        chart_root.mkdir()
-        documentation_root.mkdir()
+        # One application serves every gallery: each gallery is a folder of its pages folder.
+        pages = Path(temporary)
+        root = pages / GALLERY
+        tutorial_root = pages / TUTORIAL_GALLERY
+        advanced_root = pages / ADVANCED_GALLERY
+        asqueel_root = pages / ASQUEEL_GALLERY
+        chart_root = pages / CHART_GALLERY
+        documentation_root = pages / DOCUMENTATION_GALLERY
+        for folder in (root, tutorial_root, advanced_root, asqueel_root, chart_root, documentation_root):
+            folder.mkdir()
         resources = stage_site_catalogs(
             root, page_catalogs, f'/{GALLERY}', remote_edit=False, modules=[registration],
             serverless_download_url='/downloads/gramlot-gallery-serverless.zip',
@@ -72,25 +76,27 @@ def main():
         module = stage_module(root / 'mobile-application', pages=PAGES, assets=ASSETS,
                               catalog_file=ROOT / 'catalog.json', prefix=mount,
                               frame_script_url=f'/{GALLERY}/gallery/dist/frame.js')
-        # Asset paths are relative to the application mount.
+        # Asset paths are relative to the gallery folder.
         resources.update({module_path + path: resource for path, resource in module.items()})
         wire_pages(root)
-        tutorial_resources = stage_tutorial_gallery(tutorial_root)
-        advanced_resources = stage_advanced_gallery(advanced_root)
-        asqueel_resources = stage_asqueel_gallery(asqueel_root)
-        chart_resources = stage_chart_gallery(chart_root)
+        staged = {
+            GALLERY: resources,
+            TUTORIAL_GALLERY: stage_tutorial_gallery(tutorial_root),
+            ADVANCED_GALLERY: stage_advanced_gallery(advanced_root),
+            ASQUEEL_GALLERY: stage_asqueel_gallery(asqueel_root),
+            CHART_GALLERY: stage_chart_gallery(chart_root),
+        }
         for folder in (root, tutorial_root, advanced_root, chart_root, asqueel_root):
             install_gallery_workspace(folder, folder.name)
-        documentation_resources = stage_documentation_gallery(documentation_root)
+        staged[DOCUMENTATION_GALLERY] = stage_documentation_gallery(documentation_root)
+        assets = merge_galleries(pages, staged)
+
         class Site(DefaultConfiguration):
             def applications_section(self, cfg):
-                declare_applications(cfg, customer_database=customer_model(), gallery_class=SelectionTrialApplication, gallery_pages=root,
-                                     tutorial_assets=tutorial_resources, tutorial_pages=tutorial_root,
-                                     gallery_assets=resources, advanced_pages=advanced_root,
-                                     asqueel_pages=asqueel_root, asqueel_assets=asqueel_resources, asqueel_database=invoice_model(),
-                                     advanced_assets=advanced_resources, chart_pages=chart_root,
-                                     chart_assets=chart_resources, documentation_pages=documentation_root,
-                                     documentation_assets=documentation_resources)
+                # The Base gallery has the PageStore WebSocket here.
+                declare_application(cfg, pages=pages, assets=assets, invoices_database=invoice_model(),
+                                    customer_database=customer_model(), app_class=MobileGalleries,
+                                    websocket_galleries=(GALLERY, *WEBSOCKET_GALLERIES))
 
         AsgiServer(config=Site).serve(host=args.host, port=args.port)
 

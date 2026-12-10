@@ -74,3 +74,95 @@ def test_specialist_mount_has_its_own_welcome_and_database(tmp_path, monkeypatch
     lesson = run_path(str(tmp_path / 'pages/89-invoice-relations/01-invoice_relations.py'))['Page']
     assert_selector_session(lesson, configured, monkeypatch)
     assert not (tmp_path / 'pages/87-db-selection').exists()
+
+
+def test_relation_lessons_use_the_invoices_database(tmp_path, monkeypatch):
+    from gramlot_py_server.gallery.base import service
+
+    stage_advanced_gallery(tmp_path)
+    monkeypatch.setattr(service, 'database', Mock(), raising=False)
+    page = run_path(str(tmp_path / 'pages/89-invoice-relations/01-invoice_relations.py'))['Page']()
+    page._database_access = Mock()
+    page.db()
+    page._database_access.db.assert_called_once_with('invoices')
+    page.db('default')
+    page._database_access.db.assert_called_with('default')
+
+
+def test_one_pages_folder_holds_every_gallery_and_the_tab_page(tmp_path):
+    from galleries import install_gallery_workspace, merge_galleries
+
+    staged = {}
+    for key, stage_gallery in (('tutorial_gallery', stage_tutorial_gallery),
+                               ('documentation_gallery', stage_documentation_gallery)):
+        (tmp_path / key).mkdir()
+        staged[key] = stage_gallery(tmp_path / key)
+    install_gallery_workspace(tmp_path / 'tutorial_gallery', 'tutorial_gallery')
+    assets = merge_galleries(tmp_path, staged)
+    # /<gallery>/ opens the folder page <gallery>/<gallery>.py.
+    assert run_path(str(tmp_path / 'tutorial_gallery/tutorial_gallery.py'))['Page'].initial_gallery == 'tutorial_gallery'
+    assert (tmp_path / 'tutorial_gallery/tutorial_gallery_aux.js').is_file()
+    assert (tmp_path / 'tutorial_gallery/catalogue.py').is_file()
+    assert (tmp_path / 'documentation_gallery/documentation_gallery.py').is_file()
+    # The logic module of the gallery page: index.js or index_aux.js, by gramlot-py-server version.
+    assert list((tmp_path / 'documentation_gallery').glob('documentation_gallery*.js'))
+    assert not list(tmp_path.glob('*/index*'))
+    assert (tmp_path / 'index.py').is_file() and (tmp_path / 'index.js').is_file()
+    assert '/tutorial_gallery/pages/07-tools/index_aux.js' in assets
+    assert '/documentation_gallery/gallery/dist/gallery.js' in assets
+    assert all(url.split('/')[1] in staged for url in assets)
+
+
+def write_page(folder, title):
+    folder.mkdir(parents=True)
+    (folder / f'{folder.name}.py').write_text(
+        'from gramlot import Page as BasePage\n\n'
+        f'class Page(BasePage):\n    title = {title!r}\n'
+        '    def main(self, root):\n        root.div(self.title)\n', encoding='utf-8')
+
+
+class DirectAccess:
+    """The database access of the application, without the Kajenn operation."""
+
+    async def _invoke_page(self, function, *args, **kwargs):
+        return function(*args, **kwargs)
+
+
+def test_only_the_websocket_galleries_announce_the_page_store_channel(tmp_path):
+    import asyncio
+    from galleries import GalleriesServer
+    from gramlot_py_server.collection_resources import GramlotCollectionResources
+
+    for key in ('advanced_gallery', 'tutorial_gallery'):
+        write_page(tmp_path / key, key)
+    server = GalleriesServer(tmp_path, collection_resources=GramlotCollectionResources(base_url='/gramlot/collections'),
+                             websocket_url='/gramlot/store')
+    server._database_access = DirectAccess()
+    server.initialize_collections()
+    server.websocket_galleries = ('advanced_gallery',)
+
+    async def bootstrap(path):
+        return (await server.open_page(path, owner='owner')).html
+
+    assert '"websocketUrl":"/gramlot/store"' in asyncio.run(bootstrap('/advanced_gallery/'))
+    assert 'websocketUrl' not in asyncio.run(bootstrap('/tutorial_gallery/'))
+    # Outside an opening the store channel accepts its sockets.
+    assert server.websocket_url == '/gramlot/store'
+
+
+def test_a_gallery_without_its_final_slash_is_redirected(tmp_path):
+    import asyncio
+    from types import SimpleNamespace
+    from galleries import GalleriesApplication
+    from gramlot_py_server.base import Request
+
+    write_page(tmp_path / 'advanced_gallery', 'Advanced')
+    application = object.__new__(GalleriesApplication)
+    application.gramlot_server = SimpleNamespace(pages_dir=tmp_path)
+
+    async def body():
+        return b''
+
+    reply = asyncio.run(application.handle(Request(method='GET', path='/advanced_gallery', body=body, query='x=1')))
+    assert reply.status == 301
+    assert ('Location', '/advanced_gallery/?x=1') in reply.headers

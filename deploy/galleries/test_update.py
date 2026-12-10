@@ -131,9 +131,11 @@ class UpdaterTests(unittest.TestCase):
         self.assertNotIn('llm.env',(Path(__file__).parent/'Dockerfile.node').read_text())
     def test_websocket_route_is_https_python_only(self):
         config=(Path(__file__).parent/'nginx.conf').read_text()
-        self.assertEqual(config.count('location = /gallery/gramlot/store'),1)
-        self.assertLess(config.index('listen 443 ssl'),config.index('location = /gallery/gramlot/store'))
-        self.assertLess(config.index('location = /gallery/gramlot/store'),config.index('server_name gallery-js.gramlot.dev;',config.index('listen 443 ssl')))
+        # One Python application serves every gallery: the PageStore channel is at the site root.
+        self.assertEqual(config.count('location = /gramlot/store'),1)
+        self.assertNotIn('location = /gallery/gramlot/store',config)
+        self.assertLess(config.index('listen 443 ssl'),config.index('location = /gramlot/store'))
+        self.assertLess(config.index('location = /gramlot/store'),config.index('server_name gallery-js.gramlot.dev;',config.index('listen 443 ssl')))
     def test_galleries_are_mounted_and_earlier_links_redirected(self):
         here=Path(__file__).parent
         config=(here/'nginx.conf').read_text()
