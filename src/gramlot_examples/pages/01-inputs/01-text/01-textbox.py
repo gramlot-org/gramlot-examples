@@ -2,8 +2,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         self.options(root)
         comparison = root.div(display="grid", gap="12px", max_width="56rem",

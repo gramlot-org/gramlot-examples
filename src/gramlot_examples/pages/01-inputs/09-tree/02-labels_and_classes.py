@@ -2,8 +2,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         main_content = root.main(class_="example-page stack", datapath="treeStyle")
         main_content.tree(storepath=".nodes", labelAttribute="caption", hideValues=True,

@@ -3,8 +3,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         main_content = root.main(datapath="counter", class_="example-page stack", max_width="54rem")
         main_content.dataSetter(".props", None, caption="Add a book", variant="primary", disabled=False)

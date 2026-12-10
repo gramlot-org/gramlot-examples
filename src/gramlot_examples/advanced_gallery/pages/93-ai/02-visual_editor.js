@@ -55,7 +55,6 @@ function manual() {
 }
 
 export class Page extends GalleryPage {
-    static devices = ['desktop','tablet'];
     main(root) {
         if (config.error) return unavailableNotice(root,config.error);
         const editor = new VisualEditor(root,{datapath:'__editor',dataRoot:'',height:'100dvh'});

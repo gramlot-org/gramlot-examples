@@ -8,7 +8,6 @@ EXCLUDED = {"gallery-tray", "l08"}
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
     gallery_urls = {demo["key"]: f"../{family['folder']}/{demo['folder']}"
                     for family in FAMILIES for demo in family["examples"]}
 

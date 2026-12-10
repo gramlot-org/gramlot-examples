@@ -2,7 +2,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
     locale = "it-IT"
 
     def main(self, root):

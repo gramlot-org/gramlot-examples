@@ -2,8 +2,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         main_content = root.main(class_="layout-canvas")
         border = main_content.borderContainer(id="handles-demo", datapath="workspace", height="100%",

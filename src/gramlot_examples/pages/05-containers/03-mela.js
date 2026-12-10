@@ -1,7 +1,6 @@
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 const icon = drawing => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7b8795" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+drawing+'</svg>');
 export class Page extends GalleryPage {
-    static devices = ['desktop','tablet','phone'];
     main(root) {
         const content = root.main({class:'example-page stack',max_width:'760px'});
         const panel = content.framePane({height:'320px',border:'1px solid var(--gramlot-border)',border_radius:'var(--gramlot-radius)',overflow:'hidden'});

@@ -1,6 +1,5 @@
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 export class Page extends GalleryPage {
-    static devices = ['desktop', 'tablet', 'phone'];
     main(root) {
         const main_content=root.main({class:'example-page stack'});
         const actions=main_content.div({class:'card stack',max_width:'26rem'});

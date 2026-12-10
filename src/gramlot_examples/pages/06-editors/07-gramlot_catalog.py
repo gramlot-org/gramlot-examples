@@ -2,8 +2,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         main_content = root.main(datapath="explorer", padding="1rem")
         main_content.button(icon="palette", icon_color="var(--gramlot-ink)", title="Open catalog", aria_label="Open catalog",

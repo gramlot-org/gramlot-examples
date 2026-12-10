@@ -65,7 +65,7 @@ else:
     b=builder(page_collections(mod.Page))
     mod.Page().main(b.root)
     page = mod.Page
-    options = dict(title=page.title, devices=list(page.devices), locale=page.locale, timeZone=page.time_zone, css=list(page.css))
+    options = dict(title=page.title, locale=page.locale, timeZone=page.time_zone, css=list(page.css))
 print(json.dumps(dict(source=source(b.source), options=options)))
 `;
 for (const example of [...catalog.families.flatMap(family => family.examples.map(item => ({...item, family: family.folder}))), {key: 'guide'}]) {
@@ -83,7 +83,7 @@ for (const example of [...catalog.families.flatMap(family => family.examples.map
             // The Python main is synchronous; so is the JavaScript main (no dynamic import of a library inside it).
             assert.equal(Page.prototype.main.constructor.name, 'Function', 'main is not async');
             new Page().main(b.root);
-            options = {title: Page.title, devices: [...Page.devices], locale: Page.locale, timeZone: Page.timeZone, css: [...Page.css]};
+            options = {title: Page.title, locale: Page.locale, timeZone: Page.timeZone, css: [...Page.css]};
         }
         const expected = JSON.parse(execFileSync(python, ['-c', script, path], {cwd: root, encoding: 'utf8'}));
         assert.deepEqual(source(b.source), expected.source);

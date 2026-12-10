@@ -7,8 +7,6 @@ from gramlot_examples.trials.visual_editor_chat.composition import add_editor_ch
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet")
-
     def main(self, root):
         try:
             get_assistant()

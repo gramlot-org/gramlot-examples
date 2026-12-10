@@ -2,8 +2,6 @@ from gramlot_examples.gallery import GalleryPage
 
 
 class Page(GalleryPage):
-    devices = ("desktop", "tablet", "phone")
-
     def main(self, root):
         main_content = root.main(datapath="maker", class_="color-maker")
         header = main_content.menu(presentation="bar", class_="maker-header")

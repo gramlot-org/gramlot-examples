@@ -2,8 +2,6 @@ import {Bag} from '@gramlot/gramlot';
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 export class Page extends GalleryPage {
-    static devices = ['desktop', 'tablet', 'phone'];
-
     main(root) {
         const main_content = root.main({datapath:'counter', class:'example-page stack', max_width:'54rem'});
         main_content.dataSetter({destination_path:'.props', value:null, caption:'Add a book', variant:'primary', disabled:false});
