@@ -141,7 +141,9 @@ class UpdaterTests(unittest.TestCase):
         self.assertEqual(config.count(assets),2)
         self.assertEqual(config.count('location /pages/ { return 301 /gallery$request_uri; }'),2)
         self.assertEqual(config.count('location /mobile-application/ { return 301 /gallery$request_uri; }'),1)
-        self.assertIn('serve-node.mjs',(here/'Dockerfile.node').read_text())
+        node=(here/'Dockerfile.node').read_text()
+        for name in ('serve-node.mjs','serve-mobile.mjs'):
+            self.assertIn(name,node)
         python=(here/'Dockerfile.python').read_text()
         self.assertIn('CMD ["gramlot-gallery", "--host", "0.0.0.0", "--port", "8080"]',python)
         self.assertIn('http://127.0.0.1:8080/gallery/',python)

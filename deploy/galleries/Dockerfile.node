@@ -4,7 +4,7 @@ RUN npm install --omit=dev --package-lock=false @gramlot/gramlot @gramlot/gramlo
 # The Node site: /gallery/, /chart_gallery/ and the tab page at / (serve-node.mjs).
 # systeminformation uses ps for portable process inventory.
 RUN apt-get update && apt-get install -y --no-install-recommends procps && rm -rf /var/lib/apt/lists/*
-COPY serve-node.mjs verify-node-database.mjs /app/
+COPY serve-node.mjs serve-mobile.mjs verify-node-database.mjs /app/
 # The deployment mounts the shared-files bundle (chart-data, public-module, tab_page) here.
 ENV NODE_ENV=production GRAMLOT_GALLERY_SHARED=/gallery-shared
 USER node
