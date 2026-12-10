@@ -1,0 +1,13 @@
+{
+  "key": "theme_variables",
+  "title": "Theme CSS variables",
+  "description": "Browse the effective CSS custom properties of the current theme and color scheme.",
+  "tags": [
+    "tools",
+    "theme",
+    "css",
+    "grid"
+  ],
+  "order": 2,
+  "presentation": "tool"
+}
