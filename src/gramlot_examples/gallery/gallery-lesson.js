@@ -73,6 +73,6 @@ export const galleryLesson = Base => class extends Base {
     galleryExplanation(pane) {
         const text = pane.div({class: 'gallery-explanation'});
         pane.dataController({func: 'gramlot.gallery.showExplanation', text: '^.explanation', lesson: this.lessonPath(),
-            target: text.builder.reference(text, 'dom'), _onBuilt: true});
+            target: text, _onBuilt: true});
     }
 };

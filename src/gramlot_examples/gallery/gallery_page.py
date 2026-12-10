@@ -122,7 +122,7 @@ class GalleryPage(Page):
     def gallery_explanation(self, pane):
         text = pane.div(class_="gallery-explanation")
         pane.dataController(func="gramlot.gallery.showExplanation", text="^.explanation", lesson=self.lesson_path(),
-                            target=text.builder.reference(text, kind="dom"), _onBuilt=True)
+                            target=text, _onBuilt=True)
 
     def python_editor(self, pane, lesson, language):
         """Write the Python file of ``lesson`` as a text that the user changes, with ``Save`` and ``Revert``.

@@ -42,7 +42,7 @@ async function opened(site, url) {
     const text = await response.text();
     assert.equal(response.status, 200, `${url}: ${text.slice(0, 200)}`);
     const {config} = JSON.parse(text.match(/new PageBootstrap\((.*)\)\.run\(\)/s)[1]);
-    return {text, wrapper: new URL(url, 'http://test').searchParams.get('wrapper'), pageId: config.pageId, cookie: response.headers.getSetCookie()[0].split(';')[0]};
+    return {text, config, wrapper: new URL(url, 'http://test').searchParams.get('wrapper'), pageId: config.pageId, cookie: response.headers.getSetCookie()[0].split(';')[0]};
 }
 
 /** Call `name` of the page; return the text of the answer. */
@@ -235,6 +235,28 @@ test('the index page of a gallery shows its introduction while no lesson is open
 test('the gallery index has no lesson endpoint', () => {
     assert.equal(GalleryIndexPage.prototype.index_panel, undefined);
     assert.equal(GalleryIndexPage.prototype.lesson_save, undefined);
+});
+
+test('the root and mounted Catalog load the same site icon selection', async t => {
+    const directory = mkdtempSync(join(tmpdir(), 'gallery-site-icons-'));
+    t.after(() => rmSync(directory, {recursive:true, force:true}));
+    const selection = {sets:[], names:['bus'], assets:{}};
+    writeFileSync(join(directory, 'selection.json'), JSON.stringify(selection));
+    const previous = process.env.GRAMLOT_SITE_ICON_DIRECTORY;
+    process.env.GRAMLOT_SITE_ICON_DIRECTORY = directory;
+    let mounts;
+    try {
+        mounts = await applications('node');
+    } finally {
+        if (previous === undefined) delete process.env.GRAMLOT_SITE_ICON_DIRECTORY;
+        else process.env.GRAMLOT_SITE_ICON_DIRECTORY = previous;
+    }
+    const site = await createSite(mounts);
+    t.after(() => site.shutdown());
+    for (const path of ['/', '/gallery/06-editors/07-gramlot_catalog?wrapper=data,gallery']) {
+        const {config} = await opened(site, path);
+        assert.deepEqual(config.siteIcons, selection);
+    }
 });
 
 test('the site serves the start page, the galleries and the lessons', async t => {

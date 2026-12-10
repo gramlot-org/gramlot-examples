@@ -12,7 +12,7 @@ pub fn main() -> Vec<El> {
         action: "this.SET('.open', true)",
     });
     let mut window = main_content.floatingPane(kw! {
-        title: "Catalog", open: "^.open", width: "min(480px, 92vw)", height: "min(340px, 68dvh)",
+        title: "Catalog", open: "^.open", width: "min(840px, 94vw)", height: "min(560px, 80dvh)",
         closable: true, movable: true, resizable: true,
     });
     let mut frame = window.framePane(kw! { node_label: "frame" });
