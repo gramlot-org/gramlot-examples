@@ -4,8 +4,8 @@
  *
  * The site has one application for each gallery of `GALLERIES` and one for the start page. The start page is
  * at the site root. Each gallery has its name in the URL and serves its pages folder of the package
- * `@gramlot/gramlot-examples`. The application class of a gallery adds its own storage mount. The site
- * writes no file: each application reads the files of the package.
+ * `@gramlot/gramlot-examples`. The application class of a gallery adds its own storage mount. The mounts
+ * share the site icon settings directory outside the package.
  *
  * The command `gramlot-gallery` of the package starts the site. The default host is Node.js:
  *
@@ -19,6 +19,7 @@
 import {realpathSync} from 'node:fs';
 import {parseArgs} from 'node:util';
 import {fileURLToPath} from 'node:url';
+import {homedir} from 'node:os';
 import {join} from 'node:path';
 
 import {galleryApplicationClass} from './gallery/gallery-application.js';
@@ -47,7 +48,10 @@ export async function applications(server, remoteEdit = false) {
     const gallery = galleryApplicationClass(adapter);
     const galleries = Object.entries(GALLERIES).map(([code, folder]) =>
         ({code, pages: join(EXAMPLES, folder), appClass: gallery, remoteEdit}));
-    return [...galleries, {code: 'start', mount: '', pages: START, appClass: adapter}];
+    const directory = process.env.GRAMLOT_SITE_ICON_DIRECTORY ?? join(process.env.XDG_STATE_HOME ??
+        join(homedir(), '.local', 'state'), 'gramlot', 'newgallery', 'icons');
+    return [...galleries, {code:'start', mount:'', pages:START, appClass:adapter}]
+        .map(mount => ({...mount,siteIconDirectory:directory}));
 }
 
 export async function main() {

@@ -20,8 +20,9 @@ gramlot.addProxy('gallery', {
         if (text) node.SET('.explanation', text);
     },
 
-    async showExplanation(node, {text, target, lesson}) {
+    async showExplanation(node, {text, target: source, lesson}) {
         if (!text) return;
+        const target = gramlot.dom.getDomNode(source);
         target.innerHTML = await renderMarkdownHtml(text, target.ownerDocument);
         const view = target.ownerDocument.defaultView;
         for (const anchor of target.querySelectorAll('a[href]')) {

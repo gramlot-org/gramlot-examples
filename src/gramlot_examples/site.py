@@ -3,7 +3,7 @@
 The site has one application for each gallery of ``GALLERIES`` and one for the start page. The start page is
 at the site root. Each gallery has its name in the URL and serves its pages folder of the package
 ``gramlot_examples``. The application class of a gallery adds its
-own storage mount. The site writes no file: each application reads the files of the package.
+own storage mount. The mounts share the site icon settings directory outside the package.
 
 The command ``gramlot-gallery`` of the package starts the site. The default server is Kajenn::
 
@@ -16,6 +16,7 @@ With ``--remote-edit`` the Code panel of a lesson saves the Python file of the l
 """
 import argparse
 import importlib
+import os
 from importlib.resources import files
 from pathlib import Path
 
@@ -56,7 +57,12 @@ def applications(server, remote_edit=False):
         for application in galleries:
             if application["code"] in WEBSOCKET_GALLERIES:
                 application["websocket"] = True
-    return [*galleries, {"code": "start", "mount": "", "pages": START, "app_class": adapter}]
+    mounts = [*galleries, {"code": "start", "mount": "", "pages": START, "app_class": adapter}]
+    state = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
+    directory = os.environ.get("GRAMLOT_SITE_ICON_DIRECTORY", str(state / "gramlot" / "newgallery" / "icons"))
+    for mount in mounts:
+        mount["site_icon_directory"] = directory
+    return mounts
 
 
 def kajenn_site(remote_edit=False):

@@ -6,6 +6,8 @@ This manual is a guide to the gallery. The gallery shows each lesson with its
 explanation and its source. This manual does not repeat them.
 
 <a id="ge-030-005"></a>
+The hosted Catalog shares its icon selection and per-theme presets across Gallery mounts. Set `GRAMLOT_SITE_ICON_DIRECTORY` to choose their private storage directory. The default is `$XDG_STATE_HOME/gramlot/newgallery/icons`, with `~/.local/state` as the default state directory. Saving requires the site’s `admin` permission.
+
 ## 005 · Overview
 
 The gallery is a site. Each lesson of the gallery is one Gramlot page that runs in

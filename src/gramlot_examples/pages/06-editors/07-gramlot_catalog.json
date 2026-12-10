@@ -1,7 +1,7 @@
 {
   "key": "gramlot-catalog",
   "title": "Explore components with gramlotCatalog",
-  "description": "Press the palette icon to open the catalog. Try a button variant or browse themes, styles and icons.",
+  "description": "Press the palette icon to open the catalog. Try a button variant or compare Phosphor Regular and Fill.",
   "tags": [
     "gramlotCatalog",
     "catalog",
@@ -10,10 +10,6 @@
     "button",
     "variants",
     "preview",
-    "visual resources",
-    "themes",
-    "palettes",
-    "styles",
     "icons"
   ],
   "order": 6

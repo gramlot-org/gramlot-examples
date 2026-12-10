@@ -3,6 +3,7 @@ import {build} from 'esbuild';
 import {copyFile, cp, mkdir, readFile, readdir, writeFile, rm} from 'node:fs/promises';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {resolve, dirname, join} from 'node:path';
+import {GramlotServer} from '@gramlot/gramlot/server';
 import {createRequire, register} from 'node:module';
 
 const directory = new URL('../src/gramlot_examples/gallery/', import.meta.url);
@@ -52,18 +53,22 @@ register(new URL('./prepared-collection-loader.mjs', import.meta.url), {
     data:Object.fromEntries([...artifacts].map(([name,artifact]) =>
         [`@gramlot/collections/${name}`,pathToFileURL(join(artifact,'assets/index.js')).href]))
 });
-for (const [name, artifact] of artifacts) {
-    await rm(new URL(name+'/',output),{recursive:true,force:true});
-    await cp(artifact, new URL(name+'/',output), {recursive:true, filter:path => !path.endsWith('__pycache__')});
+const standardDescriptors = new Map(new GramlotServer().collections.map(descriptor => [descriptor.name, descriptor]));
+async function customDescriptor(name, artifact) {
     const {default: collection, buildId} = await import(pathToFileURL(join(artifact,'assets/index.js')).href);
     const root = pathToFileURL(artifact + '/');
     const hostRoot = `/gramlot/collections/${encodeURIComponent(name)}/${buildId.slice(7)}/`;
-    const descriptor = {name, grammar:collection.toDocument(), buildId,
+    return {name, grammar:collection.toDocument(), buildId,
         module:hostRoot+'assets/index.js', dependencies:collection.dependencies.map(item=>item.name),
         css:collection.css.map(url=>{
             if(!url.href.startsWith(root.href)) throw new Error('Collection stylesheet escapes its artifact');
             return hostRoot+url.href.slice(root.href.length);
         })};
+}
+for (const [name, artifact] of artifacts) {
+    await rm(new URL(name+'/',output),{recursive:true,force:true});
+    await cp(artifact, new URL(name+'/',output), {recursive:true, filter:path => !path.endsWith('__pycache__')});
+    const descriptor = standardDescriptors.get(name) ?? await customDescriptor(name, artifact);
     await writeFile(new URL(name+'/descriptor.js',output),
         '// Prepared metadata only; widget implementations load through the bootstrap.\nexport default '+JSON.stringify(descriptor)+';\n');
 

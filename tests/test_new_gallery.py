@@ -166,6 +166,24 @@ async def opened(client, url):
 
 
 @pytest.mark.asyncio
+async def test_catalog_icon_selection_is_shared_across_kajenn_mounts(tmp_path, monkeypatch):
+    httpx = pytest.importorskip("httpx")
+    pytest.importorskip("gramlot_py_server.kajenn")
+    from kajenn import AsgiServer
+    from gramlot_examples import site
+
+    monkeypatch.setenv("GRAMLOT_SITE_ICON_DIRECTORY", str(tmp_path))
+    selection = {"sets": [], "names": ["bus"], "assets": {}}
+    (tmp_path / "selection.json").write_text(json.dumps(selection))
+    server = AsgiServer(config=site.kajenn_site())
+    async with running(server), httpx.AsyncClient(transport=httpx.ASGITransport(app=server), base_url="http://test") as client:
+        for path in ("/", "/gallery/06-editors/07-gramlot_catalog?wrapper=data,gallery"):
+            html, _, _ = await opened(client, path)
+            config = json.loads(re.search(r"new PageBootstrap\((.+?)\)\.run\(", html, re.S)[1])["config"]
+            assert config["siteIcons"] == selection
+
+
+@pytest.mark.asyncio
 async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the_lessons():
     httpx = pytest.importorskip("httpx")
     pytest.importorskip("kajenn")
