@@ -5,7 +5,7 @@ import {Bag} from '@gramlot/gramlot/page';
 
 const states={NSW:'New South Wales',VIC:'Victoria',QLD:'Queensland',SA:'South Australia',WA:'Western Australia',TAS:'Tasmania',NT:'Northern Territory',ACT:'Australian Capital Territory'};
 const suffix={NSW:'NSW',VIC:'Vic.',QLD:'Qld',SA:'SA',WA:'WA',TAS:'Tas.',NT:'NT',ACT:'ACT'};
-export const dataRoot=process.env.GRAMLOT_CHART_DATA ?? '/app/chart-data';
+export const dataRoot=process.env.GRAMLOT_CHART_DATA ?? '/gallery-shared/chart-data';
 const geographyCache=new Map();
 const loadJSON=async file=>JSON.parse(await readFile(join(dataRoot,file),'utf8'));
 export const stateGeoJSON=()=>JSON.parse(readFileSync(join(dataRoot,'states.geojson'),'utf8'));

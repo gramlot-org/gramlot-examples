@@ -5,8 +5,8 @@ RUN npm install --omit=dev --package-lock=false @gramlot/gramlot @gramlot/gramlo
 # systeminformation uses ps for portable process inventory.
 RUN apt-get update && apt-get install -y --no-install-recommends procps && rm -rf /var/lib/apt/lists/*
 COPY serve-node.mjs verify-node-database.mjs /app/
-COPY tab_page/ /app/tab_page/
-ENV NODE_ENV=production
+# The deployment mounts the shared-files bundle (chart-data, public-module, tab_page) here.
+ENV NODE_ENV=production GRAMLOT_GALLERY_SHARED=/gallery-shared
 USER node
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s CMD node -e "fetch('http://127.0.0.1:8080/gallery/assets/gramlot.js',{method:'HEAD'}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "serve-node.mjs", "--host", "0.0.0.0", "--port", "8080", "--serverless-download", "/downloads/gramlot-gallery-serverless.zip"]

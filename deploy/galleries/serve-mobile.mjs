@@ -2,10 +2,13 @@
 import {mkdtemp,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {startServer} from '@gramlot/gramlot-js-server/node';
 import {registeredModules} from '@gramlot/gramlot-examples/gallery/modules.js';
-export const mobileRoot='/app/modules/mobile_application';
+// The gallery image sets GRAMLOT_GALLERY_SHARED to /gallery-shared, where the deployment mounts the
+// shared-files bundle. This folder holds the sources.
+export const sharedRoot=process.env.GRAMLOT_GALLERY_SHARED ?? fileURLToPath(new URL('.', import.meta.url));
+export const mobileRoot=join(sharedRoot,'public-module/mobile_application');
 export const mobileMount='/gallery/mobile-application';
 export const mobileRegistration={catalog:JSON.parse(await readFile(join(mobileRoot,'catalog.json'),'utf8')),mount:mobileMount,integration:mobileMount+'/device-provider.js',prerequisites:[]};
 export async function startMobile() {

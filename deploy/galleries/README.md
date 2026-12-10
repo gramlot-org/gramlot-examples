@@ -57,16 +57,30 @@ limit and the CI job 25 minutes. These are bounded retries of a received event, 
 poll. Incomplete/failed publications are never promoted; rerun the failed job
 once publication or infrastructure is repaired.
 
+## Shared files (2026-12-10)
+
+The galleries share three folders of this directory: `chart-data/` (the
+geography resources, see `chart-data/README.md`), `public-module/` (the mobile
+public module, produced by `prepare-mobile.py`) and `tab_page/`. The gallery
+images do not contain them. The private repository `gramlot-org/gramlot-apps`
+builds them into the data-only bundle `ghcr.io/gramlot-org/gramlot-gallery-shared`
+(recipe `tools/gallery-shared/bundle.toml`). Each gallery Deployment mounts the
+bundle read-only at `/gallery-shared`.
+
+The gallery scripts read the folders under `GRAMLOT_GALLERY_SHARED`. The images
+set it to `/gallery-shared`. Without the variable the scripts read this
+directory. The chart report lessons of Node and Rust read `GRAMLOT_CHART_DATA`,
+by default `/gallery-shared/chart-data`. The local Compose file binds the three
+folders of this directory at the same path.
+
 ## Build context (2026-11-08)
 
 The galleries run in the k3s cluster (manifests in genro/hetzner-kube,
 `apps/gramlot-galleries/`). This folder at a release tag is the complete build
 context of the two images: `Dockerfile.python` (the selected public profile,
 formerly `Dockerfile.python-mobile`; the generic single-gallery image is
-removed), `Dockerfile.node`, the mobile public module under `public-module/`
-(copied from the production host, produced by `prepare-mobile.py`) and the
-geography resources under `chart-data/` (see `chart-data/README.md`). The build
-needs no file from a host and no credentials. The old-host sections below are
+removed) and `Dockerfile.node`. The shared files are not part of the images
+(see Shared files). The build needs no file from a host and no credentials. The old-host sections below are
 the record of the previous deployment.
 
 ## Build and promotion
@@ -229,8 +243,8 @@ Use a fresh output directory. The script copies a public allowlist only. The
 provider imports the same core runtime as its page; use the qualified matching
 runtime, not the older public package. This preview is HTTP on loopback; native
 catalogue/broker activation requires the eventual same-origin HTTPS deployment.
-`Dockerfile.python` (formerly `Dockerfile.python-mobile`) expects this artifact under `public-module/`
-and `serve-mobile.py` in its build context. It intentionally fails when installed
+The gallery reads this artifact from `public-module/` of the shared-files bundle
+(see Shared files). It intentionally fails when installed
 packages lack the integration; do not bypass that prerequisite. The image itself
 and public deployment remain unqualified until explicitly authorized.
 
@@ -382,9 +396,9 @@ Keep the public mobile module and existing Remote Edit policy unchanged.
 
 The Python public deployment includes the packaged chart-reports catalogue and uses
 the existing read-only demonstration connection for SalesCharts and SalesGeography.
-The deployment context must contain chart-data/states.geojson (Natural Earth) and
+The shared-files bundle must contain chart-data/states.geojson (Natural Earth) and
 chart-data/sal/<STATE>.geojson (ABS SAL 2021). These are public geography resources,
-not customer data, and are copied into the Python image. The same data and providers
+not customer data. The galleries read them from /gallery-shared/chart-data. The same data and providers
 are used by the local qualified reports. No additional database grants or public
 process-monitor endpoints are enabled. Remote Edit remains disabled.
 

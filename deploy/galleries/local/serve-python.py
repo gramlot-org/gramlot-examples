@@ -20,7 +20,7 @@ def serve(root, remote_edit):
     from kajenn.config.templates import DefaultConfiguration
     from galleries import (
         ADVANCED_GALLERY, ASQUEEL_GALLERY, CHART_GALLERY, DOCUMENTATION_GALLERY, GALLERY,
-        declare_applications, install_gallery_workspace, stage_advanced_gallery, stage_asqueel_gallery,
+        SHARED, declare_applications, install_gallery_workspace, stage_advanced_gallery, stage_asqueel_gallery,
         stage_chart_gallery, stage_documentation_gallery, stage_site_catalogs, stage_tutorial_gallery, TUTORIAL_GALLERY,
     )
     from public_database import invoice_model, configure
@@ -35,7 +35,7 @@ def serve(root, remote_edit):
     folders = (base, tutorial, advanced, chart, asqueel, documentation)
     for folder in folders:
         folder.mkdir()
-    sys.path.insert(0, '/app/modules')
+    sys.path.insert(0, str(SHARED / 'public-module'))
     from mobile_application import ROOT, PAGES, ASSETS, CATALOG
     from gramlot_py_server.gallery.modules import stage_module
     mount = '/' + GALLERY + '/mobile-application'

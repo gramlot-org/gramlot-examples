@@ -7,7 +7,7 @@ use chrono::NaiveDate;
 
 pub const STATES:[(&str,&str,&str);8]=[("NSW","New South Wales","NSW"),("VIC","Victoria","Vic."),("QLD","Queensland","Qld"),("SA","South Australia","SA"),("WA","Western Australia","WA"),("TAS","Tasmania","Tas."),("NT","Northern Territory","NT"),("ACT","Australian Capital Territory","ACT")];
 pub fn geo_file(file:&str)->Result<Value,String>{
-    let root=PathBuf::from(std::env::var("GRAMLOT_CHART_DATA").unwrap_or_else(|_|"/opt/gallery/chart-data".into()));
+    let root=PathBuf::from(std::env::var("GRAMLOT_CHART_DATA").unwrap_or_else(|_|"/gallery-shared/chart-data".into()));
     serde_json::from_slice(&std::fs::read(root.join(file)).map_err(|e|e.to_string())?).map_err(|e|e.to_string())
 }
 pub fn state_geography()->Result<Value,String>{geo_file("states.geojson")}
