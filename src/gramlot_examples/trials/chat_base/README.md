@@ -29,17 +29,21 @@ Messages can use the Page's loaded collections and named browser controllers.
 Relative Data paths belong to the message; absolute paths reach shared Page Data.
 Global DOM/Source IDs remain global: applications must not repeat them across
 response fragments. Providers, credentials and prompt/history construction belong
-to a server-side application override of `process_message(self, text)`.
+to a server-side application override of `async def process_message(self, text)`.
 
-No microphone, transcription, streaming, cancellation or persistent archive is
-implemented. This example is separate from the credential-backed chat trial.
+The request shows the user message and an empty assistant message at once.
+`self.reply_node` is that assistant message. The hook writes its parts with
+`await self.run_sync(self.reply_node.set_value, text)`. The returned text or Source
+becomes the final content.
+
+No microphone, transcription, cancellation or persistent archive is implemented. This example is separate from the credential-backed chat trial.
 
 
 Each send writes one request Bag. The server recipe reacts through the dataBinder,
 updates feedback, and writes the response to the same bound conversation state.
-`self.feedback(text)` replaces the single status row above the input; it never
-appends a message or moves message scroll. The example pauses for 1.6 seconds to
-make the three updates visible. The base echo implementation is immediate.
+`await self.feedback(text)` replaces the single status row above the input; it
+never appends a message or moves message scroll. The example pauses before each
+part to make the updates visible. The base echo implementation is immediate.
 
 The shared bottom toolbar contains Send. This example adds its Source example
 button through ui.toolbar and explicitly sizes its custom composer.top region.

@@ -3,6 +3,7 @@ import pytest
 from genro_bag import Bag
 from gramlot import GramlotBuilder
 from gramlot_examples.trials.visual_editor_chat import assistant as module
+from chat_server import ChatServer, settle
 
 class Provider:
     models={'test':'Test'}
@@ -17,18 +18,20 @@ class Provider:
 @pytest.fixture
 def running(monkeypatch):
     provider=Provider(); monkeypatch.setattr(module,'get_assistant',lambda:provider)
-    store=module.SourceAssistantStore(); store.start()
+    chat=ChatServer(module.SourceAssistantStore); store=chat.store
     source=GramlotBuilder(); source.root.div(node_label='pageRoot')
     wire=source.to_tytx()
     store.data.set_item('editing.context',Bag(dict(run=1,source=wire,selected='pageRoot',schema='{}')))
     store.data.set_item('chats.main.request',Bag(dict(id='request1',action='send',text='Add title',attachments=Bag())))
+    settle(store)
     yield store,provider,wire
-    store.close()
+    chat.close()
 
 def acknowledge(store,wire,index=0,**kw):
     payload=dict(run=1,index=index,applied=True,stop=False,error='',source=wire,selected='pageRoot')
     payload.update(kw)
     store.data.set_item('editing.ack',Bag(payload))
+    settle(store)
 
 def test_waits_for_ack_and_finishes(running):
     store,provider,wire=running
@@ -72,7 +75,7 @@ def test_proposal_then_clarification_keeps_intent_without_operations(monkeypatch
             decision=next(self.answers)
             return dict(text={'code':'Seleziona Code per preparare la pagina.','clarify':'Quale campo contiene lo stato?','done':'Richiesta annullata.'}[decision],decision=decision)
     provider=AskingProvider(); monkeypatch.setattr(module,'get_assistant',lambda:provider)
-    store=module.SourceAssistantStore(); store.start()
+    chat=ChatServer(module.SourceAssistantStore); store=chat.store
     try:
         source=GramlotBuilder(); source.root.div(node_label='pageRoot')
         wire=source.to_tytx()
@@ -80,7 +83,9 @@ def test_proposal_then_clarification_keeps_intent_without_operations(monkeypatch
         for i,text in enumerate(['Grid degli stati di test.invoice','Sì','Annulla']):
             if i==2 and reset:
                 store.data.set_item('chats.main.request',Bag(dict(id='reset',action='reset')))
+                settle(store)
             store.data.set_item('chats.main.request',Bag(dict(id=f'r{i}',action='send',text=text,attachments=Bag())))
+            settle(store)
             assert len(store.data.get_item('editing.operations'))==0
             assert store.data.get_item('editing.active') is False
             assert store.data.get_item('editing.context.source')==wire
@@ -90,4 +95,4 @@ def test_proposal_then_clarification_keeps_intent_without_operations(monkeypatch
         assert provider.starts[1][1][1]['content']=='Seleziona Code per preparare la pagina.'
         assert len(provider.starts[2][1])==(0 if reset else 4)
         assert store.data.get_item('editing.pendingRequest')=='[]'
-    finally: store.close()
+    finally: chat.close()

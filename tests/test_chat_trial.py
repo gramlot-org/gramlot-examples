@@ -11,6 +11,7 @@ from gramlot_examples.gallery.collections import collections
 from gramlot.collection import standard_collections
 from genro_bag import Bag
 from gramlot_examples.trials.chat.anthropic_chat import AnthropicChat, ChatError, EFFORTS
+from chat_server import ChatServer, settle
 
 PAGES = Path(gramlot_examples.__file__).parent / 'advanced_gallery/pages/93-ai'
 spec = importlib.util.spec_from_file_location('chat_trial_page', PAGES / '01-chat.py')
@@ -46,16 +47,17 @@ def provider(monkeypatch):
 @pytest.fixture
 def store(provider, monkeypatch):
     monkeypatch.setattr(module, "get_images", lambda: NS(models={"gpt-image-2.5-sunburst":"Sunburst 2.5"}))
-    instance = module.PageStore(); instance.start()
-    instance.subscribe('chat', 'chats.main', lambda wire: None)
-    yield instance
-    instance.close()
+    chat = ChatServer(module.PageStore)
+    chat.store.subscribe('chat', 'chats.main', lambda wire: None)
+    yield chat.store
+    chat.close()
 
 
 def send(store, text, model='model-a', effort='default', image_model='gpt-image-2.5-sunburst'):
     store.data.set_item('settings', Bag(dict(model=model, effort=effort, imageModel=image_model)))
     store.change('chat', dict(path='request', evt='upd_value', attr={},
                  value=Bag(dict(id=uuid4().hex, action='send', text=text, attachments=Bag()))))
+    settle(store)
 
 
 def test_full_context_is_sent_only_by_server_and_options_reach_api(store, provider):
@@ -88,7 +90,7 @@ def test_invalid_message_preserves_context_and_reports_rejection(store, provider
 def test_unsupported_configuration_is_rejected_before_api_call(store, provider, model, effort):
     send(store, 'Request', model=model, effort=effort)
     assert not provider.calls
-    assert len(store.data.get_item('chats.main.messages')) == 0
+    assert [node.value for node in store.data.get_item('chats.main.messages')] == ['Request', '']
     assert store.data.get_item('chats.main.response.accepted') is False
 
 
@@ -99,7 +101,7 @@ def test_provider_failure_does_not_add_partial_turn_and_can_recover(store, provi
     provider.client.messages.create = failing
     send(store, 'Keep this draft')
     assert store.data.get_item('turns') == 0
-    assert len(store.data.get_item('chats.main.messages')) == 0
+    assert [node.value for node in store.data.get_item('chats.main.messages')] == ['Keep this draft', '']
     assert 'private' not in store.data.get_item('notice')
     provider.client.messages.create = original
     send(store, 'Keep this draft')
@@ -115,17 +117,19 @@ def test_incomplete_response_is_not_added_as_completed_context(store, provider):
 
 
 def test_new_conversation_resets_context_without_touching_another_store(store, provider):
-    other = module.PageStore(); other.start()
+    other_chat = ChatServer(module.PageStore)
+    other = other_chat.store
     other.subscribe('chat', 'chats.main', lambda wire: None)
     try:
         send(store, 'Old context'); send(other, 'Independent context')
         store.data.set_item('chats.main.request', Bag(dict(id=uuid4().hex, action='reset', text=None)))
+        settle(store)
         assert len(store.data.get_item('chats.main.messages')) == 0
         assert other.data.get_item('chats.main.messages').nodes[0].value == 'Independent context'
         send(store, 'New context')
         assert provider.calls[-1]['messages'] == [dict(role='user', content='New context')]
     finally:
-        other.close()
+        other_chat.close()
 
 
 def test_image_command_reports_missing_provider_without_paid_text_call(store, provider):
@@ -192,6 +196,7 @@ def test_chat_configuration_reaches_system_prompt_and_is_isolated(store, provide
     assert 'Always answer in Italian.' in system and 'The room is small.' in system
     assert provider.calls[-1]['tools'][0]['name'] == 'generate_image'
     store.data.set_item('chats.main.request', Bag(dict(id=uuid4().hex, action='reset', text=None)))
+    settle(store)
     assert store.data.get_item('configuration.instructions') == ''
     assert store.data.get_item('configuration.notes') == ''
 
@@ -273,8 +278,10 @@ def test_application_composes_core_chat_and_feedback_clears(store, provider, mon
 def test_replayed_reset_does_not_clear_later_configuration(store):
     request = Bag(dict(id='reset-once', action='reset', text=None))
     store.data.set_item('chats.main.request', request)
+    settle(store)
     store.data.set_item('configuration.title', 'A new title')
     store.data.set_item('chats.main.request', Bag(dict(id='reset-once', action='reset', text=None)))
+    settle(store)
     assert store.data.get_item('configuration.title') == 'A new title'
 
 
@@ -294,6 +301,7 @@ def test_pdf_image_text_content_reaches_provider_and_is_kept_in_context(store, p
         return NS(stop_reason='end_turn',content=[NS(type='text',text='Files received')])
     provider.client.messages.create=create
     store.data.set_item('chats.main.request',Bag(dict(id='files',action='send',text='Read these',attachments=files)))
+    settle(store)
     assert store.data.get_item('chats.main.response.accepted') is True
     blocks=requests[0]['messages'][0]['content']
     assert [b['type'] for b in blocks] == ['text','image','document','text']
