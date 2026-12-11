@@ -28,9 +28,9 @@ START = EXAMPLES / "start"
 GALLERIES = {"tutorial_gallery": "tutorial_gallery/pages", "gallery": "pages", "chart_gallery": "chart_gallery/pages",
              "advanced_gallery": "advanced_gallery/pages", "examples_gallery": "examples_gallery/pages",
              "documentation_gallery": "documentation_gallery/pages"}
-# The galleries with lessons that use a PageStore: their application has the WebSocket channel.
-WEBSOCKET_GALLERIES = ("advanced_gallery",)
-# The servers of gramlot-py-server that have the WebSocket channel of a PageStore.
+# The servers of gramlot-py-server that have the WebSocket channel of a PageStore. On them every
+# application has the channel (owner decision, 2026-12-11): a level-0 page opens it, and its iframe
+# pages use it with their own page ID.
 WEBSOCKET_SERVERS = ("kajenn", "uvicorn")
 # The servers of gramlot-py-server: the name of the module and the name of its adapter class.
 ADAPTERS = {"kajenn": "Application", "uvicorn": "Application", "django": "Pages", "flask": "Pages",
@@ -45,19 +45,18 @@ def applications(server, remote_edit=False):
     ``mount``: its mount is its ``code``. ``remote_edit=True`` lets the index page of a gallery save the
     Python file of a lesson: use it only on a local server.
 
-    A gallery of ``WEBSOCKET_GALLERIES`` has ``websocket=True`` on a server of ``WEBSOCKET_SERVERS``. On the
-    other servers its lessons with a PageStore do not work: those servers have no WebSocket channel.
-    Flask and Django refuse to open a lesson whose PageStore has ``on_startup``.
+    Every application has ``websocket=True`` on a server of ``WEBSOCKET_SERVERS``. On the other servers
+    the lessons with a PageStore do not work: those servers have no WebSocket channel. Flask and Django
+    refuse to open a lesson whose PageStore has ``on_startup``.
     """
     adapter = getattr(importlib.import_module(f"gramlot_py_server.{server}"), ADAPTERS[server])
     gallery = gallery_application_class(adapter)
     galleries = [{"code": code, "pages": EXAMPLES / folder, "app_class": gallery, "remote_edit": remote_edit}
                  for code, folder in GALLERIES.items()]
-    if server in WEBSOCKET_SERVERS:
-        for application in galleries:
-            if application["code"] in WEBSOCKET_GALLERIES:
-                application["websocket"] = True
     mounts = [*galleries, {"code": "start", "mount": "", "pages": START, "app_class": adapter}]
+    if server in WEBSOCKET_SERVERS:
+        for mount in mounts:
+            mount["websocket"] = True
     state = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
     directory = os.environ.get("GRAMLOT_SITE_ICON_DIRECTORY", str(state / "gramlot" / "newgallery" / "icons"))
     for mount in mounts:
