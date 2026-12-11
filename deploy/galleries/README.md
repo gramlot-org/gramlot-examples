@@ -517,15 +517,24 @@ WebKit or `CHROME` to a Chromium executable.
 | URL | Python host (`serve-mobile.py`, Kajenn) | Node host (`serve-node.mjs`) |
 | --- | --- | --- |
 | `/tutorial_gallery/` | Four steps to build a customer directory | The same four native JavaScript lessons |
-| `/gallery/` | application `gallery`, mount `gallery`: public catalogues, trials, mobile module, PageStore WebSocket | `startGallery` with `mountPath: '/gallery'` |
+| `/gallery/` | folder `gallery` of the application `galleries`: public catalogues, trials, mobile module, PageStore WebSocket | `startGallery` with `mountPath: '/gallery'` |
 | `/advanced_gallery/` | Five database basics, three Asqueel invoice relation lessons, four PageStore lessons, Echo and two AI lessons | The same fifteen lessons using `advanced_gallery/catalogs.json` |
 | `/chart_gallery/` | Chart gallery and chart types | The same sixteen lessons in JavaScript |
-| `/` | application `tab_page`, empty mount: `tab_page/index.py` | The same workspace page as `/tutorial_gallery/` |
+| `/` | `index.py` of the application `galleries`: a copy of `tab_page/index.py` | The same workspace page as `/tutorial_gallery/` |
 
-- Python: `galleries.py` stages the chart gallery and declares the applications of one
-  Kajenn site. Kajenn gives a request to the application whose mount is its first path segment,
-  and every other request to the application at the site root. The Advanced index comes from the shared catalogue. Existing direct links
-  to the filesystem tools continue to open in their original mount.
+- Python: one Kajenn application, `galleries`, serves every gallery at the site root (owner
+  decision, 2026-12-10). `galleries.py` stages each gallery into the folder of its name, with the
+  prefix `/<gallery>`. `merge_galleries` makes the index page of the gallery the folder page
+  `<gallery>/<gallery>.py`, so `/<gallery>/` opens it, and `/<gallery>` answers 301 to `/<gallery>/`.
+  `declare_application` declares the databases and the application. The collection files are
+  kept in memory once for the whole site, not once for each gallery.
+- Python: every page of the application gets the PageStore WebSocket (owner decision,
+  2026-12-11). A level-0 page opens it. Its iframe pages use it with their own page ID.
+  The relation lessons ask for the default database: `wire_invoice_database` gives them `invoices`.
+- Python: the protocol URLs are at the site root: `/gramlot/rpc`, `/gramlot/store`,
+  `/gramlot/collections/`, `/themes/`. The asset URLs keep the gallery folder
+  (`/gallery/assets/`, `/chart_gallery/gallery/dist/`). The Advanced index comes from the shared
+  catalogue. Existing direct links to the filesystem tools continue to open in their gallery.
 - Node: `serve-node.mjs` starts the Tutorial, Base, Chart and Advanced galleries, retains the earlier Asqueel mount for direct lesson links and serves standalone Documentation and the workspace home on loopback ports and forwards
   each request from port 8080 by its first path segment. It imports `startGallery` from the
   `gallery.mjs` module beside the exported `@gramlot/gramlot-js-server/node`.
@@ -533,11 +542,11 @@ WebKit or `CHROME` to a Chromium executable.
 - On Node, the Advanced selectors and invoice grid read the public Invoice database through the dedicated reader described in **Node PostgreSQL access**.
 - Both Chart hosts read `chart_gallery/catalogs.json`. Its first catalogue contains the five
   Simple charts, 3D charts and Maps lessons. Its second contains eleven chart types.
-- Each gallery serves its assets under its mount (`/gallery/assets/gramlot.js`,
+- Each gallery serves its assets below its first path segment (`/gallery/assets/gramlot.js`,
   `/gallery/gallery/dist/frame.js`, `/chart_gallery/...`). The nginx asset rule matches
   `/gallery/` and `/chart_gallery/` followed by `assets`, `gallery` or `themes`, and the
   `assets` and `themes` of the tab page at the root. The WebSocket rule is
-  `location = /gallery/gramlot/store` (Python only). `location /pages/` redirects to
+  `location = /gramlot/store` (Python only). `location /pages/` redirects to
   `/gallery/pages/` on both hosts and `location /mobile-application/` to
   `/gallery/mobile-application/` on the Python host.
 - Health checks: `/gallery/mobile-application/catalog.json` (Python),

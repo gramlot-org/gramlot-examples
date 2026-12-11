@@ -1,10 +1,12 @@
-"""Catalogue staging and mount configuration for the hosted Python galleries.
+"""Catalogue staging and the application of the hosted Python galleries.
 
-Kajenn gives a request to the application whose mount is its first path segment, without
-that segment, and every other request to the application at the site root.
+One Kajenn application at the site root serves every gallery. Its pages folder holds the tab
+page as ``index.py`` and each gallery in the folder of its name: ``/<gallery>/`` opens the
+folder page ``<gallery>/<gallery>.py``. Each gallery is staged with the prefix ``/<gallery>``.
 """
 import json
 import os
+import shutil
 from importlib.resources import files
 from pathlib import Path
 
@@ -38,6 +40,56 @@ def chart_catalogs():
     return site_catalogs(CHART_GALLERY)
 
 
+class GalleriesMixin:
+    """The application of all the galleries, for a ``gramlot_py_server.kajenn.Application`` class.
+
+    ``/<gallery>`` answers 301 to ``/<gallery>/`` when ``<gallery>/<gallery>.py`` is a folder page:
+    the pages of a gallery link each other with relative URLs.
+    """
+
+    async def handle(self, request):
+        name = request.path.removeprefix('/')
+        if name and '/' not in name and (self.gramlot_server.pages_dir / name / f'{name}.py').is_file():
+            location = request.path + '/' + (f'?{request.query}' if request.query else '')
+            return self.reply(301, headers=(('Location', location),))
+        return await super().handle(request)
+
+
+class GalleriesApplication(GalleriesMixin, Application):
+    """The Kajenn application of the hosted Python galleries."""
+
+
+def merge_galleries(root, staged):
+    """Put the staged galleries in the pages folder ``root``; return the assets of the application.
+
+    ``staged`` maps each gallery to the assets that its staging returned. The staging writes
+    ``root/<gallery>`` with the prefix ``/<gallery>``. The index files of the gallery become the
+    folder page ``<gallery>.py`` and its companions. The tab page is the index page of ``root``.
+    """
+    assets = {}
+    for key, gallery_assets in staged.items():
+        folder = root / key
+        for suffix in ('.py', '.js', '_aux.js'):
+            index = folder / f'index{suffix}'
+            if index.exists():
+                index.rename(folder / f'{key}{suffix}')
+        assets.update({f'/{key}{url}': asset for url, asset in gallery_assets.items()})
+    for name in ('index.py', 'index.js'):
+        shutil.copyfile(TAB_PAGE / name, root / name)
+    return assets
+
+
+def wire_invoice_database(folder):
+    """Give the invoices database to the relation lessons that ask for the default database.
+
+    The application of all the galleries has no default database for these lessons.
+    """
+    for page in sorted((folder / 'pages/89-invoice-relations').glob('*.py')):
+        with page.open('a', encoding='utf-8') as stream:
+            stream.write("\n\nclass Page(Page):\n    def db(self, name=None):\n"
+                         "        return super().db(name or 'invoices')\n")
+
+
 def install_gallery_workspace(folder, key):
     """Keep the public entry URL and stage its catalogue as a retained child page."""
     index = folder / 'index.py'
@@ -60,6 +112,7 @@ def stage_advanced_gallery(folder):
                    '87-db-selection/01-customer_list',
                    '88-db-record/01-customer_record', '89-invoice-relations/01-invoice_relations'):
         wire_selector_page(folder, lesson)
+    wire_invoice_database(folder)
     with (folder / 'index.py').open('a', encoding='utf-8') as stream:
         stream.write("\nPage.title = 'Advanced gallery'\n")
     return resources
@@ -72,6 +125,7 @@ def stage_asqueel_gallery(folder):
                    '87-db-selection/01-customer_list', '88-db-record/01-customer_record',
                    '89-invoice-relations/01-invoice_relations'):
         wire_selector_page(folder, lesson)
+    wire_invoice_database(folder)
     for name in ('sales', 'australian_timeline'):
         with (folder / f'pages/85-chart-reports/{name}.py').open('a') as stream:
             stream.write('\nfrom gramlot_py_server.gallery.base.sales_charts import report_provider, report_geojson\nPage.provider = report_provider\nPage.geojson = report_geojson\n')
@@ -108,25 +162,17 @@ def stage_documentation_gallery(folder):
     return stage_site_catalogs(folder, catalogs, '/' + DOCUMENTATION_GALLERY, remote_edit=False)
 
 
-def declare_applications(cfg, *, gallery_class, tutorial_pages, tutorial_assets, gallery_pages, gallery_assets, advanced_pages, advanced_assets, chart_pages, chart_assets, asqueel_pages, asqueel_assets, asqueel_database, documentation_pages, documentation_assets, gallery_websocket=True, customer_database=None):
-    """Declare the applications in the ``applications`` section of a Kajenn site recipe."""
+def declare_application(cfg, *, pages, assets, invoices_database, customer_database=None,
+                        app_class=GalleriesApplication, reload=False):
+    """Declare the databases and the one application of the galleries in a Kajenn site recipe.
+
+    Every page of the application gets the PageStore WebSocket: a level-0 page opens it, and
+    its iframe pages use it with their own page ID. ``pages`` and ``assets`` come from ``merge_galleries``. ``customer_database`` is the
+    ``default`` database, when the site has one. ``reload=True`` imports a page again at each opening.
+    """
     databases = cfg.databases(handler_class=AsqueelDbHandler)
-    databases.database(code='invoices', source=asqueel_database)
+    databases.database(code='invoices', source=invoices_database)
     if customer_database is not None:
         databases.database(code='default', source=customer_database)
-    applications = cfg.applications()
-    applications.application(code=TUTORIAL_GALLERY, mount=TUTORIAL_GALLERY, app_class=Application,
-                             pages=tutorial_pages, assets=tutorial_assets).request(body='raw')
-    applications.application(code=GALLERY, mount=GALLERY, app_class=gallery_class, pages=gallery_pages,
-                             assets=gallery_assets, websocket=gallery_websocket).request(body='raw')
-    applications.application(code=ADVANCED_GALLERY, mount=ADVANCED_GALLERY, app_class=Application,
-                             pages=advanced_pages, assets=advanced_assets, db_name="invoices", websocket=True).request(body='raw')
-    applications.application(code=CHART_GALLERY, mount=CHART_GALLERY, app_class=Application,
-                             pages=chart_pages, assets=chart_assets).request(body='raw')
-    asqueel = applications.application(code=ASQUEEL_GALLERY, mount=ASQUEEL_GALLERY, app_class=Application,
-                                       pages=asqueel_pages, assets=asqueel_assets, db_name="invoices", websocket=True)
-    asqueel.request(body='raw')
-    applications.application(code=DOCUMENTATION_GALLERY, mount=DOCUMENTATION_GALLERY, app_class=Application,
-                             pages=documentation_pages, assets=documentation_assets).request(body='raw')
-    applications.application(code='tab_page', mount='', app_class=Application,
-                             pages=TAB_PAGE).request(body='raw')
+    cfg.applications().application(code='galleries', mount='', app_class=app_class, pages=pages, assets=assets,
+                                   websocket=True, reload=reload).request(body='raw')
