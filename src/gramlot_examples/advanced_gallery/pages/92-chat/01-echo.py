@@ -1,5 +1,5 @@
 """Base chat with echo and a server-authored interactive Source response."""
-from time import sleep
+import asyncio
 from genro_bag import Bag
 from gramlot import ChatPane, ChatPageStore
 from gramlot_examples.gallery import GalleryPage
@@ -23,15 +23,20 @@ class Page(GalleryPage):
 
 
 class PageStore(ChatPageStore):
-    def process_message(self, text):
-        self.feedback(f'Processing your {len(text)} character message…')
-        sleep(0.6)  # Demo pacing makes replacement feedback visible.
-        self.feedback('Working on it…')
-        sleep(0.6)
-        self.feedback('Finishing…')
-        sleep(0.4)
+    async def process_message(self, text):
+        await self.feedback(f'Processing your {len(text)} character message…')
+        await asyncio.sleep(0.6)  # Demo pacing makes replacement feedback visible.
         if text.strip() != '/source':
-            return super().process_message(text)
+            await self.feedback('Writing the reply…')
+            reply = ''
+            for word in text.split(' '):
+                # Each part replaces the content of the assistant message, as a model does while it writes.
+                reply = f'{reply} {word}' if reply else word
+                await self.run_sync(self.reply_node.set_value, reply)
+                await asyncio.sleep(0.15)
+            return text
+        await self.feedback('Building the order panel…')
+        await asyncio.sleep(0.6)
         b = self.source_builder()
         self.order_panel(b.root)
         return b.source

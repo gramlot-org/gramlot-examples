@@ -2,7 +2,6 @@
 
 Provider clients are replaced by local fakes; no paid API call is made.
 """
-import asyncio
 import importlib.util
 import json
 from pathlib import Path
@@ -14,13 +13,13 @@ pytest.importorskip("openai", reason="Install the chat extra to test optional AI
 from genro_bag import Bag
 from gramlot import GramlotBuilder
 from gramlot.collection import standard_collections
-from gramlot.server import GramlotServer
 import gramlot_examples
 from gramlot_examples.gallery.collections import collections
 from gramlot_examples.trials.ai.environment import NOT_CONFIGURED
 from gramlot_examples.trials.chat import anthropic_chat, openai_images
 from gramlot_examples.trials.chat.anthropic_chat import EFFORTS
 from gramlot_examples.trials.visual_editor_chat import assistant
+from chat_server import ChatServer, settle
 
 PAGES = Path(gramlot_examples.__file__).parent / 'advanced_gallery/pages/93-ai'
 ANTHROPIC_SECRET = 'sk-ant-test-NEVER-IN-SOURCE-0123456789'
@@ -99,17 +98,17 @@ def page_source(module):
     return builder.to_tytx()
 
 
-def store_of(module):
-    store = module.PageStore()
-    store.start()
-    store.subscribe('chat', 'chats.main', lambda wire: None)
-    return store
+def chat_of(module):
+    chat = ChatServer(module.PageStore)
+    chat.store.subscribe('chat', 'chats.main', lambda wire: None)
+    return chat
 
 
 def send(store, text, **settings):
     for key, value in settings.items():
         store.data.set_item(f'settings.{key}', value)
     store.data.set_item('chats.main.request', Bag(dict(id=uuid4().hex, action='send', text=text, attachments=Bag())))
+    settle(store)
     return store.data.get_item('chats.main.response.accepted')
 
 
@@ -121,7 +120,8 @@ def test_chat_offers_and_accepts_only_allowed_models(environment):
     source = page_source(module)
     assert 'claude-sonnet-5-5' in source and 'claude-haiku-5-5' in source
     assert 'claude-fable-5' not in source
-    store = store_of(module)
+    chat = chat_of(module)
+    store = chat.store
     try:
         client = Anthropic.instances[-1]
         assert send(store, 'Hello', model='claude-haiku-5-5') is True
@@ -130,7 +130,7 @@ def test_chat_offers_and_accepts_only_allowed_models(environment):
         assert len(client.calls) == 1
         assert store.data.get_item('notice') == 'Select an available model.'
     finally:
-        store.close()
+        chat.close()
 
 
 def test_chat_without_the_variable_keeps_every_active_model(environment):
@@ -152,7 +152,8 @@ def test_visual_editor_offers_and_accepts_only_allowed_models(environment):
     module = load('02-visual_editor')
     source = page_source(module)
     assert 'claude-haiku-5-5' in source and 'claude-sonnet-5-5' not in source
-    store = store_of(module)
+    chat = chat_of(module)
+    store = chat.store
     try:
         assert store.data.get_item('editing.model') == 'claude-haiku-5-5'
         store.data.set_item('editing.model', 'claude-fable-5')
@@ -163,7 +164,7 @@ def test_visual_editor_offers_and_accepts_only_allowed_models(environment):
         assert not Anthropic.instances[-1].calls
         assert store.usage.messages == 0
     finally:
-        store.close()
+        chat.close()
 
 
 def test_visual_editor_without_the_variable_keeps_every_active_model(environment):
@@ -175,42 +176,47 @@ def test_visual_editor_without_the_variable_keeps_every_active_model(environment
 
 def test_chat_message_limit_is_enforced_server_side(environment):
     configured(environment, GRAMLOT_AI_MODELS='claude-haiku-5-5', GRAMLOT_AI_MAX_MESSAGES='2')
-    store = store_of(load('01-chat'))
+    chat = chat_of(load('01-chat'))
+    store = chat.store
     try:
         assert send(store, 'One') and send(store, 'Two')
         assert send(store, 'Three') is False
         assert len(Anthropic.instances[-1].calls) == 2
         assert store.data.get_item('notice') == 'This page session has reached its limit of 2 AI messages.'
         store.data.set_item('chats.main.request', Bag(dict(id='reset', action='reset')))
+        settle(store)
         assert send(store, 'After reset') is False  # New conversation does not reset the session limit.
     finally:
-        store.close()
+        chat.close()
 
 
 def test_chat_image_limit_counts_command_and_tool_images(environment):
     configured(environment, GRAMLOT_AI_MODELS='claude-haiku-5-5', GRAMLOT_AI_MAX_IMAGES='1')
-    store = store_of(load('01-chat'))
+    chat = chat_of(load('01-chat'))
+    store = chat.store
     try:
         assert send(store, '/image A lighthouse') is True
         assert send(store, '/image A second lighthouse') is False
         assert store.data.get_item('notice') == 'This page session has reached its limit of 1 generated images.'
         assert len(openai_images.get_images().client.calls) == 1
     finally:
-        store.close()
+        chat.close()
 
 
 def test_hosted_defaults_apply_when_only_the_model_list_is_set(environment):
     configured(environment, GRAMLOT_AI_MODELS='claude-haiku-5-5')
-    store = store_of(load('01-chat'))
+    chat = chat_of(load('01-chat'))
+    store = chat.store
     try:
         assert (store.usage.max_messages, store.usage.max_images) == (20, 5)
     finally:
-        store.close()
+        chat.close()
 
 
 def test_visual_editor_limit_answers_without_calling_the_model(environment):
     configured(environment, GRAMLOT_AI_MAX_MESSAGES='0')
-    store = store_of(load('02-visual_editor'))
+    chat = chat_of(load('02-visual_editor'))
+    store = chat.store
     try:
         assert send(store, 'Add a title') is True
         reply = store.data.get_item('chats.main.messages').nodes[-1].value
@@ -218,7 +224,7 @@ def test_visual_editor_limit_answers_without_calling_the_model(environment):
         assert not Anthropic.instances[-1].calls
         assert store.data.get_item('editing.active') is False
     finally:
-        store.close()
+        chat.close()
 
 
 # Missing keys
@@ -230,12 +236,13 @@ def test_chat_without_a_key_shows_the_not_configured_message(environment, missin
     module = load('01-chat')
     source = page_source(module)
     assert NOT_CONFIGURED in source and 'chat-model' not in source
-    store = store_of(module)
+    chat = chat_of(module)
+    store = chat.store
     try:
         assert send(store, 'Hello') is False
         assert store.data.get_item('notice') == NOT_CONFIGURED
     finally:
-        store.close()
+        chat.close()
     assert not Anthropic.instances or not Anthropic.instances[-1].calls
 
 
@@ -246,11 +253,12 @@ def test_visual_editor_without_configuration_shows_the_not_configured_message(en
     module = load('02-visual_editor')
     source = page_source(module)
     assert NOT_CONFIGURED in source and 'visual-editor-chat' not in source
-    store = store_of(module)
+    chat = chat_of(module)
+    store = chat.store
     try:
         assert send(store, 'Add a title') is False
     finally:
-        store.close()
+        chat.close()
     assert not Anthropic.instances
 
 
@@ -261,19 +269,8 @@ def test_no_key_in_source_data_or_html(environment, name):
     configured(environment, GRAMLOT_AI_MODELS='claude-haiku-5-5')
     module = load(name)
 
-    class Server(GramlotServer):
-        def resolve_page(self, path):
-            return module.Page
-
-        def resolve_page_store(self, page_class):
-            return module.PageStore
-
-        def resolve_resources(self, path, cls):
-            return {"css": [], "js": []}
-
-    server = Server(collections=collections(), websocket_url='/gramlot/store', css_theme=False)
-    bootstrap = asyncio.run(server.open_page('/', owner='alice'))
-    store = server.page_store(bootstrap.page_id, owner='alice')
+    chat = ChatServer(module.PageStore, module.Page)
+    bootstrap, store = chat.bootstrap, chat.store
     try:
         store.subscribe('chat', 'chats.main', lambda wire: None)
         send(store, 'Hello')
@@ -283,4 +280,4 @@ def test_no_key_in_source_data_or_html(environment, name):
             assert ANTHROPIC_SECRET not in text and OPENAI_SECRET not in text
             assert 'sk-ant' not in text and 'sk-openai' not in text
     finally:
-        server.close_all()
+        chat.close()

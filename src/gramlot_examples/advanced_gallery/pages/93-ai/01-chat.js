@@ -106,7 +106,7 @@ export class PageStore extends ChatPageStore {
             const settings = this.data.getItem('settings');
             const generate = async prompt => {
                 this.usage.count('images');
-                feedback('Generating your image with OpenAI…');
+                await feedback('Generating your image with OpenAI…');
                 return generateImage(prompt,settings.getItem('imageModel'),config.imageModels);
             };
             let result;
@@ -115,7 +115,7 @@ export class PageStore extends ChatPageStore {
                 const prompt = text.trim().slice(6).trim();
                 result = {text:'Generated image: ' + prompt,image:await generate(prompt)};
             } else {
-                feedback('Thinking with Anthropic…');
+                await feedback('Thinking with Anthropic…');
                 const turns = [...this.history, {attachments}];
                 const bytes = turns.reduce((total,turn) => total + [...turn.attachments].reduce((size,ref) => size + ref.value.getItem('size'),0),0);
                 if (bytes > 24 * 1024 * 1024) throw new Error('The attachments exceed the model context budget.');
