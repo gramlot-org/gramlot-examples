@@ -128,26 +128,41 @@ class DirectAccess:
         return function(*args, **kwargs)
 
 
-def test_only_the_websocket_galleries_announce_the_page_store_channel(tmp_path):
+def test_every_page_announces_the_page_store_channel(tmp_path):
     import asyncio
-    from galleries import GalleriesServer
+    from galleries import GalleriesApplication, declare_application
     from gramlot_py_server.collection_resources import GramlotCollectionResources
 
+    declared = {}
+
+    class Recipe:
+        def databases(self, **options):
+            return Mock()
+
+        def applications(self):
+            return self
+
+        def application(self, **options):
+            declared.update(options)
+            return Mock()
+
+    declare_application(Recipe(), pages=tmp_path, assets={}, invoices_database=None)
+    assert declared['websocket'] is True and declared['mount'] == ''
     for key in ('advanced_gallery', 'tutorial_gallery'):
         write_page(tmp_path / key, key)
-    server = GalleriesServer(tmp_path, collection_resources=GramlotCollectionResources(base_url='/gramlot/collections'),
-                             websocket_url='/gramlot/store')
+    (tmp_path / 'index.py').write_text((tmp_path / 'tutorial_gallery/tutorial_gallery.py').read_text())
+    # The server of the application as Application builds it with websocket=True.
+    server = GalleriesApplication.server_class(
+        tmp_path, collection_resources=GramlotCollectionResources(base_url='/gramlot/collections'),
+        websocket_url='/gramlot/store')
     server._database_access = DirectAccess()
     server.initialize_collections()
-    server.websocket_galleries = ('advanced_gallery',)
 
     async def bootstrap(path):
         return (await server.open_page(path, owner='owner')).html
 
-    assert '"websocketUrl":"/gramlot/store"' in asyncio.run(bootstrap('/advanced_gallery/'))
-    assert 'websocketUrl' not in asyncio.run(bootstrap('/tutorial_gallery/'))
-    # Outside an opening the store channel accepts its sockets.
-    assert server.websocket_url == '/gramlot/store'
+    for path in ('/', '/advanced_gallery/', '/tutorial_gallery/'):
+        assert '"websocketUrl":"/gramlot/store"' in asyncio.run(bootstrap(path))
 
 
 def test_a_gallery_without_its_final_slash_is_redirected(tmp_path):

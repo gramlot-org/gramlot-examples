@@ -528,8 +528,8 @@ WebKit or `CHROME` to a Chromium executable.
   `<gallery>/<gallery>.py`, so `/<gallery>/` opens it, and `/<gallery>` answers 301 to `/<gallery>/`.
   `declare_application` declares the databases and the application. The collection files are
   kept in memory once for the whole site, not once for each gallery.
-- Python: only the pages of `WEBSOCKET_GALLERIES` (Advanced and Asqueel) get the PageStore
-  WebSocket, as before. `GalleriesServer` decides it from the first segment of the page path.
+- Python: every page of the application gets the PageStore WebSocket (owner decision,
+  2026-12-11). A level-0 page opens it. Its iframe pages use it with their own page ID.
   The relation lessons ask for the default database: `wire_invoice_database` gives them `invoices`.
 - Python: the protocol URLs are at the site root: `/gramlot/rpc`, `/gramlot/store`,
   `/gramlot/collections/`, `/themes/`. The asset URLs keep the gallery folder

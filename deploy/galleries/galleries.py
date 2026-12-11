@@ -4,7 +4,6 @@ One Kajenn application at the site root serves every gallery. Its pages folder h
 page as ``index.py`` and each gallery in the folder of its name: ``/<gallery>/`` opens the
 folder page ``<gallery>/<gallery>.py``. Each gallery is staged with the prefix ``/<gallery>``.
 """
-from contextvars import ContextVar
 import json
 import os
 import shutil
@@ -41,54 +40,12 @@ def chart_catalogs():
     return site_catalogs(CHART_GALLERY)
 
 
-WEBSOCKET_GALLERIES = (ADVANCED_GALLERY, ASQUEEL_GALLERY)
-
-
-class GalleriesServer(Application.server_class):
-    """The file server of the galleries. Only the pages of ``websocket_galleries`` get the PageStore WebSocket.
-
-    The core reads ``websocket_url`` when it opens a page. ``open_page`` keeps the page path for
-    the duration of the opening: ``websocket_url`` is ``None`` for a page outside
-    ``websocket_galleries``. Outside an opening, ``websocket_url`` is the URL of the channel.
-    """
-
-    def __init__(self, pages, **options):
-        self._opening = ContextVar('gramlot_gallery_opening', default=None)
-        self.websocket_galleries = ()
-        super().__init__(pages, **options)
-
-    @property
-    def websocket_url(self):
-        path = self._opening.get()
-        if path is not None and path.strip('/').split('/')[0] not in self.websocket_galleries:
-            return None
-        return self._websocket_url
-
-    @websocket_url.setter
-    def websocket_url(self, value):
-        self._websocket_url = value
-
-    async def open_page(self, path, **options):
-        token = self._opening.set(path)
-        try:
-            return await super().open_page(path, **options)
-        finally:
-            self._opening.reset(token)
-
-
 class GalleriesMixin:
     """The application of all the galleries, for a ``gramlot_py_server.kajenn.Application`` class.
 
-    ``websocket_galleries`` names the galleries whose pages get the PageStore WebSocket.
     ``/<gallery>`` answers 301 to ``/<gallery>/`` when ``<gallery>/<gallery>.py`` is a folder page:
     the pages of a gallery link each other with relative URLs.
     """
-
-    server_class = GalleriesServer
-
-    def __init__(self, pages, *, websocket_galleries=(), **options):
-        super().__init__(pages, websocket=bool(websocket_galleries), **options)
-        self.gramlot_server.websocket_galleries = tuple(websocket_galleries)
 
     async def handle(self, request):
         name = request.path.removeprefix('/')
@@ -206,10 +163,11 @@ def stage_documentation_gallery(folder):
 
 
 def declare_application(cfg, *, pages, assets, invoices_database, customer_database=None,
-                        app_class=GalleriesApplication, websocket_galleries=WEBSOCKET_GALLERIES, reload=False):
+                        app_class=GalleriesApplication, reload=False):
     """Declare the databases and the one application of the galleries in a Kajenn site recipe.
 
-    ``pages`` and ``assets`` come from ``merge_galleries``. ``customer_database`` is the
+    Every page of the application gets the PageStore WebSocket: a level-0 page opens it, and
+    its iframe pages use it with their own page ID. ``pages`` and ``assets`` come from ``merge_galleries``. ``customer_database`` is the
     ``default`` database, when the site has one. ``reload=True`` imports a page again at each opening.
     """
     databases = cfg.databases(handler_class=AsqueelDbHandler)
@@ -217,4 +175,4 @@ def declare_application(cfg, *, pages, assets, invoices_database, customer_datab
     if customer_database is not None:
         databases.database(code='default', source=customer_database)
     cfg.applications().application(code='galleries', mount='', app_class=app_class, pages=pages, assets=assets,
-                                   websocket_galleries=websocket_galleries, reload=reload).request(body='raw')
+                                   websocket=True, reload=reload).request(body='raw')

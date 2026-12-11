@@ -18,7 +18,7 @@ from kajenn.config.templates import DefaultConfiguration
 from public_database import invoice_model, configure, catalogs, wire_pages, customer_model
 from galleries import (
     ADVANCED_GALLERY, ASQUEEL_GALLERY, CHART_GALLERY, DOCUMENTATION_GALLERY, GALLERY, GalleriesMixin,
-    WEBSOCKET_GALLERIES, declare_application, install_gallery_workspace, merge_galleries, stage_advanced_gallery,
+    declare_application, install_gallery_workspace, merge_galleries, stage_advanced_gallery,
     stage_asqueel_gallery, stage_chart_gallery, stage_documentation_gallery, stage_site_catalogs,
     stage_tutorial_gallery, TUTORIAL_GALLERY,
 )
@@ -93,10 +93,8 @@ def main():
 
         class Site(DefaultConfiguration):
             def applications_section(self, cfg):
-                # The Base gallery has the PageStore WebSocket here.
                 declare_application(cfg, pages=pages, assets=assets, invoices_database=invoice_model(),
-                                    customer_database=customer_model(), app_class=MobileGalleries,
-                                    websocket_galleries=(GALLERY, *WEBSOCKET_GALLERIES))
+                                    customer_database=customer_model(), app_class=MobileGalleries)
 
         AsgiServer(config=Site).serve(host=args.host, port=args.port)
 
