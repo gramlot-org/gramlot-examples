@@ -24,6 +24,20 @@
           "presentation": "tool",
           "folder": "02-visual_source",
           "url": "/gallery/07-tools/02-visual_source"
+        },
+        {
+          "key": "theme_variables",
+          "title": "Theme CSS variables",
+          "description": "Browse the effective CSS custom properties of the current theme and color scheme.",
+          "tags": [
+            "tools",
+            "theme",
+            "css",
+            "grid"
+          ],
+          "presentation": "tool",
+          "folder": "03-theme_variables",
+          "url": "/gallery/07-tools/03-theme_variables"
         }
       ]
     }
