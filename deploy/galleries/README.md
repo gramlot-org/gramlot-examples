@@ -517,10 +517,10 @@ WebKit or `CHROME` to a Chromium executable.
 | URL | Python host (`serve-mobile.py`, Kajenn) | Node host (`serve-node.mjs`) |
 | --- | --- | --- |
 | `/tutorial_gallery/` | Four steps to build a customer directory | The same four native JavaScript lessons |
-| `/gallery/` | folder `gallery` of the application `galleries`: public catalogues, trials, mobile module, PageStore WebSocket | `startGallery` with `mountPath: '/gallery'` |
+| `/gallery/` | folder `gallery` of the application `galleries`: public catalogues, trials, mobile module, PageStore WebSocket | folder `gallery` of the one application: the default families and the mobile module |
 | `/advanced_gallery/` | Five database basics, three Asqueel invoice relation lessons, four PageStore lessons, Echo and two AI lessons | The same fifteen lessons using `advanced_gallery/catalogs.json` |
 | `/chart_gallery/` | Chart gallery and chart types | The same sixteen lessons in JavaScript |
-| `/` | `index.py` of the application `galleries`: a copy of `tab_page/index.py` | The same workspace page as `/tutorial_gallery/` |
+| `/` | `index.py` of the application `galleries`: a copy of `tab_page/index.py` | `index.js` of the one application: the workspace page, with `tab_page/index.js` as its logic |
 
 - Python: one Kajenn application, `galleries`, serves every gallery at the site root (owner
   decision, 2026-12-10). `galleries.py` stages each gallery into the folder of its name, with the
@@ -535,9 +535,18 @@ WebKit or `CHROME` to a Chromium executable.
   `/gramlot/collections/`, `/themes/`. The asset URLs keep the gallery folder
   (`/gallery/assets/`, `/chart_gallery/gallery/dist/`). The Advanced index comes from the shared
   catalogue. Existing direct links to the filesystem tools continue to open in their gallery.
-- Node: `serve-node.mjs` starts the Tutorial, Base, Chart and Advanced galleries, retains the earlier Asqueel mount for direct lesson links and serves standalone Documentation and the workspace home on loopback ports and forwards
-  each request from port 8080 by its first path segment. It imports `startGallery` from the
-  `gallery.mjs` module beside the exported `@gramlot/gramlot-js-server/node`.
+- Node: `serve-node.mjs` translates `galleries.py`. One application, `GalleriesApplication`, serves
+  every gallery at the site root. `stageGalleries` stages each gallery with `stage` of
+  `@gramlot/gramlot-js-server` (the `gallery.mjs` module beside the exported `node` module) into the
+  folder of its name, with the prefix `/<gallery>`. `mergeGalleries` makes the index page of the
+  gallery the folder page `<gallery>/<gallery>.js`, and `/<gallery>` answers 301 to `/<gallery>/`. The
+  mobile module is the folder `gallery/mobile-application/` (`stageMobile` of `serve-mobile.mjs`).
+  The collection files are kept in memory once for the whole site.
+- Node: the protocol URLs are at the site root: `/gramlot/rpc`, `/gramlot/collections/`, `/themes/`,
+  and the runtime at `/assets/gramlot.js`. The Node host has no PageStore WebSocket:
+  `@gramlot/gramlot-js-server` has no WebSocket channel. `wireInvoiceDatabase` gives the database
+  lessons of the Advanced and Asqueel galleries the invoices database.
+  `node --test deploy/galleries/gallery-mounts.test.mjs` tests the one application.
 - Python stages the Advanced and Asqueel database lessons with the same read-only Invoice selector service initialized by the public launcher against `test_invoice_pg_xl`.
 - On Node, the Advanced selectors and invoice grid read the public Invoice database through the dedicated reader described in **Node PostgreSQL access**.
 - Both Chart hosts read `chart_gallery/catalogs.json`. Its first catalogue contains the five
@@ -550,7 +559,7 @@ WebKit or `CHROME` to a Chromium executable.
   `/gallery/pages/` on both hosts and `location /mobile-application/` to
   `/gallery/mobile-application/` on the Python host.
 - Health checks: `/gallery/mobile-application/catalog.json` (Python),
-  `/gallery/assets/gramlot.js` (Node).
+  `/assets/gramlot.js` (Node).
 - `smoke.mjs` and `asqueel-smoke.mjs` still take the site origins: they open the gallery under
   `/gallery`. `smoke.mjs` also checks that the tab page lists both iframes and that each iframe
   starts, that `/chart_gallery/` starts and lists its families, and that its introduction links

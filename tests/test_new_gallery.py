@@ -515,13 +515,16 @@ async def site_on(server, applications):
             yield ThreadClient(client), {application.code: application for application in site.applications}
 
 
-def test_the_advanced_gallery_has_the_websocket_channel_on_the_servers_that_have_it():
+def test_every_application_has_the_websocket_channel_on_the_servers_that_have_it():
     pytest.importorskip("gramlot_py_server")
     site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     for server in site.ADAPTERS:
-        with_channel = [application["code"] for application in site.applications(server) if application.get("websocket")]
-        # The lessons with a PageStore need the channel: only Kajenn and uvicorn have it.
-        assert with_channel == (["advanced_gallery"] if server in ("kajenn", "uvicorn") else []), server
+        applications = site.applications(server)
+        with_channel = [application["code"] for application in applications if application.get("websocket")]
+        # Owner decision, 2026-12-11: no rule for each gallery. Only Kajenn and uvicorn have the channel.
+        expected = [application["code"] for application in applications] if server in ("kajenn", "uvicorn") else []
+        assert with_channel == expected, server
+        assert server not in ("kajenn", "uvicorn") or "start" in with_channel
 
 
 @pytest.mark.asyncio
