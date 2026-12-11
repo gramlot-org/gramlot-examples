@@ -110,6 +110,11 @@ export class PageStore extends ChatPageStore {
         root.dataController({func:'assistantAck',ack:'^editing.ack'});
     }
 
+    resetConversation(chatId) {
+        super.resetConversation(chatId);
+        this.pending = [];
+    }
+
     async processMessage(text,{attachments}) {
         if (config.error) throw new Error(config.error);
         if (this.run) throw new Error('An edit is already running.');
@@ -120,7 +125,6 @@ export class PageStore extends ChatPageStore {
         if (!ctx?.getItem('source')) throw new Error('The current Source is missing.');
         this.usage.count('messages');
         this.docs ??= manual();
-        if (!this.data.getItem('chats.main.messages').length) this.pending = [];
         const context = {instruction:text,mode:'source',codeWritable:false,selected:ctx.getItem('selected'),source:outline(ctx.getItem('source')),
             metadata:JSON.parse(ctx.getItem('schema')),documentationIndex:this.docs.index,pendingRequest:this.pending};
         this.run = {id:ctx.getItem('run'),index:0,reads:0,model,text,assessed:false,messages:[{role:'user',content:JSON.stringify(context)}]};

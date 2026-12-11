@@ -10,6 +10,8 @@ from gramlot_py_server.gallery.base import service, sales_charts
 from gramlot_py_server.gallery.base.service import wire_selector_page
 from gramlot_py_server.gallery.base.sales_geography import SalesGeography
 
+from galleries import SHARED
+
 EXAMPLES = Path(str(files('gramlot_examples')))
 MODEL = Path(str(files('gramlot_py_server').joinpath('gallery/base/asqueel_model/invc')))
 DATABASE = 'test_invoice_pg_xl'
@@ -52,7 +54,7 @@ def configure():
         if mydb.execute('SHOW transaction_read_only').fetchone()[0] != 'on':
             raise RuntimeError('Read-only connection required')
     atexit.register(database.close)
-    chart_data = Path(__file__).resolve().with_name("chart-data")
+    chart_data = SHARED / "chart-data"
     sales_charts.report_provider = sales_charts.SalesCharts(database)
     sales_charts.report_geojson = json.loads((chart_data / "states.geojson").read_text())
     sales_charts.geography_provider = SalesGeography(database, sales_charts.report_geojson, chart_data / "sal")

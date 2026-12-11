@@ -21,13 +21,21 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export class PageStore extends ChatPageStore {
     async processMessage(text, {feedback}) {
-        feedback('Processing your ' + [...text].length + ' character message…');
+        await feedback('Processing your ' + [...text].length + ' character message…');
+        await pause(600);  // Demo pacing makes replacement feedback visible.
+        if (text.trim() !== '/source') {
+            await feedback('Writing the reply…');
+            let reply = '';
+            for (const word of text.split(' ')) {
+                // Each part replaces the content of the assistant message, as a model does while it writes.
+                reply = reply ? reply + ' ' + word : word;
+                await this.runSync(() => this.replyNode.setValue(reply));
+                await pause(150);
+            }
+            return text;
+        }
+        await feedback('Building the order panel…');
         await pause(600);
-        feedback('Working on it…');
-        await pause(600);
-        feedback('Finishing…');
-        await pause(400);
-        if (text.trim() !== '/source') return text;
         const builder = this.sourceBuilder();
         const panel = builder.root.div({class:'order-panel', datapath:'.order'});
         panel.dataSetter({destination_path:'.confirmed', value:false});

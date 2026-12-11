@@ -1,15 +1,15 @@
 """The credential-free chat is an ordinary optional gallery catalogue."""
 import importlib.util
 from pathlib import Path
-import asyncio
 from uuid import uuid4
 
 from genro_bag import Bag
+from genro_tytx import from_tytx
 from gramlot import GramlotBuilder
 import gramlot_examples
 from gramlot_examples.gallery.collections import collections
 from gramlot.collection import standard_collections
-from gramlot.server import GramlotServer
+from chat_server import ChatServer, settle
 
 ADVANCED = Path(gramlot_examples.__file__).parent / 'advanced_gallery'
 
@@ -36,31 +36,24 @@ def test_chat_catalogue_keeps_source_logic_styles_and_explanation_together():
     assert 'chatMessages' in builder.to_tytx()
 
 
-def test_base_hook_echo_source_feedback_and_reset(monkeypatch):
+def test_base_hook_echo_in_parts_source_feedback_and_reset():
     module = load_page()
-    monkeypatch.setattr(module, 'sleep', lambda _: None)
-    class ChatServer(GramlotServer):
-        def resolve_page(self, path):
-            return module.Page
-
-        def resolve_page_store(self, page_class):
-            return module.PageStore
-
-        def resolve_resources(self, path, cls):
-            return {"css": [], "js": []}
-
-    server = ChatServer(collections=collections(), websocket_url='/gramlot/store', css_theme=False)
-    page_id = asyncio.run(server.open_page('/', owner='alice')).page_id
-    store = server.page_store(page_id, owner='alice')
+    chat = ChatServer(module.PageStore, module.Page)
+    store = chat.store
     try:
-        store.subscribe('chat', 'chats.main', lambda wire: None)
+        updates = []
+        store.subscribe('chat', 'chats.main', lambda wire: updates.append(from_tytx(wire)))
         def send(text, action='send'):
             store.change('chat', dict(path='request', evt='upd_value', attr={}, value=Bag(dict(
                 id=uuid4().hex, action=action, text=text, attachments=Bag()))))
+            settle(store)
             assert store.data.get_item('chats.main.response.accepted') is True
-        send('Hello')
+        send('Hello world')
         messages = store.data.get_item('chats.main.messages')
-        assert [node.value for node in messages] == ['Hello', 'Hello']
+        assert [node.value for node in messages] == ['Hello world', 'Hello world']
+        parts = [update['value'] for update in updates
+                 if update.get('evt') == 'upd_value' and update['path'].startswith('messages.')]
+        assert parts[:2] == ['Hello', 'Hello world']
         send('/source')
         reply = messages.nodes[-1].value.to_tytx()
         assert all(word in reply for word in ('order-panel', 'tabContainer', 'formlet', 'totalize', 'Confirm'))
@@ -68,4 +61,4 @@ def test_base_hook_echo_source_feedback_and_reset(monkeypatch):
         send(None, 'reset')
         assert len(store.data.get_item('chats.main.messages')) == 0
     finally:
-        server.close_all()
+        chat.close()

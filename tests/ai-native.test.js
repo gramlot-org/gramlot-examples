@@ -9,7 +9,7 @@ const lessons = new URL('../src/gramlot_examples/advanced_gallery/pages/93-ai/',
 const load = id => import(new URL(id + '.js', lessons));
 const text = value => ({stop_reason:'end_turn',content:[{type:'text',text:value}]});
 const tool = (name, input) => ({stop_reason:'tool_use',content:[{type:'tool_use',id:'fixture-call',name,input}]});
-const context = () => ({attachments:new Bag(),feedback() {}});
+const context = () => ({attachments:new Bag(),async feedback() {}});
 
 test('native AI sessions call providers, enforce server limits and continue only after an editor acknowledgement', async t => {
     const root = await mkdtemp(join(tmpdir(),'gramlot-ai-docs-'));
