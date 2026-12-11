@@ -4,6 +4,7 @@ Kajenn gives a request to the application whose mount is its first path segment,
 that segment, and every other request to the application at the site root.
 """
 import json
+import os
 from importlib.resources import files
 from pathlib import Path
 
@@ -15,7 +16,10 @@ from gramlot_py_server.gallery.base.service import wire_selector_page
 from gramlot_py_server.kajenn import Application
 
 EXAMPLES = Path(str(files('gramlot_examples')))
-TAB_PAGE = Path(__file__).resolve().parent / 'tab_page'
+# The folder with chart-data, public-module and tab_page: the gallery images set it to
+# /gallery-shared, where the deployment mounts the shared-files bundle. This folder holds the sources.
+SHARED = Path(os.environ.get('GRAMLOT_GALLERY_SHARED', Path(__file__).resolve().parent))
+TAB_PAGE = SHARED / 'tab_page'
 GALLERY = 'gallery'
 TUTORIAL_GALLERY = 'tutorial_gallery'
 ADVANCED_GALLERY = 'advanced_gallery'

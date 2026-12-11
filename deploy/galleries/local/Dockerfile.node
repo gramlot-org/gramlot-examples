@@ -5,11 +5,10 @@ RUN npm install --omit=dev --package-lock=false /tmp/gallery-packages/*.tgz \
     && rm -rf /tmp/gallery-packages && npm cache clean --force
 # systeminformation uses ps for portable process inventory.
 RUN apt-get update && apt-get install -y --no-install-recommends procps && rm -rf /var/lib/apt/lists/*
-COPY modules/ modules/
 COPY serve-mobile.mjs ./
 COPY serve-node.mjs verify-node-database.mjs ./
-COPY chart-data/ chart-data/
-COPY tab_page/ tab_page/
+# The deployment mounts the shared-files bundle (chart-data, public-module, tab_page) here.
+ENV GRAMLOT_GALLERY_SHARED=/gallery-shared
 USER node
 EXPOSE 8080
 CMD ["node", "serve-node.mjs", "--host", "0.0.0.0", "--port", "8080"]

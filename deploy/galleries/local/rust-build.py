@@ -80,7 +80,6 @@ def prepare_context(context, examples, js, server, asqueel=None):
             staged[filename] = "/opt/gallery/" + str(target.relative_to(assets.parent))
         runtime["files"][url] = staged[filename]
     (assets.parent / "runtime.json").write_text(json.dumps(runtime))
-    copy_tree(examples / "deploy/galleries/chart-data", context / "runtime/chart-data")
     shutil.rmtree(prepared)
     shutil.copy2(Path(__file__).with_name("rust.Dockerfile"), context / "Dockerfile")
     shutil.copy2(Path(__file__).with_name("rust-entrypoint.sh"), context)

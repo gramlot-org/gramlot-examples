@@ -141,10 +141,22 @@ class UpdaterTests(unittest.TestCase):
         self.assertEqual(config.count(assets),2)
         self.assertEqual(config.count('location /pages/ { return 301 /gallery$request_uri; }'),2)
         self.assertEqual(config.count('location /mobile-application/ { return 301 /gallery$request_uri; }'),1)
-        self.assertIn('serve-node.mjs',(here/'Dockerfile.node').read_text())
+        node=(here/'Dockerfile.node').read_text()
+        for name in ('serve-node.mjs','serve-mobile.mjs'):
+            self.assertIn(name,node)
         python=(here/'Dockerfile.python').read_text()
         self.assertIn('CMD ["gramlot-gallery", "--host", "0.0.0.0", "--port", "8080"]',python)
         self.assertIn('http://127.0.0.1:8080/gallery/',python)
+    def test_shared_files_come_from_the_mounted_bundle(self):
+        here=Path(__file__).parent
+        for name in ('Dockerfile.node','local/Dockerfile.node','local/Dockerfile.python'):
+            recipe=(here/name).read_text()
+            self.assertIn('GRAMLOT_GALLERY_SHARED=/gallery-shared',recipe)
+            copies='\n'.join(line for line in recipe.splitlines() if line.startswith('COPY'))
+            for folder in ('chart-data','public-module','modules/','tab_page'):
+                self.assertNotIn(folder,copies)
+        self.assertNotIn('chart-data',(here/'local/rust-build.py').read_text())
+        self.assertNotIn('tab_page',(here/'local/build-node.sh').read_text())
     def test_failed_check_is_reported_and_does_not_raise(self):
         report=[]
         with patch('subprocess.run',side_effect=[subprocess.CalledProcessError(1,['docker'])]) as run:
