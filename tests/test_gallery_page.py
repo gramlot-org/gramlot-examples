@@ -1,15 +1,14 @@
 """The gallery specializes the frame regions and uses ordinary Page Logic."""
 
-import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from gramlot_examples.gallery.page import Page
 from gramlot_examples.gallery.collections import collections
-from gramlot.collection import standard_collections
+from gramlot.collection import grammar_document, standard_collections
 
-GRAMMARS = [json.loads(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
+GRAMMARS = [grammar_document(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
 
 
 def sources(page):

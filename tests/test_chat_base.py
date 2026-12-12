@@ -8,7 +8,7 @@ from genro_tytx import from_tytx
 from gramlot import GramlotBuilder
 import gramlot_examples
 from gramlot_examples.gallery.collections import collections
-from gramlot.collection import standard_collections
+from gramlot.collection import grammar_document, standard_collections
 from chat_server import ChatServer, settle
 
 ADVANCED = Path(gramlot_examples.__file__).parent / 'advanced_gallery'
@@ -30,8 +30,7 @@ def test_chat_catalogue_keeps_source_logic_styles_and_explanation_together():
     assert 'chat' in [collection.name for collection in (*standard_collections(), *gallery['collections'])]
     assert not any('trials/chat/pages' in str(item['page']) for item in gallery['routes'].values())
     page = load_page().Page()
-    import json
-    builder = GramlotBuilder(collections=[json.loads(c.verify()[c.grammar]) for c in (*standard_collections(), *collections())])
+    builder = GramlotBuilder(collections=[grammar_document(c.verify()[c.grammar]) for c in (*standard_collections(), *collections())])
     page.main(builder.root)
     assert 'chatMessages' in builder.to_tytx()
 

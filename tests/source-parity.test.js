@@ -35,7 +35,7 @@ from datetime import date, time
 from decimal import Decimal
 from gramlot import GramlotBuilder
 from gramlot_examples.gallery.collections import collections
-from gramlot.collection import collection_graph, page_collections, standard_collections
+from gramlot.collection import grammar_document, collection_graph, page_collections, standard_collections
 from gramlot_examples.gallery.guided_demo import guided_demo
 
 def normalize(v):
@@ -54,7 +54,7 @@ def source(bag):
 def builder(declared=()):
     # The standard set, the gallery additions and the collections the page declares in gramlots (typst).
     selected = collection_graph((*standard_collections(), *collections(), *declared))
-    return GramlotBuilder(collections=[json.loads(c.verify()[c.grammar]) for c in selected])
+    return GramlotBuilder(collections=[grammar_document(c.verify()[c.grammar]) for c in selected])
 
 options = None
 if sys.argv[1] == 'guide':

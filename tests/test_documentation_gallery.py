@@ -30,8 +30,7 @@ def test_support_sources_are_separate_safe_and_readable():
 
 
 def test_gallery_code_panel_includes_the_python_helper():
-    import json
-    from gramlot.collection import standard_collections
+    from gramlot.collection import grammar_document, standard_collections
     from gramlot_examples.gallery.collections import collections
     from gramlot_examples.gallery.page import Page
 
@@ -40,7 +39,7 @@ def test_gallery_code_panel_includes_the_python_helper():
         catalogs = [(root / 'catalog.json', root / 'pages')]
 
     page = DocumentationGallery()
-    grammars = [json.loads(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
+    grammars = [grammar_document(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
     builder = page.source_builder('main', collections=grammars)
     page.code_panel(builder.root, page.gallery_item('documentation-03-many'))
     def walk(bag):

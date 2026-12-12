@@ -12,13 +12,13 @@ import pytest
 from genro_bag import Bag
 from genro_tytx import to_tytx
 from gramlot import GramlotBuilder, IndexPage, MultiFramePage, PageStore
-from gramlot.collection import standard_collections
+from gramlot.collection import grammar_document, standard_collections
 
 from gramlot_examples.gallery import GalleryIndexPage, GalleryPage, catalog_navigation
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 EXAMPLES = REPOSITORY / "src" / "gramlot_examples"
-GRAMMARS = [json.loads(item.verify()[item.grammar]) for item in standard_collections()]
+GRAMMARS = [grammar_document(item.verify()[item.grammar]) for item in standard_collections()]
 RPC_HEADERS = {"content-type": "application/json"}
 # The galleries of the site: the code of the application, its folder in the package and the title of its index page.
 GALLERIES = {"tutorial_gallery": ("tutorial_gallery", "Tutorial"), "gallery": ("", "Base"),
