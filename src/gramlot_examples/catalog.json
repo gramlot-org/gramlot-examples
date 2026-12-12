@@ -1901,6 +1901,19 @@
             "Bag"
           ],
           "folder": "06-drawing"
+        },
+        {
+          "key": "html_editor_toolbar",
+          "title": "HTML editor toolbar",
+          "description": "Select a word and click Bold in the toolbar. The button shows the state of the selection; Undo and Redo follow the history.",
+          "tags": [
+            "editors",
+            "html",
+            "editor",
+            "toolbar",
+            "commands"
+          ],
+          "folder": "07-html-toolbar"
         }
       ]
     },

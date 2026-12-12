@@ -51,7 +51,7 @@ test('JavaScript lessons expose their available Python and Rust page sources', (
 test('common gallery', () => {
     const gallery = buildGallery();
     assert.deepEqual(gallery.families.map(({key}) => key), ['html_svg', 'components', 'uploader', 'binding', 'controllers', 'rpc', 'layout', 'grid', 'charts', 'presentation', 'menus', 'editors', 'tools', 'composition', 'grouplets', 'realtime']);
-    assert.equal(Object.keys(gallery.routes).length, 185);
+    assert.equal(Object.keys(gallery.routes).length, 186);
     for (const key of ['rotary-knob', 'star-rating', 'boxes', 'toolbar-icon-catalogue']) {
         assert.ok(gallery.routes[key], key);
     }

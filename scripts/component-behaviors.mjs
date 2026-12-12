@@ -45,8 +45,23 @@ export const componentBehaviors = {
         await page.waitForFunction(() => document.querySelector('gramlot-html-preview').frame.srcdoc.includes('Verified HTML'));
         assert.equal(await page.locator('gramlot-html-preview iframe').getAttribute('sandbox'), '');
         await page.getByRole('tab', {name:'Rich text', exact:true}).click();
-        await page.frameLocator('gramlot-html-editor iframe').locator('body').waitFor({state:'visible'});
-        assert.match(await page.frameLocator('gramlot-html-editor iframe').locator('body').textContent(), /Verified HTML/);
+        await page.frameLocator('gramlot-html-editor-canvas iframe').locator('body').waitFor({state:'visible'});
+        assert.match(await page.frameLocator('gramlot-html-editor-canvas iframe').locator('body').textContent(), /Verified HTML/);
+    },
+    async html_editor_toolbar(page) {
+        const notes = page.frameLocator('#notes-editor iframe').locator('body');
+        await notes.waitFor({state:'visible'});
+        await notes.evaluate(body => {
+            const words = body.ownerDocument.createTreeWalker(body, NodeFilter.SHOW_TEXT).nextNode();
+            const range = body.ownerDocument.createRange();
+            range.setStart(words, 0); range.setEnd(words, 5);
+            const selection = body.ownerDocument.defaultView.getSelection();
+            selection.removeAllRanges(); selection.addRange(range);
+        });
+        await page.locator('#notes-bold').click();
+        await page.waitForFunction(() => /<(strong|b)>These<\/(strong|b)>/.test(window.gramlot.data.getItem('htmlToolbar.notes')));
+        await page.locator('#letter-editor').waitFor();
+        await page.locator('#letter-find').waitFor();
     },
     async markdown_editor(page) {
         await page.locator('gramlot-code-mirror .cm-content').fill('# Verified Markdown');
