@@ -3,9 +3,11 @@ mod chat_ui;
 #[path = "../../../trials/chat/conversation.rs"]
 mod conversation;
 use gramlot_rust_server::{
+    bag::{Bag as DataBag, BagNode},
     kw,
-    recipe::{el, El, Pane},
+    recipe::{el, source, El, Pane},
 };
+use serde_json::json;
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     {
@@ -96,13 +98,85 @@ fn store() -> PageStore {
                 conversation::feedback(data, "Finishing…")?;
                 sleep(Duration::from_millis(400));
                 if text.trim() == "/source" {
-                    let wire = include_str!(env!("GRAMLOT_ORDER_SOURCE"));
-                    return gramlot_rust_server::bag::read_bag(wire.trim())
-                        .map(Into::into);
+                    let mut root = Vec::new();
+                    order_panel(&mut root);
+                    return source(root).map(Into::into);
                 }
                 Ok(text.into())
             },
             |_| Ok(()),
         )
     })
+}
+
+fn order_panel(root: &mut impl Pane) {
+    let mut panel = root.div(kw! { class_: "order-panel", datapath: ".order" });
+    panel.dataSetter(kw! { destination_path: ".confirmed", value: false });
+    panel.dataSetter(kw! { destination_path: ".vat", value: 22 });
+    panel.dataSetter(kw! { destination_path: ".customer.shipping", value: "standard" });
+    panel.dataSetter(kw! { destination_path: ".items.rows", value: initial_rows() });
+    let mut tabs = panel.tabContainer(kw! { height: "320px" });
+    customer_tab(&mut tabs.contentPane(kw! { node_label: "customer", title: "Customer", padding: "12px" }));
+    items_tab(&mut tabs.contentPane(kw! { node_label: "items", title: "Items" }));
+    summary_tab(&mut tabs.contentPane(kw! { node_label: "summary", title: "Summary", padding: "12px" }));
+}
+
+fn initial_rows() -> DataBag {
+    [("r1", "Notebook", 2, 4.5), ("r2", "Pen", 10, 1.2), ("r3", "Folder", 3, 2.75)]
+        .into_iter()
+        .map(|(label, product, quantity, price)| {
+            BagNode::new(
+                label,
+                DataBag::from([
+                    BagNode::new("product", json!(product)),
+                    BagNode::new("quantity", json!(quantity)),
+                    BagNode::new("price", json!(price)),
+                ]),
+            )
+        })
+        .collect()
+}
+
+fn customer_tab(pane: &mut impl Pane) {
+    let mut form = pane.formlet(kw! { col_min_width: "12rem" });
+    let locked = "^.confirmed";
+    form.textbox(kw! { value: "^.customer.name", lbl: "Name", validate_notnull: true,
+        validate_notnull_error: "The name is required.", disabled: locked });
+    form.textbox(kw! { value: "^.customer.email", lbl: "Email", validate_email: true, disabled: locked });
+    form.dateTextBox(kw! { value: "^.customer.delivery", lbl: "Delivery date", disabled: locked });
+    form.filteringSelect(kw! { value: "^.customer.shipping", lbl: "Shipping", disabled: locked,
+        values: "standard:Standard,express:Express,pickup:Pickup" });
+    form.textBoxArea(kw! { value: "^.customer.notes", lbl: "Notes", rows: 2, disabled: locked });
+}
+
+fn items_tab(pane: &mut impl Pane) {
+    let mut frame = pane.frameGrid(kw! {
+        datapath: ".items", storepath: ".rows", rowMode: "values", footer: true,
+        selectionMode: "multi", addrow: true, addrow_defaults: json!({"quantity": 1, "price": 0}),
+        delrow: true, height: "270px",
+    });
+    let mut grid = frame.grid();
+    let mut columns = grid.r#struct(kw! {});
+    columns.column(kw! { name: "Product", width: "150px", edit: true, field: "product" });
+    columns.column(kw! { name: "Qty", dtype: "L", width: "70px", edit: true, field: "quantity" });
+    columns.column(kw! { name: "Price", dtype: "N", format: "0.00", width: "90px", edit: true, field: "price" });
+    columns.column(kw! { name: "Total", dtype: "N", format: "0.00", width: "100px",
+        formula: "quantity * price", calculated: true, totalize: true, field: "total" });
+}
+
+fn summary_tab(pane: &mut impl Pane) {
+    pane.dataFormula(kw! { rows: "^.items.rows", _onBuilt: true,
+        result_path: ".summary.rows", formula: "rows.getNodes().length" });
+    pane.dataFormula(kw! { total: "^.items.totalize.total", vat: "^.vat", _onBuilt: true,
+        result_path: ".summary.gross", formula: "Math.round(total * (1 + vat / 100) * 100) / 100" });
+    let mut form = pane.formlet(kw! { col_min_width: "12rem" });
+    form.span(kw! { lbl: "Customer" }).set_text("^.customer.name");
+    form.span(kw! { lbl: "Rows" }).set_text("^.summary.rows");
+    form.span(kw! { lbl: "Total" }).set_text("^.items.totalize.total");
+    form.numberTextBox(kw! { value: "^.vat", lbl: "VAT %", disabled: "^.confirmed" });
+    form.span(kw! { lbl: "Gross" }).set_text("^.summary.gross");
+    form.span(kw! { lbl: "Confirmed" }).set_text("^.confirmed");
+    let mut button = pane.button(kw! { disabled: "^.confirmed" });
+    button.set_text("Confirm");
+    button.dataController(kw! { func: "confirmOrder" });
 }

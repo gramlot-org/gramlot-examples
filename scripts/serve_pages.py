@@ -105,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, "{}", "application/json")
         if self.path == server.rpc_url:
             try:
-                return self.reply(200, asyncio.run(server.call(body)), "application/json")
+                return self.reply(200, asyncio.run(server.call(body)), "application/jsonl")
             except InvalidRequest:
                 return self.reply(400, "Invalid envelope", "text/plain")
         self.reply(404, "Not found", "text/plain")

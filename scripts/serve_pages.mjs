@@ -69,7 +69,7 @@ export function servePages(folder, port) {
                 server.closePage(JSON.parse(body).pageId);
                 return reply(200, '{}', 'application/json');
             }
-            if (path === server.rpcUrl) return reply(200, await server.call(body), 'application/json');
+            if (path === server.rpcUrl) return reply(200, await server.call(body), 'application/jsonl');
             return reply(404, 'Not found', 'text/plain');
         } catch (error) {
             if (error instanceof PageNotFound) return reply(404, 'Not found', 'text/plain');

@@ -63,8 +63,7 @@ def prepare_context(context, examples, js, server, asqueel=None):
     subprocess.run(["node", server / "prepare.mjs", js, prepared, examples], check=True)
     build_inputs = root / "prepared"
     build_inputs.mkdir()
-    for name in ("order.tytx", "catalog.json"):
-        shutil.copy2(prepared / name, build_inputs / name)
+    shutil.copy2(prepared / "catalog.json", build_inputs / "catalog.json")
     routes = (prepared / "routes.rs").read_text().replace(str(examples), "/src/gramlot/examples")
     (build_inputs / "routes.rs").write_text(routes)
 

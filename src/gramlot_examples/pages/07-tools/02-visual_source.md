@@ -29,10 +29,11 @@ collections. Reusable behavior is `VisualEditorLogic`, not duplicated page code.
 Widget and parent metadata supply the property forms. Only required insertion
 parameters prompt before creation; optional parameters remain editable afterward.
 
-Download and Copy Source contain the same page-only TYTX. They exclude UI state,
-collections and named Logic. New clears the edited document and its Data while
-retaining editor controls. Open accepts a typed Source with one pageRoot, up to
-5 MiB. Only open trusted Source because its behavior can execute.
+Download and Copy Source contain the same `.grmlt` document: the pageRoot Source
+block, then the page Data block when the Data is not empty. They exclude UI state,
+collections, named Logic and `__editor`. New clears the edited document and its Data
+while retaining editor controls. Open accepts a `.grmlt` file of up to 5 MiB and
+replaces the Source and the page Data. Only open trusted Source because its behavior can execute.
 
 ## Optional code and chat
 
