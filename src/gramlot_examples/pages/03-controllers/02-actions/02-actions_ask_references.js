@@ -21,8 +21,7 @@ export class Page extends GalleryPage {
         main_content.h2('Pass the element, without looking up an ID');
         const target = main_content.p('Original text', {id: 'reference-target'});
         main_content.button('Use Source reference', {id: 'source-reference'}).dataController({func: 'changeSource', target});
-        main_content.button('Read DOM reference', {id: 'dom-reference'}).dataController({func: 'describeDom',
-            target: target.builder.reference(target, 'dom')});
+        main_content.button('Read DOM reference', {id: 'dom-reference'}).dataController({func: 'describeDom', target});
         main_content.p('^.reference', {id: 'reference-result'});
     }
 }

@@ -19,6 +19,8 @@ function normalize(value) {
     if (value instanceof Date) return value.toISOString().startsWith('1970-01-01T') ? value.toISOString().slice(11, 19) : value.toISOString().slice(0, 10);
     // An exact Decimal (createDecimal in JavaScript, decimal.Decimal in Python) is compared by its value, without trailing zeros.
     if (value.constructor?.name === 'Decimal') return value.toString();
+    // A Source node given as an attribute value is a reference to that node: only its tag is compared.
+    if (typeof value.getAttr === 'function' && value.nodeTag) return `<reference ${value.nodeTag.toLowerCase()}>`;
     if (typeof value.getNodes === 'function') return source(value);
     if (Array.isArray(value)) return value.map(normalize);
     if (typeof value === 'object') return Object.fromEntries(Object.entries(value).filter(([k, v]) => k !== '_meta' && v !== undefined).map(([k,v]) => [k, normalize(v)]));
@@ -42,6 +44,8 @@ def normalize(v):
     if isinstance(v, str): return '<reference>' if re.fullmatch(r'[0-9a-f]{32}', v) else v
     if isinstance(v, (date, time)): return v.isoformat()
     if isinstance(v, Decimal): return format(v.normalize(), 'f')
+    # A Source node given as an attribute value is a reference to that node: only its tag is compared.
+    if hasattr(v, 'attr') and getattr(v, 'node_tag', None): return f'<reference {v.node_tag.lower()}>'
     if hasattr(v, 'nodes'): return source(v)
     if isinstance(v, (tuple, list)): return [normalize(x) for x in v]
     if isinstance(v, dict): return {(k[:-1] if k.endswith('_') else k):normalize(x) for k,x in v.items() if k != '_meta'}

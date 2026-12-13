@@ -52,9 +52,11 @@ test('gallery editor composes the shared component and edits its page-only Sourc
     const picker = f.window.document.querySelector('gramlot-catalog#visual-catalog');
     assert.equal(picker.parameters.draggable, true);
     assert.equal(f.app.data.getItem('__editor.catalogue.components.root'), 'gramlot');
-    const roots = [...picker.querySelectorAll('gramlot-menu-line')];
-    assert.deepEqual(roots.map(line => line.parameters.caption), ['Gramlot', 'HTML', 'SVG']);
-    assert.deepEqual(roots.filter(line => line.parameters.checked).map(line => line.parameters.caption), ['Gramlot']);
+    // Core 0.6.0 shows the roots as pages of the catalog; the active root and its components are in the Data.
+    assert.equal(f.app.data.getItem('__editor.catalogue.selectedPage'), 'gramlot');
+    const store = f.app.data.getItem('__editor.catalogue.components.store');
+    assert.equal(store.getNode('buttons.button', false).getAttr('tag'), 'button');
+    assert.equal(store.getNode('layout.borderContainer', false).getAttr('tag'), 'borderContainer');
     f.drop('textbox');
     assert.equal(f.app.data.getItem('__editor.error'), '');
     assert.ok(f.source.getNode(rootPath).value.getNodes().some(node => node.nodeTag === 'textbox'));

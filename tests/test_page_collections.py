@@ -1,5 +1,11 @@
 """Gallery pages use the collections supplied by their environment."""
+import asyncio
 from pathlib import Path
+
+from genro_tytx import to_tytx
+from gramlot import Page
+from gramlot.documents import read_answer
+from gramlot.server import PageNotFound
 from gramlot.collection import page_collections, standard_collections
 from gramlot.server import GramlotFileServer
 from gramlot_examples.gallery.page import Page as GalleryPage
@@ -7,15 +13,42 @@ from gramlot_examples.gallery.collections import collections
 from gramlot.collection import standard_collections
 
 
+def source_wire(server, route):
+    """Open the page ``route`` of ``server`` and return its main Source as .tytxl text."""
+    async def main_source():
+        opened = await server.open_page("/" + route)
+        request = to_tytx({"id": "1", "pageId": opened.page_id, "contentType": "source", "name": "main", "params": {}})
+        response, blocks = read_answer(await server.call(request))
+        server.close_page(opened.page_id)
+        assert "error" not in response, (route, response)
+        return "".join(blocks[0].to_tytxl())
+    return asyncio.run(main_source())
+
+
+def page_routes(server, root, suffix):
+    """The route of each Page class below ``root``: one route for each class, in the order of the files."""
+    routes, seen = [], set()
+    for filename in sorted(root.rglob(f'*{suffix}'), key=lambda p: p.relative_to(root).as_posix()):
+        logical = filename.relative_to(root).as_posix()[:-len(suffix)]
+        if logical.endswith('_aux') or any(part.startswith(('_', '.')) for part in logical.split('/')):
+            continue
+        try:
+            cls = server.resolve_page(logical)
+        except PageNotFound:
+            continue
+        if isinstance(cls, type) and issubclass(cls, Page) and cls is not Page and cls not in seen:
+            seen.add(cls)
+            routes.append(logical)
+    return routes
+
+
 def test_all_pages_build_with_environment_collections():
     root = Path(__file__).parents[1] / 'src/gramlot_examples/pages'
     server = GramlotFileServer(root, collections=collections())
-    for cls in server.iter_page_classes():
-        page = cls()
-        builder = page.source_builder('main')
-        server._load_collections(builder, server.page_collections(cls))
-        page.main(builder.root)
-        assert builder.to_tytx()
+    routes = page_routes(server, root, '.py')
+    for route in routes:
+        assert source_wire(server, route)
+    assert len(routes) >= 118, f'Discovered {len(routes)} pages'
 
 
 def test_examples_do_not_repeat_environment_collection_imports():
@@ -40,7 +73,7 @@ def test_typst_is_declared_by_its_lesson_only():
     assert 'typst' in {c.name for c in server.page_collections(typst)}
 
 
-def test_optional_chart_and_system_examples_use_environment_collections():
+def test_optional_chart_and_system_examples_use_environment_collections(monkeypatch):
     package = Path(__file__).parents[1] / 'src/gramlot_examples'
     for pages, folder in [('base/pages', '85-chart-reports'), ('advanced_gallery/pages', '10-realtime')]:
         root = package / pages
@@ -50,12 +83,9 @@ def test_optional_chart_and_system_examples_use_environment_collections():
         for source in sources:
             cls = server.resolve_page(str(source.relative_to(root).with_suffix('')))
             assert not page_collections(cls), source
-            page = cls()
-            page.geojson = {'type':'FeatureCollection', 'features':[]}  # Host-supplied report fixture.
-            builder = page.source_builder('main')
-            server._load_collections(builder, server.page_collections(cls))
-            page.main(builder.root)
-            assert builder.to_tytx()
+            # Host-supplied report fixture.
+            monkeypatch.setattr(cls, 'geojson', {'type': 'FeatureCollection', 'features': []}, raising=False)
+            assert source_wire(server, str(source.relative_to(root).with_suffix('')))
 
 
 def test_standard_imports_are_only_declared_in_gallery_environment():

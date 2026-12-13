@@ -8,6 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {Bag, GramlotBuilder, IndexPage, MultiFramePage, toTytx} from '@gramlot/gramlot';
+import {answerEnvelope} from '@gramlot/gramlot/documents';
 import layout from '@gramlot/gramlot/components/layout';
 import tree from '@gramlot/gramlot/components/tree';
 import inputs from '@gramlot/gramlot/components/inputs';
@@ -60,7 +61,8 @@ async function lessonSource(site, gallery, path) {
     const url = Page.navigation.getNode(path).attr.url;
     const page = await opened(site, `/${gallery}/${url}`);
     const answer = await call(site, gallery, page, 'source', 'main', {});
-    assert.ok(!answer.includes('"error"'), answer.slice(0, 400));
+    // Only the envelope line reports an error: a lesson can have an attribute value "error".
+    assert.ok(!('error' in answerEnvelope(answer)), answer.slice(0, 400));
     return answer;
 }
 
@@ -143,7 +145,7 @@ test('the site opens each lesson that is a gallery page', async t => {
         const page = await opened(site, `/${gallery}/${lesson}?wrapper=data,gallery`);
         assert.ok(page.text.includes(`/${gallery}/gramlot/requires/GalleryPage/gallery_page.js`), lesson);
         const answer = await call(site, gallery, page, 'source', 'main', {});
-        assert.ok(!answer.includes('"error"'), `${lesson}: ${answer.slice(0, 300)}`);
+        assert.ok(!('error' in answerEnvelope(answer)), `${lesson}: ${answer.slice(0, 300)}`);
         assert.ok(answer.includes('_gramlot.gallery') && answer.includes('gramlot.dev.openInspector()'), lesson);
         assert.ok(answer.includes('Example') && answer.includes('Code'), lesson);
         // The start data of the lesson come from the storage mount of the gallery.
@@ -214,7 +216,7 @@ test('the index pages and the start page', async () => {
         const child = builder.source.getNodeByAttr('id', `multiframe-${code}-iframe`);
         assert.equal(child.getAttr('onStarted'), `this.SET('.ready.${code}', true)`);
     }
-    const text = builder.source.toTytx();
+    const text = builder.toTytx();
     assert.ok(text.includes('^_gramlot.settings.lbl_position') && text.includes('^_gramlot.settings.touchMode'));
 });
 
@@ -299,7 +301,7 @@ test('the site serves the start page, the galleries and the lessons', async t =>
     assert.ok((await browserFile.text()).includes("gramlot.addProxy('logic'"));
     // A lesson that calls the server.
     page = await opened(site, '/gallery/04-rpc/01-server_calls/01-endpoint');
-    assert.equal(JSON.parse(await call(site, 'gallery', page, 'data', 'with_vat', {price: 12.5, rate: 22})).value, 15.25);
+    assert.equal(answerEnvelope(await call(site, 'gallery', page, 'data', 'with_vat', {price: 12.5, rate: 22})).value, 15.25);
 });
 
 test('lesson data and frame can be selected independently', async t => {
@@ -420,14 +422,14 @@ for (const remoteEdit of [false, true]) {
         assert.ok(panel.includes('lesson_save') && panel.includes('Revert') && panel.includes('window.location.reload()') && panel.includes(revision(first)));
         assert.match(await call(site, 'gallery', page, 'data', 'lesson_save',
             {lesson: 'other', content: second, revision: revision(first)}), /only save its own file/);
-        assert.equal(JSON.parse(await save(second, revision(first))).value, revision(second));
+        assert.equal(answerEnvelope(await save(second, revision(first))).value, revision(second));
         assert.equal(readFileSync(join(pages, 'hello.js'), 'utf8'), second);
         // The server imports the page again: the lesson gives the saved text.
         const lesson = await opened(site, '/gallery/hello?wrapper=data,gallery');
         assert.match(await call(site, 'gallery', lesson, 'source', 'main', {}), /second text/);
         // A save with the revision of an older read, and a text with a syntax error, change nothing.
         assert.match(await save(first, revision(first)), /File changed on disk/);
-        assert.ok(JSON.parse(await save('export class Page {', revision(second))).error);
+        assert.ok(answerEnvelope(await save('export class Page {', revision(second))).error);
         assert.equal(readFileSync(join(pages, 'hello.js'), 'utf8'), second);
     });
 }

@@ -5,5 +5,5 @@
 gramlot.addProxy('logic', {
     greet(node, {name}) { node.SET('.result', `Hello ${name}`); },
     changeSource(node, {target}) { target.setValue('Changed through Source'); },
-    describeDom(node, {target}) { node.SET('.reference', `DOM element: ${target.tagName}`); },
+    describeDom(node, {target}) { node.SET('.reference', `DOM element: ${gramlot.dom.getDomNode(target).tagName}`); },
 });

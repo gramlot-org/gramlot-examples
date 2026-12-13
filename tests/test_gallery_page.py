@@ -100,11 +100,13 @@ class GalleryPageTests(unittest.TestCase):
         controls = {node.attr["id"]: node for node in nodes if node.attr.get("id")}
         appearance = controls["index-appearance"]
         color = controls["index-theme"]
-        self.assertLess(nodes.index(appearance), nodes.index(color))
+        # Core 0.6.0 FramePage.settings writes the theme before its appearance (variant).
+        self.assertLess(nodes.index(color), nodes.index(appearance))
         self.assertEqual(controls["gallery-settings"].attr["datapath"], "galleryIndex")
         self.assertEqual(appearance.attr["value"], "^.appearance")
         self.assertEqual(color.attr["value"], "^.theme")
-        self.assertEqual([choice.split(":")[0] for choice in appearance.attr["values"].split(",")], ["base", "tonal", "outlined", "elevated"])
+        # The variants of the selected theme come from the Data (core 0.6.0 FramePage.settings).
+        self.assertEqual(appearance.attr["values"], "^.themeVariants")
         self.assertEqual(controls["gallery-settings"].node_tag, "floatingPane")
         self.assertEqual(appearance.parent_node.node_tag, "formlet")
         self.assertEqual(controls["index-sidebar"].attr["drawer_display"], "none")

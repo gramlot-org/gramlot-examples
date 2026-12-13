@@ -28,5 +28,5 @@ class Page(GalleryPage):
         target = main_content.p("Original text", id="reference-target")
         main_content.button("Use Source reference", id="source-reference").dataController(func="changeSource", target=target)
         main_content.button("Read DOM reference", id="dom-reference").dataController(
-            func="describeDom", target=target.builder.reference(target, kind="dom"))
+            func="describeDom", target=target)
         main_content.p("^.reference", id="reference-result")
