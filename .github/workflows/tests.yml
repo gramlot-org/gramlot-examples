@@ -62,6 +62,7 @@ jobs:
       - name: Install Python twin for Source parity checks
         run: |
           python -m pip install ./build/docs-dependencies/gramlot
+          python -m pip install './build/docs-dependencies/gramlot-py-server[uvicorn,django,flask,fastapi,kajenn]'
           python -m pip install '.[test,chat]'
       - name: Test pages, gallery and buildGallery with Node
         if: matrix.runtime == 'node'
@@ -93,6 +94,7 @@ jobs:
       - name: Install the package
         run: |
           python -m pip install ./build/docs-dependencies/gramlot
+          python -m pip install './build/docs-dependencies/gramlot-py-server[uvicorn,django,flask,fastapi,kajenn]'
           python -m pip install '.[test,chat]'
       - name: Test pages and build_gallery
         run: python -m pytest -q tests
@@ -117,6 +119,7 @@ jobs:
       - name: Install the package
         run: |
           python -m pip install ./build/docs-dependencies/gramlot
+          python -m pip install './build/docs-dependencies/gramlot-py-server[uvicorn,django,flask,fastapi,kajenn]'
           python -m pip install '.[test,chat]'
       - name: Show the core versions
         run: |
@@ -153,6 +156,7 @@ jobs:
       - name: Install the package with the source core
         run: |
           python -m pip install ./build/docs-dependencies/gramlot
+          python -m pip install './build/docs-dependencies/gramlot-py-server[uvicorn,django,flask,fastapi,kajenn]'
           python -m pip install '.[test,chat]'
       - name: Test JavaScript including Python Source parity
         run: npm test

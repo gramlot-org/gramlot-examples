@@ -28,6 +28,7 @@ def main():
     DEPENDENCIES.mkdir(parents=True, exist_ok=True)
     core = checkout("gramlot")
     hosts = checkout("gramlot-js-server")
+    checkout("gramlot-py-server")
     install = ("npm", "install", "--install-links", "--ignore-scripts", "--package-lock=false", "--no-audit", "--no-fund")
     run(*install, cwd=core / "js")
     run(*install, cwd=core / "tools/gramlot-builder")
@@ -37,6 +38,7 @@ def main():
         f"@gramlot/gramlot-examples@file:{ROOT}", cwd=hosts)
     run(*install, "--no-save", core_package,
         f"@gramlot/builder@file:{core / 'tools/gramlot-builder'}",
+        f"@gramlot/gramlot-js-server@file:{hosts / 'server'}",
         f"@gramlot/gramlot-serverless@file:{hosts / 'serverless'}", "playwright", cwd=ROOT)
     run("npm", "run", "build", cwd=ROOT)
 
