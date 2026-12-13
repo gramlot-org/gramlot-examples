@@ -12,13 +12,14 @@ import pytest
 from genro_bag import Bag
 from genro_tytx import to_tytx
 from gramlot import GramlotBuilder, IndexPage, MultiFramePage, PageStore
-from gramlot.collection import standard_collections
+from gramlot.collection import grammar_document, standard_collections
+from gramlot.documents import read_answer
 
 from gramlot_examples.gallery import GalleryIndexPage, GalleryPage, catalog_navigation
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 EXAMPLES = REPOSITORY / "src" / "gramlot_examples"
-GRAMMARS = [json.loads(item.verify()[item.grammar]) for item in standard_collections()]
+GRAMMARS = [grammar_document(item.verify()[item.grammar]) for item in standard_collections()]
 RPC_HEADERS = {"content-type": "application/json"}
 # The galleries of the site: the code of the application, its folder in the package and the title of its index page.
 GALLERIES = {"tutorial_gallery": ("tutorial_gallery", "Tutorial"), "gallery": ("", "Base"),
@@ -161,7 +162,8 @@ async def opened(client, url):
     mount = "/" + url.strip("/").split("/")[0] if url.strip("/") else ""
     response = await client.post(f"{mount}/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
         {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "main", "params": params}))
-    assert response.status_code == 200 and '"error"' not in response.text, response.text
+    # Only the envelope line reports an error: a lesson can have an attribute value "error".
+    assert response.status_code == 200 and "error" not in read_answer(response.text)[0], response.text
     return document.text, response.text, page_id
 
 
@@ -230,7 +232,7 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         response = await client.post("/gallery/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
             {"id": uuid4().hex, "pageId": page_id, "contentType": "data", "name": "with_vat",
              "params": {"price": 12.5, "rate": 22}}))
-        assert json.loads(response.text)["value"] == 15.25
+        assert read_answer(response.text)[0]["value"] == 15.25
 
 
 def catalogue_lessons(gallery="gallery"):
@@ -436,7 +438,7 @@ async def check_remote_edit(client, pages, remote_edit):
     assert "lesson_save" in panel and "Revert" in panel and "window.location.reload()" in panel and revision(first) in panel
     assert "only save its own file" in await call("data", "lesson_save", lesson="other", content=second,
                                                   revision=revision(first))
-    assert json.loads(await save(second, revision(first)))["value"] == revision(second)
+    assert read_answer(await save(second, revision(first)))[0]["value"] == revision(second)
     assert (pages / "hello.py").read_text() == second
     # The server imports the page again: the lesson gives the saved text.
     _, answer, _ = await opened(client, "/gallery/hello?wrapper=data,gallery")
@@ -553,7 +555,7 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
         response = await client.post("/gallery/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
             {"id": uuid4().hex, "pageId": page_id, "contentType": "data", "name": "with_vat",
              "params": {"price": 12.5, "rate": 22}}))
-        assert json.loads(response.text)["value"] == 15.25
+        assert read_answer(response.text)[0]["value"] == 15.25
         # The index page of a gallery: the lesson, its explanation with the address of each lesson, its code.
         html, answer, page_id = await opened(client, "/gallery/")
         assert "/gallery/gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.js" in html

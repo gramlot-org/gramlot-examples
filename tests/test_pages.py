@@ -3,7 +3,8 @@
 import re
 import unittest
 
-from genro_tytx import from_tytx, to_tytx
+from genro_tytx import to_tytx
+from gramlot.documents import read_answer
 from gramlot.server import GramlotFileServer as BaseFileServer
 
 class GramlotFileServer(BaseFileServer):
@@ -15,9 +16,9 @@ from gramlot_examples import PACKAGE, build_gallery
 
 
 async def call(server, page_id, content_type, name, params=None):
-    """Send one request envelope to ``server`` and return the decoded response envelope."""
+    """Send one request envelope to ``server`` and return the JSONL answer as (envelope, Bag blocks)."""
     text = to_tytx({"id": "1", "pageId": page_id, "contentType": content_type, "name": name, "params": params or {}})
-    return from_tytx(await server.call(text))
+    return read_answer(await server.call(text))
 
 
 class PageTests(unittest.IsolatedAsyncioTestCase):
@@ -35,11 +36,11 @@ class PageTests(unittest.IsolatedAsyncioTestCase):
                     # for a lesson that is a ``GalleryPage``.
                     logic = "/" + route["logic"].relative_to(PACKAGE).as_posix()
                     self.assertIn(f'{{"url":"{logic}","group":null}}', opened.html)
-                response = await call(server, opened.page_id, "source", "main")
+                response, blocks = await call(server, opened.page_id, "source", "main")
                 self.assertNotIn("error", response)
                 # The core does not load ``foo_data.tytx``: the gallery application gives the start data.
-                self.assertNotIn("data", response)
-                tree = response["value"]
+                self.assertEqual(len(blocks), 1)
+                tree = blocks[0]
                 self.assertGreater(len(tree.nodes), 0)
                 server.close_page(opened.page_id)
 
@@ -47,9 +48,9 @@ class PageTests(unittest.IsolatedAsyncioTestCase):
         page = build_gallery()["routes"]["c11"]["page"]
         server = GramlotFileServer(str(page.parent), collections=build_gallery()["collections"])
         opened = await server.open_page(f"/{page.stem}")
-        response = await call(server, opened.page_id, "source", "main")
+        response, blocks = await call(server, opened.page_id, "source", "main")
         self.assertNotIn("error", response)
-        wire = to_tytx(response["value"])
+        wire = "".join(blocks[0].to_tytxl())
         self.assertNotIn("protected-source", wire)
         self.assertNotIn("Source-auth marker", wire)
         self.assertIn("hidden-source", wire)
@@ -81,7 +82,7 @@ class PageTests(unittest.IsolatedAsyncioTestCase):
                 page = routes[case.split()[0]]["page"]
                 server = GramlotFileServer(str(page.parent), collections=build_gallery()["collections"])
                 opened = await server.open_page(f"/{page.stem}")
-                response = await call(server, opened.page_id, "data", name, params)
+                response, _ = await call(server, opened.page_id, "data", name, params)
                 self.assertEqual({key: response[key] for key in expected}, expected)
                 server.close_page(opened.page_id)
 
@@ -97,9 +98,9 @@ class PageTests(unittest.IsolatedAsyncioTestCase):
                 page = routes[case]["page"]
                 server = GramlotFileServer(str(page.parent), collections=build_gallery()["collections"])
                 opened = await server.open_page(f"/{page.stem}")
-                response = await call(server, opened.page_id, "source", name, params)
+                response, blocks = await call(server, opened.page_id, "source", name, params)
                 self.assertNotIn("error", response)
-                self.assertEqual([node.value for node in response["value"]], texts)
+                self.assertEqual([node.value for node in blocks[0]], texts)
                 server.close_page(opened.page_id)
 
 

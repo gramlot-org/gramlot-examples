@@ -3,7 +3,6 @@
 Provider clients are replaced by local fakes; no paid API call is made.
 """
 import importlib.util
-import json
 from pathlib import Path
 from types import SimpleNamespace as NS
 from uuid import uuid4
@@ -12,7 +11,7 @@ pytest.importorskip("anthropic", reason="Install the chat extra to test optional
 pytest.importorskip("openai", reason="Install the chat extra to test optional AI providers")
 from genro_bag import Bag
 from gramlot import GramlotBuilder
-from gramlot.collection import standard_collections
+from gramlot.collection import grammar_document, standard_collections
 import gramlot_examples
 from gramlot_examples.gallery.collections import collections
 from gramlot_examples.trials.ai.environment import NOT_CONFIGURED
@@ -92,7 +91,7 @@ def configured(monkeypatch, **variables):
 
 
 def page_source(module):
-    builder = GramlotBuilder(collections=[json.loads(c.verify()[c.grammar])
+    builder = GramlotBuilder(collections=[grammar_document(c.verify()[c.grammar])
                                           for c in (*standard_collections(), *collections())])
     module.Page().main(builder.root)
     return builder.to_tytx()

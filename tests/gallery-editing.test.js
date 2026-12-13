@@ -11,15 +11,14 @@ import layout from '@gramlot/gramlot/components/layout';
 import editors from '@gramlot/gramlot/components/editors';
 
 const source = execFileSync(process.env.GRAMLOT_TEST_PYTHON || 'python3', ['-c', `
-import json
 from gramlot import GramlotBuilder
 from gramlot_examples.gallery.page import Page
 from gramlot_examples.gallery.collections import collections
-from gramlot.collection import standard_collections
+from gramlot.collection import grammar_document, standard_collections
 class Trial(Page):
     def source_document(self, key):
         return dict(content='value = 1\\n', revision='r1', writable=key != 'readonly')
-b = GramlotBuilder(collections=[json.loads(entry.verify()[entry.grammar]) for entry in (*standard_collections(), *collections())])
+b = GramlotBuilder(collections=[grammar_document(entry.verify()[entry.grammar]) for entry in (*standard_collections(), *collections())])
 for key in ['first', 'second', 'readonly']:
     # This fixture tests reloading an already open preview. JSDOM has no layout.
     b.root.iframe(id='frame-' + key, src='pages/' + key, lazy=False)

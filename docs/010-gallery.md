@@ -725,7 +725,7 @@ its native control, shared value, live/commit policy and current limitations.
 
 The application explicitly selects `inputs` in `gallery/collections.py` and
 `gallery/collections.js`. Both use the generated metadata of the core collection;
-Python reads JSON and JS calls toDocument(). `build_gallery`/`buildGallery` returns
+Python reads the JSONL grammar and JS calls toDocument(). `build_gallery`/`buildGallery` returns
 `collections` entries with `grammar` and `module`, alongside families, routes and
 assets. Hosts pass these to the core server. `npm run build` generates the separate
 browser `gallery/dist/inputs.js`. The source examples need no loading boilerplate.

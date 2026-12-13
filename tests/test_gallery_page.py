@@ -1,15 +1,14 @@
 """The gallery specializes the frame regions and uses ordinary Page Logic."""
 
-import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from gramlot_examples.gallery.page import Page
 from gramlot_examples.gallery.collections import collections
-from gramlot.collection import standard_collections
+from gramlot.collection import grammar_document, standard_collections
 
-GRAMMARS = [json.loads(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
+GRAMMARS = [grammar_document(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
 
 
 def sources(page):
@@ -101,11 +100,13 @@ class GalleryPageTests(unittest.TestCase):
         controls = {node.attr["id"]: node for node in nodes if node.attr.get("id")}
         appearance = controls["index-appearance"]
         color = controls["index-theme"]
-        self.assertLess(nodes.index(appearance), nodes.index(color))
+        # Core 0.6.0 FramePage.settings writes the theme before its appearance (variant).
+        self.assertLess(nodes.index(color), nodes.index(appearance))
         self.assertEqual(controls["gallery-settings"].attr["datapath"], "galleryIndex")
         self.assertEqual(appearance.attr["value"], "^.appearance")
         self.assertEqual(color.attr["value"], "^.theme")
-        self.assertEqual([choice.split(":")[0] for choice in appearance.attr["values"].split(",")], ["base", "tonal", "outlined", "elevated"])
+        # The variants of the selected theme come from the Data (core 0.6.0 FramePage.settings).
+        self.assertEqual(appearance.attr["values"], "^.themeVariants")
         self.assertEqual(controls["gallery-settings"].node_tag, "floatingPane")
         self.assertEqual(appearance.parent_node.node_tag, "formlet")
         self.assertEqual(controls["index-sidebar"].attr["drawer_display"], "none")
