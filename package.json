@@ -15,7 +15,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@gramlot/gramlot": "*",
+    "@gramlot/gramlot": "^0.6.0",
     "systeminformation": "5.33.31"
   },
   "bin": {
