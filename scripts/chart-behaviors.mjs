@@ -32,10 +32,12 @@ export const chartBehaviors = Object.fromEntries([
 ].map(key => [key, page => verifyChart(page, key)]));
 
 chartBehaviors['chart-reports-04'] = async page => {
-    await page.locator('#stream-rate').selectOption('10');
+    await page.locator('#stream-rate .toggle').click();
+    await page.getByRole('option', {name: '10', exact: true}).click();
     await page.waitForFunction(() => gramlot.data.getItem('stream.rate') === '10');
 };
 chartBehaviors['system-monitor-02'] = async page => {
-    await page.getByLabel('FFT size', {exact:true}).selectOption('2048');
+    await page.getByRole('combobox', {name: 'FFT size'}).press('ArrowDown');
+    await page.getByRole('option', {name: '2048', exact: true}).click();
     await page.waitForFunction(() => gramlot.data.getItem('audio.fftSize.value') === 2048);
 };

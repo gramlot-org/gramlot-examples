@@ -1,8 +1,7 @@
-import {reports, stateGeoJSON, codedGeoJSON} from '../../report_data.js';
+import {reports} from '../../report_data.js';
 import {Bag, Page as BasePage} from '@gramlot/gramlot/page';
 export class Page extends BasePage {
     provider = reports;
-    get geojson() {return stateGeoJSON();}
 
     static title='Australian sales · temporal snapshots';
     main(root) {
@@ -10,12 +9,14 @@ export class Page extends BasePage {
         pane.h1(this.constructor.title);
         pane.p('Complete read-only invoice data, prepared by period and territory on the server. Search the grid to filter the chart. Revenue and invoice count use separate fixed axes.');
         pane.dataSetter({destination_path:'sales',value:new Bag({rows:new Bag(),count:0,source_lines:0,source_invoices:0})});
-        pane.dataSetter({destination_path:'reload',value:0});pane.dataSetter({destination_path:'loading',value:false});pane.dataSetter({destination_path:'error',value:''});
-        const bar=pane.div({display:'flex',align_items:'center',gap:'12px'});
-        const control=bar.select({id:'sales-grain',value:'^grain',default:'month',lbl:'Prepared data',lbl_position:'L',disabled:'^loading',width:'200px',flex_shrink:'0'});
-        control.option('Monthly totals',{value:'month'});control.option('Daily totals',{value:'day'});
-        bar.button('Reload data',{id:'sales-reload',disabled:'^loading',white_space:'nowrap',action:"this.SET('reload',this.GET('reload')+1)"});
-        bar.span('Loading…',{display:'^loading:={} ? "inline" : "none"'});
+        pane.dataSetter({destination_path:'reload',value:0});
+        pane.dataSetter({destination_path:'loading',value:false});
+        pane.dataSetter({destination_path:'error',value:''});
+        const bar = pane.menu({presentation: "bar", aria_label: "Sales timeline"});
+        bar.menuline({group: true}).filteringSelect({id:'sales-grain',value:'^grain',default:'month',lbl:'Prepared data',lbl_position:'L',disabled:'^loading',width:'200px',flex_shrink:'0',
+            values: "month:Monthly totals,day:Daily totals"});
+        bar.menuline({caption: 'Reload data', id:'sales-reload',disabled:'^loading',action:"this.SET('reload',this.GET('reload')+1)"});
+        bar.menuline({group: true}).span('Loading…',{display:'^loading:={} ? "inline" : "none"'});
         pane.div('^error',{id:'sales-error',role:'alert'});
         const counts=pane.div({display:'flex',gap:'16px',margin:'10px 0'});
         for(const [key,mask] of [['source_lines','Invoice lines: {}'],['source_invoices','Invoices: {}'],['count','Chart store rows: {}']]) counts.span(`^sales.${key}`,{mask,id:`sales-${key}`});

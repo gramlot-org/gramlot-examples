@@ -25,10 +25,9 @@ class Page(BasePage):
         facts.span('^.selection.requested', mask='Requested: {}', id='db-grid-requested')
         facts.span('^.selection.count', mask='Loaded: {}', id='db-grid-count')
         bar.spacer(flex=1)
-        choice = bar.menuline(group=True).select(value='^.limit', default='1000', lbl='Max rows', lbl_position='L',
-                                                 id='db-grid-limit', width='7rem')
-        for limit in ROW_LIMITS:
-            choice.option(str(limit), value=str(limit))
+        bar.menuline(group=True).filteringSelect(value='^.limit', default='1000', lbl='Max rows', lbl_position='L',
+                                                 id='db-grid-limit', width='7rem',
+            values=",".join(map(str, ROW_LIMITS)))
         bar.menuline(caption='Reload', action="this.FIRE('.reload')", tooltip='Run the query again and replace the selection')
 
     def columns(self, grid):

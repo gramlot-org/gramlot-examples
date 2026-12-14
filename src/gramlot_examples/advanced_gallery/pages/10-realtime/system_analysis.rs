@@ -13,20 +13,13 @@ pub fn main() -> Vec<El> {
     n1.dataController(kw!{script:"if(this.GET('.control.running')) this.SET('.clock', (this.GET('.clock') || 0) + 1)", _timing:"^.control.interval"});
     n1.h2(kw! { margin: "0 0 8px" }).set_text("System monitor");
     let mut n7 = n1.menu(kw! { presentation: "bar", label: "Sampling controls", icon_size: 20, labelPosition: "tooltip", padding: "4px 8px", background: "var(--gramlot-surface-subtle)" });
-    n7.menuline(kw! { caption: "Play", tooltip: "Play sampling", icon: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%237c899c%22%20d%3D%22M7%204v16l14-8z%22%2F%3E%3C%2Fsvg%3E", disabled: "^.control.running", action: "this.SET('.control.running', true)" });
-    n7.menuline(kw! { caption: "Stop", tooltip: "Stop sampling", icon: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%237c899c%22%20d%3D%22M5%205h14v14H5z%22%2F%3E%3C%2Fsvg%3E", disabled: "^.control.running:={} === false", action: "this.SET('.control.running', false)" });
+    n7.menuline(kw! { caption: "Play", tooltip: "Play sampling", icon: "play", disabled: "^.control.running", action: "this.SET('.control.running', true)" });
+    n7.menuline(kw! { caption: "Stop", tooltip: "Stop sampling", icon: "stop", disabled: "^.control.running:={} === false", action: "this.SET('.control.running', false)" });
     let mut n10 = n7.menuline(kw! { group: true, gap: "8px" });
-    n10.span(kw! {  }).set_text("Tick every");
-    let mut n12 = n10.select(kw! { value: "^.control.interval", width: "80px", label: "Sampling interval" });
-    n12.option(kw! { value: "0.1" }).set_text("0.1 s");
-    n12.option(kw! { value: "0.25" }).set_text("0.25 s");
-    n12.option(kw! { value: "0.5" }).set_text("0.5 s");
-    n12.option(kw! { value: "1" }).set_text("1 s");
-    n10.span(kw! {  }).set_text("History");
-    let mut n18 = n10.select(kw! { value: "^.control.window", width: "110px", label: "History duration" });
-    n18.option(kw! { value: "60" }).set_text("1 minute");
-    n18.option(kw! { value: "300" }).set_text("5 minutes");
-    n18.option(kw! { value: "900" }).set_text("15 minutes");
+    n10.filteringSelect(kw! { value: "^.control.interval", width: "80px", lbl: "Tick every", lbl_position: "L",
+        values: "0.1:0.1 s,0.25:0.25 s,0.5:0.5 s,1:1 s" });
+    n10.filteringSelect(kw! { value: "^.control.window", width: "110px", lbl: "History", lbl_position: "L",
+        values: "60:1 minute,300:5 minutes,900:15 minutes" });
     let mut n22 = n7.menuline(kw! { caption: "Add panel", labelPosition: "after" });
     let mut n23 = n22.menu(kw! {  });
     n23.menuline(kw! { caption: "CPU cores", checked: "^.control.panels.cores", action: "this.SET('.control.panels.cores', true)" });
@@ -134,12 +127,8 @@ pub fn main() -> Vec<El> {
     let mut n124 = f120.contentPane(kw! { region: "top", node_label: "top" });
     let mut n125 = n124.menu(kw! { presentation: "bar", label: "Process memory controls", padding: "4px 8px" });
     let mut n126 = n125.menuline(kw! { group: true, gap: "8px" });
-    n126.span(kw! {  }).set_text("Largest processes");
-    let mut n128 = n126.select(kw! { value: "^.control.process_limit", width: "100px", label: "Process count" });
-    n128.option(kw! { value: "10" }).set_text("10");
-    n128.option(kw! { value: "20" }).set_text("20");
-    n128.option(kw! { value: "50" }).set_text("50");
-    n128.option(kw! { value: "0" }).set_text("All");
+    n126.filteringSelect(kw! { value: "^.control.process_limit", width: "100px", lbl: "Largest processes", lbl_position: "L",
+        values: "10,20,50,0:All" });
     let mut n133 = f120.contentPane(kw! { region: "bottom", node_label: "bottom" });
     n133.div(kw! { padding: "4px 8px" }).set_text("RSS may count shared pages repeatedly. The process grid remains complete.");
     root

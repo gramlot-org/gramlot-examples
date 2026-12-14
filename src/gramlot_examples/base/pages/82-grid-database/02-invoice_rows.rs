@@ -48,12 +48,8 @@ pub fn main() -> Vec<El> {
         .set_text("^.selection.count");
     bar.spacer(kw! {flex: 1});
     let mut group = bar.menuline(kw! {group: true});
-    let mut choice = group.select(kw! {value: "^.limit", default: "1000", lbl: "Max rows", lbl_position: "L", id: "db-grid-limit", width: "7rem"});
-    for n in ROW_LIMITS {
-        choice
-            .option(kw! {value: n.to_string()})
-            .set_text(n.to_string());
-    }
+    group.filteringSelect(kw! { value: "^.limit", default: "1000", lbl: "Max rows", lbl_position: "L", id: "db-grid-limit", width: "7rem",
+        values: ROW_LIMITS.map(|limit| limit.to_string()).join(",") });
     bar.menuline(kw! {caption: "Reload", action: "this.FIRE('.reload')", tooltip: "Run the query again and replace the selection"});
     let mut grid = frame.grid();
     let mut cols = grid.r#struct(kw! {});

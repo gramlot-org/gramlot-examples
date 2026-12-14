@@ -7,11 +7,12 @@ pub fn main()->Vec<El>{
     pane.p(kw!{}).set_text("Click a State to explore its suburbs. Use Australia to return. The year, measure and grid filter remain unchanged.");
     pane.dataSetter(kw!{destination_path:"sales",value:json!({"rows":{},"title":"Australia","state":"","count":0,"unmatched":0,"boundaries":0})});
     pane.dataSetter(kw!{destination_path:"state",value:""});pane.dataSetter(kw!{destination_path:"loading",value:false});pane.dataSetter(kw!{destination_path:"error",value:""});
-    {let mut bar=pane.div(kw!{display:"flex",align_items:"center",gap:"12px",margin_bottom:"8px"});
-        bar.button(kw!{id:"geo-home",disabled:"^loading",action:"this.SET('state','')"}).set_text("Australia");
-        bar.span(kw!{display:"^state:={} ? '' : 'none'"}).set_text("›");bar.strong(kw!{id:"geo-title",display:"^state:={} ? '' : 'none'"}).set_text("^sales.title");bar.div(kw!{flex:"1"});
-        {let mut years=bar.select(kw!{id:"geo-year",value:"^year",default:"2025",lbl:"Year",lbl_position:"L",disabled:"^loading",width:"100px"});for year in ["2022","2023","2024","2025"]{years.option(kw!{value:year}).set_text(year);}}
-        bar.span(kw!{display:"^loading:={} ? '' : 'none'"}).set_text("Loading…");
+    {let mut bar = pane.menu(kw! { presentation: "bar", aria_label: "Map navigation" });
+        bar.menuline(kw! { caption: "Australia", id:"geo-home",disabled:"^loading",action:"this.SET('state','')" });
+        bar.menuline(kw! { group: true }).span(kw!{display:"^state:={} ? '' : 'none'"}).set_text("›");bar.menuline(kw! { group: true }).strong(kw!{id:"geo-title",display:"^state:={} ? '' : 'none'"}).set_text("^sales.title");bar.spacer(kw! { flex: 1 });
+        bar.menuline(kw! { group: true }).filteringSelect(kw! { id:"geo-year",value:"^year",default:"2025",lbl:"Year",lbl_position:"L",disabled:"^loading",width:"100px",
+            values: "2022,2023,2024,2025" });
+        bar.menuline(kw! { group: true }).span(kw!{display:"^loading:={} ? '' : 'none'"}).set_text("Loading…");
     }
     pane.div(kw!{id:"geo-error",role:"alert"}).set_text("^error");
     {let mut stats=pane.div(kw!{display:"flex",flex_wrap:"wrap",gap:"16px",font_size:"12px",margin_bottom:"8px"});

@@ -1,4 +1,3 @@
-import {IndexPage} from '@gramlot/gramlot/page';
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 export class Page extends GalleryPage {
@@ -11,8 +10,8 @@ export class Page extends GalleryPage {
         bar.menuline({caption:'Play', tooltip:'Start microphone', icon:'play', disabled:'^.running', action:"this.SET('.running', true)"});
         bar.menuline({caption:'Stop', tooltip:'Stop microphone', icon:'stop', disabled:'^.running:={} === false', action:"this.SET('.running', false)"});
         const controls = bar.menuline({group:true, gap:'8px'});
-        this.numberChoice(controls.div({datapath:'.fftSize'}), 'FFT size', 1024, [256, 512, 1024, 2048, 4096, 8192]);
-        this.numberChoice(controls.div({datapath:'.frameRate'}), 'Updates / second', 20, [5, 10, 20, 30]);
+        this.numberChoice(controls.div({datapath:'.fftSize'}), 'FFT size', 1024, "256,512,1024,2048,4096,8192");
+        this.numberChoice(controls.div({datapath:'.frameRate'}), 'Updates / second', 20, "5,10,20,30");
         bar.spacer({flex:1});
         const status = bar.menuline({group:true, gap:'8px'});
         status.span('^.status', {id:'audio-status'});
@@ -29,8 +28,8 @@ export class Page extends GalleryPage {
     }
     numberChoice(pane, label, initial, values) {
         pane.dataFormula({result_path:'.value', formula:'Number(choice)', choice:'^.choice', _init:true});
-        const select = pane.select({value:'^.choice', default:String(initial), lbl:label, width:'100px'});
-        for (const value of values) select.option(String(value), {value:String(value)});
+        pane.filteringSelect({value:'^.choice', default:String(initial), lbl:label, width:"100px",
+            values});
     }
     signalChart(pane, title, coordinate, measure, minimum, maximum) {
         pane.h3(title);

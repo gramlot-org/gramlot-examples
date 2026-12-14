@@ -7,12 +7,11 @@ export class Page extends GalleryPage {
         for (const [slot, title] of [['billing', 'Billing address'], ['shipping', 'Delivery address']]) {
             columns.grouplet({id: `${slot}-editor`, datapath: `.${slot}`, remote: 'address_fields', remote_slot: slot, remote_title: title, class: 'demo-panel'});
         }
-        const summary = main_content.section({class: 'demo-panel'});
-        summary.h2('Order routing preview');
+        const summary = main_content.groupBox({lbl: 'Order routing preview'});
         const rows = summary.div({class: 'demo-addresses'});
         for (const [slot, title] of [['billing', 'Send the invoice to'], ['shipping', 'Deliver the goods to']]) {
-            const block = rows.div({datapath: `.${slot}`, class: 'demo-summary'});
-            block.h3(title);
+            const block = rows.groupBox({lbl: title, datapath: `.${slot}`, class: 'demo-summary'});
+
             block.strong('^.recipient', {id: `${slot}-recipient-summary`});
             block.p('^.street', {id: `${slot}-street-summary`});
             block.p('^.city', {id: `${slot}-city-summary`});

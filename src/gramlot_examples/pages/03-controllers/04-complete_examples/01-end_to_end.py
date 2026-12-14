@@ -43,8 +43,7 @@ class Page(GalleryPage):
         pane.dataController(func="paint", total="^.total", _init=True)
 
     def freeze_exercise(self, pane):
-        later = pane.section(class_="card stack", nodeId="later")
-        later.h2("2. Pause presentation updates")
+        later = pane.groupBox(lbl="2. Pause presentation updates", nodeId="later")
         notes = later.ul(nodeId="notes", id="notes")
         for text in ("This branch can be frozen", "This note can be removed under freeze"):
             notes.li(text)
@@ -54,8 +53,7 @@ class Page(GalleryPage):
 
     def server_quote(self, pane):
         # Return here after c09/c11: the original local stage above remains independent.
-        quotes = pane.section(class_="card stack")
-        quotes.h2("3. Request a server quote")
+        quotes = pane.groupBox(lbl="3. Request a server quote")
         quotes.button("Request quote", type="button", id="request-quote").dataRpc(
             "quote", result_path=".quote", quantity="=.quantity",
             large="=.size.large", gift="=.gift",

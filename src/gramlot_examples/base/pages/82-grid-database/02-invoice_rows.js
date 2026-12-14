@@ -42,10 +42,8 @@ export class Page extends BasePage {
         facts.span('^.selection.requested', {mask: 'Requested: {}', id: 'db-grid-requested'});
         facts.span('^.selection.count', {mask: 'Loaded: {}', id: 'db-grid-count'});
         bar.spacer({flex: 1});
-        const choice = bar.menuline({group: true}).select({
-            value: '^.limit', default: '1000', lbl: 'Max rows', lbl_position: 'L', id: 'db-grid-limit', width: '7rem',
-        });
-        for (const limit of limits) choice.option(limit, {value: limit});
+        bar.menuline({group: true}).filteringSelect({value: '^.limit', default: '1000', lbl: 'Max rows', lbl_position: 'L', id: 'db-grid-limit', width: '7rem',
+            values: limits.join(",")});
         bar.menuline({caption: 'Reload', action: "this.FIRE('.reload')", tooltip: 'Run the query again and replace the selection'});
     }
 

@@ -14,8 +14,7 @@ class Page(GalleryPage):
             text="=.text")
         main_content.h2("Two independent receivers")
         for name in ("left", "right"):
-            box = main_content.section(class_="card stack", datapath=f".{name}")
-            box.h3(name.title())
+            box = main_content.groupBox(lbl=name.title(), datapath=f".{name}")
             target = box.dataController(func="receive", selfsubscribe_refresh=True)
             box.button(f"Send to {name}", id=f"send-{name}").dataController(func="sendToNode", target=target, text="=.text")
             box.p("^.received", id=f"received-{name}")

@@ -8,10 +8,7 @@ use serde_json::{json, Value};
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut pane = page.div(kw! { class: "example-page stack", datapath: "invoice" });
-    let mut result = pane.section(kw! { class: "card stack" });
-    result
-        .h2(kw! {})
-        .set_text("Total with VAT, computed by the server");
+    let mut result = pane.groupBox(kw! { lbl: "Total with VAT, computed by the server" });
     let mut facts = result.formlet(kw! { columns: 2, col_min_width: "12rem" });
     for (label, key) in [
         ("Price", "price"),

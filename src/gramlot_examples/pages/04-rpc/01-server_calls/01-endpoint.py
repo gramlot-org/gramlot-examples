@@ -8,8 +8,7 @@ class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="invoice")
 
-        result = pane.section(class_="card stack")
-        result.h2("Total with VAT, computed by the server")
+        result = pane.groupBox(lbl="Total with VAT, computed by the server")
         facts = result.formlet(columns=2, col_min_width="12rem")
         for label, key in (("Price", "price"), ("VAT rate (%)", "rate"), ("Total with VAT", "gross")):
             facts.div(f"^.{key}", lbl=label, id=key)

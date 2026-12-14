@@ -5,10 +5,7 @@ use gramlot_rust_server::{
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut pane = page.div(kw! { class: "example-page stack", datapath: "buttons" });
-    let mut nested = pane.section(kw! { class: "card stack" });
-    nested
-        .h2(kw! {})
-        .set_text("A controller nested in the button");
+    let mut nested = pane.groupBox(kw! { lbl: "A controller nested in the button" });
     let mut button = nested.button(kw! { id: "press" });
     button.set_text("Press me, also with Shift or Alt");
     button.dataController(kw! {
@@ -18,8 +15,7 @@ pub fn main() -> Vec<El> {
     for (label, key) in [("button_counter", "clicks"), ("Modifier keys", "keys")] {
         facts.div(kw! { lbl: label, id: key }).set_text(format!("^.{}", key));
     }
-    let mut fired = pane.section(kw! { class: "card stack" });
-    fired.h2(kw! {}).set_text("fire and fire_<name>");
+    let mut fired = pane.groupBox(kw! { lbl: "fire and fire_<name>" });
     fired
         .button(kw! { fire: ".saved", id: "save" })
         .set_text("Save (fire)");

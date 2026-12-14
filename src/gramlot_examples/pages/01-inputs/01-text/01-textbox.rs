@@ -9,16 +9,9 @@ pub fn main() -> Vec<El> {
         .summary(kw! {})
         .set_text("Options · labels and editing");
     let mut formlet = options.formlet(kw! { class: "stack", width: "100%", max_width: "24rem" });
-    formlet
-        .html_label(kw! { r#for: "position" })
-        .set_text("Label position");
-    let mut position = formlet.select(kw! {
-        id: "position", value: "^position", width: "8rem", max_width: "100%",
+    formlet.filteringSelect(kw! { lbl: "Label position", id: "position", value: "^position", width: "8rem", max_width: "100%",
         default: "TL",
-    });
-    for v in ["TL", "TC", "TR", "L", "R", "BL", "BC", "BR"] {
-        position.option(kw! { value: v }).set_text(v);
-    }
+        values: "TL,TC,TR,L,R,BL,BC,BR" });
     formlet.checkbox(
         kw! { value: "^live", lbl: "Editing", label: "Update while typing", default: true },
     );

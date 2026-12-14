@@ -8,16 +8,14 @@ class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="buttons")
 
-        nested = pane.section(class_="card stack")
-        nested.h2("A controller nested in the button")
+        nested = pane.groupBox(lbl="A controller nested in the button")
         button = nested.button("Press me, also with Shift or Alt", id="press")
         button.dataController(f"this.SET('.clicks', button_counter); this.SET('.keys', {KEYS})")
         facts = nested.formlet(columns=2, col_min_width="12rem")
         for label, key in (("button_counter", "clicks"), ("Modifier keys", "keys")):
             facts.div(f"^.{key}", lbl=label, id=key)
 
-        fired = pane.section(class_="card stack")
-        fired.h2("fire and fire_<name>")
+        fired = pane.groupBox(lbl="fire and fire_<name>")
         fired.button("Save (fire)", fire=".saved", id="save")
         fired.p("^.saved_with", id="saved-with")
         fired.button("Save and close (fire_save, fire_close)", fire_save=".command", fire_close=".command",

@@ -12,13 +12,9 @@ pub fn main() -> Vec<El> {
     page_main.p(kw! {}).set_text("600 samples per curve. Change the update rate, pause, or compare engines using the chart settings.");
     let mut bar = page_main.menu(kw! { presentation: "bar" });
     let mut rate = bar.menuline(kw! { group: true });
-    let mut select = rate.select(kw! {
-        value: "^.rate", default: "30", lbl: "Updates / second", lbl_position: "L",
+    rate.filteringSelect(kw! { value: "^.rate", default: "30", lbl: "Updates / second", lbl_position: "L",
         id: "stream-rate", width: "80px",
-    });
-    for (label, value) in [("2", "2"), ("10", "10"), ("30", "30"), ("60", "60")] {
-        select.option(kw! { value: value }).set_text(label);
-    }
+        values: "2,10,30,60" });
     bar.menuline(kw! { caption: "Pause / resume", id: "stream-toggle", action: "this.SET('.running',!this.GET('.running'))" });
     bar.menuline(kw! { caption: "Reset", id: "stream-reset", action: "reset" });
     let mut readings = bar.menuline(kw! { group: true });

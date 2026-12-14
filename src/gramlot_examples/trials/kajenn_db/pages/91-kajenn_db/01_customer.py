@@ -12,18 +12,15 @@ class Page(BasePage):
         pane.dataBinder('.request', 'request')
         pane.dataBinder('.customer', 'customer')
         pane.dataBinder('.customers', 'customers')
-        pane.filteringSelect(id='customer-choice', value='^.choice', values='^.customers.values', separator=';',
+        pane.filteringSelect(id='customer-choice', value='^.request.pkey', values='^.customers.values', separator=';',
                              lbl='Customer to load', placeholder='Type part of a name')
-        pane.dataController("this.SET('.request.pkey', choice)", choice='^.choice', _if='choice')
-        pane.html_label('Customer ID to load', for_='customer-key')
-        pane.input(id='customer-key', value='^.request.pkey')
+        pane.textbox(lbl='Customer ID to load', id='customer-key', value='^.request.pkey')
         pane.button('Reload customer', id='reload-customer',
                     action="gramlot.publish({topic: 'reload_customer', server: true}, {});")
         pane.div('^.customer?pkey', lbl='Loaded ID', id='loaded-key')
-        pane.html_label('Name', for_='customer-name')
-        pane.input(id='customer-name', value='^.customer.record.name')
-        pane.html_label('Email', for_='customer-email')
-        pane.input(id='customer-email', value='^.customer.record.email')
+        fields = pane.formlet(columns=2, col_min_width='14rem')
+        fields.textbox(lbl='Name', id='customer-name', value='^.customer.record.name')
+        fields.textbox(lbl='Email', id='customer-email', value='^.customer.record.email')
         pane.button('Save customer', id='save-customer',
                     action="gramlot.publish({topic: 'save_customer', server: true}, {});")
         results = pane.formlet(columns=3, col_min_width="12rem")

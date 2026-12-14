@@ -122,10 +122,17 @@ async function mount(t, family, example, {hold = null} = {}) {
         control.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
         if (type === 'change') control.dispatchEvent(new dom.window.Event('change', {bubbles: true}));
     };
+    const selectChoice = async (id, caption) => {
+        const field = byId(id);
+        field.toggle.click();
+        await tick();
+        const options = field.choices.querySelectorAll('[role=option]');
+        [...options].find(option => option.textContent === caption).click();
+    };
     const click = (id, options = {}) => byId(id).dispatchEvent(new dom.window.MouseEvent('click',
         {bubbles: true, cancelable: true, ...options}));
     const release = () => held.splice(0).forEach(answer => answer());
-    return {app, dom, window: dom.window, resize, byId, data, edit, editField, click, calls, errors, release};
+    return {app, dom, window: dom.window, resize, byId, data, edit, editField, selectChoice, click, calls, errors, release};
 }
 
 let mounts = 0;
@@ -136,9 +143,9 @@ const BUTTON_GUARD_MS = 200;
 
 async function checkWindowExample({dom, app, data}, tag, label) {
     const document = dom.window.document;
-    const press = caption => [...document.querySelectorAll('gramlot-button')]
-        .find(button => button.textContent.trim() === caption).shadowRoot.querySelector('button').click();
-    const status = document.querySelector('[role="status"]');
+    const press = caption => [...document.querySelectorAll('gramlot-menu-line')]
+        .find(button => button.entryCaption === caption).shadowRoot.querySelector('button').click();
+    const status = document.querySelector('gramlot-group-box [role="status"]');
     assert.equal(data('workspace.clicks'), 0);
     assert.equal(status.textContent, 'Background clicks: 0');
     press('Background counter');
@@ -460,15 +467,15 @@ const CHECKS = {
         assert.equal(calls.filter(c => c.name === 'order_address_fields').length, 4);
     },
     async g01(ctx) {
-        const {byId, edit, calls} = ctx;
+        const {byId, selectChoice, calls} = ctx;
         await tick(0);
         setGroupletField(ctx, 'customer-email', 'purchasing@example.com');
         assert.equal(byId('customer-email-summary').textContent, 'purchasing@example.com');
-        edit('customer-kind', 'company'); await tick(0);
+        await selectChoice('customer-kind', 'Company'); await tick(0);
         setGroupletField(ctx, 'customer-company', 'North Engineering');
-        edit('customer-kind', 'person'); await tick(0);
+        await selectChoice('customer-kind', 'Private customer'); await tick(0);
         assert.equal(byId('customer-first_name').control.value, 'Ada');
-        edit('customer-kind', 'company'); await tick(0);
+        await selectChoice('customer-kind', 'Company'); await tick(0);
         assert.equal(byId('customer-company').control.value, 'North Engineering');
         assert.equal(byId('customer-email').control.value, 'purchasing@example.com');
         assert.deepEqual(calls.filter(c => c.name === 'customer_fields').map(c => c.params.kind), ['person', 'company', 'person', 'company']);
@@ -785,45 +792,45 @@ const CHECKS = {
         assert.equal(byId('choice-copy').control.value, samples.getItem('item_025.name'));
         assert.equal(samples.getItem('item_001.name'), first);
     },
-    c22({app, byId, edit, click, data}) {
+    c22({app, byId, editField, data}) {
         assert.equal(byId('width-preview').style.width, '38px');
-        edit('width-input', '80', 'input');
+        editField('width-input', '80', 'input');
         assert.equal(byId('width-preview').style.width, '80px');
         assert.equal(data('transforms.width'), 80);
-        edit('width-input', '', 'input');
+        editField('width-input', '', 'input');
         assert.equal(byId('width-preview').style.width, '');
-        assert.equal(byId('name-input').readOnly, true);
-        click('draft-input');
-        assert.equal(byId('name-input').readOnly, false);
-        edit('amount-input', '45.5', 'input');
+        assert.equal(byId('name-input').control.readOnly, true);
+        byId('draft-input').control.click();
+        assert.equal(byId('name-input').control.readOnly, false);
+        editField('amount-input', '45.5', 'input');
         assert.equal(byId('amount-display').textContent, app.format(45.5, {pattern: '0.00', mask: 'Total: {} €'}));
         assert.equal(byId('amount-title').title, app.format(45.5, {pattern: '0.00', mask: '{} €'}));
         assert.equal(data('transforms.amount'), 45.5);
     },
 
-    b01({byId, edit}) {
+    b01({byId, editField}) {
         assert.equal(byId('caption').textContent, 'Pointers');
         assert.equal(byId('form-name').textContent, 'Ada Lovelace');
-        edit('caption-field', 'New caption');
+        editField('caption-field', 'New caption');
         assert.equal(byId('caption').textContent, 'New caption');
         assert.equal(byId('symbolic').textContent, 'New caption');
         assert.equal(byId('first-caption').textContent, 'Pointers');
         assert.equal(byId('role').textContent, 'Mathematician');
-        edit('role-field', 'Writer');
+        editField('role-field', 'Writer');
         assert.equal(byId('role').textContent, 'Writer');
     },
-    b02({byId, edit, data}) {
+    async b02({byId, editField, selectChoice, data}) {
         assert.equal(byId('name').textContent, 'Ada Lovelace');
-        edit('record', 'people.alan');
+        await selectChoice('record', 'Alan Turing');
         assert.equal(byId('field').textContent, 'Computer science');
-        edit('name-field', 'A. M. Turing');
-        edit('record', 'people.grace');
+        editField('name-field', 'A. M. Turing');
+        await selectChoice('record', 'Grace Hopper');
         assert.equal(byId('name').textContent, 'Grace Hopper');
         assert.equal(data('people.alan.name'), 'A. M. Turing');
     },
     b03({byId}) {
-        assert.equal(byId('customer').value, 'Grace Hopper');
-        assert.equal(byId('quantity').value, '1');
+        assert.equal(byId('customer').control.value, 'Grace Hopper');
+        assert.equal(byId('quantity').control.value, '1');
         assert.equal(byId('out-note').textContent, 'No note');
         assert.equal(byId('out-price').textContent, '12.5');
         assert.equal(byId('out-currency').textContent, 'EUR');
@@ -965,9 +972,9 @@ const CHECKS = {
         assert.ok(Number(byId('ticks').textContent) >= 1, '_onStart ran');
         editField('interval', '0');
     },
-    c03({byId, edit}) {
+    c03({byId, editField}) {
         assert.equal(byId('final').textContent, '80');
-        edit('price', '120', 'input');
+        editField('price', '120', 'input');
         assert.equal(byId('final').textContent, '108');
         assert.equal(byId('changes').textContent, '1');
         assert.match(byId('reason').textContent, /: price 120$/);
@@ -1099,12 +1106,12 @@ const CHECKS = {
         assert.equal(data('invoice.gross'), 15.25, 'the endpoint answered the _init call');
         assert.equal(byId('gross').textContent, '15.25');
     },
-    async c10({byId, edit}) {
+    async c10({byId, editField}) {
         await tick(550);
         assert.equal(byId('total').textContent, '10');
         assert.equal(byId('status').textContent, 'Answered 10 for 1');
-        edit('quantity', '1', 'input');
-        edit('quantity', '12', 'input');
+        editField('quantity', '1', 'input');
+        editField('quantity', '12', 'input');
         await tick(0);
         assert.equal(byId('total').textContent, '10', '_delay waits for a pause');
         await tick(550);
@@ -1121,39 +1128,39 @@ const CHECKS = {
         assert.equal(byId('error').textContent, 'not_authenticated: Access refused: cancel');
         assert.equal(data('stock.reserved'), null, 'the protected method did not run');
     },
-    async c12({byId, edit}) {
+    async c12({byId, selectChoice}) {
         await tick(0);
         assert.equal(byId('name').textContent, 'Lamp', 'the fragment requested at start');
         assert.equal(byId('stock').textContent, '3 in stock');
-        edit('record', 'chair');
+        await selectChoice('record', 'Chair');
         await tick(0);
         assert.equal(byId('name').textContent, 'Chair', 'a ^ parameter change requests again');
         assert.equal(byId('stock').textContent, '12 in stock');
     },
-    async c13({byId, edit, calls}) {
+    async c13({byId, selectChoice, calls}) {
         const requests = () => calls.filter(({contentType, name}) => contentType === 'source' && name === 'rules').length;
         await tick(0);
         assert.equal(byId('rule').textContent, 'Ships in two days, bulbs not included.');
         assert.equal(byId('mounts').textContent, '1');
         assert.equal(byId('status').textContent, 'Mounted the lighting rules');
         assert.equal(requests(), 1);
-        edit('product', 'products.spot');
+        await selectChoice('product', 'Spotlight');
         await tick(0);
         assert.equal(byId('name').textContent, 'Spotlight');
         assert.equal(byId('mounts').textContent, '1', 'the existing fragment stays mounted');
         assert.equal(requests(), 1, 'observe the transport independently: same category skips a call');
-        edit('product', 'products.chair');
+        await selectChoice('product', 'Chair');
         await tick(0);
         assert.equal(byId('rule').textContent, 'Ships in a week, assembly required.');
         assert.equal(byId('mounts').textContent, '2');
         assert.equal(requests(), 2);
         assert.equal(byId('status').textContent, 'Mounted the seating rules');
-        edit('product', 'products.lamp');
+        await selectChoice('product', 'Lamp');
         await tick(0);
         assert.equal(requests(), 3, 'only the last mounted result is cached');
         assert.equal(byId('mounts').textContent, '3');
     },
-    async c14({byId, edit, click, calls, app}) {
+    async c14({byId, selectChoice, click, calls, app}) {
         const requests = () => calls.filter(({contentType, name}) => contentType === 'data' && name === 'load_menu').length;
         await tick(0);
         assert.equal(byId('menu').textContent, 'Soup, Risotto, Fish', 'the first bound read starts loading');
@@ -1162,7 +1169,7 @@ const CHECKS = {
         click('read-menu');
         assert.equal(byId('read-value').textContent, 'Soup, Risotto, Fish');
         assert.equal(requests(), 1, 'reading a fresh cache sends nothing');
-        edit('table', 'drinks');
+        await selectChoice('table', 'Drinks');
         await tick(0);
         assert.equal(byId('menu').textContent, 'Water, Lemonade, Coffee');
         assert.equal(byId('read-value').textContent, 'Soup, Risotto, Fish', 'the copied snapshot does not subscribe to menu');
@@ -1278,15 +1285,15 @@ test('c13: a request in flight is never cancelled; a change during the flight di
     const example = family.examples.find(({key}) => key === 'c13');
     const page = await mount(t, family, example, {hold: ({contentType, name, params}) => contentType === 'source' && name === 'rules' && params.category === 'seating'});
     try {
-        const {byId, edit, release, calls} = page;
+        const {byId, selectChoice, release, calls} = page;
         const rules = () => calls.filter(({contentType, name}) => contentType === 'source' && name === 'rules').map(({params}) => params.category);
         await tick(0);
         assert.deepEqual(rules(), ['lighting']);
         assert.equal(byId('mounts').textContent, '1');
-        edit('product', 'products.chair');                    // B: sent, answer held
+        await selectChoice('product', 'Chair');                    // B: sent, answer held
         await tick(0);
         assert.deepEqual(rules(), ['lighting', 'seating']);
-        edit('product', 'products.lamp');                     // back to A during the flight: sets the flag, sends nothing
+        await selectChoice('product', 'Lamp');                     // back to A during the flight: sets the flag, sends nothing
         await tick(0);
         assert.deepEqual(rules(), ['lighting', 'seating']);
         assert.equal(byId('mounts').textContent, '1');

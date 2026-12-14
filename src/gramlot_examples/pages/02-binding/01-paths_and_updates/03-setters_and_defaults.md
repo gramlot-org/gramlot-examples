@@ -18,8 +18,8 @@ Fields start with values supplied by setters and defaults. You learn when those 
 Setters run before first render, parents before descendants in Source order. The later `.customer` setter wins, so the first display is Grace Hopper. The nested shipping dictionary supplies London.
 
 ```python
-form.input(type="number", value="^.quantity", default=1, id="quantity")
-form.input(value="^.note", default_value="No note", default="Never used", id="note")
+form.numberTextBox(lbl="Quantity (default 1)", value="^.quantity", default=1, id="quantity")
+form.textbox(lbl="Note (default_value wins over default)", value="^.note", default_value="No note", default="Never used", id="note")
 ```
 
 `default_value` wins over `default`; defaults fill null/missing paths, not `0`, `False` or `""`. `attr_currency="EUR"` sets metadata on the price Data node; `^.price?currency` reads it.

@@ -35,7 +35,8 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
         assert.equal(await data('customer'), '');
         await page.locator('#customer-html').press('Tab');
         assert.equal(await data('customer'), 'On change');
-        await page.locator('#position').selectOption('L');
+        await page.locator('#position .toggle').click();
+        await page.getByRole('option', {name: 'L', exact: true}).click();
         await page.getByRole('checkbox', {name: 'State', exact: true}).check();
         assert.equal(await page.locator('#customer-html').getAttribute('readonly'), '');
         assert.equal(await page.locator('#customer input').getAttribute('readonly'), '');

@@ -8,8 +8,7 @@ class Page(GalleryPage):
         form.numberTextBox(lbl="Price", id="price", dtype="R", live=True, value="^.price")
         form.numberTextBox(lbl="Quantity", id="quantity", dtype="R", live=True, value="^.quantity")
         form.numberTextBox(lbl="VAT rate", id="vat", dtype="R", live=True, value="^.vat")
-        result = pane.section(class_="card stack")
-        result.h2("Results")
+        result = pane.groupBox(lbl="Results")
         facts = result.formlet(columns=2, col_min_width="12rem")
         for label, key in (("Total (price × quantity)", "total"), ("Gross (total × (1 + VAT), = vat)", "gross"),
                            ("Size (_if / _else)", "size")):

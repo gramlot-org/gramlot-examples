@@ -45,10 +45,7 @@ pub fn main() -> Vec<El> {
         total: "^.total", _init: true,
     });
     div.dataController(kw! { func: "paint", total: "^.total", _init: true });
-    let mut freeze_exercise = page_div.section(kw! { class: "card stack", nodeId: "later" });
-    freeze_exercise
-        .h2(kw! {})
-        .set_text("2. Pause presentation updates");
+    let mut freeze_exercise = page_div.groupBox(kw! { lbl: "2. Pause presentation updates", nodeId: "later" });
     let mut ul = freeze_exercise.ul(kw! { nodeId: "notes", id: "notes" });
     ul.li(kw! {}).set_text("This branch can be frozen");
     ul.li(kw! {})
@@ -57,10 +54,7 @@ pub fn main() -> Vec<El> {
     div_node_3.menuline(kw! { caption: "Freeze", id: "freeze", action: "freeze" });
     div_node_3.menuline(kw! { caption: "Remove a note", id: "removeNote", action: "removeNote" });
     div_node_3.menuline(kw! { caption: "Thaw", id: "thaw", action: "thaw" });
-    let mut server_quote = page_div.section(kw! { class: "card stack" });
-    server_quote
-        .h2(kw! {})
-        .set_text("3. Request a server quote");
+    let mut server_quote = page_div.groupBox(kw! { lbl: "3. Request a server quote" });
     let mut button_5 = server_quote.button(kw! { r#type: "button", id: "request-quote" });
     button_5.set_text("Request quote");
     button_5.dataRpc(kw! {

@@ -3,12 +3,11 @@ import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class: 'grouplet-demo', datapath: 'visit'});
-        const toolbar = main_content.div({class: 'demo-toolbar'});
-        toolbar.button('Reload site section', {id: 'reload-site', action: "this.SET('.revision', this.GET('.revision') + 1)"});
-        toolbar.span('Draft held in this page', {class: 'demo-badge'});
+        const toolbar = main_content.menu({presentation: "bar", aria_label: "Visit controls"});
+        toolbar.menuline({caption: 'Reload site section', id: 'reload-site', action: "this.SET('.revision', this.GET('.revision') + 1)"});
+        toolbar.menuline({group: true}).span('Draft held in this page', {class: 'demo-badge'});
         main_content.grouplet({id: 'site-dossier', datapath: '.site', remote: 'site_profile', remote_revision: '^visit.revision', class: 'demo-panel'});
-        const summary = main_content.section({class: 'demo-panel demo-summary'});
-        summary.h2('Visit briefing');
+        const summary = main_content.groupBox({lbl: 'Visit briefing', class: "demo-summary"});
         summary.strong('^.site.name', {id: 'site-summary'});
         summary.p('^.site.contact.name', {id: 'contact-summary'});
         summary.p('^.site.contact.phone', {id: 'phone-summary'});

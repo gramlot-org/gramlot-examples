@@ -2,9 +2,7 @@
 
 **Try this:** Change the price and compare the discounted result and change counter. The page declares the fields; two named Logic methods provide the behavior.
 
-A price calculation and a change counter call methods in a `Logic` class. You learn how to reuse named browser behavior instead of repeating inline code. In a Python gallery, open **logic.js** to see those methods.
-
-**Uses:** Local formulas, controllers and named Logic (0.2.0); shared Page/Logic module layout from 0.2.5.
+Open **Code → Logic** to see how the page registers the two methods on the `logic` proxy. The price formula and the change counter use the same price binding.
 
 <details>
 <summary>More detail</summary>
@@ -15,13 +13,13 @@ A price calculation and a change counter call methods in a `Logic` class. You le
 
 ## Read the page
 
-The Python Page declares `func="finalPrice"`; `03-named_logic.js` exports the browser `Logic` used by both languages. A formula method takes resolved parameters and returns a value. A controller method receives `(node, kwargs)` and writes Data with `node.SET`.
+The Python Page declares `func="finalPrice"`; `03-named_logic_aux.js` registers the browser methods on the `logic` proxy for all three languages. A formula method takes resolved parameters and returns a value. A controller method receives `(node, kwargs)` and writes Data with `node.SET`.
 
 ```python
 pane.dataFormula(".final", func="finalPrice", price="^.price", threshold=100, _init=True)
 ```
 
-`finalPrice` applies 10% off at/above the threshold. In Logic, `this` is the logic group, `this.page` is the browser Gramlot instance, and `this.changes` is local browser state. It is not a server Page field.
+`finalPrice` applies 10% off at/above the threshold. The counter keeps `this.changes` on the browser proxy and publishes the count and reason through `node.SET`.
 
 Python builds Source on the server; its JavaScript counterpart builds it on Node/Bun or in a standalone Worker. Bindings, actions and any Logic execute in the browser; Python strings containing JavaScript are not executed by Python. Read the gallery’s **logic.js** tab (the Logic class from `03-named_logic.js`) beside the Python source.
 
@@ -36,25 +34,9 @@ Add a second formula using `func="finalPrice"`, another result path `.other_fina
 
 **Answer:** at price 120, the original formula gives 108 and the second gives 120. The same method is reused; only the declarations and threshold differ.
 
-## The same example across stages
+## Resource exercise
 
-**0.2.0 behavior:** move reusable calculations/effects from inline strings to named methods; this removes repeated formula bodies when multiple declarations share one method.
-
-**0.2.5 arrangement:** the same exported `Logic` can live beside `Page` in the page module; Python takes it from its same-name `.js` file. A separate `*_aux.js` is then unnecessary for this page. Do not claim the method body disappeared or that named Logic itself first arrived in 0.2.5.
-
-## Resource exercise: keep styling and Logic with the page
-
-The server already links the shared theme. In your editable project, create
-`03_named_logic.css` beside the two page modules and put `h1 { color: teal; }` in it.
-Reload the page and inspect its stylesheet requests. **Answer:** the matching
-stylesheet is served as a companion and the heading changes without adding a
-resource group or browser style-writing code. The Python page already obtains
-its root Logic from `03-named_logic.js`. Remove the temporary style afterwards.
-
-This common path covers Page.css, the same-name stylesheet and root Logic.
-`css_requires`/`js_requires` and dotted named native-event handlers need the
-separate genro-kajenn resource host; FileServer and current adapters do not supply
-that host. Do not simulate it by loading scripts in the example.
+Create `03-named_logic.css` beside the page and add `#final { font-weight: bold; }`. Reload and inspect the stylesheet request. The final price appears in bold because the server loads the matching companion stylesheet. Remove the temporary style after the exercise.
 
 ## Limits and next step
 

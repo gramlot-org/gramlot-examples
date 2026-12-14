@@ -36,9 +36,8 @@ export class Page extends GalleryPage {
         const options = parent.details({max_width: '32rem'});
         options.summary('Options · labels and editing');
         const controls = options.formlet({class: 'stack', width: '100%', max_width: '24rem'});
-        controls.html_label('Label position', {for: 'position'});
-        const position = controls.select({id: 'position', value: '^position', width: '8rem', max_width: '100%', default: 'TL'});
-        for (const code of ['TL', 'TC', 'TR', 'L', 'R', 'BL', 'BC', 'BR']) position.option(code, {value: code});
+        controls.filteringSelect({lbl: "Label position", id: 'position', value: '^position', width: '8rem', max_width: '100%', default: 'TL',
+            values: "TL,TC,TR,L,R,BL,BC,BR"});
         controls.checkbox({value: '^live', lbl: 'Editing', label: 'Update while typing', default: true});
         controls.checkbox({value: '^readonly', lbl: 'State', label: 'Read only', default: false});
     }

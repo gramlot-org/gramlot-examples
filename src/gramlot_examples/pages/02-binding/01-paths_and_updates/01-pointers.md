@@ -18,7 +18,7 @@ Fields and text share the same values. Edit a field and see which text follows i
 `^` reads and subscribes; `=` reads without subscribing. `datapath="settings"` makes `.caption` relative to `settings`. The same-name `_data.tytx` companion initializes the sample Data before the first display.
 
 ```python
-settings.input(value="^.caption", id="caption-field")
+settings.textbox(lbl="Caption", value="^.caption", id="caption-field")
 settings.p("=.caption", id="first-caption")
 ```
 

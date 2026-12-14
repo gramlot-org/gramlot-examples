@@ -162,7 +162,12 @@ export const componentBehaviors = {
         await edit(page, '#first-name input', 'Grace');
         assert.equal(await data(page, 'customer.name'), 'Grace');
         await page.getByText('Options · change the behavior', {exact:true}).click();
-        await page.selectOption('#columns', '2');
+        await page.locator('#columns .toggle').click();
+        await page.getByRole('option', {name: 'One', exact: true}).click();
+        assert.equal(await data(page, 'columns'), '1');
+        await page.locator('#columns .toggle').click();
+        await page.getByRole('option', {name: 'Two', exact: true}).click();
+        assert.equal(await data(page, 'columns'), '2');
         assert.equal(await page.locator('#first-name input').inputValue(), 'Grace');
     },
     async w20(page) {

@@ -15,8 +15,7 @@ pub fn main() -> Vec<El> {
 }
 
 fn value_changes(parent: &mut impl Pane) {
-    let mut check = parent.section(kw! { class: "card stack" });
-    check.h2(kw! {}).set_text("React to a value");
+    let mut check = parent.groupBox(kw! { lbl: "React to a value" });
     check.textbox(kw! { lbl: "Name", value: "^.name", live: true, id: "name" });
     check
         .p(kw! { id: "warning", class: "status status--warning", visible: "^.invalid" })
@@ -27,8 +26,7 @@ fn value_changes(parent: &mut impl Pane) {
 }
 
 fn fired_events(parent: &mut impl Pane) {
-    let mut fired = parent.section(kw! { class: "card stack" });
-    fired.h2(kw! {}).set_text("React to a fired path");
+    let mut fired = parent.groupBox(kw! { lbl: "React to a fired path" });
     fired
         .button(kw! { fire: ".request", id: "request" })
         .set_text("Send a request");
@@ -40,8 +38,7 @@ fn fired_events(parent: &mut impl Pane) {
 }
 
 fn delayed_search(parent: &mut impl Pane) {
-    let mut delayed = parent.section(kw! { class: "card stack" });
-    delayed.h2(kw! {}).set_text("Wait for a pause (_delay)");
+    let mut delayed = parent.groupBox(kw! { lbl: "Wait for a pause (_delay)" });
     delayed.textbox(kw! { lbl: "Search", value: "^.query", live: true, variant: "search", id: "query" });
     delayed.p(kw! { id: "searched" }).set_text("^.searched");
     delayed.dataController(kw! {
@@ -51,10 +48,7 @@ fn delayed_search(parent: &mut impl Pane) {
 }
 
 fn timed_updates(parent: &mut impl Pane) {
-    let mut timed = parent.section(kw! { class: "card stack" });
-    timed
-        .h2(kw! {})
-        .set_text("Run at start and at intervals (_onStart, _timing)");
+    let mut timed = parent.groupBox(kw! { lbl: "Run at start and at intervals (_onStart, _timing)" });
     timed.filteringSelect(kw! { lbl: "Interval in seconds", values: "0,1,5", value: "^.interval", id: "interval", default: "1" });
     timed.p(kw! { id: "ticks" }).set_text("^.ticks");
     timed.dataController(kw! {
@@ -64,10 +58,7 @@ fn timed_updates(parent: &mut impl Pane) {
 }
 
 fn path_filters(parent: &mut impl Pane) {
-    let mut filtered = parent.section(kw! { class: "card stack" });
-    filtered
-        .h2(kw! {})
-        .set_text("Advanced: _userChanges filters paths, not input origin");
+    let mut filtered = parent.groupBox(kw! { lbl: "Advanced: _userChanges filters paths, not input origin" });
     filtered.textbox(kw! { lbl: "Tracked name", value: "^.filter.name", id: "tracked-name" });
     for (label, method) in [
         ("SET the name", "setName"),

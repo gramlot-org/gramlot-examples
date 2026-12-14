@@ -47,8 +47,7 @@ export class Page extends GalleryPage {
     }
 
     freeze_exercise(pane) {
-        const later = pane.section({class: 'card stack', nodeId: 'later'});
-        later.h2('2. Pause presentation updates');
+        const later = pane.groupBox({lbl: '2. Pause presentation updates', nodeId: 'later'});
         const notes = later.ul({nodeId: 'notes', id: 'notes'});
         for (const text of ['This branch can be frozen', 'This note can be removed under freeze']) notes.li(text);
         const actions = later.menu({presentation: 'bar'});
@@ -59,8 +58,7 @@ export class Page extends GalleryPage {
 
     server_quote(pane) {
         // Return here after c09/c11: the original local stage above remains independent.
-        const quotes = pane.section({class: 'card stack'});
-        quotes.h2('3. Request a server quote');
+        const quotes = pane.groupBox({lbl: '3. Request a server quote'});
         quotes.button('Request quote', {type: 'button', id: 'request-quote'}).dataRpc({
             method: 'quote', result_path: '.quote', quantity: '=.quantity',
             large: '=.size.large', gift: '=.gift',

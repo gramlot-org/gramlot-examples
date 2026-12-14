@@ -14,37 +14,32 @@ class Page(GalleryPage):
 
 
     def value_changes(self, pane):
-        check = pane.section(class_="card stack")
-        check.h2("React to a value")
+        check = pane.groupBox(lbl="React to a value")
         check.textbox(lbl="Name", value="^.name", live=True, id="name")
         check.p("The name is empty", id="warning", class_="status status--warning", visible="^.invalid")
         check.dataController("this.SET('.invalid', !name.trim())", name="^.name", _init=True)
 
     def fired_events(self, pane):
-        fired = pane.section(class_="card stack")
-        fired.h2("React to a fired path")
+        fired = pane.groupBox(lbl="React to a fired path")
         fired.button("Send a request", fire=".request", id="request")
         fired.p("^.requests", id="requests")
         fired.dataController("this.SET('.requests', requests + 1)", _fired="^.request", requests="=.requests")
 
     def delayed_search(self, pane):
-        delayed = pane.section(class_="card stack")
-        delayed.h2("Wait for a pause (_delay)")
+        delayed = pane.groupBox(lbl="Wait for a pause (_delay)")
         delayed.textbox(lbl="Search", value="^.query", live=True, variant="search", id="query")
         delayed.p("^.searched", id="searched")
         delayed.dataController("this.SET('.searched', 'Searching for ' + query)", query="^.query", _delay=400)
 
     def timed_updates(self, pane):
-        timed = pane.section(class_="card stack")
-        timed.h2("Run at start and at intervals (_onStart, _timing)")
+        timed = pane.groupBox(lbl="Run at start and at intervals (_onStart, _timing)")
         timed.filteringSelect(lbl="Interval in seconds", values="0,1,5", value="^.interval", id="interval", default="1")
         timed.p("^.ticks", id="ticks")
         timed.dataController("this.SET('.ticks', (ticks ?? 0) + 1)", ticks="=.ticks", _timing="^.interval",
                              _onStart=True)
 
     def path_filters(self, pane):
-        filtered = pane.section(class_="card stack")
-        filtered.h2("Advanced: _userChanges filters paths, not input origin")
+        filtered = pane.groupBox(lbl="Advanced: _userChanges filters paths, not input origin")
         filtered.textbox(lbl="Tracked name", value="^.filter.name", id="tracked-name")
         for label, method in (("SET the name", "setName"), ("Replace containing Bag", "replaceFilter"),
                               ("Change address child", "changeCity")):

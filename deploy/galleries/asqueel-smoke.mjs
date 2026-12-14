@@ -39,7 +39,9 @@ try {
     await page.locator('#db-grid-status').filter({hasText:/^Loaded$/}).waitFor({timeout:60000});
     assert.equal(await page.evaluate(()=>gramlot.data.getItem('invoice_rows.selection.count')),1000);
     assert.ok(await page.evaluate(()=>gramlot.data.getItem('invoice_rows.selection.rows').getNodes()[0].attr.customer_name));
-    await page.locator('#db-grid-limit').selectOption('100');
+    await page.locator('#db-grid-limit .toggle').click();
+    await page.getByRole('option', {name:'100', exact:true}).click();
+    assert.equal(await page.evaluate(()=>gramlot.data.getItem('invoice_rows.limit')), '100');
     await page.waitForFunction(()=>gramlot.data.getItem('invoice_rows.selection.count')===100);
     console.log('PASS',new URL(page.url()).pathname);
     await page.close();
@@ -104,36 +106,36 @@ try {
     await expect(page.locator('#customer-status')).toHaveText('loaded');
     const customerId=await page.locator('#loaded-key').innerText();
     assert.ok(customerId);
-    const original={name:await page.locator('#customer-name').inputValue(),email:await page.locator('#customer-email').inputValue()};
+    const original={name:await page.locator('#customer-name input').inputValue(),email:await page.locator('#customer-email input').inputValue()};
     assert.ok(original.name && original.email, 'Customer fixture must be restorable through its required fields');
     let changed=false;
     try {
-        await page.locator('#customer-name').fill('');
+        await page.locator('#customer-name input').fill('');
         await page.locator('#save-customer').click();
         await expect(page.locator('#customer-error')).toHaveText('Name is required.');
-        await page.locator('#customer-name').fill('Gallery verification');
-        await page.locator('#customer-email').fill('gallery-verification@example.com');
+        await page.locator('#customer-name input').fill('Gallery verification');
+        await page.locator('#customer-email input').fill('gallery-verification@example.com');
         changed=true;
         await page.locator('#save-customer').click();
         await expect(page.locator('#customer-status')).toHaveText('saved');
         await page.locator('#reload-customer').click();
         await expect(page.locator('#customer-status')).toHaveText('loaded');
-        await expect(page.locator('#customer-name')).toHaveValue('Gallery verification');
-        await expect(page.locator('#customer-email')).toHaveValue('gallery-verification@example.com');
+        await expect(page.locator('#customer-name input')).toHaveValue('Gallery verification');
+        await expect(page.locator('#customer-email input')).toHaveValue('gallery-verification@example.com');
     } finally {
         if(changed) {
-            await page.locator('#customer-name').fill(original.name);
-            await page.locator('#customer-email').fill(original.email);
+            await page.locator('#customer-name input').fill(original.name);
+            await page.locator('#customer-email input').fill(original.email);
             await page.locator('#save-customer').click();
             await expect(page.locator('#customer-status')).toHaveText('saved');
             await page.locator('#reload-customer').click();
             await expect(page.locator('#customer-status')).toHaveText('loaded');
-            await expect(page.locator('#customer-name')).toHaveValue(original.name);
-            await expect(page.locator('#customer-email')).toHaveValue(original.email);
+            await expect(page.locator('#customer-name input')).toHaveValue(original.name);
+            await expect(page.locator('#customer-email input')).toHaveValue(original.email);
         }
     }
-    await page.locator('#customer-key').fill('unknown-customer');
-    await page.locator('#customer-key').press('Tab');
+    await page.locator('#customer-key input').fill('unknown-customer');
+    await page.locator('#customer-key input').press('Tab');
     await expect(page.locator('#customer-status')).toHaveText('error');
     await expect(page.locator('#loaded-key')).toHaveText(customerId);
     await page.close();

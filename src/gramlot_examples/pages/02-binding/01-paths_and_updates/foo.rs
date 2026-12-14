@@ -12,8 +12,7 @@ pub fn main() -> Vec<El> {
         .set_text("^.name");
     customer.p(kw! { id: "customer-city" }).set_text("^.city");
     pane.colorpicker(kw! { lbl: "Accent", value: "^ui.accent", default: "#2563eb", id: "accent" });
-    let mut draft = pane.section(kw! { datapath: "draft", class: "card stack" });
-    draft.h2(kw! {}).set_text("Try an empty form");
+    let mut draft = pane.groupBox(kw! { lbl: "Try an empty form", datapath: "draft" });
     let mut fields = draft.formlet(kw! { col_min_width: "14rem" });
     fields.textbox(kw! { lbl: "Draft name", value: "^.name", default: "", live: true, id: "draft-name" });
     fields.textbox(kw! { lbl: "Draft city", value: "^.city", default: "", live: true, id: "draft-city" });

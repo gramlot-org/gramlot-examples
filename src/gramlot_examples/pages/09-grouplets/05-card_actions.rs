@@ -14,23 +14,16 @@ pub fn main() -> Vec<El> {
         formula: "invoiced ? 'Invoiced: Clear is locked on both cards.' : 'Draft order: Clear is available after confirmation.'",
         invoiced: "^.invoiced", _init: true,
     });
-    let mut toolbar = main_content.div(kw! { class: "demo-toolbar" });
-    toolbar.checkbox(kw! {
+    let mut toolbar = main_content.menu(kw! { presentation: "bar", aria_label: "Shipping controls" });
+    toolbar.menuline(kw! { group: true }).checkbox(kw! {
         value: "^.invoiced", lbl: "Order invoiced — lock Clear", lbl_position: "R",
         id: "actions-invoiced",
     });
-    toolbar
-        .button(kw! {
-            id: "actions-reload", action: "this.SET('.revision', this.GET('.revision') + 1)",
-        })
-        .set_text("Reload shipping cards");
+    toolbar.menuline(kw! { caption: "Reload shipping cards", id: "actions-reload", action: "this.SET('.revision', this.GET('.revision') + 1)" });
     main_content
         .p(kw! { id: "actions-lock", class: "demo-badge" })
         .set_text("^.lockMessage");
-    let mut overview = main_content.section(kw! { class: "demo-panel demo-summary" });
-    overview
-        .h2(kw! {})
-        .set_text("Order and invoice — retained by Clear");
+    let mut overview = main_content.groupBox(kw! { lbl: "Order and invoice — retained by Clear", class: "demo-summary" });
     overview
         .strong(kw! { id: "actions-order-summary" })
         .set_text("^.reference");
@@ -43,8 +36,7 @@ pub fn main() -> Vec<El> {
     main_content.grouplet(kw! {
         remote: "shipping_card", remote_revision: "^.revision", id: "shipping-workbench",
     });
-    let mut briefing = main_content.section(kw! { class: "demo-panel demo-summary" });
-    briefing.h2(kw! {}).set_text("Live dispatch briefing");
+    let mut briefing = main_content.groupBox(kw! { lbl: "Live dispatch briefing", class: "demo-summary" });
     briefing
         .p(kw! { id: "actions-status" })
         .set_text("^.shipping.status");

@@ -3,16 +3,13 @@ import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class: 'grouplet-demo', datapath: 'customer'});
-        const toolbar = main_content.div({class: 'demo-toolbar'});
-        toolbar.html_label('Customer type', {for: 'customer-kind'});
-        const choice = toolbar.select({id: 'customer-kind', value: '^.kind'});
-        choice.option('Private customer', {value: 'person'});
-        choice.option('Company', {value: 'company'});
-        toolbar.span('Draft held in this page', {class: 'demo-badge'});
+        const toolbar = main_content.menu({presentation: "bar", aria_label: "Customer details"});
+        toolbar.menuline({group: true}).filteringSelect({lbl: "Customer type", id: 'customer-kind', value: '^.kind',
+            values: "person:Private customer,company:Company"});
+        toolbar.menuline({group: true}).span('Draft held in this page', {class: 'demo-badge'});
         const workspace = main_content.div({class: 'demo-workspace'});
         workspace.grouplet({id: 'customer-fields', remote: 'customer_fields', remote_kind: '^.kind', class: 'demo-panel'});
-        const summary = workspace.aside({class: 'demo-panel demo-summary'});
-        summary.h2('Contact preview');
+        const summary = workspace.groupBox({lbl: 'Contact preview', class: "demo-summary"});
         summary.strong('^.email', {id: 'customer-email-summary'});
         summary.p('^.phone', {id: 'customer-phone-summary'});
         summary.p('^.notes', {id: 'customer-notes-summary'});

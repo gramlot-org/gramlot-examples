@@ -8,21 +8,15 @@ use serde_json::Value;
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut main_content = page.main(kw! { class: "grouplet-demo", datapath: "visit" });
-    let mut toolbar = main_content.div(kw! { class: "demo-toolbar" });
-    toolbar
-        .button(
-            kw! { id: "reload-site", action: "this.SET('.revision', this.GET('.revision') + 1)" },
-        )
-        .set_text("Reload site section");
-    toolbar
-        .span(kw! { class: "demo-badge" })
+    let mut toolbar = main_content.menu(kw! { presentation: "bar", aria_label: "Visit controls" });
+    toolbar.menuline(kw! { caption: "Reload site section", id: "reload-site", action: "this.SET('.revision', this.GET('.revision') + 1)" });
+    toolbar.menuline(kw! { group: true }).span(kw! { class: "demo-badge" })
         .set_text("Draft held in this page");
     main_content.grouplet(kw! {
         id: "site-dossier", datapath: ".site", remote: "site_profile",
         remote_revision: "^visit.revision", class: "demo-panel",
     });
-    let mut summary = main_content.section(kw! { class: "demo-panel demo-summary" });
-    summary.h2(kw! {}).set_text("Visit briefing");
+    let mut summary = main_content.groupBox(kw! { lbl: "Visit briefing", class: "demo-summary" });
     summary
         .strong(kw! { id: "site-summary" })
         .set_text("^.site.name");

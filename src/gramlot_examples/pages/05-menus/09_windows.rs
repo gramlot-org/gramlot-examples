@@ -8,22 +8,19 @@ pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut page_main = page.main(kw! { padding: "20px", max_width: "900px", margin: "auto" });
     let mut div = page_main.div(kw! { class: "grid" });
-    let mut section = div.section(kw! { class: "card stack" });
-    section.h2(kw! {}).set_text("Default dialog");
+    let mut section = div.groupBox(kw! { lbl: "Default dialog" });
     section
         .button(kw! { action: "openBasic", id: "open-basic" })
         .set_text("Open basic dialog");
-    let mut section_2 = div.section(kw! { class: "card stack" });
-    section_2.h2(kw! {}).set_text("Movable dialog");
+    let mut section_2 = div.groupBox(kw! { lbl: "Movable dialog" });
     section_2
         .button(kw! { action: "openModal", id: "open-modal" })
         .set_text("Open movable dialog");
-    let mut section_3 = div.section(kw! { class: "card stack" });
-    section_3.h2(kw! {}).set_text("Floating window");
+    let mut section_3 = div.groupBox(kw! { lbl: "Floating window" });
     section_3
         .button(kw! { action: "openFloating", id: "open-floating" })
         .set_text("Open floating window");
-    page_main.input(kw! {
+    page_main.textbox(kw! {
         value: "^windows.background", live: true, id: "background-field", width: "100%",
         margin: "12px 0", lbl: "Background field",
     });
@@ -56,7 +53,7 @@ pub fn main() -> Vec<El> {
         frameTarget: true, selfsubscribe_save: "save", padding: "12px", overflow: "auto",
     });
     content_pane_2
-        .input(kw! { value: "^windows.draft", live: true, width: "100%", lbl: "Window draft" });
+        .textbox(kw! { value: "^windows.draft", live: true, width: "100%", lbl: "Window draft" });
     content_pane_2.p(kw! {}).set_text("^windows.notice");
     let mut content_pane_3 = contents.contentPane(kw! {
         region: "bottom", node_label: "bottom", display: "flex",
@@ -98,12 +95,8 @@ pub fn main() -> Vec<El> {
         frameTarget: true, selfsubscribe_save: "save", padding: "12px", overflow: "auto",
     });
     content_pane_5
-        .input(kw! { value: "^windows.draft", live: true, width: "100%", lbl: "Window draft" });
-    let mut div_node = content_pane_5.div(kw! { margin: "12px 0" });
-    div_node.input(kw! { r#type: "checkbox", value: "^windows.locked", id: "modal-locked" });
-    div_node
-        .html_label(kw! { r#for: "modal-locked" })
-        .set_text("Prevent closing");
+        .textbox(kw! { value: "^windows.draft", live: true, width: "100%", lbl: "Window draft" });
+    content_pane_5.checkbox(kw! { lbl: "Prevent closing", margin: "12px 0", value: "^windows.locked", id: "modal-locked" });
     content_pane_5.p(kw! {}).set_text("^windows.notice");
     let mut content_pane_6 = contents_2.contentPane(kw! {
         region: "bottom", node_label: "bottom", display: "flex",
@@ -144,12 +137,8 @@ pub fn main() -> Vec<El> {
         frameTarget: true, selfsubscribe_save: "save", padding: "12px", overflow: "auto",
     });
     content_pane_8
-        .input(kw! { value: "^windows.draft", live: true, width: "100%", lbl: "Window draft" });
-    let mut div_node_2 = content_pane_8.div(kw! { margin: "12px 0" });
-    div_node_2.input(kw! { r#type: "checkbox", value: "^windows.locked", id: "floating-locked" });
-    div_node_2
-        .html_label(kw! { r#for: "floating-locked" })
-        .set_text("Prevent closing");
+        .textbox(kw! { value: "^windows.draft", live: true, width: "100%", lbl: "Window draft" });
+    content_pane_8.checkbox(kw! { lbl: "Prevent closing", margin: "12px 0", value: "^windows.locked", id: "floating-locked" });
     content_pane_8.p(kw! {}).set_text("^windows.notice");
     let mut content_pane_9 = contents_3.contentPane(kw! {
         region: "bottom", node_label: "bottom", display: "flex",

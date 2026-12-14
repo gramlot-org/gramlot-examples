@@ -34,9 +34,7 @@ class Page(GalleryPage):
         options = parent.details(max_width="32rem")
         options.summary("Options · labels and editing")
         controls = options.formlet(class_="stack", width="100%", max_width="24rem")
-        controls.html_label("Label position", for_="position")
-        position = controls.select(id="position", value="^position", width="8rem", max_width="100%", default="TL")
-        for code in ("TL", "TC", "TR", "L", "R", "BL", "BC", "BR"):
-            position.option(code, value=code)
+        controls.filteringSelect(lbl="Label position", id="position", value="^position", width="8rem", max_width="100%", default="TL",
+            values="TL,TC,TR,L,R,BL,BC,BR")
         controls.checkbox(value="^live", lbl="Editing", label="Update while typing", default=True)
         controls.checkbox(value="^readonly", lbl="State", label="Read only", default=False)

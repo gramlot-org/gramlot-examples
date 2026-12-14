@@ -12,8 +12,7 @@ export class Page extends GalleryPage {
             _ask: {title: 'Message', fields: [{name: 'text', lbl: 'Message', required: true}]}, text: '=.text'});
         main_content.h2('Two independent receivers');
         for (const name of ['left', 'right']) {
-            const box = main_content.section({class: 'card stack', datapath: `.${name}`});
-            box.h3(name[0].toUpperCase() + name.slice(1));
+            const box = main_content.groupBox({lbl: name[0].toUpperCase() + name.slice(1), datapath: `.${name}`});
             const target = box.dataController({func: 'receive', selfsubscribe_refresh: true});
             box.button(`Send to ${name}`, {id: `send-${name}`}).dataController({func: 'sendToNode', target, text: '=.text'});
             box.p('^.received', {id: `received-${name}`});

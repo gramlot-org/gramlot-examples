@@ -16,10 +16,10 @@ class Page(GalleryPage):
         main_content.tree(storepath=".nodes", hideValues="^.hideValues", labelAttribute="caption", selectedPath="^.selection",
                   id="example-tree", class_="example-bag-tree")
         main_content.code("^.selection", lbl="Selected path", id="tree-selected-path")
-        actions = main_content.formlet(columns=3, col_min_width="8rem")
-        actions.button("Select notes", id="tree-select-notes", action="this.SET('.selection', 'documents.notes')")
-        actions.button("Add document", id="tree-add", action="this.SET('.nodes.documents.new_document', 'New text')")
-        actions.button("Rename notes", id="tree-rename", action="this.SET('.nodes.documents.notes?caption', 'Meeting notes')")
+        actions = main_content.menu(presentation="bar", aria_label="Document actions")
+        actions.menuline(caption="Select notes", id="tree-select-notes", action="this.SET('.selection', 'documents.notes')")
+        actions.menuline(caption="Add document", id="tree-add", action="this.SET('.nodes.documents.new_document', 'New text')")
+        actions.menuline(caption="Rename notes", id="tree-rename", action="this.SET('.nodes.documents.notes?caption', 'Meeting notes')")
 
     def styles(self, main_content):
         main_content.tree(storepath=".nodes", labelAttribute="caption", hideValues=True,
@@ -55,8 +55,7 @@ class Page(GalleryPage):
         main_content.tree(storepath=".nodes", checkedPaths="^.checked", checkChildren=True,
                   labelAttribute="caption", hideValues=True, id="checkbox-tree")
         main_content.button("Clear checks", action="this.SET('.checked', '')")
-        main_content.div("Checked paths", class_="muted")
-        main_content.code("^.checked", id="checked-paths")
+        main_content.code("^.checked", lbl="Checked paths", id="checked-paths")
 
     def row_actions(self, content):
         content.h2("Act on a row without selecting it")

@@ -9,8 +9,7 @@ pub fn main() -> Vec<El> {
     form.numberTextBox(kw! { lbl: "Price", id: "price", dtype: "R", live: true, value: "^.price" });
     form.numberTextBox(kw! { lbl: "Quantity", id: "quantity", dtype: "R", live: true, value: "^.quantity" });
     form.numberTextBox(kw! { lbl: "VAT rate", id: "vat", dtype: "R", live: true, value: "^.vat" });
-    let mut result = pane.section(kw! { class: "card stack" });
-    result.h2(kw! {}).set_text("Results");
+    let mut result = pane.groupBox(kw! { lbl: "Results" });
     let mut facts = result.formlet(kw! { columns: 2, col_min_width: "12rem" });
     for (label, key) in [
         ("Total (price × quantity)", "total"),

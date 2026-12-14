@@ -8,12 +8,11 @@ class Page(GalleryPage):
         columns = main_content.div(class_="demo-addresses")
         for slot, title in [("billing", "Billing address"), ("shipping", "Delivery address")]:
             columns.grouplet(id=f"{slot}-editor", datapath=f".{slot}", remote="address_fields", remote_slot=slot, remote_title=title, class_="demo-panel")
-        summary = main_content.section(class_="demo-panel")
-        summary.h2("Order routing preview")
+        summary = main_content.groupBox(lbl="Order routing preview")
         rows = summary.div(class_="demo-addresses")
         for slot, title in [("billing", "Send the invoice to"), ("shipping", "Deliver the goods to")]:
-            block = rows.div(datapath=f".{slot}", class_="demo-summary")
-            block.h3(title)
+            block = rows.groupBox(lbl=title, datapath=f".{slot}", class_="demo-summary")
+
             block.strong("^.recipient", id=f"{slot}-recipient-summary")
             block.p("^.street", id=f"{slot}-street-summary")
             block.p("^.city", id=f"{slot}-city-summary")

@@ -21,13 +21,13 @@ class Page(GalleryPage):
 
         editors = main_content.div(class_="grid", align_items="start",
                            grid_template_columns="repeat(auto-fit, minmax(min(100%, 22rem), 1fr))")
-        self.button_editor(editors.section(class_="card stack", min_width=0))
-        self.score_editor(editors.section(class_="card stack", min_width=0))
+        self.button_editor(editors.groupBox(lbl="Button attributes", min_width=0))
+        self.score_editor(editors.groupBox(lbl="Counter values", min_width=0))
         main_content.p("Remove Disabled with ×. Choose disabled from the suggestions and press + to restore it.",
                color="var(--gramlot-text-secondary)")
 
     def button_editor(self, pane):
-        pane.h3("Button attributes")
+
         fields = Bag()
         fields.set_item("caption", None, label="Caption", dtype="T")
         fields.set_item("variant", None, label="Variant", dtype="T", widget="filteringSelect",
@@ -37,7 +37,7 @@ class Page(GalleryPage):
         pane.multiValueEditor(storepath=".props", rowMode="attributes", fields="^.buttonFields")
 
     def score_editor(self, pane):
-        pane.h3("Counter values")
+
         fields = Bag()
         fields.set_item("title", None, label="Title", dtype="T")
         fields.set_item("count", None, label="Count", dtype="L")

@@ -19,23 +19,11 @@ pub fn main() -> Vec<El> {
             selectedPath: "^.selection", id: "example-tree", class: "example-bag-tree",
         });
         main_content.code(kw! { lbl: "Selected path", id: "tree-selected-path" }).set_text("^.selection");
-        let mut actions = main_content.formlet(kw! { columns: 3, col_min_width: "8rem" });
-        actions
-            .button(
-                kw! { id: "tree-select-notes", action: "this.SET('.selection', 'documents.notes')" },
-            )
-            .set_text("Select notes");
-        actions
-            .button(kw! {
-                id: "tree-add", action: "this.SET('.nodes.documents.new_document', 'New text')",
-            })
-            .set_text("Add document");
-        actions
-            .button(kw! {
-                id: "tree-rename",
-                action: "this.SET('.nodes.documents.notes?caption', 'Meeting notes')",
-            })
-            .set_text("Rename notes");
+        let mut actions = main_content.menu(kw! { presentation: "bar", aria_label: "Document actions" });
+        actions.menuline(kw! { caption: "Select notes", id: "tree-select-notes", action: "this.SET('.selection', 'documents.notes')" });
+        actions.menuline(kw! { caption: "Add document", id: "tree-add", action: "this.SET('.nodes.documents.new_document', 'New text')" });
+        actions.menuline(kw! { caption: "Rename notes", id: "tree-rename",
+                action: "this.SET('.nodes.documents.notes?caption', 'Meeting notes')" });
     }
 
     // Row styles
@@ -118,10 +106,7 @@ pub fn main() -> Vec<El> {
             .button(kw! { action: "this.SET('.checked', '')" })
             .set_text("Clear checks");
         main_content
-            .div(kw! { class: "muted" })
-            .set_text("Checked paths");
-        main_content
-            .code(kw! { id: "checked-paths" })
+            .code(kw! { lbl: "Checked paths", id: "checked-paths" })
             .set_text("^.checked");
     }
 

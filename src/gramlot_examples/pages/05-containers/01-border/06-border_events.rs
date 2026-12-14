@@ -50,8 +50,7 @@ pub fn main() -> Vec<El> {
     content_pane
         .p(kw! {})
         .set_text("Resize this bottom region too.");
-    let mut report = main_content.section(kw! { class: "card stack", max_width: "48rem" });
-    report.h2(kw! {}).set_text("Received by dataController");
+    let mut report = main_content.groupBox(kw! { lbl: "Received by dataController", max_width: "48rem" });
     report
         .p(kw! { id: "events-drawer-count", mask: "Visibility events: {}" })
         .set_text("^.drawerCount");

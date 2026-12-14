@@ -14,17 +14,16 @@ pub fn main() -> Vec<El> {
     ] {
         actions.menuline(kw! { caption: label, id: method, action: method });
     }
+    let mut facts = pane.formlet(kw! { columns: 3, col_min_width: "12rem" });
     for (label, key) in [
         ("Hook trace", "trace"),
         ("Data ticks", "ticks"),
         ("Lookup", "lookup"),
     ] {
-        pane.h2(kw! {}).set_text(label);
-        pane.p(kw! { id: key }).set_text(format!("^.{}", key));
+        facts.div(kw! { lbl: label, id: key }).set_text(format!("^.{}", key));
     }
     let mut observed =
-        pane.section(kw! { nodeId: "observed", id: "observed", class: "card stack" });
-    observed.h2(kw! {}).set_text("Observed branch");
+        pane.groupBox(kw! { lbl: "Observed branch", nodeId: "observed", id: "observed" });
     observed.p(kw! { id: "branch-ticks" }).set_text("^.ticks");
     observed.dataController(kw! { func: "record", stage: "init", _init: true });
     observed.dataController(kw! { func: "record", stage: "built", _onBuilt: true });

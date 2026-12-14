@@ -12,20 +12,13 @@ export class Page extends GalleryPage {
         n1.dataBinder({"destination_path": ".error", "server_path": "error"});
         n1.h2("System monitor", {"margin": "0 0 8px"});
         const n7 = n1.menu({"presentation": "bar", "label": "Sampling controls", "icon_size": 20, "labelPosition": "tooltip", "padding": "4px 8px", "background": "var(--gramlot-surface-subtle)"});
-        n7.menuline({"caption": "Play", "tooltip": "Play sampling", "icon": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%237c899c%22%20d%3D%22M7%204v16l14-8z%22%2F%3E%3C%2Fsvg%3E", "disabled": "^.control.running", "action": "this.SET('.control.running', true)"});
-        n7.menuline({"caption": "Stop", "tooltip": "Stop sampling", "icon": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%237c899c%22%20d%3D%22M5%205h14v14H5z%22%2F%3E%3C%2Fsvg%3E", "disabled": "^.control.running:={} === false", "action": "this.SET('.control.running', false)"});
+        n7.menuline({"caption": "Play", "tooltip": "Play sampling", "icon": "play", "disabled": "^.control.running", "action": "this.SET('.control.running', true)"});
+        n7.menuline({"caption": "Stop", "tooltip": "Stop sampling", "icon": "stop", "disabled": "^.control.running:={} === false", "action": "this.SET('.control.running', false)"});
         const n10 = n7.menuline({"group": true, "gap": "8px"});
-        n10.span("Tick every", {});
-        const n12 = n10.select({"value": "^.control.interval", "width": "80px", "label": "Sampling interval"});
-        n12.option("0.1 s", {"value": "0.1"});
-        n12.option("0.25 s", {"value": "0.25"});
-        n12.option("0.5 s", {"value": "0.5"});
-        n12.option("1 s", {"value": "1"});
-        n10.span("History", {});
-        const n18 = n10.select({"value": "^.control.window", "width": "110px", "label": "History duration"});
-        n18.option("1 minute", {"value": "60"});
-        n18.option("5 minutes", {"value": "300"});
-        n18.option("15 minutes", {"value": "900"});
+        n10.filteringSelect({value: "^.control.interval", width: "80px", lbl: "Tick every", lbl_position: "L",
+            values: "0.1:0.1 s,0.25:0.25 s,0.5:0.5 s,1:1 s"});
+        n10.filteringSelect({value: "^.control.window", width: "110px", lbl: "History", lbl_position: "L",
+            values: "60:1 minute,300:5 minutes,900:15 minutes"});
         const n22 = n7.menuline({"caption": "Add panel", "labelPosition": "after"});
         const n23 = n22.menu({});
         n23.menuline({"caption": "CPU cores", "checked": "^.control.panels.cores", "action": "this.SET('.control.panels.cores', true)"});
@@ -144,12 +137,8 @@ export class Page extends GalleryPage {
         const n124 = n120.top;
         const n125 = n124.menu({"presentation": "bar", "label": "Process memory controls", "padding": "4px 8px"});
         const n126 = n125.menuline({"group": true, "gap": "8px"});
-        n126.span("Largest processes", {});
-        const n128 = n126.select({"value": "^.control.process_limit", "width": "100px", "label": "Process count"});
-        n128.option("10", {"value": "10"});
-        n128.option("20", {"value": "20"});
-        n128.option("50", {"value": "50"});
-        n128.option("All", {"value": "0"});
+        n126.filteringSelect({value: "^.control.process_limit", width: "100px", lbl: "Largest processes", lbl_position: "L",
+            values: "10,20,50,0:All"});
         const n133 = n120.bottom;
         n133.div("RSS may count shared pages repeatedly. The process grid remains complete.", {"padding": "4px 8px"});
     }

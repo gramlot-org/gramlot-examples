@@ -63,8 +63,7 @@ export class Page extends GalleryPage {
             border_top: '1px solid var(--gramlot-border-control, #aaa)',
             background: 'var(--gramlot-surface-subtle, #eef1f5)',
         }).p('Resize this bottom region too.');
-        const report = main_content.section({ class: 'card stack', max_width: '48rem' });
-        report.h2('Received by dataController');
+        const report = main_content.groupBox({lbl: 'Received by dataController', max_width: '48rem'});
         report.p('^.drawerCount', { id: 'events-drawer-count', mask: 'Visibility events: {}' });
         report.p('^.drawerMessage');
         report.pre('^.drawerPayload', {

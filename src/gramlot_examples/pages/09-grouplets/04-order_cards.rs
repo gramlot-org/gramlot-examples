@@ -15,29 +15,23 @@ pub fn main() -> Vec<El> {
         result_path: ".progress", formula: "reviewed + ' of 3 sections reviewed'",
         reviewed: "^.reviewed", _init: true,
     });
-    let mut toolbar = main_content.div(kw! { class: "demo-toolbar" });
-    toolbar
-        .button(kw! {
-            id: "reload-cards", action: "this.SET('.revision', this.GET('.revision') + 1)",
-        })
-        .set_text("Reload order cards");
-    toolbar.checkbox(kw! {
+    let mut toolbar = main_content.menu(kw! { presentation: "bar", aria_label: "Order controls" });
+    toolbar.menuline(kw! { caption: "Reload order cards", id: "reload-cards", action: "this.SET('.revision', this.GET('.revision') + 1)" });
+    toolbar.menuline(kw! { group: true }).checkbox(kw! {
         value: "^.shipping.ui.closed", lbl: "Fold delivery", lbl_position: "R",
         id: "fold-delivery",
     });
-    toolbar.checkbox(kw! {
+    toolbar.menuline(kw! { group: true }).checkbox(kw! {
         value: "^.shipping.ui.checked", lbl: "Delivery reviewed", lbl_position: "R",
         id: "review-delivery",
     });
-    toolbar
-        .span(kw! { id: "review-progress", class: "demo-badge" })
+    toolbar.menuline(kw! { group: true }).span(kw! { id: "review-progress", class: "demo-badge" })
         .set_text("^.progress");
     main_content.groupletCard(kw! {
         id: "order-card", title: "^.reference", collapsible: true,
         collapsed: "^.ui.closed", remote: "order_cards", remote_revision: "^.revision",
     });
-    let mut summary = main_content.section(kw! { class: "demo-panel demo-summary" });
-    summary.h2(kw! {}).set_text("Dispatch briefing");
+    let mut summary = main_content.groupBox(kw! { lbl: "Dispatch briefing", class: "demo-summary" });
     summary
         .strong(kw! { id: "order-customer-summary" })
         .set_text("^.customer.name");

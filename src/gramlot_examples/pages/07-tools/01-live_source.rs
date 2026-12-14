@@ -8,8 +8,7 @@ pub fn main() -> Vec<El> {
     page_main
         .h1(kw! { node_label: "heading" })
         .set_text("Editable heading");
-    let mut workspace = page_main.section(kw! { node_label: "work", class: "card stack" });
-    workspace.h2(kw! {}).set_text("Build a list live");
+    let mut workspace = page_main.groupBox(kw! { lbl: "Build a list live", node_label: "work" });
     let mut div = workspace.menu(kw! { presentation: "bar" });
     for (caption, action) in [
         ("Add item", "this.builder.wrapSource(this.builder.source.getNode('main.main_content.work.items')).li('A new item', {class: 'card'})"),
@@ -22,8 +21,7 @@ pub fn main() -> Vec<El> {
     let mut ul = workspace.ul(kw! { node_label: "items", class: "live-items" });
     ul.li(kw! { class: "card" }).set_text("Explore the Source");
     ul.li(kw! { class: "card" }).set_text("Try a live change");
-    let mut motion = page_main.section(kw! { node_label: "motion", class: "card stack" });
-    motion.h2(kw! {}).set_text("An animated Source attribute");
+    let mut motion = page_main.groupBox(kw! { lbl: "An animated Source attribute", node_label: "motion" });
     motion.dataController(kw! { func: "animate", _timing: 0.05 });
     let mut svg = motion.svg(kw! {
         node_label: "scene", viewBox: "0 0 320 100", role: "img",

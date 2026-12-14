@@ -36,8 +36,7 @@ class Page(GalleryPage):
                            splitter=True, padding="12px",
                            border_top="1px solid var(--gramlot-border-control, #aaa)",
                            background="var(--gramlot-surface-subtle, #eef1f5)").p("Resize this bottom region too.")
-        report = main_content.section(class_="card stack", max_width="48rem")
-        report.h2("Received by dataController")
+        report = main_content.groupBox(lbl="Received by dataController", max_width="48rem")
         report.p("^.drawerCount", id="events-drawer-count", mask="Visibility events: {}")
         report.p("^.drawerMessage")
         report.pre("^.drawerPayload", id="events-drawer-payload", white_space="pre-wrap", overflow_wrap="anywhere")

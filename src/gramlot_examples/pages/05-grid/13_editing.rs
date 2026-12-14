@@ -12,31 +12,18 @@ pub fn main() -> Vec<El> {
         form: true, datapath: "sample", node_label: "editing",
         selfsubscribe_formStatus: "this.SET('ui.status',p_0.status); this.SET('ui.canSave',p_0.canSave);",
     });
-    let mut div = editing.div(kw! {
-        display: "flex", gap: "12px", align_items: "center", flex_wrap: "wrap",
-        padding: "10px 12px", background: "var(--gramlot-surface-subtle)",
-        border_radius: "8px", margin_bottom: "12px",
-    });
-    div.span(kw! { color: "var(--gramlot-text-secondary)" })
-        .set_text("Session");
-    div.span(kw! {
-        id: "editing-status", role: "status", font_weight: "600",
+    let mut actions = editing.menu(kw! { presentation: "bar", aria_label: "Editing actions" });
+    actions.menuline(kw! { group: true }).span(kw! {
+        lbl: "Session", lbl_position: "L", id: "editing-status", role: "status", font_weight: "600",
         color: "^ui.status:=({ok:'var(--gramlot-success,#247044)',changed:'var(--gramlot-warning,#805600)',error:'var(--gramlot-error,#b3261e)',pending:'var(--gramlot-text-secondary)'}[{}])",
     }).set_text("^ui.status");
-    div.div(kw! { flex: 1 });
-    div.editingStatus(kw! { id: "editing-reports" });
-    div.button(kw! {
-        id: "editing-accept", disabled: "^ui.canSave:=!{}", action: "validateAndAccept",
-    })
-    .set_text("Accept locally");
-    div.button(kw! {
-        id: "editing-unopened",
-        action: "this.SET('.rows.r800.quantity',-1); this.SET('ui.notice','Row 801 has a negative quantity. Accept locally checks it without opening an editor.');",
-    }).set_text("Test unopened cell");
-    div.button(kw! {
-        id: "editing-restore",
-        action: "this.formState.restore(); this.SET('ui.notice','Restored the accepted snapshot, including all grid rows.');",
-    }).set_text("Restore");
+    actions.spacer(kw! { flex: 1 });
+    actions.menuline(kw! { group: true }).editingStatus(kw! { id: "editing-reports" });
+    actions.menuline(kw! { caption: "Accept locally", id: "editing-accept", disabled: "^ui.canSave:=!{}", action: "validateAndAccept" });
+    actions.menuline(kw! { caption: "Test unopened cell", id: "editing-unopened",
+        action: "this.SET('.rows.r800.quantity',-1); this.SET('ui.notice','Row 801 has a negative quantity. Accept locally checks it without opening an editor.');" });
+    actions.menuline(kw! { caption: "Restore", id: "editing-restore",
+        action: "this.formState.restore(); this.SET('ui.notice','Restored the accepted snapshot, including all grid rows.');" });
     editing.textbox(kw! {
         value: "^.title", id: "editing-title", lbl: "Batch name · shared form field",
         validate_notnull: true, width: "280px", margin_bottom: "12px",

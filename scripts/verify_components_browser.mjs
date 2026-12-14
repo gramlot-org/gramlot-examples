@@ -13,7 +13,8 @@ for (const [name, engine] of [['chromium',chromium],['webkit',webkit]]) {
   await page.locator('#customer input').fill('Grace');
   await page.waitForFunction(()=>window.gramlot.data.getItem('customer')==='Grace');
   assert.equal(await page.locator('#customer-copy input').inputValue(),'Grace');
-  await page.locator('#position').selectOption('R');
+  await page.locator('#position .toggle').click();
+  await page.getByRole('option', {name: 'R', exact: true}).click();
   assert.equal(await page.locator('#customer .labelbox').getAttribute('data-position'),'R');
   await page.goto(route('w02')); await page.locator('#newsletter input').check();
   await page.waitForFunction(()=>window.gramlot.data.getItem('preferences.newsletter')===true);

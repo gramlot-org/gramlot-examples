@@ -8,11 +8,8 @@ class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="catalog")
 
-        form = pane.form(class_="card stack")
-        form.html_label("Record", for_="record")
-        choice = form.select(value="^.record_id", id="record")
-        for key, (name, _stock) in RECORDS.items():
-            choice.option(name, value=key)
+        pane.filteringSelect(lbl="Record", value="^.record_id", id="record",
+            values=",".join(f"{key}:{name}" for key, (name, _) in RECORDS.items()))
 
         details = pane.section("Waiting for the server", class_="card stack", id="details")
         details.remote("details", record_id="^.record_id")
