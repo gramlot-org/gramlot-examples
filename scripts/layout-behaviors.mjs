@@ -160,16 +160,16 @@ export const layoutBehaviors = {
     async l09(page) {
         await page.locator('gramlot-textbox input').first().fill('Shared draft');
         await page.locator('gramlot-textbox input').first().press('Tab');
-        await page.click('#mela-open-dialog');
-        await page.locator('#mela-dialog dialog[open]').waitFor();
-        assert.equal(await page.locator('#mela-dialog gramlot-textbox input').inputValue(), 'Shared draft');
-        await page.locator('#mela-dialog').getByText('Done', {exact: true}).click();
-        await page.waitForFunction(() => !gramlot.data.getItem('mela.dialogOpen'));
-        await page.click('#mela-open-floating');
-        await page.locator('#mela-floating gramlot-textbox input').waitFor({state:'visible'});
-        assert.equal(await page.locator('#mela-floating gramlot-textbox input').inputValue(), 'Shared draft');
-        await page.locator('#mela-floating').getByText('Done', {exact: true}).click();
-        await page.waitForFunction(() => !gramlot.data.getItem('mela.floatingOpen'));
+        await page.click('#touch-open-dialog');
+        await page.locator('#touch-dialog dialog[open]').waitFor();
+        assert.equal(await page.locator('#touch-dialog gramlot-textbox input').inputValue(), 'Shared draft');
+        await page.locator('#touch-dialog').getByText('Done', {exact: true}).click();
+        await page.waitForFunction(() => !gramlot.data.getItem('touch.dialogOpen'));
+        await page.click('#touch-open-floating');
+        await page.locator('#touch-floating gramlot-textbox input').waitFor({state:'visible'});
+        assert.equal(await page.locator('#touch-floating gramlot-textbox input').inputValue(), 'Shared draft');
+        await page.locator('#touch-floating').getByText('Done', {exact: true}).click();
+        await page.waitForFunction(() => !gramlot.data.getItem('touch.floatingOpen'));
     },
     async l08(page) {
         await range(page, '#stack-panel input', carouselDemos.findIndex(example => example.key === 'fundamentals-bindings'));

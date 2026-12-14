@@ -37,10 +37,10 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
         await (await galleryRow(page, 'l07')).click();
         const frame = page.frameLocator('#frame-l07');
         await frame.locator('#tab-variants').waitFor();
-        for (const appearance of ['mimi', 'joanna']) {
+        for (const theme of ['mimi', 'joanna']) {
             await page.locator('.drawer[aria-label="Open bottom region"]').click();
-            await page.locator('#index-appearance').selectOption(appearance);
-            await page.locator('#index-theme').selectOption(appearance === 'mimi' ? 'light' : 'dark');
+            await page.locator('#index-themeName').selectOption(theme);
+            await page.locator('#index-theme').selectOption(theme === 'mimi' ? 'light' : 'dark');
             await page.locator('.drawer[aria-label="Close bottom region"]').click();
             for (const position of ['top', 'bottom', 'left', 'right']) {
                 for (const mode of ['tabs', 'underline']) {

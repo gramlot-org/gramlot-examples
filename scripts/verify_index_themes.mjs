@@ -23,10 +23,10 @@ async function open(path) {
     return page;
 }
 
-async function setTheme(view, shell, appearance, mode, palette, workspacePage) {
+async function setTheme(view, shell, themeName, mode, palette, workspacePage) {
     const settings = workspacePage ? workspacePage.locator('#workspace-settings button') : view.locator('#' + shell + '-settings-button button');
     await settings.click();
-    for (const [field, value] of [['appearance', appearance], ['theme', mode], ['palette', palette]]) {
+    for (const [field, value] of [['themeName', themeName], ['theme', mode], ['palette', palette]]) {
         const control = view.locator('#index-' + field);
         if (await control.locator('input').inputValue() === value) continue;
         await control.locator('.toggle').click();
@@ -96,9 +96,9 @@ try {
     await assertShared(views, await setTheme(workspace ? chart : home, workspace ? 'gallery' : 'index',
         'Mimi', 'Dark', 'Sage & green', workspace && home));
     await assertShared(views, await setTheme(chart, 'gallery', 'Joanna', 'Light', 'Warm gray & blue', workspace && home));
-    await assertShared(views, await setTheme(independentChart, 'gallery', 'Compact', 'Dark', 'Sage & green', workspace && chartTab));
+    await assertShared(views, await setTheme(independentChart, 'gallery', 'Base', 'Dark', 'Sage & green', workspace && chartTab));
     await choose('Base', 'gallery');
-    const expected = await setTheme(gallery, 'gallery', 'Mela', 'Dark', 'Blue & slate', workspace && home);
+    const expected = await setTheme(gallery, 'gallery', 'Mimi', 'Dark', 'Blue & slate', workspace && home);
     await assertShared(views, expected);
     assert(await original.evaluate(el => el.ownerDocument.defaultView.frameElement.contentDocument === el.ownerDocument));
     if (!await input.isVisible()) await cell.dblclick();

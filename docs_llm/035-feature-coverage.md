@@ -189,7 +189,7 @@ verification remain separate work.
 | Tray multi-selection, marquee, snapping and lock | **Exercise** | [tray-workspace · Tray workspace](../src/gramlot_examples/pages/05-containers/07-tray.md) | Move a selection together, use Shift snapping, then lock only arrangement. |
 | Tray layout Bag save/restore | **Exercise** | [tray-workspace · Tray workspace](../src/gramlot_examples/pages/05-containers/07-tray.md) | Restore geometry and settings while retaining card contents; no disk persistence. |
 | Reusable helpers and loops | **Exercise** | [color_maker · Reusable color maker](../src/gramlot_examples/pages/08-composition/01-color_maker.md), [sieve · Prime sieve](../src/gramlot_examples/pages/08-composition/02-sieve.md) | Trace small helpers and independent datapaths in Python and JavaScript. |
-| Theme, palette, light/dark and touch density | **Exercise** | [l09 · Compare desktop and touch themes](../src/gramlot_examples/pages/05-containers/03-mela.md) | Compare fields, menus and windows without changing their Data. |
+| Theme, palette, light/dark and touch density | **Exercise** | [l09 · Compare desktop and touch themes](../src/gramlot_examples/pages/05-containers/03-desktop_and_touch.md) | Compare fields, menus and windows without changing their Data. |
 | Custom component definition and collection packaging | **Gap** |  | Core manual has the tutorial; add a runnable authoring example when a bounded scope is agreed. |
 | Collection overrides and dependency/resource failures | **Gap** |  | Covered by contracts/tests, not by a common gallery exercise. |
 | Per-instance state isolation across several IDEs | **Gap** |  | Host IDE is outside this catalogue; add a focused isolation exercise if teaching this contract. |

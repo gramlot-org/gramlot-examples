@@ -46,7 +46,9 @@ export function galleryApplicationClass(adapterClass) {
         constructor(pages, {remoteEdit = false, ...options} = {}) {
             // The server imports the page again at each request: a saved lesson runs at once.
             if (remoteEdit) options.reload = true;
-            super(pages, {...options, assets: {...collectionAssets(), ...options.assets}});
+            // The server gets the collections of the gallery with the collections of the site.
+            super(pages, {...options, collections: [...collections, ...(options.collections ?? [])],
+                assets: {...collectionAssets(), ...options.assets}});
             this.remoteEdit = remoteEdit;
             this.addStorageMount();
         }

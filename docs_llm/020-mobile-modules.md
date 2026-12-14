@@ -58,17 +58,18 @@ again reuses that broker.
 <a id="ge-020-015"></a>
 ## 015 · Appearance and mobile layout
 
-Native gallery sessions default to Mela; an explicitly saved appearance wins.
+Native gallery sessions default to the Tonal appearance, as a phone screen does
+in the core; an explicitly saved appearance wins.
 The existing `index:theme-ready` / `index:theme-set` exchange propagates appearance,
 palette and light/dark state to ordinary and mobile examples, including delayed
 loads and reloads. Messages require both the owned frame and exact origin.
 Changing presentation updates the Source stylesheet; it does not reload a lesson
-or replace its Data. Mela's opaque content remains distinct from toolbar materials.
+or replace its Data.
 
 Rebuild core runtime, component artifacts and canonical theme copies first; then
 rebuild the gallery so its embedded theme payload uses those same resources.
-Mobile wrappers load Base plus the injected appearance payload, which already
-includes Compact. They must not also load another Compact/Mela stylesheet.
+Mobile wrappers load Base plus the injected appearance payload. They must not
+also load another theme stylesheet.
 Core MobileEnvironment owns outer viewport/safe-area handling; frames and the
 gallery shell do not add another inset. Toolbar cells grow to the theme's field
 and touch minimum while retaining compact desktop dimensions.

@@ -1,0 +1,14 @@
+{
+  "key": "menu-13",
+  "title": "Compare spacing density",
+  "description": "Spacing from -4 to 4: the same forms, tabs, menus, table and windows.",
+  "tags": [
+    "menus",
+    "toolbars",
+    "density",
+    "settings",
+    "review"
+  ],
+  "order": 12,
+  "catalogued": false
+}

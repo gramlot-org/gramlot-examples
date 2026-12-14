@@ -69,7 +69,7 @@ content. An obscured page is different from a blocked page.
 
 Open both lessons in the gallery and use Settings to choose the same Theme, Colors
 and Color mode. The settings apply to both previews without recreating the editor.
-Try Compact, Mimi and Joanna with any of the three color combinations in Light
+Try Base, Mimi and Joanna with any of the three color combinations in Light
 and Dark. Source and Data stay local to each lesson; saving is not a server save.
 
 

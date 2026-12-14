@@ -1,6 +1,29 @@
 import assert from 'node:assert/strict';
 
 export const widgetLessonsBehaviors = {
+    async 'multi-value-editor'(page, text) {
+        const count = () => page.evaluate(() => gramlot.data.getItem('counter.score.count'));
+        assert.equal(await count(), 12);
+        assert.equal(await text('#score-count'), '12');
+        assert.equal((await text('#add-item')).trim(), 'Add a book');
+        await page.locator('#add-item').click();
+        await page.waitForFunction(() => gramlot.data.getItem('counter.score.count') === 13);
+        assert.equal(await text('#score-count'), '13');
+        await page.getByRole('button', {name: 'Increase Count', exact: true}).click();
+        await page.waitForFunction(() => gramlot.data.getItem('counter.score.count') === 14);
+        assert.equal(await text('#score-count'), '14');
+    },
+
+    async 'gramlot-catalog'(page) {
+        const data = path => page.evaluate(path => gramlot.data.getItem(path), path);
+        assert.equal(await data('explorer.open'), null);
+        await page.getByRole('button', {name: 'Open catalog', exact: true}).click();
+        await page.waitForFunction(() => gramlot.data.getItem('explorer.open') === true);
+        await page.locator('gramlot-catalog').waitFor();
+        assert.equal(await data('explorer.catalog.components.selectedPath'), 'buttons.button');
+        await page.getByText('root.button("Button")', {exact: true}).waitFor();
+    },
+
     async 'transform-pane'(page) {
         const stage = page.locator('#transform-stage');
         await stage.scrollIntoViewIfNeeded();

@@ -9,7 +9,7 @@ pub fn main()->Vec<El> {
     node4.h1(kw!{}).set_text("Appearance and controls");
     let mut node7 = node4.nav(kw!{});
     node7.a(kw!{href:"./index"}).set_text("All examples");
-    node4.p(kw!{class:"note"}).set_text("Mela theme · follows the system light or dark appearance.");
+    node4.p(kw!{class:"note"}).set_text("Base theme · follows the system light or dark appearance.");
     let mut node10 = node4.section(kw!{class:"device-card"});
     node10.h2(kw!{}).set_text("Your profile");
     node10.dataSetter(kw!{destination_path:"view.appearance.name", value:"Julia"});
