@@ -17,7 +17,7 @@ export const widgetLessonsBehaviors = {
     async 'gramlot-catalog'(page) {
         const data = path => page.evaluate(path => gramlot.data.getItem(path), path);
         assert.equal(await data('explorer.open'), null);
-        await page.locator('[aria-label="Open catalog"]').click();
+        await page.getByRole('button', {name: 'Open catalog', exact: true}).click();
         await page.waitForFunction(() => gramlot.data.getItem('explorer.open') === true);
         await page.locator('gramlot-catalog').waitFor();
         assert.equal(await data('explorer.catalog.components.selectedPath'), 'buttons.button');
