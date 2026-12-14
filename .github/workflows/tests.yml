@@ -129,16 +129,16 @@ jobs:
         run: |
           npm ls @gramlot/gramlot
           python -m pip show gramlot | grep -E '^(Name|Version):'
-      - name: Open every page through the core GramlotFileServer of Python and JavaScript
+      - name: Open every page through the Python and the JavaScript gallery site
         run: |
-          pages=src/gramlot_examples/pages
-          python scripts/serve_pages.py "$pages" 8091 > "$RUNNER_TEMP/python-server.log" 2>&1 &
-          node scripts/serve_pages.mjs "$pages" 8092 > "$RUNNER_TEMP/javascript-server.log" 2>&1 &
+          export GRAMLOT_SITE_ICON_DIRECTORY="$RUNNER_TEMP/site-icons"
+          gramlot-gallery --port 8091 > "$RUNNER_TEMP/python-server.log" 2>&1 &
+          node src/gramlot_examples/site.js --port 8092 > "$RUNNER_TEMP/javascript-server.log" 2>&1 &
           for port in 8091 8092; do
-            for attempt in $(seq 1 60); do curl -fs -o /dev/null "http://127.0.0.1:$port/00-html_svg/01-html_basics/01-hello_world" && break; sleep 1; done
+            for attempt in $(seq 1 60); do curl -fs -o /dev/null "http://127.0.0.1:$port/gallery/00-html_svg/01-html_basics/01-hello_world?wrapper=data" && break; sleep 1; done
           done
-          node scripts/verify_pages_browser.mjs http://127.0.0.1:8091 http://127.0.0.1:8092
-          node scripts/verify_e10_e13_browser.mjs http://127.0.0.1:8091/00-html_svg http://127.0.0.1:8092/00-html_svg
+          node scripts/verify_pages_browser.mjs http://127.0.0.1:8091/gallery http://127.0.0.1:8092/gallery
+          node scripts/verify_e10_e13_browser.mjs http://127.0.0.1:8091/gallery/00-html_svg http://127.0.0.1:8092/gallery/00-html_svg
       - name: Server logs
         if: ${{ failure() }}
         run: cat "$RUNNER_TEMP/python-server.log" "$RUNNER_TEMP/javascript-server.log"
