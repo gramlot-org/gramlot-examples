@@ -5,6 +5,7 @@ import re
 from gramlot_py_server.filesystem import FileSystemPageMixin
 
 from .catalog_navigation import INDEX, lesson_url
+from .collections import collections as gallery_collections
 
 # A Markdown link to a ``.md`` file with a relative path: ``](01-formula.md)`` or ``](../README.md#part)``.
 MARKDOWN_FILE_LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|/)(?P<path>[^)\s#]+)\.md(?:#[^)\s]*)?\)", re.IGNORECASE)
@@ -58,6 +59,8 @@ class GalleryApplicationMixin:
         # The server imports the page again at each request: a saved lesson runs at once.
         if remote_edit:
             options["reload"] = True
+        # The server gets the collections of the gallery with the collections of the site.
+        options["collections"] = [*gallery_collections(), *options.get("collections", ())]
         super().__init__(pages, **options)
         self.remote_edit = remote_edit
 

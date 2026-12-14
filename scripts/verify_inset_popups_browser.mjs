@@ -19,9 +19,9 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
                 const frame = page.frameLocator(`#frame-${key}`);
                 const input = frame.locator(`#${id} input`), button = frame.locator(`#${id} ${toggle}`);
                 await input.waitFor();
-                for (const theme of ['base', 'compact', 'mimi', 'joanna']) {
+                for (const theme of ['base', 'mimi', 'joanna']) {
                     await page.locator('.drawer[aria-label="Open bottom region"]').click();
-                    await page.locator('#index-appearance').selectOption(theme);
+                    await page.locator('#index-themeName').selectOption(theme);
                     await page.locator('#index-theme').selectOption('dark');
                     await page.locator('#gallery-label-position').selectOption('L');
                     await page.locator('.drawer[aria-label="Close bottom region"]').click();

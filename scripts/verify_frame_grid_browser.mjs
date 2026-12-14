@@ -23,7 +23,7 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
   await grid.evaluate(el=>{window.__qualifiedRow=el.shadowRoot.querySelector('tbody tr');});
   await page.locator('#gallery-settings-button button').click();
   const result=[];
-  for(const theme of ['Base','Compact','mimi','joanna','Mela']) {
+  for(const theme of ['Filled','Tonal','Outlined','Elevated']) {
    const appearance=page.locator('#index-appearance');
    await appearance.locator('input').fill(theme);
    await appearance.getByRole('option',{name:theme,exact:true}).click();
@@ -40,11 +40,11 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
     });
     assert.equal(styles.identity,true);assert.ok(styles.height>400);assert.ok(styles.bodyTop>=styles.headerBottom-1);
     result.push({theme,mode,...styles});
-    if(theme==='Compact' && mode==='Light') await page.screenshot({path:`/private/tmp/frame-grid-gallery-light-${name}.png`});
+    if(theme==='Filled' && mode==='Light') await page.screenshot({path:`/private/tmp/frame-grid-gallery-light-${name}.png`});
    }
   }
-  await page.locator('#index-appearance input').fill('Compact');
-  await page.locator('#index-appearance').getByRole('option',{name:'Compact',exact:true}).click();
+  await page.locator('#index-appearance input').fill('Filled');
+  await page.locator('#index-appearance').getByRole('option',{name:'Filled',exact:true}).click();
   await page.locator('#index-theme input').fill('Light');
   await page.locator('#index-theme').getByRole('option',{name:'Light',exact:true}).click();
   await page.locator('#gallery-settings-button button').click();

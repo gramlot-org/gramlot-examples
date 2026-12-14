@@ -273,10 +273,11 @@ arrows, Home and End navigate the visible tabs. Ordinary per-example IDs follow
 the existing gallery convention, with no core component or marker.
 
 The full-width footer has a small **Settings (⚙)** button and **Inspector (🔍)**.
-Settings opens a native popover with Theme (Base, Compact, mimi, GenroPy
-Gioanna), Color mode (Light/Dark), Keyboard navigation, Label position and Install
-app. Escape, the close button or an outside click dismiss the popover without
-changing the workspace size. Compact and Light are the defaults.
+Settings opens a panel with Theme (Base, Mimi, Joanna), Scheme (light, dark or
+the system choice), Appearance, Palette and Focus ring. Its Styling tab has Spacing
+and the other sliders; its Widgets tab has Label position. Escape, the close button
+or an outside click dismiss the panel without changing the workspace size. Base,
+the Filled appearance and the system scheme are the defaults.
 
 Theme and color apply independently to the shell and its previews. The generated
 appearance map embeds canonical core CSS; the Source-owned style value is replaced
@@ -670,9 +671,10 @@ message that does not move the layout. Focus/hover shows it again; Escape hides
 it. Dismissal does not clear the error or change the last valid Data.
 
 
-The Theme selector also includes **mimi** and **joanna**.
-These compact profiles adapt the legacy Mimi/Joanna light palettes, with separate
-Gramlot dark adaptations. The selected appearance reaches input shadow roots,
+The Theme selector offers **Base**, **Mimi** and **Joanna**.
+Mimi and Joanna adapt the legacy Mimi/Joanna palettes and spacing, and have the
+Filled appearance only. Base has the appearances Filled, Tonal, Outlined and
+Elevated. The selected settings reach input shadow roots,
 calendar and choice popups, labels and error messages. Existing preferences retain
 the choice. See the [core theme guide](https://gramlot.readthedocs.io/en/latest/public/096-themes-and-css.html#gc-096-017)
 for application CSS paths and shared tokens.
@@ -1333,6 +1335,9 @@ Other palettes remain independent. Desktop fields have a 28px minimum; narrow
 with toolbar and hierarchical menu, shared draft fields, a modal dialog and a
 nonmodal floating window. Commands update local status only; they do not export
 or save to a server. Theme changes retain entered values.
+
+Update for 0.6.0: the core 0.6.0 has no Mela appearance. The lesson l09 is now
+**Containers → Compare desktop and touch themes** (`03-desktop_and_touch`).
 
 Verified: 26 gallery JS and seven Python tests; Chromium/WebKit on Python/Node
 exercise both color modes at desktop and phone widths, menu/submenu, disabled

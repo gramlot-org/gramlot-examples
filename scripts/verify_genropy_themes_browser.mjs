@@ -8,7 +8,7 @@ for(const [engineName,engine] of [['chromium',chromium],['webkit',webkit]]) {
  try {for(const url of urls) {
   const page=await browser.newPage({viewport:{width:1440,height:1050}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));await page.goto(url);
-  const appearance=page.locator('#index-appearance');await page.locator('.drawer[aria-label="Open bottom region"]').click();await appearance.waitFor();
+  const appearance=page.locator('#index-themeName');await page.locator('.drawer[aria-label="Open bottom region"]').click();await appearance.waitFor();
   await galleryRow(page, 'w01');
   const open=async key=>{await (await galleryRow(page, key)).click();const frame=page.frameLocator('#frame-'+key);await frame.locator('main').first().waitFor();return frame;};
   const textbox=await open('w01');

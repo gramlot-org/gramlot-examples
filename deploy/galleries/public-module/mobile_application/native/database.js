@@ -1,6 +1,6 @@
 import {Page as BasePage} from '@gramlot/gramlot/page';
 export class Page extends BasePage {
-    static css = ['/themes/gramlot-base/theme.css','/themes/gramlot-compact/theme.css','/themes/mela/theme.css','/index.css'];
+    static css = ['/themes/gramlot-base/theme.css','/index.css'];
     main(root) {
         root.dataController({"func": "databaseAttach", "_init": true});
         const node2 = root.main({"class": "device-page"});

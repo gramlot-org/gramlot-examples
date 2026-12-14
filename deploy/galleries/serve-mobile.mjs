@@ -23,7 +23,7 @@ export async function stageMobile(pages) {
     for(const entry of entries){
         add('/'+entry.id+'.js','pages/'+entry.id+'.js','text/javascript');
         const source=pathToFileURL(join(mobileRoot,'native',entry.id+'.js')).href;
-        await writeFile(join(pages,entry.id+'.js'),`import {Page as Example} from ${JSON.stringify(source)};\nexport class Page extends Example { main(root) {super.main(root);root.script({src:'/gallery/gallery/dist/frame.js',data_appearance:'mela'});} }\n`);
+        await writeFile(join(pages,entry.id+'.js'),`import {Page as Example} from ${JSON.stringify(source)};\nexport class Page extends Example { main(root) {super.main(root);root.script({src:'/gallery/gallery/dist/frame.js',data_appearance:'tonal'});} }\n`);
         await writeFile(join(pages,entry.id+'_aux.js'),`export {Logic} from '${mobileMount}/${entry.id}.js';\n`);
     }
     await writeFile(join(pages,basename(pages)+'.js'),`import {Page as BasePage} from ${JSON.stringify(import.meta.resolve('@gramlot/gramlot/page'))};\nexport class Page extends BasePage {main(root) {root.h1('Mobile application');root.p('Native device features require the Capacitor application.');${entries.map(e=>`root.p().a(${JSON.stringify(e.title)},{href:${JSON.stringify(e.id)}});`).join('')}}}\n`);

@@ -84,7 +84,7 @@ for (const [name,type] of Object.entries({chromium,webkit})) {
         for (const profile of ['mimi','joanna']) {
             for (const scheme of ['light','dark']) {
                 await page.locator('.drawer[aria-label="Open bottom region"]').click();
-                await page.locator('#index-appearance').selectOption(profile);
+                await page.locator('#index-themeName').selectOption(profile);
                 await page.locator('#index-theme').selectOption(scheme);
                 await page.locator('.drawer[aria-label="Close bottom region"]').click();
                 const tab=themed.locator('#tabs-demo').getByRole('tab',{name:'Customer',exact:true});

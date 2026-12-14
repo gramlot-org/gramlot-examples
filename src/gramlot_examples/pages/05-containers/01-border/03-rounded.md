@@ -24,6 +24,6 @@ The rounded background and the popup have different jobs. The background stays w
 
 ## Your next experiment
 
-Try mimi and joanna from Settings. The appearance changes, but the layout and the values you entered remain the same. Then visit **Drawers** to explore how a panel can get out of your way without throwing away your work.
+Try the themes Mimi and Joanna from Settings. The presentation changes, but the layout and the values you entered remain the same. Then visit **Drawers** to explore how a panel can get out of your way without throwing away your work.
 
 **Sample data:** `03-rounded_data.tytx` supplies the initial Bag in Python and JavaScript. Interface defaults initialize UI state; bindings handle later edits.

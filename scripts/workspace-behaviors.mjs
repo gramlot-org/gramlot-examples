@@ -34,6 +34,21 @@ async function theme(page) {
     await page.locator('#theme-tabs').getByRole('tab', {name:'Items',exact:true}).click();
     assert.ok(await page.locator('#theme-tabs table:visible tbody tr').count() > 0);
 }
+// The lessons of the presentation settings. Each value of the setting gives other values of the variables;
+// the draft in the field stays. Return the values of the variables, one string for each value of the setting.
+async function look(page, setting, values, variables) {
+    const field = page.locator('#theme-native');
+    await field.fill('Unsaved edit');
+    const measured = [];
+    for (const value of values) {
+        await page.evaluate(([path, value]) => gramlot.data.setItem(path, value), ['look.' + setting, value]);
+        measured.push(await page.evaluate(names => names.map(name =>
+            getComputedStyle(document.documentElement).getPropertyValue(name).trim()).join(' '), variables));
+        assert.equal(await field.inputValue(), 'Unsaved edit');
+    }
+    assert.equal(new Set(measured).size, values.length, `${setting}: ${measured.join(' | ')}`);
+    return measured;
+}
 export const workspaceBehaviors = {
     async 'gallery-tray'(page) {
   await page.locator('#tray-example').waitFor();
@@ -70,23 +85,16 @@ export const workspaceBehaviors = {
     dialog_window: page => windowExample(page,'gramlot-dialog','Open dialog'),
     floating_window: page => windowExample(page,'gramlot-floating-pane','Open floating'),
     'menu-10': editor, 'menu-14': editor,
-    async 'menu-11'(page) {
-        await page.locator('#theme-name input').fill('Customer draft');
-        await page.getByRole('menuitem', {name:'Save locally'}).click();
-        await page.waitForFunction(() => gramlot.data.getItem('preview.saved') === 'Customer draft');
-        const field = page.locator('#theme-name input');
-        await field.fill('Unsaved edit');
-        const density = [];
-        for (const profile of ['joanna', 'compact', 'mimi']) {
-            await page.evaluate(profile => gramlot.dom.setFrameAppearance(profile), profile);
-            density.push(await page.evaluate(() => getComputedStyle(document.documentElement)
-                .getPropertyValue('--gramlot-field-height').trim()));
-            assert.equal(await field.inputValue(), 'Unsaved edit');
-            assert.match(await page.locator('#theme-saved').textContent(), /Customer draft/);
-        }
-        assert.equal(new Set(density).size, 3);
+    'menu-11': page => look(page, 'themeName', ['base', 'mimi', 'joanna'], ['--md-sys-color-primary']),
+    'menu-12': async page => {
+        await look(page, 'appearance', ['base', 'tonal', 'outlined', 'elevated'], ['--gramlot-button-background', '--gramlot-button-border']);
+        await theme(page);
     },
-     'menu-12': theme, 'menu-13': theme,
+    async 'menu-13'(page) {
+        const heights = await look(page, 'density', [-4, 0, 4], ['--gramlot-field-height']);
+        assert.deepEqual(heights.map(parseFloat), heights.map(parseFloat).toSorted((a, b) => a - b));
+        await theme(page);
+    },
     async 'menu-02'(page) {
         const details = () => page.evaluate(() => gramlot.data.getItem('document.details'));
         const before = await details();

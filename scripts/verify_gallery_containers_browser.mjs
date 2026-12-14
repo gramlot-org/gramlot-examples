@@ -56,12 +56,12 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
         await page.locator('#gallery-label-position').selectOption('L');
         assert.equal(await page.evaluate(() => gramlot.data.getItem('galleryIndex.labelPosition')), 'L');
         await page.locator('#gallery-label-position').selectOption('example');
-        for (const appearance of ['mimi', 'joanna']) {
-            await page.locator('#index-appearance').selectOption(appearance);
+        for (const theme of ['mimi', 'joanna']) {
+            await page.locator('#index-themeName').selectOption(theme);
             await page.locator('#index-theme').selectOption('dark');
             await page.locator('.drawer[aria-label="Close bottom region"]').click();
             await preview.getByRole('tab', {name: 'Explanation', exact: true}).click();
-            await page.screenshot({path: `/tmp/gallery-${appearance}-${name}.png`});
+            await page.screenshot({path: `/tmp/gallery-${theme}-${name}.png`});
             await preview.getByRole('tab', {name: 'Example', exact: true}).click();
             await page.locator('.drawer[aria-label="Open bottom region"]').click();
         }

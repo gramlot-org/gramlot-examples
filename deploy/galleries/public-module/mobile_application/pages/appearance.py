@@ -1,11 +1,11 @@
-"""Mela appearance probe using ordinary Source, bindings and semantic button roles."""
+"""Appearance probe using ordinary Source, bindings and semantic button roles."""
 from mobile_application.page import DevicePage
 
 class Page(DevicePage):
     title = "Appearance and controls"
 
     def example(self, page):
-        page.p("Mela theme · follows the system light or dark appearance.", class_="note")
+        page.p("Base theme · follows the system light or dark appearance.", class_="note")
         card = page.section(class_="device-card")
         card.h2("Your profile")
         card.dataSetter("view.appearance.name", "Julia")

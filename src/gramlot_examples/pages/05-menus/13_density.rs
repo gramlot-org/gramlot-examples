@@ -9,25 +9,28 @@ pub fn main() -> Vec<El> {
     let mut page_main = page.main(kw! {
         class: "example-page stack", max_width: "1000px", gap: "var(--gramlot-space-4)",
     });
-    page_main.h1(kw! {}).set_text("Mimi · workspace");
-    page_main
-        .p(kw! { class: "muted" })
-        .set_text("24px controls / 12.5px text. Compare forms, menus, tables and windows.");
+    page_main.h1(kw! {}).set_text("Spacing density · workspace");
+    page_main.p(kw! { class: "muted" }).set_text("Change the spacing and compare forms, menus, tables and windows.");
     let mut nav = page_main.nav(kw! {
         display: "flex", gap: "var(--gramlot-space-3)", flex_wrap: "wrap",
-        aria_label: "Compare appearance profiles",
+        aria_label: "Compare the presentation settings",
     });
     for (label, href) in [
-        ("Joanna · 32px", "/pages/05-menus/11_joanna"),
-        ("Compact · 28px", "/pages/05-menus/12_compact"),
-        ("Mimi · 24px", "/pages/05-menus/13_mimi"),
+        ("Theme profiles", "11_theme_profiles"),
+        ("Appearances", "12_appearances"),
+        ("Spacing density", "13_density"),
     ] {
-        nav.a(kw! { href: href, target: "_top" }).set_text(label);
+        nav.a(kw! { href: href }).set_text(label);
     }
-    page_main.p(kw! { class: "muted" }).set_text("Profile links open a standalone preview. Gallery Settings let you combine theme, colors and light/dark independently. Save is local only.");
-    page_main
-        .a(kw! { href: "/", target: "_top" })
-        .set_text("Open gallery · Settings");
+    let mut look = page_main.formlet(kw! {
+        datapath: "look", columns: 1, lbl_position: "L", id: "look-settings",
+    });
+    look.horizontalSlider(kw! {
+        id: "look-density", lbl: "Spacing", value: "^.density", min: -4, max: 4, step: 1,
+        live: true, width: "16rem",
+    });
+    page_main.dataController(kw! { func: "mountLook", _onStart: true });
+    page_main.p(kw! { class: "muted" }).set_text("The setting changes this page. In the gallery it also changes the gallery Settings. Save is local only.");
     let mut frame_pane = page_main.framePane(kw! {
         height: "360px", border: "1px solid var(--gramlot-border)",
         border_radius: "var(--gramlot-radius-lg)", overflow: "hidden",
@@ -149,7 +152,7 @@ pub fn main() -> Vec<El> {
         tr_4.td(kw! {}).set_text(label);
     }
     let mut tr_5 = tbody.tr(kw! {});
-    for label in ["PO-1051", "Compact form", "Done"] {
+    for label in ["PO-1051", "Short form", "Done"] {
         tr_5.td(kw! {}).set_text(label);
     }
     let mut content_pane_node = frame_pane.contentPane(kw! {
@@ -169,7 +172,7 @@ pub fn main() -> Vec<El> {
     menu_2.menuline(kw! { caption: "Open dialog", action: "openDialog" });
     menu_2.menuline(kw! { caption: "Floating", action: "openFloating" });
     let mut page_dialog = page.dialog(kw! {
-        title: "Mimi · Edit record", open: "^preview.open", width: "440px",
+        title: "Spacing density · Edit record", open: "^preview.open", width: "440px",
         height: "200px", movable: true, resizable: true, collapsible: true,
         maximizable: true,
     });
@@ -216,7 +219,7 @@ pub fn main() -> Vec<El> {
         icon: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237c899c%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h12l4%204v14H3V3h2ZM7%203v6h9V3M7%2021v-8h10v8%22%2F%3E%3C%2Fsvg%3E",
     }).set_text("documenti:save");
     let mut page_floating_pane = page.floatingPane(kw! {
-        title: "Mimi · Tools", open: "^preview.floating", width: "320px",
+        title: "Spacing density · Tools", open: "^preview.floating", width: "320px",
         height: "200px", maximizable: true,
     });
     let mut window_2 = page_floating_pane.framePane(kw! { node_label: "frame" });

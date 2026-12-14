@@ -84,7 +84,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.locator("#index-code-toggle").click();
     await page.locator('.drawer[aria-label="Open bottom region"]').click();
     for (const theme of ["mimi", "joanna"]) {
-      await page.locator("#index-appearance").selectOption(theme);
+      await page.locator("#index-themeName").selectOption(theme);
       await page.locator("#index-theme").selectOption(theme === "mimi" ? "light" : "dark");
       await page.locator('.drawer[aria-label="Close bottom region"]').click();
       await page.screenshot({ path: `/tmp/gallery-guide-${theme}-${name}.png` });

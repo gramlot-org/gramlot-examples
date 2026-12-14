@@ -20,7 +20,7 @@ The same lessons run in the Python, JavaScript and offline galleries. Code shows
 
 ## Compare appearances
 
-**Mela: desktop and touch** brings a toolbar, hierarchical menu, fields, dialog and floating window together. Choose Mela in Gallery Settings and compare Light/Dark or resize to phone width.
+**Compare desktop and touch themes** brings a toolbar, hierarchical menu, fields, dialog and floating window together. Choose an appearance and the spacing in Gallery Settings and compare Light/Dark or resize to phone width.
 
 
 ## Windows and groups
