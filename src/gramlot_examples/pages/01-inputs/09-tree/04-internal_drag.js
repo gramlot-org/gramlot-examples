@@ -1,8 +1,7 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 
-export class Page extends BasePage {
-    static devices = ['desktop', 'tablet', 'phone'];
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class: 'example-page stack', datapath: 'treeDrag'});
         const columns = main_content.div({class: 'drag-columns'});
@@ -16,22 +15,5 @@ export class Page extends BasePage {
             dropTypes: 'app/document', dropTags: 'document', dropEffect: 'copy', onDrop: 'copyDocument', id: 'drop-folders'});
         main_content.p('^.lastDrop', {id: 'last-drop'});
         main_content.p('^.lastEnd', {id: 'last-drag-end'});
-    }
-}
-
-export class Logic {
-    prepareDocument(source, {dragValues, item}) {
-        dragValues['app/document'] = {code: item.label, caption: item.attr.caption, content: item.staticValue};
-    }
-    acceptDocument(source, {item}) {
-        return item.attr.accepts === true;
-    }
-    copyDocument(source, {dropValues, item}) {
-        const document = dropValues['app/document'];
-        item.staticValue.setItem(document.code, document.content, {caption: document.caption});
-        source.SET('.lastDrop', `Copied ${document.caption} to ${item.attr.caption}`);
-    }
-    dragFinished(source, {dropEffect}) {
-        source.SET('.lastEnd', `Browser gesture: ${dropEffect}`);
     }
 }

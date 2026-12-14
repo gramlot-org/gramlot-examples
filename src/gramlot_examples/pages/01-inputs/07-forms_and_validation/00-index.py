@@ -1,8 +1,8 @@
 """Introduction to a gallery lesson group."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Forms and validation'
 
     def main(self, root):
@@ -23,3 +23,6 @@ class Page(BasePage):
         item = lessons.li()
         item.strong('Validation rules and callbacks')
         item.p('Transformations, conditions, warnings, local callbacks and remote validation.')
+        item = lessons.li()
+        item.strong('Edit a counter with multiValueEditor')
+        item.p('Change button attributes and counter values, then use the button to update the count.')

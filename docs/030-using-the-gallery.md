@@ -2,249 +2,200 @@
 
 Document ID: **GE-030**.
 
+This manual is a guide to the gallery. The gallery shows each lesson with its
+explanation and its source. This manual does not repeat them.
+
 <a id="ge-030-005"></a>
-## 005 · Choose one lesson
+The hosted Catalog shares its icon selection and per-theme presets across Gallery mounts. Set `GRAMLOT_SITE_ICON_DIRECTORY` to choose their private storage directory. The default is `$XDG_STATE_HOME/gramlot/newgallery/icons`, with `~/.local/state` as the default state directory. Saving requires the site’s `admin` permission.
 
-In the four-gallery workspace, start with **Tutorial** for a first application or open one of the three references for a specific task. Switch between them using the sidebar. Open Navigation to browse the tree or search for a lesson.
+## 005 · Overview
 
-| Gallery | When to open it |
+The gallery is a site. Each lesson of the gallery is one Gramlot page that runs in
+your browser. The public gallery is at
+[gallery-py.gramlot.dev](https://gallery-py.gramlot.dev/).
+
+The local gallery bar offers these sections.
+
+| Gallery | Contents |
 | --- | --- |
-| **Tutorial** | Build a customer directory in four independent steps. Edit a name, keep shipping and billing separate, hide a summary, then inspect the customer selected in a grid. |
-| **Base** | Look up a component, container or binding. For example, compare a boolean field's checkbox and switch presentations, or choose an immediate action, toggle or dropdown in Buttons. |
-| **Chart** | Choose a visual representation for your data. Use Scatter points for related numeric measurements, or Boxplot for distributions. |
-| **Advanced** | Query server data or share state. Use Asqueel's model tree to discover a relationship, then its customer tree to explore actual invoices and products. |
+| **Tutorial** | Four short steps build a customer directory. Start here. |
+| **Base** | The reference of the components: fields, bindings, logic, server calls, containers, grids, menus and editors. |
+| **Chart** | Simple charts, 3D charts, maps and the chart types. |
+| **Advanced** | Real-time pages, PageStore and WebSocket, chat and AI assistants. |
+| **Examples** | Full-page applications. Open **Tools → Visual editor** to build a page and save its Source. |
 
-Each tutorial lesson starts with its own local data. You can open a later lesson independently and compare its complete implementation in Code. The [teaching review](internal/045-gallery-learning-review.md) explains the learning sequence and what to try in the reference galleries.
+In **Examples**, choose an application in the tree. It fills the page without
+the Example, Explanation and Code panels. The Visual editor opens first.
 
-In **Tree → Row actions**, the results show the selected path, the path targeted by the latest action and the action itself. In **Code**, each readout binds its value and declares its own `lbl`. One `formlet` arranges the three results according to the available width.
+A lesson has these parts:
 
-<a id="ge-030-010"></a>
-## 010 · Read the three views
+- **Example:** the page that runs.
+- **Explanation:** what to try, what changes and why.
+- **Code:** the source of the lesson in Python, JavaScript and Rust.
 
-- **Example:** interact with the running page. Follow the short instruction above it.
-- **Explanation:** understand the mechanism and expected result.
-- **Code:** read the available Python, JavaScript and Rust implementations. The current server language is selected first.
-
-Use the handle inside Example, Explanation or Code to detach that panel into a
-floating window. Arrange the windows side by side to read while trying the example. Closing that
-window returns the same panel. The Inspector in the navigation toolbar exposes
-Source and Data. A value changing in Data is different from a Source node being
-inserted or removed; watch the relevant tree while trying an action.
-
-The public gallery keeps Remote Edit disabled. Editing sample text in a tool is
-not permission to save a server file. Closing a page tab releases that page;
-switching between open tabs retains its mounted interface.
-
-<a id="ge-030-015"></a>
-## 015 · Understand the example's data
-
-A companion `foo_data.tytx` contains the initial Data Bag for `foo.py` or `foo.js`.
-It is loaded before rendering. Small interface preferences use `default` on their
-bound controls. `dataSetter` remains available for examples teaching explicit
-installation writes; it is not required for every bound field.
-
-`default` initializes a missing bound value without overwriting existing Data.
-Use `lbl` for a visible field label: the shared labelbox supplies the accessible
-association too. Explicit ARIA names remain useful for icon-only actions, SVG
-images and landmarks; they do not need an extra visible field label.
-Dataset Bags and controller state still need their own initialization.
-
-Some lessons provide Play and Clear. Their instructions explain whether Play
-loads values together or replays edits with a short delay. You can always try the
-controls yourself. Sample values and local Save actions are not a database.
-
-<a id="ge-030-020"></a>
-## 020 · Appearance and screen space
-
-Open Settings from the toolbar. Theme, palette and light/dark mode are separate
-choices and are synchronized with example frames without reloading their Data.
-The toolbar can occupy the side or bottom; navigation remains a bounded panel.
-Use the detach and drawer controls where offered to give an example more room.
-
-<a id="ge-030-025"></a>
-## 025 · Documentation playgrounds and servers
-
-The documentation embeds real serverless exports of the JavaScript lessons and
-shows both Python and JavaScript source. It does not run Python in Read the Docs.
-Open an embedded example in a separate tab for a larger workspace. Use the Python
-gallery for Python endpoints and filesystem tools. A browser Worker is not a
-place for credentials or a private database connection.
-
-The [Python host manual](https://gramlot-py-server.readthedocs.io/en/latest/)
-and [JavaScript host manual](https://gramlot-js-server.readthedocs.io/en/latest/)
-provide installation commands. For widgets and shared attributes, use the
+For the components and their attributes, read the
 [core manual](https://gramlot.readthedocs.io/en/latest/).
 
-<a id="ge-030-030"></a>
-## 030 · Maintainers and historical records
+<a id="ge-030-010"></a>
+## 010 · Use the gallery
 
-The [feature coverage checklist](035-feature-coverage.md) maps components and
-shared behaviors to lessons, records gaps and separates teaching coverage from
-code quality and browser verification.
+Use the magnifying glass in the outer bar to **Search all galleries**.
+Type part of a title or folder name. For example, type `Visual editor` and
+choose the result under **Examples › Tools**. The gallery opens that section,
+expands the path and selects the application.
 
-The catalogue and lessons live together in this package; hosts consume them
-instead of copying their lists. See [the repository map](005-repository-map.md)
-for documentation builds and [mobile modules](020-mobile-modules.md) for separately
-owned mobile examples. Past implementation notes remain in
-[the engineering record](010-gallery.md); they are not current application instructions.
+The search above each tree filters only that section. Global search always
+uses every section, even ones you have never opened. Choosing a result clears
+the destination filter and leaves the other filters in place.
 
-<a id="ge-030-035"></a>
-## 035 · Host integration
+1. Select a gallery in the bar at the top, or with its icon on the left.
+2. Open a folder of the tree. Write a word in **Search** to find a lesson.
+3. Select **Overview** in a folder to read the introduction of that folder.
+4. Select a lesson. The lesson opens in a tab. An open lesson keeps its values while you look at another tab.
+5. Use the example. The line above the example tells you what to try.
+6. Select **Explanation** to read how the example works.
+7. Select **Code** to read the source. Select **Python**, **JavaScript** or **Rust**. A lesson with a browser file or a style sheet also has **Logic** and **CSS**.
 
-An adapter reads the common catalogue through `build_gallery()` in Python or
-`buildGallery()` in JavaScript. Optional environment catalogues extend it; do not
-copy the common lesson list into the host.
+The round button beside the title of a lesson opens the **Gramlot inspector**.
+The inspector shows the **Data**, the **Source** and the **Styles** of the lesson.
+Change a value in the example and look at **Data**: the same value changes there.
 
-The result contains `families`, `routes`, `assets` and `collections`. A route
-identifies the Page, optional stylesheet, browser Logic, optional initial Data
-companion and its public URL. Stage the same-name companions with the Page and
-serve the declared assets at their matching paths. Prepared collection descriptors
-must be verified and served through the host's normal collection-resource path.
-Only collections required by the selected page enter its bootstrap.
+The gear button on the left opens **Settings**:
 
-The gallery provides frame theme synchronization and example source views; the
-host provides HTTP or Worker transport and enforces its editing permissions.
-Use the maintained Python/JavaScript host implementations rather than the older
-staging recipes in the historical engineering record. For separately maintained
-mobile catalogues, follow [the mobile module contract](020-mobile-modules.md).
+| Setting | Effect |
+| --- | --- |
+| **Theme** | The look of the components. |
+| **Colors** | The palette of the theme. |
+| **Color mode** | System, light or dark. |
+| **Tabs** | Shows or hides the row of tabs of the open lessons. |
+| **Label position** | The position of the label of each field in the lessons. |
+| **Touch mode** | The touch mode of the lessons: automatic, on or off. |
 
+<a id="ge-030-015"></a>
+## 015 · Install and run the gallery locally
 
-<a id="ge-030-040"></a>
-## 040 · Explore by feature
+### Python
 
-Choose **Features**, the last page in the gallery navigation, for a compact capability tree, independent of the lesson chapters.
-Select a feature to show its explanation and linked examples, then open an example. It opens in the existing tabs, so
-you can switch back to Features without losing a running example or its edits.
-The normal lesson tree remains available. Feature labels are neutral until seen,
-then green; Tried also has a check mark. A branch turns green when all its
-available features have been seen. Its count shows partial progress.
+Install Python 3.11 or newer. Then install the package with one server and start
+the gallery:
 
-One example can demonstrate several features. Opening it marks all linked entries
-**Seen**. Choose **Tried** for each feature you have actually explored, or reset
-it to **To discover**. These are personal progress markers, not passed tests.
-Progress is stored in the gallery Data Bag and saved in sessionStorage for reloads
-within this browser tab's session. It is not saved to an account or server.
+```sh
+python -m pip install "gramlot-examples[kajenn]"
+gramlot-gallery
+```
 
-Coverage notes are separate from your progress. Missing exercises and quarantined
-components have no progress selector. dbSelect and dbComboBox remain in quarantine
-until their APIs have been reviewed against the legacy implementation.
+Open the address that the command prints: `http://127.0.0.1:8790/`.
 
+| Option | Effect |
+| --- | --- |
+| `--server NAME` | The server: `kajenn` (default), `uvicorn`, `django`, `flask` or `fastapi`. |
+| `--host HOST` | The address of the server. The default is `127.0.0.1`. |
+| `--port PORT` | The port of the server. The default is `8790`. |
+| `--remote-edit` | Lets **Code** save the file of a lesson. See [Remote Edit](#ge-030-020). |
 
-<a id="ge-030-045"></a>
-## 045 · Public server examples and upload support
+Each server needs its extra of the package. For example, Flask needs
+`python -m pip install "gramlot-examples[flask]"`.
 
-The public Python gallery includes **PageStore and WebSocket**, **Kajenn and
-Asqueel**, and **Chat**. These are host-specific catalogues; the JavaScript and
-file-based galleries do not provide the same Python server endpoints.
+The lessons of **PageStore and WebSocket** need a WebSocket channel. Only the
+servers `kajenn` and `uvicorn` have it. On the other servers those lessons do not
+start.
 
-The customer lesson uses invented records from the hosted PostgreSQL database.
-It can save only the customer name and email. Other columns remain protected,
-and Remote Edit remains disabled. PageStore examples demonstrate server binding,
-validation and communication between independent pages.
+### JavaScript
 
-Upload examples are listed, but binary transfer is currently unavailable on the
-public Kajenn and JavaScript hosts. A manual upload check on 2026-11-02 returned
-**Upload is unavailable in this environment**. Selecting a file is not proof of
-upload support. The adapters need a separately verified upload integration;
-enabling a capability flag alone is insufficient.
+Install Node.js 22 or newer. Then install the package and its server and start the
+gallery:
 
+```sh
+npm install @gramlot/gramlot-examples @gramlot/gramlot-js-server
+npx gramlot-gallery
+```
 
-<a id="ge-030-050"></a>
-## 050 · Lesson files and minimal code
+With Bun, use `bunx --bun gramlot-gallery --server bun`. The options `--host`,
+`--port` and `--remote-edit` are the same as in Python.
 
-Start with a question the reader can answer by using the component. In Explanation, name the control to try, the change to look for and when that behavior is useful. For example, in Boxes, change Padding and then Width to see the difference between space inside the box and the space it occupies on the page.
+### From the source
 
-Give a component family one catalogue entry when its variants answer the same question. Keep small comparisons side by side. For longer examples use a native `tabContainer` with a named `contentPane` for each part. In each language keep the tab order in the source and identify each pane with a descriptive method name or a short section comment. Keep the complete source in Code. Use a separate lesson for a distinct task or prerequisite.
+Use a clone of the repository to change the lessons and keep your changes:
 
-Each lesson keeps its title, short description and search tags in an adjacent
-JSON descriptor. Its Markdown file explains what to try, what changes and why
-the declarations work. The catalogue is generated from those descriptors; it is
-not an independent source of truth. Python and JavaScript show the same lesson.
+```sh
+git clone https://github.com/gramlot-org/gramlot-examples.git
+cd gramlot-examples
+python3 -m venv .venv
+source .venv/bin/activate
+npm install --package-lock=false
+npm run build
+python -m pip install -e ".[kajenn]"
+gramlot-gallery --remote-edit
+```
 
-Build a component overview around one small task. Give readers a control to try
-for each supported variant, an observable outcome and a reason to choose it.
-In Buttons, pressing **Add one**, choosing **Add ten** from the dropdown and
-pausing the count all act on the same example. Confirmation and delayed clicks
-show when the action runs. Use a focused follow-up for settings that need their
-own experiment. Keep the explanation in the lesson text and the source small
-enough to reuse.
+On Windows, activate the environment with `.venv\Scripts\activate`.
 
-A content lesson can declare `"presentation": "content"` in JSON. The shared
-gallery wrapper then supplies spacing and the `example-page stack` presentation
-in Python, JavaScript and serverless. Its `main(root)` declares only the lesson's
-contents. Grid, editor and tool pages keep their own bounded or filling layout;
-they do not receive this content wrapper automatically. A wrapper that defines
-a Data path, semantic HTML section or layout constraint is still part of the
-example.
+<a id="ge-030-020"></a>
+## 020 · Remote Edit
 
-Index pages introduce a section and are not individual exercises. They may retain
-a page title for directory navigation. Likewise, a lesson may explicitly set a
-page title when that behavior itself is being demonstrated; title assignment is
-not boilerplate required to use Gramlot.
+Remote Edit lets you change the source of a lesson in the browser and see the
+result. Use it only on your own local server. The public gallery is read-only.
 
-Longer examples retain separate methods and variant groups when they demonstrate
-distinct behavior. Removing a variant merely to reduce line count would hide a
-feature. Sample Data, component declarations and handlers that produce the
-observable result remain available beside the lesson.
+1. Start the gallery with `gramlot-gallery --remote-edit`.
+2. Open a lesson and select **Code**.
+3. Change the source in the **Python** tab. With the JavaScript gallery, change the **JavaScript** tab.
+4. Select **Save**. The server writes the file and reloads the lesson in its tab. Unsaved example values reset.
+5. Select **Revert** to discard your changes and go back to the last saved text.
 
+The other files of the lesson are read-only. Without `--remote-edit`, all the
+sources are read-only.
 
-<a id="ge-030-055"></a>
-## 055 · Charts and their Data
+Remote Edit writes the files of the installed package. With a clone of the
+repository and `pip install -e`, it writes the files of your clone.
 
-The Charts family of the main gallery holds the lessons that connect a chart to a grid: bars,
-trends and temporal snapshots. The chart gallery (`/chart_gallery/`) holds the other chart
-lessons, in families: Value and chart types (Python), Simple charts (pie and donut, scatter
-points), 3D charts and Maps. Read the Charts introduction for the engine capability table and
-Data/configuration model.
-Most lessons start with frameGrid: searchOn creates search, chart=True or a type
-creates the Chart command. chart_* initializes configuration in the frame's
-._chart Data Bag; each chart frame declares its own datapath. Rows come from
-storepath and can be shared. Closing the floating chart retains configuration.
+<a id="ge-030-025"></a>
+## 025 · For maintainers
 
-Try Bars and live data first. Its integer revenue field changes the same row
-shown in the grid and chart. Filter the grid, change the chart type or measure,
-and inspect Data. There is no application redraw call. Sample data is adjacent
-TYTX; the maps of the chart gallery use a small fictional GeoJSON dataset, so no database
-or boundary service is needed. 3D requires WebGL. Unsupported engine/type pairs are not offered.
+`GalleryIndexPage` provides the catalogue and selects URLs. The browser opens
+one iframe per distinct URL. Following a lesson link publishes `galleryOpen`
+to the parent, which resolves the URL against its own navigation Bag.
 
+The Examples index reads `examples_gallery/catalog.json`. The catalog generator
+routes Base pages with `presentation: "tool"` to this index and records their
+original URLs. The managed iframe uses the URL as `src` and omits `src_wrapper`.
 
-<a id="ge-030-060"></a>
-## 060 · Lesson view and compact fields
+The lesson index and links in Explanation use the framework's iframe query builder
+to set `wrapper=data,gallery`. It replaces any existing wrapper, preserves
+other query parameters and keeps the fragment last. The comma stays literal
+because the index compares lesson URLs as strings. The lesson URL controls
+how `GalleryPage` builds its Source.
 
-Settings → **Keep view between examples** is enabled by default. Selecting
-Example, Explanation or Code carries that view to the next lesson, including
-an already open lesson. Disable it to retain each lesson's own selected tab.
-The preference persists with the other gallery settings in local storage;
-the current and per-lesson views live in the gallery Data Bag. Switching views
-keeps the example iframe and its edited Data alive.
+Explanation uses the core Markdown renderer and HTML sanitizer. The gallery
+handles links to other lessons after sanitization.
 
-The common preview presentation limits ordinary input fields and horizontal
-sliders to 28rem, shrinking to the available width on narrow screens. It does
-not cap grids, editors or filling panels. Python and JavaScript lesson code
-need no extra wrappers or width declarations. The shared preview bridge also
-supplies these styles to serverless exports.
+| Query | Result |
+| --- | --- |
+| None | The lesson's own `main` runs at the root. |
+| `?wrapper=data` | Load the optional `_data.tytx` file, then build the lesson at the root. |
+| `?wrapper=gallery` | Build the gallery presentation without loading the start data. |
+| `?wrapper=data,gallery` | Load the start data, then build the lesson inside Example. |
 
-Owner confirmation (2026-11-05): “procedi con l’opzione nelle impostazioni,
-attiva di default, e rendi più compatte le larghezze degli esempi senza
-aggiungere codice inutile.” The view preference is independent of the Multipage option described below.
+`wrapper_data` and `wrapper_gallery` in Python correspond to `wrapperData` and
+`wrapperGallery` in JavaScript. Each calls the next stage with its chosen
+container. The frame keeps its state under `_gramlot.gallery`. The example
+retains its own Data paths and Inspector opens in the lesson page.
+An embedded page chooses its own URL. Copying the entire parent URL also
+copies its wrapper selection.
 
+The gallery frame fills the document's available height. Its sizing rules
+apply only when the frame is a direct child of the page root. Example and
+Explanation scroll in their panes. Code gives both the editor and its outer
+Labelbox the height of the file pane, including in remote editing mode.
+Plain and data-only URLs keep the lesson's own document layout.
 
-<a id="ge-030-065"></a>
-## 065 · Multipage or one reusable preview
+Explanation displays sanitized Markdown when available. Code lists the files
+that exist. With remote editing enabled, saving reloads the lesson page and
+resets its local state. The server checks the file revision and the lesson path.
+A folder with a Markdown-only overview opens the gallery welcome page with a
+fragment selecting the text. Executable introductions keep their own URLs.
 
-New visitors start in single-page mode. Enable **Settings → Multipage** to give each lesson its own iframe and Data. Single-page mode uses one shared lesson shell, its
-Example/Explanation/Code tabs and one preview iframe. Selecting another lesson
-changes the iframe URL and replaces its teaching content; unsaved example state
-is discarded. The selected teaching tab stays in place. The preference is saved
-with the other gallery settings.
-
-Changing mode closes the previous lesson panels and reopens the current choice
-in the selected mode. Code and Explanation still load on demand. Their old
-Source requests are cancelled before reusing the targets so late responses
-cannot overwrite the next lesson. The existing IndexPage navigation, lesson
-constructor, guide, content loader and Source request lifecycle are reused;
-there is no second navigation implementation.
-
-Owner confirmation (2026-11-05): “aggiungi multipagina true di default […]
-contorno e tab restano, si riusa un solo iframe. Va bene perdere lo stato quando
-cambio esempio.” The default was revised on 2026-11-30: new visitors start in single-page mode and existing saved preferences take precedence.
+[The repository map](005-repository-map.md) tells how this manual is built.
+[The feature coverage checklist](035-feature-coverage.md) maps the components to
+the lessons. [Mobile modules](020-mobile-modules.md) describes the mobile examples.
+[The engineering record](010-gallery.md) holds the notes of the earlier
+implementations: they are not instructions for the current gallery.

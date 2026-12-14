@@ -1,6 +1,6 @@
 import {Page as BasePage} from '@gramlot/gramlot/page';
 export class Page extends BasePage {
-    static css = ['/themes/gramlot-base/theme.css','/themes/gramlot-compact/theme.css','/themes/mela/theme.css','/index.css'];
+    static css = ['/themes/gramlot-base/theme.css','/index.css'];
     main(root) {
         root.dataController({"func": "deviceAttach", "_init": true, "notificationId": 1, "notificationTitle": "Gramlot PoC", "notificationBody": "This notification comes from Data. Tap to return to the example.", "notificationDelay": 5});
         root.dataController({"func": "deviceOpenShortcut", "request": "^gramlot.device.shortcuts.request"});

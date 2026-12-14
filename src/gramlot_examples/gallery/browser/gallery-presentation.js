@@ -1,6 +1,9 @@
 import {nativeApplication} from './gallery-modules.js';
 import {APPEARANCES} from '@gramlot/gramlot/index-page-runtime';
 
+// The palettes of the core 0.6.0 (`paletteStyles` of index-page-styles.js).
+const PALETTES = ['default','indigo','purple','green','teal','orange','red','neutral'];
+
 /** Gallery preferences; shared layout components own drawers and splitters. */
 export function mountGalleryPresentation(renderer, root, state) {
     const document = renderer.destination.ownerDocument, window = document.defaultView;
@@ -13,8 +16,9 @@ export function mountGalleryPresentation(renderer, root, state) {
     catch (error) { if (!['SecurityError','SyntaxError'].includes(error.name)) throw error; }
     if (saved === null || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
     state.setItem('theme', ['light','dark'].includes(saved.theme) ? saved.theme : 'light');
-    state.setItem('appearance', APPEARANCES.has(saved.appearance) ? saved.appearance : nativeApplication(window) ? 'mela' : 'compact');
-    state.setItem('palette', ['default','compact','mimi','joanna'].includes(saved.palette) ? saved.palette : 'default');
+    // A native application starts with the Tonal appearance, as a phone screen does in the core.
+    state.setItem('appearance', APPEARANCES.has(saved.appearance) ? saved.appearance : nativeApplication(window) ? 'tonal' : 'base');
+    state.setItem('palette', PALETTES.includes(saved.palette) ? saved.palette : 'default');
     state.setItem('keyboard', false);
     state.setItem('navigationVisible', saved.navigationVisible !== false);
     state.setItem('navigationOpen', state.getItem('navigationVisible'));

@@ -1,8 +1,8 @@
 """Serve one folder of Python pages with the core GramlotFileServer: ``python scripts/serve_pages.py <folder> <port>``.
 
 A loopback test server on the page protocol of the core: the runtime at ``runtime_url``, the
-core themes under ``/themes/``, the ``.js`` and ``.css`` files below the pages folder (the
-page modules, whose ``Logic`` the pages take), the pages, and ``rpc`` (the request
+core themes under ``/themes/``, the ``.js`` and ``.css`` files of ``companion_file`` (the
+page modules, whose ``Logic`` the pages take, and the requires of the page classes), the pages, and ``rpc`` (the request
 envelope, answered by ``call``) and ``close`` as POST. No Content-Security-Policy, as with the default of the adapters: the inline
 expressions and actions of the pages (for example the click of e10 and e13) need eval.
 """
@@ -13,6 +13,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
+from urllib.parse import unquote
 
 from gramlot_examples import build_gallery
 
@@ -89,7 +90,11 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/themes/"):
             return self.file(RESOURCES / "themes", path.removeprefix("/themes/"))
         if path.endswith((".js", ".css")):
-            return self.file(self.server.pages, path.lstrip("/"))
+            # The page modules and companions below the pages folder, and the requires of the page classes.
+            filename = server.companion_file(unquote(path))
+            if filename is None:
+                return self.reply(404, "Not found", "text/plain")
+            return self.reply(200, filename.read_bytes(), MEDIA_TYPES[filename.suffix])
         try:
             page_path = self.server.routes.get(path.rsplit("/", 1)[-1], path)
             opened = asyncio.run(server.open_page(page_path))
@@ -105,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, "{}", "application/json")
         if self.path == server.rpc_url:
             try:
-                return self.reply(200, asyncio.run(server.call(body)), "application/json")
+                return self.reply(200, asyncio.run(server.call(body)), "application/jsonl")
             except InvalidRequest:
                 return self.reply(400, "Invalid envelope", "text/plain")
         self.reply(404, "Not found", "text/plain")

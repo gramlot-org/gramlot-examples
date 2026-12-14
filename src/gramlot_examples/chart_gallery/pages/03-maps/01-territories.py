@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         root.dataFormula("report._chart.geoJSON", "JSON.parse(text)", text="^report.geometry", _onBuilt=True)
         frame = root.frameGrid(datapath='report', storepath='.rows', rowMode='values',

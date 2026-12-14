@@ -83,12 +83,8 @@ class Page(IndexPage):
                                  title="Show the lessons that need this environment")
             for rule in filters:
                 choice.option(rule["label"], value=rule["label"])
-        field = header.div(class_="gallery-search-field", role="search")
-        field.span(class_="gallery-search-icon", aria_hidden="true")
-        field.input(type="search", value="^galleryIndex.search", default="", live=True,
-                    placeholder="Search examples", aria_label="Search examples")
-        field.html_button(type="button", class_="gallery-search-clear", aria_label="Clear search", title="Clear search",
-                     hidden="^galleryIndex.search:={} === ''", connect_onclick="this.SET('galleryIndex.search', '')")
+        header.textbox(variant="search", value="^galleryIndex.search", default="", live=True,
+                       placeholder="Search examples", aria_label="Search examples", width="100%")
         super().left(pane)
         pane.set_attr({"drawer_minimize": True, "drawer_label": "", "drawer_display": "none"})
         tree_class = "gallery-navigation-tree"

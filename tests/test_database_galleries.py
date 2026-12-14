@@ -1,13 +1,28 @@
 """Database lessons remain portable Source declarations with environment collections."""
+import asyncio
 from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from genro_tytx import to_tytx
+from gramlot.documents import read_answer
 from gramlot.collection import page_collections
 from gramlot.server import GramlotFileServer
 from gramlot_examples import build_gallery, navigation_directory
 from gramlot_examples.gallery.collections import collections
 from gramlot.collection import standard_collections
+
+
+def source_wire(server, route):
+    """Open the page ``route`` of ``server`` and return its main Source as .tytxl text."""
+    async def main_source():
+        opened = await server.open_page("/" + route)
+        request = to_tytx({"id": "1", "pageId": opened.page_id, "contentType": "source", "name": "main", "params": {}})
+        response, blocks = read_answer(await server.call(request))
+        server.close_page(opened.page_id)
+        assert "error" not in response
+        return "".join(blocks[0].to_tytxl())
+    return asyncio.run(main_source())
 
 
 @pytest.mark.parametrize(("route", "endpoint", "field", "target"), [
@@ -18,12 +33,8 @@ from gramlot.collection import standard_collections
 def test_read_only_lessons_use_native_selection_and_clear_empty_results(route, endpoint, field, target):
     pages = Path(str(files("gramlot_examples"))) / "base/pages"
     server = GramlotFileServer(pages, collections=collections())
-    cls = server.resolve_page(route)
-    page = cls()
-    builder = page.source_builder("main")
-    server._load_collections(builder, server.page_collections(cls))
-    page.main(builder.root)
-    wire = builder.to_tytx()
+    page = server.resolve_page(route)()
+    wire = source_wire(server, route)
     for token in ("dbSelect", "dataRpc", endpoint, field, target):
         assert token in wire
     empty = getattr(page, endpoint)(None)
@@ -43,11 +54,7 @@ def test_database_page_builds_with_environment_collections(name, key):
     declared = server.page_collections(cls)
     assert not page_collections(cls)
     assert {collection.name for collection in declared} == {c.name for c in (*standard_collections(), *collections())}
-    page = cls()
-    builder = page.source_builder('main')
-    server._load_collections(builder, declared)
-    page.main(builder.root)
-    wire = builder.to_tytx()
+    wire = source_wire(server, route['page'].stem)
     assert 'dbSelect' in wire and 'dbComboBox' in wire
     assert '@state.name' in wire
     assert route['page'].is_file()
@@ -66,12 +73,7 @@ def test_asqueel_state_customer_lesson_builds_only_with_explicit_catalog():
     gallery = build_gallery([*common, (root / 'asqueel-catalog.json', root / 'pages')])
     route = gallery['routes']['base-asqueel-01']
     server = GramlotFileServer(route['page'].parent, collections=collections())
-    cls = server.resolve_page(route['page'].stem)
-    page = cls()
-    builder = page.source_builder('main')
-    server._load_collections(builder, server.page_collections(cls))
-    page.main(builder.root)
-    wire = builder.to_tytx()
+    wire = source_wire(server, route['page'].stem)
     for value in ('dbSelect', 'states', 'customers', '$state=:state',
                   'condition_state', '^.state', 'weakCondition', '^.weak',
                   'caption_field', '^.state_caption', 'name:Full name,code:Code'):

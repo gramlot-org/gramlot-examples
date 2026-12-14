@@ -1,8 +1,8 @@
 """Start with three columns and a Bag whose row values are Bags."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(datapath='sample', padding='16px')
         g = main_content.grid(id='grid-01', storepath='.rows', rowMode='values', height='340px')

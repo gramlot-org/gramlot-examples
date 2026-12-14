@@ -57,16 +57,30 @@ limit and the CI job 25 minutes. These are bounded retries of a received event, 
 poll. Incomplete/failed publications are never promoted; rerun the failed job
 once publication or infrastructure is repaired.
 
+## Shared files (2026-12-10)
+
+The galleries share three folders of this directory: `chart-data/` (the
+geography resources, see `chart-data/README.md`), `public-module/` (the mobile
+public module, produced by `prepare-mobile.py`) and `tab_page/`. The gallery
+images do not contain them. The private repository `gramlot-org/gramlot-apps`
+builds them into the data-only bundle `ghcr.io/gramlot-org/gramlot-gallery-shared`
+(recipe `tools/gallery-shared/bundle.toml`). Each gallery Deployment mounts the
+bundle read-only at `/gallery-shared`.
+
+The gallery scripts read the folders under `GRAMLOT_GALLERY_SHARED`. The images
+set it to `/gallery-shared`. Without the variable the scripts read this
+directory. The chart report lessons of Node and Rust read `GRAMLOT_CHART_DATA`,
+by default `/gallery-shared/chart-data`. The local Compose file binds the three
+folders of this directory at the same path.
+
 ## Build context (2026-11-08)
 
 The galleries run in the k3s cluster (manifests in genro/hetzner-kube,
 `apps/gramlot-galleries/`). This folder at a release tag is the complete build
 context of the two images: `Dockerfile.python` (the selected public profile,
 formerly `Dockerfile.python-mobile`; the generic single-gallery image is
-removed), `Dockerfile.node`, the mobile public module under `public-module/`
-(copied from the production host, produced by `prepare-mobile.py`) and the
-geography resources under `chart-data/` (see `chart-data/README.md`). The build
-needs no file from a host and no credentials. The old-host sections below are
+removed) and `Dockerfile.node`. The shared files are not part of the images
+(see Shared files). The build needs no file from a host and no credentials. The old-host sections below are
 the record of the previous deployment.
 
 ## Build and promotion
@@ -229,8 +243,8 @@ Use a fresh output directory. The script copies a public allowlist only. The
 provider imports the same core runtime as its page; use the qualified matching
 runtime, not the older public package. This preview is HTTP on loopback; native
 catalogue/broker activation requires the eventual same-origin HTTPS deployment.
-`Dockerfile.python` (formerly `Dockerfile.python-mobile`) expects this artifact under `public-module/`
-and `serve-mobile.py` in its build context. It intentionally fails when installed
+The gallery reads this artifact from `public-module/` of the shared-files bundle
+(see Shared files). It intentionally fails when installed
 packages lack the integration; do not bypass that prerequisite. The image itself
 and public deployment remain unqualified until explicitly authorized.
 
@@ -382,9 +396,9 @@ Keep the public mobile module and existing Remote Edit policy unchanged.
 
 The Python public deployment includes the packaged chart-reports catalogue and uses
 the existing read-only demonstration connection for SalesCharts and SalesGeography.
-The deployment context must contain chart-data/states.geojson (Natural Earth) and
+The shared-files bundle must contain chart-data/states.geojson (Natural Earth) and
 chart-data/sal/<STATE>.geojson (ABS SAL 2021). These are public geography resources,
-not customer data, and are copied into the Python image. The same data and providers
+not customer data. The galleries read them from /gallery-shared/chart-data. The same data and providers
 are used by the local qualified reports. No additional database grants or public
 process-monitor endpoints are enabled. Remote Edit remains disabled.
 
@@ -503,31 +517,49 @@ WebKit or `CHROME` to a Chromium executable.
 | URL | Python host (`serve-mobile.py`, Kajenn) | Node host (`serve-node.mjs`) |
 | --- | --- | --- |
 | `/tutorial_gallery/` | Four steps to build a customer directory | The same four native JavaScript lessons |
-| `/gallery/` | application `gallery`, mount `gallery`: public catalogues, trials, mobile module, PageStore WebSocket | `startGallery` with `mountPath: '/gallery'` |
+| `/gallery/` | folder `gallery` of the application `galleries`: public catalogues, trials, mobile module, PageStore WebSocket | folder `gallery` of the one application: the default families and the mobile module |
 | `/advanced_gallery/` | Five database basics, three Asqueel invoice relation lessons, four PageStore lessons, Echo and two AI lessons | The same fifteen lessons using `advanced_gallery/catalogs.json` |
 | `/chart_gallery/` | Chart gallery and chart types | The same sixteen lessons in JavaScript |
-| `/` | application `tab_page`, empty mount: `tab_page/index.py` | The same workspace page as `/tutorial_gallery/` |
+| `/` | `index.py` of the application `galleries`: a copy of `tab_page/index.py` | `index.js` of the one application: the workspace page, with `tab_page/index.js` as its logic |
 
-- Python: `galleries.py` stages the chart gallery and declares the applications of one
-  Kajenn site. Kajenn gives a request to the application whose mount is its first path segment,
-  and every other request to the application at the site root. The Advanced index comes from the shared catalogue. Existing direct links
-  to the filesystem tools continue to open in their original mount.
-- Node: `serve-node.mjs` starts the Tutorial, Base, Chart and Advanced galleries, retains the earlier Asqueel mount for direct lesson links and serves standalone Documentation and the workspace home on loopback ports and forwards
-  each request from port 8080 by its first path segment. It imports `startGallery` from the
-  `gallery.mjs` module beside the exported `@gramlot/gramlot-js-server/node`.
+- Python: one Kajenn application, `galleries`, serves every gallery at the site root (owner
+  decision, 2026-12-10). `galleries.py` stages each gallery into the folder of its name, with the
+  prefix `/<gallery>`. `merge_galleries` makes the index page of the gallery the folder page
+  `<gallery>/<gallery>.py`, so `/<gallery>/` opens it, and `/<gallery>` answers 301 to `/<gallery>/`.
+  `declare_application` declares the databases and the application. The collection files are
+  kept in memory once for the whole site, not once for each gallery.
+- Python: every page of the application gets the PageStore WebSocket (owner decision,
+  2026-12-11). A level-0 page opens it. Its iframe pages use it with their own page ID.
+  The relation lessons ask for the default database: `wire_invoice_database` gives them `invoices`.
+- Python: the protocol URLs are at the site root: `/gramlot/rpc`, `/gramlot/store`,
+  `/gramlot/collections/`, `/themes/`. The asset URLs keep the gallery folder
+  (`/gallery/assets/`, `/chart_gallery/gallery/dist/`). The Advanced index comes from the shared
+  catalogue. Existing direct links to the filesystem tools continue to open in their gallery.
+- Node: `serve-node.mjs` translates `galleries.py`. One application, `GalleriesApplication`, serves
+  every gallery at the site root. `stageGalleries` stages each gallery with `stage` of
+  `@gramlot/gramlot-js-server` (the `gallery.mjs` module beside the exported `node` module) into the
+  folder of its name, with the prefix `/<gallery>`. `mergeGalleries` makes the index page of the
+  gallery the folder page `<gallery>/<gallery>.js`, and `/<gallery>` answers 301 to `/<gallery>/`. The
+  mobile module is the folder `gallery/mobile-application/` (`stageMobile` of `serve-mobile.mjs`).
+  The collection files are kept in memory once for the whole site.
+- Node: the protocol URLs are at the site root: `/gramlot/rpc`, `/gramlot/collections/`, `/themes/`,
+  and the runtime at `/assets/gramlot.js`. The Node host has no PageStore WebSocket:
+  `@gramlot/gramlot-js-server` has no WebSocket channel. `wireInvoiceDatabase` gives the database
+  lessons of the Advanced and Asqueel galleries the invoices database.
+  `node --test deploy/galleries/gallery-mounts.test.mjs` tests the one application.
 - Python stages the Advanced and Asqueel database lessons with the same read-only Invoice selector service initialized by the public launcher against `test_invoice_pg_xl`.
 - On Node, the Advanced selectors and invoice grid read the public Invoice database through the dedicated reader described in **Node PostgreSQL access**.
 - Both Chart hosts read `chart_gallery/catalogs.json`. Its first catalogue contains the five
   Simple charts, 3D charts and Maps lessons. Its second contains eleven chart types.
-- Each gallery serves its assets under its mount (`/gallery/assets/gramlot.js`,
+- Each gallery serves its assets below its first path segment (`/gallery/assets/gramlot.js`,
   `/gallery/gallery/dist/frame.js`, `/chart_gallery/...`). The nginx asset rule matches
   `/gallery/` and `/chart_gallery/` followed by `assets`, `gallery` or `themes`, and the
   `assets` and `themes` of the tab page at the root. The WebSocket rule is
-  `location = /gallery/gramlot/store` (Python only). `location /pages/` redirects to
+  `location = /gramlot/store` (Python only). `location /pages/` redirects to
   `/gallery/pages/` on both hosts and `location /mobile-application/` to
   `/gallery/mobile-application/` on the Python host.
 - Health checks: `/gallery/mobile-application/catalog.json` (Python),
-  `/gallery/assets/gramlot.js` (Node).
+  `/assets/gramlot.js` (Node).
 - `smoke.mjs` and `asqueel-smoke.mjs` still take the site origins: they open the gallery under
   `/gallery`. `smoke.mjs` also checks that the tab page lists both iframes and that each iframe
   starts, that `/chart_gallery/` starts and lists its families, and that its introduction links

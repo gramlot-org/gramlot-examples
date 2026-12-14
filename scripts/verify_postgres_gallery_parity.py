@@ -15,7 +15,8 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener
 from uuid import uuid4
 
 from genro_bag import Bag
-from genro_tytx import from_tytx, to_tytx
+from genro_tytx import to_tytx
+from gramlot.documents import read_answer
 
 
 @contextmanager
@@ -43,12 +44,12 @@ def lesson(mount, slug):
         request_id = uuid4().hex
         payload = to_tytx({'id': request_id, 'pageId': config['pageId'], 'contentType': 'data',
                            'name': method, 'params': params})
-        answer = from_tytx(post(config['rpcUrl'], payload))
+        answer, blocks = read_answer(post(config['rpcUrl'], payload))
         if answer.get('error'):
             raise RuntimeError(f"{method} RPC {answer['error'].get('code', 'error')}")
         if answer['id'] != request_id:
             raise ValueError('unexpected RPC identifier')
-        return answer['value']
+        return blocks[0] if blocks else answer['value']
 
     try:
         yield read

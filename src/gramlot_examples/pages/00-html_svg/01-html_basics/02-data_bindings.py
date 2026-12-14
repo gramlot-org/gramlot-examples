@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         root.input(value="^message", default="Hello, Gramlot!", live=True, lbl="Message")
         root.input(type="range", min=0.2, max=1, step=0.1,

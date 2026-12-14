@@ -1,4 +1,4 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
 CARDS = (
@@ -8,14 +8,14 @@ CARDS = (
 )
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(node_label="main_content", class_="example-page stack")
         cards = main_content.section(node_label="cards", class_="grid icon-cards", aria_label="Gramlot concepts")
         for title, description, kind in CARDS:
             card = cards.article(node_label=kind, class_="card stack")
             card.html_button("×", type="button", class_="card-remove", aria_label=f"Remove {title}",
-                             connect_onclick=f"this.builder.source.getItem('main.main_content.cards').popNode('{kind}')")
+                             connect_onclick="const card = this.parentNode; card.parentBag.popNode(card.label)")
             icon = card.svg(viewBox="0 0 64 64", width=64, height=64, aria_hidden="true")
             self.icon(icon, kind)
             card.h2(title)

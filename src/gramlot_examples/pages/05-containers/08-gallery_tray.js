@@ -1,11 +1,9 @@
-import {Bag} from '@gramlot/gramlot';
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import catalog from '../../catalog.json' with {type:'json'};
 
 const EXCLUDED = new Set(['gallery-tray', 'l08']);
 
-export class Page extends BasePage {
-    static devices = ['desktop', 'tablet', 'phone'];
+export class Page extends GalleryPage {
     static galleryUrls = Object.fromEntries(catalog.families.flatMap(family =>
         family.examples.map(demo => [demo.key, `../${family.folder}/${demo.folder}`])));
 
@@ -38,23 +36,4 @@ function examplePicker(region) {
     tools.button('Add', {id:'tray-add', disabled:'^.choice:=!{}'}).dataController({func:'addExample'});
     bar.spacer({flex:1});
     bar.contentPane().span('^.count', {mask:'{} cards', padding:'0 10px'});
-}
-
-/** Page logic shared by Python and JS. No widget or application state lives here. */
-export class Logic {
-    addExample(node) {
-        const example = node.GET('.examples.' + node.GET('.choice'));
-        const index = node.GET('.sequence') || 0;
-        const key = `card_${index + 1}`;
-        const row = Math.floor(index / 2);
-        node.SET(`.layout.${key}`, new Bag({left:20 + (index % 2) * 430, top:20 + row * 340,
-            width:600, height:460, layer:0, rotation:0, scale:0.65, selected:false}));
-        const tray = node.builder.nodeById('galleryTray');
-        tray.setAttr({min_height:`${Math.max(700, (row + 1) * 340 + 180)}px`});
-        const card = tray.div({node_label:key, lbl:example.getItem('title'), closable:true, height:'100%',
-            minWidth:300, minHeight:220, box_c_padding:0});
-        card.iframe({src:example.getItem('url'), title:example.getItem('title'),
-            width:'100%', height:'100%', border:0, display:'block'});
-        node.SET('.sequence', index + 1);
-    }
 }

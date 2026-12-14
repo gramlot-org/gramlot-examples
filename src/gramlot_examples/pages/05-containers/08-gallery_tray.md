@@ -18,9 +18,9 @@ The tray and carousel are excluded from the picker to avoid recursively embeddin
 
 The companion `_data.tytx` initializes an empty layout Bag and a zero card count. No lesson is loaded initially.
 
-The shared JavaScript `addExample` controller writes a geometry row into `galleryTray.layout`, keyed by the new card's `node_label`. `scale=0.65` is stored alongside position, size, layer and rotation. It then calls `addCard`, which creates ordinary Source nodes through the browser Builder. No DOM construction or separate state registry is needed.
+The shared JavaScript `addExample` controller writes a geometry row into `galleryTray.layout`, keyed by the new card's `node_label`. `scale=0.65` is stored alongside position, size, layer and rotation. It then creates the card and its iframe through the browser Builder. No DOM construction or separate state registry is needed.
 
-Each card contains one iframe. That page owns its own Gramlot Source, Data and Logic; the parent owns only card arrangement. Moving or resizing changes the existing card's presentation, keeping the same iframe and its live page. Reloading the tray discards these pages; this example does not persist their contents.
+Each card contains one iframe. The shared browser controller sets `src_wrapper: 'data'` on the iframe so the child loads its own initial Data without repeating the gallery tabs. That page owns its own Gramlot Source, Data and Logic; the parent owns only card arrangement. Moving or resizing changes the existing card's presentation, keeping the same iframe and its live page. Reloading the tray discards these pages; this example does not persist their contents.
 
 Catalogue titles and host-provided URLs are dynamic values, so they use a small `dataSetter`. Ordinary sample data stays in each chosen lesson's `_data.tytx`. The `gallery_urls`/`galleryUrls` mapping also lets the documentation exporter supply its standalone page URLs.
 

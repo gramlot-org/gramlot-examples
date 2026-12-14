@@ -36,7 +36,7 @@ async function verifyGaugesTheme(page, catalogue, example, language) {
     await select('theme', 'Light');
     await frame.waitForFunction(() => document.documentElement.dataset.theme === 'light');
     const before = await field.evaluate(readField);
-    await select('appearance', 'Mela');
+    await select('appearance', 'Tonal');
     await select('theme', 'Dark');
     await frame.waitForFunction(() => document.documentElement.dataset.theme === 'dark'
         && getComputedStyle(document.documentElement).getPropertyValue('--gramlot-surface').trim() === '#1c1c1e');

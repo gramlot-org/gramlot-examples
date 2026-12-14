@@ -9,11 +9,12 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-const {fromTytx, toTytx} = await import(createRequire(import.meta.resolve('@gramlot/gramlot')).resolve('@genrojs/tytx'));
+const {toTytx} = await import(createRequire(import.meta.resolve('@gramlot/gramlot')).resolve('@genrojs/tytx'));
 import {buildGallery} from '../src/gramlot_examples/index.js';
 
 const fromExamples = createRequire(new URL('../package.json', import.meta.url));
 const {GramlotFileServer} = await import(pathToFileURL(fromExamples.resolve('@gramlot/gramlot/server')).href);
+const {readAnswer} = await import(pathToFileURL(fromExamples.resolve('@gramlot/gramlot/documents')).href);
 const python = process.env.GRAMLOT_TEST_PYTHON ?? 'python3';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const {families} = JSON.parse(readFileSync(new URL('../src/gramlot_examples/catalog.json', import.meta.url), 'utf8'));
@@ -97,11 +98,12 @@ async function answerInJavaScript() {
             {collections: buildGallery().collections});
         const {pageId} = await server.registerPage(`/${example.folder}`);
         const text = toTytx({id: '1', pageId, contentType, name, params});
-        const response = fromTytx(await server.call(text));
+        const [response, blocks] = readAnswer(await server.call(text));
         server.closePage(pageId);
+        const value = blocks.length ? blocks[0] : response.value;
         answers.push(response.error
             ? {error: {code: response.error.code, name: response.error.name, message: response.error.message}}
-            : {value: contentType === 'source' ? source(response.value) : normalize(response.value)});
+            : {value: contentType === 'source' ? source(value) : normalize(value)});
     }
     return answers;
 }
@@ -109,7 +111,8 @@ async function answerInJavaScript() {
 const script = `
 import asyncio, json, sys
 from datetime import date
-from genro_tytx import from_tytx, to_tytx
+from genro_tytx import to_tytx
+from gramlot.documents import read_answer
 from gramlot.server import GramlotFileServer
 from gramlot_examples import build_gallery
 
@@ -135,12 +138,13 @@ async def main(cases):
         server = CollectionServer(str(page.parent), collections=gallery['collections'])
         opened = await server.open_page(f'/{page.stem}')
         text = to_tytx({'id': '1', 'pageId': opened.page_id, 'contentType': content_type, 'name': name, 'params': params})
-        response = from_tytx(await server.call(text))
+        response, blocks = read_answer(await server.call(text))
         server.close_page(opened.page_id)
+        value = blocks[0] if blocks else response.get('value')
         if 'error' in response:
             answers.append({'error': {k: response['error'][k] for k in ('code', 'name', 'message')}})
         else:
-            answers.append({'value': source(response['value']) if content_type == 'source' else normalize(response['value'])})
+            answers.append({'value': source(value) if content_type == 'source' else normalize(value)})
     return answers
 
 print(json.dumps(asyncio.run(main(json.loads(sys.stdin.read())))))

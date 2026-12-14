@@ -6,20 +6,22 @@ import {fileURLToPath} from 'node:url';
 const pkg = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
 const targets = [
     {catalog:'catalog.json', pages:'pages'},
+    {catalog:'examples_gallery/catalog.json', pages:'pages', tools:true},
     {catalog:'tutorial_gallery/catalog.json', pages:'tutorial_gallery/pages'},
     {catalog:'chart_gallery/catalog.json', pages:'chart_gallery/pages'},
     {catalog:'documentation_gallery/catalog.json', pages:'documentation_gallery/pages'},
-    ...['catalog.json', 'asqueel-catalog.json', 'invoice-relations-catalog.json', 'cached-trial-catalog.json', 'selection-trial-catalog.json', 'chart-reports-catalog.json', 'chart-types-catalog.json']
+    {catalog:'advanced_gallery/catalog.json', pages:'advanced_gallery/pages'},
+    ...['catalog.json', 'asqueel-catalog.json', 'invoice-relations-catalog.json', 'cached-trial-catalog.json', 'selection-trial-catalog.json', 'chart-reports-catalog.json']
         .map(catalog => ({catalog:`base/${catalog}`, pages:'base/pages'})),
-    ...['page_store', 'chat_base', 'kajenn_db', 'ai', 'terminal'].map(name => ({catalog:`trials/${name}/catalog.json`, pages:`trials/${name}/pages`})),
+    ...['kajenn_db', 'terminal'].map(name => ({catalog:`trials/${name}/catalog.json`, pages:`trials/${name}/pages`})),
 ];
 const environments = new Map([
-    ['base/chart-reports-catalog.json','chart-reports'], ['base/chart-types-catalog.json','chart-types'], ['base/catalog.json','base'], ['base/asqueel-catalog.json','base-asqueel'],
+    ['base/chart-reports-catalog.json','chart-reports'], ['base/catalog.json','base'], ['base/asqueel-catalog.json','base-asqueel'],
     ['base/invoice-relations-catalog.json','asqueel-relations'], ['base/cached-trial-catalog.json','asqueel-only'], ['base/selection-trial-catalog.json','selection-trial'],
-    ['trials/page_store/catalog.json','pagestore'], ['trials/chat_base/catalog.json','chat'], ['trials/kajenn_db/catalog.json','kajenn-db'], ['trials/ai/catalog.json','ai'], ['trials/terminal/catalog.json','terminal'],
+    ['trials/kajenn_db/catalog.json','kajenn-db'], ['trials/terminal/catalog.json','terminal'],
 ]);
 // Common catalogues of separate galleries: they replace the package catalogue (galleryCatalogs).
-const commons = new Set(['tutorial_gallery/catalog.json', 'chart_gallery/catalog.json', 'documentation_gallery/catalog.json']);
+const commons = new Set(['examples_gallery/catalog.json', 'tutorial_gallery/catalog.json', 'chart_gallery/catalog.json', 'documentation_gallery/catalog.json', 'advanced_gallery/catalog.json']);
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
 const groups = new Set(read(resolve(pkg, 'groups.json')).map(group => group.key));
 function walk(dir) {
@@ -51,7 +53,7 @@ function validate(item, p, sourceRoot) {
     for (const ext of ['.py','.md']) if (!existsSync(stem + ext)) throw new Error(`Missing ${ext} for ${p}`);
 }
 function unique(values, message) { if(new Set(values).size !== values.length) throw new Error(message); }
-for (const {catalog,pages} of targets) {
+for (const {catalog,pages,tools=false} of targets) {
     const root=resolve(pkg,pages), name=catalog.split('/').at(-1), families=[];
     for (const entry of readdirSync(root,{withFileTypes:true})) {
         if(!entry.isDirectory()) continue;
@@ -62,11 +64,15 @@ for (const {catalog,pages} of targets) {
             (Object.hasOwn(family,'group') && !groups.has(family.group)) ||
             (Object.hasOwn(family,'public') && family.public !== false)) throw new Error(`Invalid family metadata: ${config}`);
         const examples=walk(folder).map(p=>{
-            const item=read(p);validate(item,p,dirname(resolve(pkg,catalog)));
+            const item=read(p);validate(item,p,dirname(root));
             const {order,catalogued,navigation,...metadata}=item;
             return {order, catalogued:catalogued !== false, metadata:{...metadata,folder:relative(folder,p.slice(0,-5)).split(sep).join('/')}};
         });
-        const catalogued = examples.filter(e=>e.catalogued);
+        // Full-page tools retain their original routes and have a separate index.
+        const catalogued = examples.filter(e => e.catalogued &&
+            (pages !== 'pages' || (e.metadata.presentation === 'tool') === tools));
+        if (tools && !catalogued.length) continue;
+        if (tools) for (const {metadata} of catalogued) metadata.url = `/gallery/${entry.name}/${metadata.folder}`;
         unique(catalogued.map(e=>e.order),`Duplicate lesson order in ${folder}`);
         catalogued.sort((a,b)=>a.order-b.order);
         families.push({order:family.order, metadata:{key:family.key,title:family.title,

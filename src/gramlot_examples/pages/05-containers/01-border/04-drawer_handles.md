@@ -16,6 +16,3 @@ Details and Output. Drag a handle to resize its panel.
 Each field and its summary read the same value in Data. Closing a drawer
 changes how much of the workspace is visible. You can edit that value even
 while one of its views is tucked away.
-
-In the gallery, open **Guide** and choose **Next** to try the demonstration
-one step at a time.

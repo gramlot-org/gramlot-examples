@@ -478,6 +478,21 @@
             "binding"
           ],
           "folder": "05-numbers_and_sliders/05-star_rating"
+        },
+        {
+          "key": "multi-value-editor",
+          "title": "Edit a counter with multiValueEditor",
+          "description": "Customize a button and its counter. Press the button to see the new count in the editor.",
+          "tags": [
+            "multiValueEditor",
+            "attributes",
+            "Bag",
+            "fields",
+            "button",
+            "variant",
+            "colorpicker"
+          ],
+          "folder": "07-forms_and_validation/06-multi_value_editor"
         }
       ]
     },
@@ -907,7 +922,7 @@
         {
           "key": "c20",
           "title": "Confirm and target actions",
-          "description": "Run an action directly, then with confirmation. Cancel a question to leave the result unchanged; the reference examples pass an existing Source or DOM object.",
+          "description": "Run an action directly, then with confirmation. Cancel a question to leave the result unchanged; the reference examples pass an existing Source node.",
           "tags": [
             "logic",
             "actions",
@@ -1223,9 +1238,9 @@
             "desktop",
             "touch",
             "themes",
-            "mela"
+            "appearance"
           ],
-          "folder": "03-mela"
+          "folder": "03-desktop_and_touch"
         },
         {
           "key": "dialog_window",
@@ -1798,17 +1813,16 @@
         },
         {
           "key": "menu-11",
-          "title": "Compare workspace themes",
-          "description": "Edit a customer, keep the form open and change theme in Gallery Settings. Compare density, focus, toolbar commands and the retained draft.",
+          "title": "Compare theme profiles",
+          "description": "Edit a customer, keep the draft and change the theme profile: Base, Mimi or Joanna. Compare colors, field height and spacing.",
           "tags": [
             "menus",
             "toolbars",
             "themes",
-            "density",
             "palette",
-            "focus"
+            "settings"
           ],
-          "folder": "11_joanna"
+          "folder": "11_theme_profiles"
         },
         {
           "key": "menu-14",
@@ -1901,6 +1915,22 @@
             "Bag"
           ],
           "folder": "06-drawing"
+        },
+        {
+          "key": "gramlot-catalog",
+          "title": "Explore components with gramlotCatalog",
+          "description": "Press the palette icon to open the catalog. Try a button variant or compare Phosphor Regular and Fill.",
+          "tags": [
+            "gramlotCatalog",
+            "catalog",
+            "components",
+            "widgets",
+            "button",
+            "variants",
+            "preview",
+            "icons"
+          ],
+          "folder": "07-gramlot_catalog"
         }
       ]
     },
@@ -1921,23 +1951,6 @@
             "playground"
           ],
           "folder": "01-live_source"
-        },
-        {
-          "key": "visual_source",
-          "title": "Visual editor",
-          "description": "Drop widgets onto Source, enter required parameters, then edit their properties and preview.",
-          "tags": [
-            "tools",
-            "visual",
-            "editor",
-            "advanced",
-            "source"
-          ],
-          "requires": [
-            "endpoint"
-          ],
-          "presentation": "tool",
-          "folder": "02-visual_source"
         }
       ]
     },

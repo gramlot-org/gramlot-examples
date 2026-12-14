@@ -106,7 +106,7 @@ fn display(readouts: &mut impl Pane) {
 fn sounds_drawer(drawer: &mut impl Pane) {
     drawer.h2(kw! { class: "drawer-title" }).set_text("Sounds");
     drawer.textbox(kw! {
-        value: "^.soundSearch", placeholder: "Search", id: "sound-search", width: "100%", live: true,
+        value: "^.soundSearch", placeholder: "Search", variant: "search", id: "sound-search", width: "100%", live: true,
     });
     drawer.tree(kw! {
         storepath: ".library", selectedPath: "^.librarySelection", labelAttribute: "caption",

@@ -1,9 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
-    devices = ("desktop", "tablet", "phone")
-
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(datapath="sieve", class_="sieve-page")
         self.controls(main_content)

@@ -1,33 +1,21 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class: 'example-page stack', datapath: 'frames'});
         main_content.textbox({lbl: 'Message', id: 'message', value: '^.text', live: true});
         const parent = main_content.section({hidden: '^.child', class: 'stack'});
-        const frame = parent.iframe({id: 'detail', title: 'Child page', src: '^.frame_url', class: 'frame-preview'});
-        parent.button('Send to child', {id: 'send-child'}).dataController({func: 'sendChild', target: frame, text: '=.text'});
+        const frame = parent.iframe({
+            id: 'detail', title: 'Child page', class: 'frame-preview',
+            src: '^.frame_url', src_wrapper: 'data',
+            onStarted: "this.SET('.childReady', true)",
+        });
+        parent.button('Send to child', {id: 'send-child', disabled: '^.childReady:=!{}'}).dataController({
+            func: 'sendChild', target: frame, text: '=.text',
+        });
         main_content.button('Reply to parent', {id: 'reply', visible: '^.child'}).dataController({func: 'reply', text: '=.text', child: '=.child'});
         main_content.p('^.received', {id: 'received'});
         main_content.dataController({func: 'receive', subscribe_message: true});
         main_content.dataController({func: 'setup', _onStart: true});
     }
-}
-
-export class Logic {
-    setup(node) {
-        const url = new URL(this.page.dom.getDomNode(node.parentNode).ownerDocument.location.href);
-        const child = url.hash === '#child';
-        node.SET('.child', child);
-        if (!child) { url.hash = 'child'; node.SET('.frame_url', url.href); }
-    }
-    sendChild(node, {target, text}) {
-        try { this.page.publish({topic: 'message', iframe: target}, {text}); }
-        catch (error) { node.SET('.received', error.message); }
-    }
-    reply(node, {text, child}) {
-        if (child) this.page.publish({topic: 'message', parent: true}, {text});
-        else node.SET('.received', 'Use Reply inside the child page.');
-    }
-    receive(node, {text}) { node.SET('.received', text); }
 }

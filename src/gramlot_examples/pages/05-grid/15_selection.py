@@ -1,8 +1,8 @@
 """Row selection: the three modes and the Data paths the grid publishes."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(datapath='sample', padding='20px', max_width='1080px', margin='0 auto')
         main_content.radioButtonText(value='^.mode', values='none:None,single:Single,multi:Multi',

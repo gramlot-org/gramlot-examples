@@ -1,4 +1,5 @@
-from gramlot import Page as BasePage, upload
+from gramlot import upload
+from gramlot_examples.gallery import GalleryPage
 from gramlot.server import UploadTarget
 
 
@@ -27,7 +28,7 @@ class InspectUpload(UploadTarget):
         return self.outcome
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(datapath="uploadDemo", padding="16px")
 

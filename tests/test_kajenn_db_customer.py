@@ -1,5 +1,4 @@
 """The customer lesson starts with a loaded record and offers real customer keys."""
-from contextlib import closing
 import importlib.util
 import sqlite3
 from pathlib import Path
@@ -20,13 +19,13 @@ def load(path, name):
 
 
 class SessionAccess:
-    """The host role: one Asqueel session for the synchronous store code of a test."""
+    """The host role: one Asqueel ContextDb for the synchronous store code of a test."""
 
-    def __init__(self, session):
-        self.session = session
+    def __init__(self, mydb):
+        self.mydb = mydb
 
     def db(self, name=None):
-        return self.session
+        return self.mydb
 
 
 @pytest.fixture
@@ -41,14 +40,16 @@ def store(tmp_path):
     model = load(TRIAL / "model.py", "kajenn_db_model")
     page = load(TRIAL / "pages/91-kajenn_db/01_customer.py", "kajenn_db_customer")
     asqueel = AsqueelDb(model.customer_model(database))
-    with closing(asqueel.session()) as session:
-        store = page.PageStore()
-        store._database_access = SessionAccess(session)
-        store.start()
-        try:
-            yield store
-        finally:
-            store.close()
+    mydb = asqueel.open()
+    store = page.PageStore()
+    store._database_access = SessionAccess(mydb)
+    store.start()
+    try:
+        yield store
+    finally:
+        store.close()
+        # A test can leave work not committed: abort() ends the ContextDb in each case.
+        mydb.abort()
     asqueel.close()
 
 

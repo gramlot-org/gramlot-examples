@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class:"example-page stack"});
         const options = main_content.details({max_width: "24rem"});

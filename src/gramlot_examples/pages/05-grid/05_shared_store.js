@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({datapath:'sample', padding:'16px'});
         main_content.button('Toggle Linen chair quantity: 12 / 0', {id:'shared-update', action:'toggleQuantity'});
@@ -20,12 +20,5 @@ export class Page extends BasePage {
         struct.column({field:'category',name:'Category',width:'130px'});
         struct.column({field:'quantity',name:'Quantity',dtype:'L',width:'105px'});
         struct.column({field:'price',name:'Unit price',dtype:'N',format:'0.00',width:'120px'});
-    }
-}
-
-export class Logic {
-    toggleQuantity(node) {
-        const row = node.GET('.rows').getNode('r3');
-        row.setAttr({quantity:row.getAttr('quantity') === 0 ? 12 : 0});
     }
 }

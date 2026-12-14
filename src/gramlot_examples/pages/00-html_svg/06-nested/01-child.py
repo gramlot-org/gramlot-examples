@@ -1,8 +1,8 @@
 """A filesystem navigation page for the gallery."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = 'Nested child page'
 
     def main(self, root):

@@ -5,16 +5,16 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {Bag, Page} from '@gramlot/gramlot/page';
 
-const lessons = new URL('../src/gramlot_examples/trials/ai/pages/93-ai/', import.meta.url);
+const lessons = new URL('../src/gramlot_examples/advanced_gallery/pages/93-ai/', import.meta.url);
 const load = id => import(new URL(id + '.js', lessons));
 const text = value => ({stop_reason:'end_turn',content:[{type:'text',text:value}]});
 const tool = (name, input) => ({stop_reason:'tool_use',content:[{type:'tool_use',id:'fixture-call',name,input}]});
-const context = () => ({attachments:new Bag(),feedback() {}});
+const context = () => ({attachments:new Bag(),async feedback() {}});
 
 test('native AI sessions call providers, enforce server limits and continue only after an editor acknowledgement', async t => {
     const root = await mkdtemp(join(tmpdir(),'gramlot-ai-docs-'));
     t.after(() => rm(root,{recursive:true,force:true}));
-    const manifest = JSON.parse(await readFile(new URL('../../../visual_editor_chat/documentation.json',lessons)));
+    const manifest = JSON.parse(await readFile(new URL('../../../trials/visual_editor_chat/documentation.json',lessons)));
     for (const entry of manifest.documents.filter(d => d.repository === 'gramlot')) {
         const file = join(root,entry.path);
         await mkdir(dirname(file),{recursive:true});
@@ -30,7 +30,9 @@ test('native AI sessions call providers, enforce server limits and continue only
     }
     const answers = [];
     const messages = [];
-    t.mock.method(globalThis,'fetch',async (url, options) => {
+    const originalFetch = globalThis.fetch;
+    t.after(() => { globalThis.fetch = originalFetch; });
+    globalThis.fetch = async (url, options) => {
         if (url.hostname === 'openai.test' && url.pathname === '/v1/models') return Response.json({data:[{id:'gpt-image-2.5-flare'}]});
         if (url.hostname === 'anthropic.test' && url.pathname === '/v1/models') {
             const data = ['chosen','other'].map(id => ({id,display_name:id,lifecycle:'active'}));
@@ -46,7 +48,7 @@ test('native AI sessions call providers, enforce server limits and continue only
         messages.push(body.messages);
         assert.ok(answers.length,'an unexpected model request was sent');
         return Response.json(answers.shift());
-    });
+    };
     const chat = await load('01-chat');
     const store = new chat.PageStore();
     store._sourceBuilder = () => new Page.sourceBuilder();

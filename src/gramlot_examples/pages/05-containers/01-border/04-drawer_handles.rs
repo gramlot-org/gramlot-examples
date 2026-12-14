@@ -15,7 +15,7 @@ pub fn main() -> Vec<El> {
         background: "var(--gramlot-surface-subtle)",
     });
     search.textbox(kw! {
-        value: "^.search", lbl: "Search customers", placeholder: "Type a name",
+        value: "^.search", variant: "search", lbl: "Search customers", placeholder: "Type a name",
     });
     let mut filters = border.contentPane(kw! {
         region: "left", width: "^.filtersWidth", splitter: true,

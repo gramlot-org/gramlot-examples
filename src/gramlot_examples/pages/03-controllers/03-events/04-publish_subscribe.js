@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class: 'example-page stack', datapath: 'messages'});
         main_content.textbox({lbl: 'Message', id: 'message', value: '^.text', live: true});
@@ -19,11 +19,4 @@ export class Page extends BasePage {
             box.p('^.received', {id: `received-${name}`});
         }
     }
-}
-
-export class Logic {
-    save(node, {text, _reason}) { node.SET('.summary', `${text} (${_reason})`); }
-    publishMessage(node, {text}) { this.page.publish('saved', {text}); }
-    sendToNode(node, {target, text}) { target.publish('refresh', {text}); }
-    receive(node, {text}) { node.SET('.received', text); }
 }

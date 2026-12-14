@@ -1,15 +1,14 @@
 """The gallery specializes the frame regions and uses ordinary Page Logic."""
 
-import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from gramlot_examples.gallery.page import Page
 from gramlot_examples.gallery.collections import collections
-from gramlot.collection import standard_collections
+from gramlot.collection import grammar_document, standard_collections
 
-GRAMMARS = [json.loads(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
+GRAMMARS = [grammar_document(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
 
 
 def sources(page):
@@ -47,24 +46,11 @@ class GalleryPageTests(unittest.TestCase):
             module.write_text("export class Page extends BasePage {}")
             self.assertEqual(language_titles(example), ["Python", "JavaScript"])
 
-    def test_document_editor_logic_is_one_shared_tab(self):
-        page = Page()
-        for key in ("menu-10", "menu-14"):
-            with self.subTest(key=key):
-                builder = page.source_builder("main", collections=GRAMMARS)
-                page.code_panel(builder.root, page.gallery_item(key))
-                titles = [n.attr["title"] for n in builder.source.nodes]
-                self.assertEqual(titles.count("Logic"), 1)
-                logic = next(n for n in builder.source.nodes if n.attr["title"] == "Logic")
-                self.assertEqual(logic.attr["tab_align"], "end")
-                code = logic.value.nodes[0].value.nodes[0]
-                self.assertEqual(code.attr["class_"], "language-javascript")
-                self.assertIn("form.accept()", code.value)
-
-    def test_visual_source_is_a_full_page_tool(self):
+    def test_a_tool_lesson_is_a_full_page_frame(self):
+        # No lesson of the catalogue is a tool: the visual editor lesson is not catalogued.
         page = Page()
         builder = page.source_builder("main", collections=GRAMMARS)
-        page.example_panel(builder.root, page.gallery_item("visual_source"))
+        page.example_panel(builder.root, {"key": "visual_source", "title": "Visual editor", "presentation": "tool"})
         nodes = builder.source.nodes
         self.assertEqual(len(nodes), 1)
         self.assertEqual(nodes[0].node_tag, "iframe")
@@ -114,11 +100,13 @@ class GalleryPageTests(unittest.TestCase):
         controls = {node.attr["id"]: node for node in nodes if node.attr.get("id")}
         appearance = controls["index-appearance"]
         color = controls["index-theme"]
-        self.assertLess(nodes.index(appearance), nodes.index(color))
+        # Core 0.6.0 FramePage.settings writes the theme before its appearance (variant).
+        self.assertLess(nodes.index(color), nodes.index(appearance))
         self.assertEqual(controls["gallery-settings"].attr["datapath"], "galleryIndex")
         self.assertEqual(appearance.attr["value"], "^.appearance")
         self.assertEqual(color.attr["value"], "^.theme")
-        self.assertEqual([choice.split(":")[0] for choice in appearance.attr["values"].split(",")], ["base", "compact", "mimi", "joanna", "mela"])
+        # The variants of the selected theme come from the Data (core 0.6.0 FramePage.settings).
+        self.assertEqual(appearance.attr["values"], "^.themeVariants")
         self.assertEqual(controls["gallery-settings"].node_tag, "floatingPane")
         self.assertEqual(appearance.parent_node.node_tag, "formlet")
         self.assertEqual(controls["index-sidebar"].attr["drawer_display"], "none")

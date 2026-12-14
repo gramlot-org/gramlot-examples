@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack'});
@@ -21,20 +21,5 @@ export class Page extends BasePage {
             script: "this.SET('.city', sample.getItem('city')); this.SET('ui.playSample', null);",
             sample: '^ui.playSample', _if: 'sample', _delay: 300});
         draft.p('^.name', {id: 'draft-preview'});
-    }
-}
-
-export class Logic {
-    playSample(node) {
-        const sample = node.GET('customer').deepcopy();
-        const draft = sample.deepcopy();
-        draft.setItem('city', '');
-        node.SET('.', draft);
-        node.SET('ui.playSample', sample);
-    }
-
-    clearSample(node) {
-        node.SET('ui.playSample', null);
-        node.SET('.', null);
     }
 }

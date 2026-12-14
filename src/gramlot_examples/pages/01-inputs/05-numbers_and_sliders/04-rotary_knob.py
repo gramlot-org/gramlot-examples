@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         form = root.formlet(datapath="level", columns=2, col_min_width="9rem", max_width="32rem")
         form.checkbox(lbl="Slider style", label="Thin track", value="^.thin", default=True)

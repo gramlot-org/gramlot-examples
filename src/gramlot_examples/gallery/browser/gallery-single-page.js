@@ -9,14 +9,14 @@ export function mountSinglePage(renderer, root, state, content) {
     const clear = () => {
         shell.requests.inflight?.cancel();
         if (element('preview-single')) content.reset('single');
-        if (shell.value) for (const child of shell.value.getNodes()) shell.value.popNode(child.label);
+        if (shell.value) shell.value.clear();
         root.singlePanelRequest = null;
         state.setItem('singleUrl', null);
     };
     /** A directory with a Markdown index has no page to load: its text goes in Explanation. */
     const showDirectory = (entry, markdown) => {
         const description = node('description-single');
-        for (const child of description.value.getNodes()) description.value.popNode(child.label);
+        description.value.clear();
         description.builder.wrapSource(description).div(markdown, {class:'gallery-directory-markdown', padding:'24px'});
         const text = element('description-single').querySelector('.gallery-directory-markdown');
         renderReadme(text, {base:entry.url, lessons:state.getItem('featureExamples')}).catch(error => console.error(error));

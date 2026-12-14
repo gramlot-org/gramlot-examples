@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const pane = root.div({datapath:'sample', max_width:'56rem'});
         for (const [caption,choice] of [['Tutti',''],['John','john'],['John e Fred','john,fred']]) {

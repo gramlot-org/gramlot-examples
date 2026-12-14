@@ -83,7 +83,7 @@ export function mountGalleryContent(renderer, root) {
                 const target = node(byId(id));
                 target.requests.inflight?.cancel();
                 delete target._internal.galleryContentRequest;
-                for (const child of target.value.getNodes()) target.value.popNode(child.label);
+                target.value.clear();
                 const body = target.builder.wrapSource(target);
                 if (view === 'code') {
                     target.setAttr({selectedPage:null});

@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const pane = root.div({datapath:'sample', max_width:'48rem'});
         for (const seller of ['John', 'Mark', 'Fred']) {
@@ -26,14 +26,5 @@ function addColumn(node, title) {
     const nodes = columns.getNodes();
     if (nodes.indexOf(columns.getNode(field)) > nodes.indexOf(columns.getNode('name'))) {
         columns.move(nodes.indexOf(columns.getNode(field)), nodes.indexOf(columns.getNode('name')));
-    }
-}
-
-export class Logic {
-    addSet(node) { addColumn(node, node.getAttr('seller')); }
-    filterSets(node) {
-        const names = node.getAttr('names');
-        if (names) for (const name of names.split(',')) addColumn(node, name);
-        node.SET('.setFilter', names.toLowerCase());
     }
 }

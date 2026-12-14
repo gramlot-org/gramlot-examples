@@ -1,5 +1,4 @@
 """Public demo database wiring; credentials belong to the deployment, never assets."""
-from contextlib import closing
 import atexit
 import json
 from importlib.resources import files
@@ -10,6 +9,8 @@ from gramlot_py_server.db.asqueel import AsqueelSelect
 from gramlot_py_server.gallery.base import service, sales_charts
 from gramlot_py_server.gallery.base.service import wire_selector_page
 from gramlot_py_server.gallery.base.sales_geography import SalesGeography
+
+from galleries import SHARED
 
 EXAMPLES = Path(str(files('gramlot_examples')))
 MODEL = Path(str(files('gramlot_py_server').joinpath('gallery/base/asqueel_model/invc')))
@@ -49,11 +50,11 @@ def create_database(*, cached=False, catalog_only=False):
 
 def configure():
     database = create_database()
-    with closing(database.session()) as session:
-        if session.execute('SHOW transaction_read_only').fetchone()[0] != 'on':
+    with database.open() as mydb:
+        if mydb.execute('SHOW transaction_read_only').fetchone()[0] != 'on':
             raise RuntimeError('Read-only connection required')
     atexit.register(database.close)
-    chart_data = Path(__file__).resolve().with_name("chart-data")
+    chart_data = SHARED / "chart-data"
     sales_charts.report_provider = sales_charts.SalesCharts(database)
     sales_charts.report_geojson = json.loads((chart_data / "states.geojson").read_text())
     sales_charts.geography_provider = SalesGeography(database, sales_charts.report_geojson, chart_data / "sal")
@@ -77,7 +78,7 @@ def catalogs():
     """The base catalogues of the public gallery, without the local trials."""
     return [(EXAMPLES / 'base' / name, EXAMPLES / 'base/pages') for name in
             ('catalog.json', 'asqueel-catalog.json', 'selection-trial-catalog.json',
-             'chart-reports-catalog.json', 'system-monitor-catalog.json')
+             'chart-reports-catalog.json')
             if public(EXAMPLES / 'base' / name)]
 
 

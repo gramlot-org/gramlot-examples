@@ -31,9 +31,9 @@ node scripts/verify_advanced_gallery_parity.mjs http://localhost:8093 http://loc
 ## 005 · Contents
 
 - PyPI `gramlot-examples` (module `gramlot_examples`), npm `@gramlot/gramlot-examples`.
-  Depends only on `gramlot` / `@gramlot/gramlot` 0.3.6 or later. No server code.
+  Requires `gramlot` on PyPI and `@gramlot/gramlot` on npm. No server code.
 - Pages `src/gramlot_examples/pages/<family>/NN_name.{py,js}` (each registry its
-  language; `NN_name.js` exports `Page`, and `Logic` when the page names client methods, in both packages) with `.md`,
+  language, `NN_name.js` exports `Page`, optional `NN_name_aux.js` supplies browser behavior) with `.md`,
   `.css`; family READMEs; `catalog.json`; `filters.json`.
 - Gallery page `gallery/page.py` / `gallery/page.js` + `gallery-page.js`,
   `gallery.css`, built bundle `gallery/dist/`. `gallery/browser/` is not published.
@@ -100,8 +100,8 @@ panel shows title and description. Keys, folders and routes do not change.
 No folder holds a single entry: at every level, after environment and filter, a directory with
 one entry is replaced by that entry (group with one family -> the family; family or topic folder
 with one lesson -> the lesson); an empty group is omitted. Families of two catalogues sharing a
-folder are one folder: common `pages/10-realtime` (sine waves, microphone) + Python
-`base/pages/10-realtime` (system monitor, `system-monitor-catalog.json`) = **Real-time**.
+folder are one folder. Common `pages/10-realtime` (sine waves, microphone) = **Real-time** of the
+Base gallery. System monitor: Advanced gallery, `advanced_gallery/pages/10-realtime`.
 
 `"public": false` in `_family.json` marks a local trial: copied into the catalogue; the public
 Python gallery (`deploy/galleries/public_database.py`) does not stage it. Local trials:
@@ -131,8 +131,8 @@ Python gallery (`deploy/galleries/public_database.py`) does not stage it. Local 
   `filters.json` (All), `pages/` = introduction + `01-simple` (`chart-shares`,
   `chart-points`), `02-3d` (`chart-bars-3d`, `chart-surface`), `03-maps`
   (`chart-territories`), each with a Markdown folder page.
-- All three hosts consume `chart_gallery/catalogs.json`. The second entry
-  adds eleven native Python, JavaScript and Rust lessons from `base/pages/86-chart-types`.
+- All three hosts consume `chart_gallery/catalogs.json`. The family `86-chart-types`
+  of the same pages folder has eleven native Python, JavaScript and Rust lessons.
   Each of the sixteen lessons opens the running language in Code. Tab order is Python,
   JavaScript, Rust. Initial Data is shared across language versions.
 - Main Charts family keeps `chart-bars`, `chart-trends`, `grid-charts`; its folder page links
@@ -160,8 +160,8 @@ compatibility.
 (environment `catalog.json`, pages folder). Result:
 
 - `families`: all families, each with `path`;
-- `routes`: key → `page` (`.py` / `.js`), `url` (nested path), `stylesheet`, `logic` (`NN_name_aux.js`, else
-  `NN_name.js`, else `None`; the server reports both); `index` = gallery page;
+- `routes`: key → `page` (`.py` / `.js`), `url` (nested path), `stylesheet`, `logic` (common JavaScript lessons use
+  `NN_name_aux.js` or null, environment pages may export `Logic` from the page module); `index` = gallery page;
 - `assets`: URL → `file`, `type` (theme, logo, `/gallery/gallery.css`,
   `/gallery/dist/*`, `/pages/<family>/<file>`). Only `gallery/dist/*.js` is
   `application/javascript`.
@@ -174,18 +174,15 @@ Nothing is written or served.
 
 1. Stage one module at each route `url`: extend the Page, append
    `script(src="/gallery/dist/frame.js")`.
-2. Copy `stylesheet` beside it as `<key>.css`; serve `logic` as JavaScript and stage
-   `<url>_aux.js` = `export {Logic} from "<its URL>";` (`export * from` also serves a module
-   without `Logic`).
-3. Stage `index` as a gallery page subclass with `catalogs`, and `logoUrl` /
-   `galleryScript` when served elsewhere (e.g. under the mount); same names and defaults
-   in `page.py` and `page.js`.
+2. Copy the stylesheet beside the page. Only when `logic` exists, serve it as
+   JavaScript and re-export its names from `<url>_aux.js`.
+3. The hosted JavaScript index extends `IndexPage` with `catalogs`, mounted `logoUrl`
+   and a branch per family linking to lesson routes. Its `index_aux.js` exports
+   `IndexLogic` as `Logic` from `@gramlot/gramlot/page`.
 4. Serve `assets` with their media types; a server that links `Page.css` under its mount
    (`/py/themes/…`) serves the stylesheets under the mount too.
 
-Gallery commands that follow these steps: `gramlot <environment> gallery`
-(`gramlot-py-server`, extra `gallery`); `gramlot node|bun gallery`
-(`@gramlot/gramlot-js-server`); `gramlot-serverless gallery <folder>`
+Gallery command that follows these steps: `gramlot-serverless gallery <folder>`
 (`@gramlot/gramlot-serverless`, a static folder opened from disk). The earlier runner
 (`runner/serve.py`, `server.mjs`, `build-standalone.mjs`) remains only in the history
 of this repository.
@@ -276,10 +273,11 @@ arrows, Home and End navigate the visible tabs. Ordinary per-example IDs follow
 the existing gallery convention, with no core component or marker.
 
 The full-width footer has a small **Settings (⚙)** button and **Inspector (🔍)**.
-Settings opens a native popover with Theme (Base, Compact, mimi, GenroPy
-Gioanna), Color mode (Light/Dark), Keyboard navigation, Label position and Install
-app. Escape, the close button or an outside click dismiss the popover without
-changing the workspace size. Compact and Light are the defaults.
+Settings opens a panel with Theme (Base, Mimi, Joanna), Scheme (light, dark or
+the system choice), Appearance, Palette and Focus ring. Its Styling tab has Spacing
+and the other sliders; its Widgets tab has Label position. Escape, the close button
+or an outside click dismiss the panel without changing the workspace size. Base,
+the Filled appearance and the system scheme are the defaults.
 
 Theme and color apply independently to the shell and its previews. The generated
 appearance map embeds canonical core CSS; the Source-owned style value is replaced
@@ -502,11 +500,11 @@ python -m pip install --upgrade "gramlot-py-server[uvicorn,gallery]"
 python -m pip install --upgrade -e ./gramlot -e ./gramlot-examples
 python -m pip check
 python -c "import sys, gramlot, gramlot_examples; print(sys.executable); print(gramlot.__file__); print(gramlot_examples.__file__)"
-python -m gramlot_py_server.cli uvicorn gallery --port 8080
+gramlot-gallery --server uvicorn --port 8080
 ```
 
 This core/examples development setup updates the published Uvicorn adapter first.
-For another adapter, keep its extras and command, plus your port/mount options. The core
+For another server, install its extra and give its name to `--server`. The core
 build in step 1 is necessary for editable Python sources too.
 
 **3b. Node/Bun or serverless host, from `gramlot-js-server/`:**
@@ -558,7 +556,7 @@ its native control, shared value, live/commit policy and current limitations.
 
 The application explicitly selects `inputs` in `gallery/collections.py` and
 `gallery/collections.js`. Both use the generated metadata of the core collection;
-Python reads JSON and JS calls toDocument(). `build_gallery`/`buildGallery` returns
+Python reads the JSONL grammar and JS calls toDocument(). `build_gallery`/`buildGallery` returns
 `collections` entries with `grammar` and `module`, alongside families, routes and
 assets. Hosts pass these to the core server. `npm run build` generates the separate
 browser `gallery/dist/inputs.js`. The source examples need no loading boilerplate.
@@ -673,9 +671,10 @@ message that does not move the layout. Focus/hover shows it again; Escape hides
 it. Dismissal does not clear the error or change the last valid Data.
 
 
-The Theme selector also includes **mimi** and **joanna**.
-These compact profiles adapt the legacy Mimi/Joanna light palettes, with separate
-Gramlot dark adaptations. The selected appearance reaches input shadow roots,
+The Theme selector offers **Base**, **Mimi** and **Joanna**.
+Mimi and Joanna adapt the legacy Mimi/Joanna palettes and spacing, and have the
+Filled appearance only. Base has the appearances Filled, Tonal, Outlined and
+Elevated. The selected settings reach input shadow roots,
 calendar and choice popups, labels and error messages. Existing preferences retain
 the choice. See the [core theme guide](https://gramlot.readthedocs.io/en/latest/public/096-themes-and-css.html#gc-096-017)
 for application CSS paths and shared tokens.
@@ -691,8 +690,6 @@ constrains its width to 390 CSS pixels (or the available space), and activates
 Gramlot touch sizing. Normal restores the available width and automatic device touch sizing.
 Switching preserves accepted Data, rejected drafts and the running page; changing
 lesson tabs also retains each preview choice. Preview mode is session-only.
-The Mobile button's tooltip reports Page.devices when declared; unspecified does
-not mean incompatible. w01, w17 and w18 demonstrate declarations.
 
 Themes and light/dark mode remain independent. The same bridge and preview work
 with Python, Node and serverless exports. This checks layout and control sizing;
@@ -1339,6 +1336,9 @@ with toolbar and hierarchical menu, shared draft fields, a modal dialog and a
 nonmodal floating window. Commands update local status only; they do not export
 or save to a server. Theme changes retain entered values.
 
+Update for 0.6.0: the core 0.6.0 has no Mela appearance. The lesson l09 is now
+**Containers → Compare desktop and touch themes** (`03-desktop_and_touch`).
+
 Verified: 26 gallery JS and seven Python tests; Chromium/WebKit on Python/Node
 exercise both color modes at desktop and phone widths, menu/submenu, disabled
 entry, modality, viewport bounds and retained draft. Screenshots inspected.
@@ -1559,22 +1559,21 @@ updated core runtime; this local correction does not publish either package.
 <a id="ge-010-945"></a>
 ## 945 · PageStore WebSocket trial
 
-The additional Python catalogue at src/gramlot_examples/trials/page_store/catalog.json
-contains four lessons: bidirectional Bag binding, publication-driven customer lookup,
+The catalogue of the Advanced gallery at src/gramlot_examples/advanced_gallery/catalog.json
+contains the family **PageStore and WebSocket**. Its pages are in
+`advanced_gallery/pages/90-page_store`. The family has four lessons: bidirectional Bag binding, publication-driven customer lookup,
 publication from a family of iframes and connected windows, and publication to
 another same-owner page's PageStore.
 They use separate Page and PageStore classes, ordinary Source bindings and subscribed
 controllers. The customer example uses pkey/status node attributes, explicit error
 Data and preservation of the last valid record. There is no dataSetter or database dependency.
 
-Run the installed gramlot-py-server with:
+Start the gallery with the command of gramlot-examples, on Kajenn or on Uvicorn:
 ```sh
-gramlot uvicorn gallery --websocket --port 8766 --mount /py \
-  --catalog /absolute/path/to/trials/page_store/catalog.json \
-            /absolute/path/to/trials/page_store/pages
+gramlot-gallery --port 8766
 ```
 
-The installed common gallery supplies the shell. Expand **PageStore and WebSocket**;
+Select **Advanced**. The catalogue is the common catalogue of the Advanced gallery. Expand **PageStore and WebSocket**;
 the ordinary source and explanation panels show the Python and teaching notes.
 The staging integration preserves PageStore and current route URLs. Every lesson
 has its own page ID and store, sharing the primary gallery socket. These Python lessons require a WebSocket-capable host. They do not run in
@@ -1703,8 +1702,7 @@ Server environment only (`trials/ai/environment.py`):
 - `GRAMLOT_AI_MAX_MESSAGES` / `GRAMLOT_AI_MAX_IMAGES`: per page session; default 20 / 5
   when `GRAMLOT_AI_MODELS` is set, otherwise unlimited. New conversation does not reset them.
 
-Keys never reach Source, Data, HTML or logs. Local run: `GRAMLOT_DOCS_ROOT=… gramlot uvicorn
-gallery --websocket --catalog <trials/ai/catalog.json> <trials/ai/pages>`. Hosted setup:
+Keys never reach Source, Data, HTML or logs. Local run: `GRAMLOT_DOCS_ROOT=… gramlot-gallery`. Hosted setup:
 `deploy/galleries/README.md`, “AI lessons”.
 
 <a id="ge-010-form-state"></a>

@@ -1,7 +1,8 @@
 /**
  * Open examples e10 and e13 in Chromium through a served folder of `html_svg` pages:
  * `node scripts/verify_e10_e13_browser.mjs <base URL> [<base URL> ...]`, one base per server
- * (the Python and the JavaScript pages through the core GramlotFileServer of `serve_pages.py` and `serve_pages.mjs`).
+ * (the `gallery` application of the Python and the JavaScript site of `gramlot-gallery`). Each page opens
+ * with the `data` wrapper, as the published gallery serves it.
  * The renderers run in the browser: a page they refuse stops in the state `failed`.
  */
 import assert from 'node:assert/strict';
@@ -22,7 +23,9 @@ async function open(browser, url, {timers = false} = {}) {
             window.clearInterval = id => { window.activeTimers.delete(id); stop(id); };
         });
     }
-    await page.goto(url);
+    const target = new URL(url);
+    target.searchParams.set('wrapper', 'data');
+    await page.goto(target.href);
     await started(page, errors);
     return {page, errors};
 }
@@ -30,6 +33,8 @@ async function open(browser, url, {timers = false} = {}) {
 async function started(page, errors) {
     await page.waitForFunction(() => ['started', 'failed'].includes(window.gramlot?.state));
     assert.equal(await page.evaluate(() => window.gramlot.state), 'started', `${page.url()}: ${errors.join('; ')}`);
+    // The bootstrap holds the page until its start calls end, with a timer of its own; it removes the marker when it shows the page.
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-gramlot-loading'));
 }
 
 /** e10: each × button removes its labelled card from the Source; reload restores the cards. */

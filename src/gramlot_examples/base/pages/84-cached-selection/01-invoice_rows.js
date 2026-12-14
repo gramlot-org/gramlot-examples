@@ -42,7 +42,7 @@ export class Page extends BasePage {
         const n36 = n35.top;
         const n37 = n36.menu({"presentation": "bar", "padding": "4px 8px", "aria_label": "Selection trial tools"});
         const n38 = n37.menuline({"group": true});
-        n38.input({"type": "search", "value": "^.seed", "live": true, "placeholder": "Search all text columns", "aria_label": "Server search", "width": "280px", "padding": "6px 12px", "border_radius": "18px", "border": "1px solid var(--gramlot-border)", "background": "var(--gramlot-surface)", "color": "var(--gramlot-text)"});
+        n38.textbox({"variant": "search", "value": "^.seed", "live": true, "placeholder": "Search all text columns", "aria_label": "Server search", "width": "280px"});
         n37.spacer({"flex": 1});
         const n41 = n37.menuline({"group": true});
         const n42 = n41.select({"value": "^.limit", "default": "1000", "lbl": "Max rows", "lbl_position": "L", "width": "7rem"});

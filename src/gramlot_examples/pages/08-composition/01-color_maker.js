@@ -1,8 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
-    static devices = ['desktop', 'tablet', 'phone'];
-
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({datapath: 'maker', class: 'color-maker'});
         const header = main_content.menu({presentation:'bar', class:'maker-header'});

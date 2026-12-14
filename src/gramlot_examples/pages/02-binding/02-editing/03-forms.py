@@ -1,10 +1,10 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 SHOWN = ("name", "email", "search", "website", "telephone", "quantity", "date", "time", "month",
          "week", "accent", "intensity", "region", "topics", "note", "updates")
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="form")
         layout = pane.formlet(col_min_width="22rem")

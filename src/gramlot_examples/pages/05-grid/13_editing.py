@@ -1,9 +1,10 @@
 """Local shared editing and validation across a virtualized resident grid."""
 import asyncio
-from gramlot import Page as BasePage, endpoint
+from gramlot import endpoint
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main = root.main(padding='20px', max_width='1120px', margin='0 auto')
         form = main.div(form=True, datapath='sample', node_label='editing',

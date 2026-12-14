@@ -17,11 +17,9 @@ RUN --mount=type=bind,from=packages,source=/wheels,target=/wheels \
         'gramlot-examples[chat]' 'asqueel[postgresql,migration]' 'asqueel-migration[postgresql,validation]' \
     && python -m pip check && useradd --uid 10001 --create-home gallery
 COPY --from=gramlot_core /docs_llm/ /app/gramlot-docs/
-COPY chart-data/ /app/chart-data/
-COPY public-module/ /app/modules/
-COPY tab_page/ /app/tab_page/
 COPY local/serve-python.py galleries.py public_database.py /app/
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GRAMLOT_DOCS_ROOT=/app/gramlot-docs
+# The deployment mounts the shared-files bundle (chart-data, public-module, tab_page) here.
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GRAMLOT_DOCS_ROOT=/app/gramlot-docs GRAMLOT_GALLERY_SHARED=/gallery-shared
 USER 10001
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=45s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/gallery/', timeout=3).read()"

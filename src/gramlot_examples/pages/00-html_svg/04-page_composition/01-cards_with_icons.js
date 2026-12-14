@@ -1,4 +1,4 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const CARDS = [
     ['Structure', 'Source describes the page tree.', 'structure'],
@@ -6,7 +6,7 @@ const CARDS = [
     ['Reading', 'Semantic elements give content a role.', 'reading'],
 ];
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const main_content = root.main({node_label: 'main_content', class: 'example-page stack'});
@@ -14,7 +14,7 @@ export class Page extends BasePage {
         for (const [title, description, kind] of CARDS) {
             const card = cards.article({node_label: kind, class: 'card stack'});
             card.html_button('×', {type: 'button', class: 'card-remove', aria_label: `Remove ${title}`,
-                connect_onclick: `this.builder.source.getItem('main.main_content.cards').popNode('${kind}')`});
+                connect_onclick: 'const card = this.parentNode; card.parentBag.popNode(card.label)'});
             const icon = card.svg({viewBox: '0 0 64 64', width: 64, height: 64, aria_hidden: 'true'});
             this.icon(icon, kind);
             card.h2(title);

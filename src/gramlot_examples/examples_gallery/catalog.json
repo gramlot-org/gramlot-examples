@@ -1,0 +1,45 @@
+{
+  "common": true,
+  "families": [
+    {
+      "key": "tools",
+      "title": "Tools",
+      "group": "editors-tools",
+      "folder": "07-tools",
+      "examples": [
+        {
+          "key": "visual_source",
+          "title": "Visual editor",
+          "description": "Drop widgets onto Source, enter required parameters, then edit their properties and preview.",
+          "tags": [
+            "tools",
+            "visual",
+            "editor",
+            "advanced",
+            "source"
+          ],
+          "requires": [
+            "endpoint"
+          ],
+          "presentation": "tool",
+          "folder": "02-visual_source",
+          "url": "/gallery/07-tools/02-visual_source"
+        },
+        {
+          "key": "theme_variables",
+          "title": "Theme CSS variables",
+          "description": "Browse the effective CSS custom properties of the current theme and color scheme.",
+          "tags": [
+            "tools",
+            "theme",
+            "css",
+            "grid"
+          ],
+          "presentation": "tool",
+          "folder": "03-theme_variables",
+          "url": "/gallery/07-tools/03-theme_variables"
+        }
+      ]
+    }
+  ]
+}

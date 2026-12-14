@@ -1,10 +1,10 @@
 # Cards with icons
 
-**Try this:** Compare the cards and their SVG icons. Change a card's content in your own copy; the shared card method keeps the presentation consistent.
+**Try this** — Remove the middle card with ×. Check that the first and last cards keep their titles and icons.
 
 Three cards, each with an SVG icon. You learn how to combine text and drawings. The × buttons add a later step: removing a card from Source also removes it from the screen. Return to the buttons after **Events**.
 
-**Uses:** Source, HTML and SVG (0.1.x); removal uses browser actions (0.2.0) and the `src` name from 0.2.10.
+**Uses** — Source, HTML, SVG and a browser click handler.
 
 <details>
 <summary>More detail</summary>
@@ -15,9 +15,9 @@ Three cards, each with an SVG icon. You learn how to combine text and drawings. 
 
 ## Read the page
 
-Three cards use Source `node_label` values `structure`, `drawing` and `reading`. The inline click declaration runs with `this` bound to the button node: `this.builder.source` gives the Source, where it finds the container `main.main_content.cards` and calls `popNode` with the selected card label. Its SVG disappears with the card.
+Each × button is a direct child of its card. In the click handler, `this.parentNode` is the card’s Source node. Calling `card.parentBag.popNode(card.label)` removes that card and its SVG, wherever the group is mounted.
 
-`node_label` is a Bag path segment, `nodeId` is a Source lookup identity, and HTML `id` identifies a DOM element; they are not interchangeable. `main` here is a **Source** path, not a Data prefix.
+The labels `structure`, `drawing` and `reading` identify siblings in the same Source Bag. A `nodeId` identifies a Source node across the page. HTML `id` identifies a DOM element.
 
 Python builds Source on the server; its JavaScript counterpart builds it on Node/Bun or in a standalone Worker. Bindings, actions and any Logic execute in the browser; Python strings containing JavaScript are not executed by Python.
 

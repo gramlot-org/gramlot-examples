@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         form = root.formlet(datapath="review", columns=1, max_width="24rem")
         form.horizontalSlider(lbl="Number of stars", value="^.limit", default=5,

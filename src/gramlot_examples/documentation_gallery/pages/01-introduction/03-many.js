@@ -1,7 +1,7 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import {triangle} from '../../triangle.js';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         root.h2('One description', {class: 'demo-title'});
         const cards = root.div({class: 'triangle-grid'});

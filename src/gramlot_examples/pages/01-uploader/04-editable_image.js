@@ -1,5 +1,5 @@
-import {Page as BasePage, UploadTarget} from '@gramlot/gramlot/page';
-import {BrowserCameraProvider} from '@gramlot/gramlot';
+import {UploadTarget} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 class TemporaryImage extends UploadTarget {
     constructor() { super({maxBytes:4 * 1024 * 1024}); this.chunks = []; this.outcome = {state:'pending'}; }
@@ -13,7 +13,7 @@ class TemporaryImage extends UploadTarget {
     abort() { if (this.outcome.state !== 'completed') { this.chunks = []; this.outcome = {state:'unsaved'}; } return this.outcome; }
     status() { return this.outcome; }
 }
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({datapath:'imageDemo',padding:'16px'});
         main_content.dataController({func:'attachBrowserCamera',_onStart:true});
@@ -29,17 +29,3 @@ export class Page extends BasePage {
     save_image(metadata) { return new TemporaryImage(); }
 }
 Page.registerUpload('save_image');
-
-export class Logic {
-    /** The bootstrap capabilities of this server decide whether Upload can transfer files. */
-    uploadNotice() {
-        return this.page.capabilities.includes('upload')
-            ? 'This server accepts uploads.'
-            : 'This server does not accept uploads: Upload marks each file "Upload is unavailable in this environment". '
-              + 'Choosing files and the browser queue still work. Run the gallery with gramlot uvicorn gallery, '
-              + 'or open the serverless download, to complete a transfer.';
-    }
-    attachBrowserCamera() {
-        if (!this.page.dvc.provider) this.page.dvc.attach(new BrowserCameraProvider({document:this.page.src.renderer.destination.ownerDocument}));
-    }
-}

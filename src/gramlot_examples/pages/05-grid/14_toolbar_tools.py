@@ -1,8 +1,8 @@
 """FrameGrid toolbar tools: export in five formats, print and line numbers."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(datapath='sample', padding='20px', max_width='1080px', margin='0 auto')
         frame = main_content.frameGrid(storepath='.rows', rowMode='attributes', searchOn=True,

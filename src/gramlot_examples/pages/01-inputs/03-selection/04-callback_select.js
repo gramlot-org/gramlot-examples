@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class:"example-page stack"});
         const options = main_content.details({max_width: "24rem"});
@@ -12,29 +12,5 @@ export class Page extends BasePage {
         fields.callbackSelect({id:"choice-copy",value:"^choice",callback:"searchChoices",lbl:"Same sample",readonly:"^locked",box_c_width:"18rem"});
         main_content.dataController({func:"createSamples",_onStart:true});
         main_content.p("^choice", {lbl: "Selected code", id:"choice-value"});
-    }
-}
-
-export class Logic {
-    createSamples(node) {
-        for (let i = 1; i <= 100; i++) {
-            const number = String(i).padStart(3, '0');
-            const id = `item_${number}`;
-            const value = Math.floor(Math.random() * 100);
-            node.SET(`samples.${id}.id`, id);
-            node.SET(`samples.${id}.name`, `Sample ${number} — value ${value}`);
-        }
-        node.SET('choice', 'item_001');
-    }
-    searchChoices(node, kw) {
-        const rows = node.GET('samples').getNodes().map(item => ({
-            id: item.getValue().getItem('id'),
-            name: item.getValue().getItem('name')
-        }));
-        return {
-            rows: rows.filter(row => kw._id != null ? row.id === kw._id
-                : row.name.toLocaleLowerCase().includes(kw._querystring.toLocaleLowerCase())),
-            identifier: 'id', caption: 'name'
-        };
     }
 }

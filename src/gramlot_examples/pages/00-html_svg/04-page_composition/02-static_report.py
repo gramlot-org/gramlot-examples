@@ -1,10 +1,10 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
 REGIONS = (("North", 12, "var(--gramlot-action)"), ("South", 9, "var(--gramlot-warning)"), ("West", 15, "var(--gramlot-success)"))
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         header = root.header()
         header.p("SAMPLE REPORT", class_="eyebrow")

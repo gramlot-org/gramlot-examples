@@ -10,21 +10,5 @@
   [
     "base/invoice-relations-catalog.json",
     "base/pages"
-  ],
-  [
-    "trials/page_store/catalog.json",
-    "trials/page_store/pages"
-  ],
-  [
-    "trials/chat_base/catalog.json",
-    "trials/chat_base/pages"
-  ],
-  [
-    "trials/ai/catalog.json",
-    "trials/ai/pages"
-  ],
-  [
-    "base/system-monitor-catalog.json",
-    "base/pages"
   ]
 ]

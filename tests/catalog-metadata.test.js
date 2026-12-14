@@ -6,11 +6,13 @@ import {join} from 'node:path';
 const root = 'src/gramlot_examples';
 const targets = [
     ['catalog.json','pages'],
+    ['examples_gallery/catalog.json','pages'],
     ['tutorial_gallery/catalog.json','tutorial_gallery/pages'],
     ['chart_gallery/catalog.json','chart_gallery/pages'],
     ['documentation_gallery/catalog.json','documentation_gallery/pages'],
     ...['catalog.json','asqueel-catalog.json','cached-trial-catalog.json','selection-trial-catalog.json'].map(name=>[`base/${name}`,'base/pages']),
-    ...['page_store','chat_base','kajenn_db','ai','terminal'].map(name=>[`trials/${name}/catalog.json`,`trials/${name}/pages`]),
+    ['advanced_gallery/catalog.json','advanced_gallery/pages'],
+    ...['kajenn_db','terminal'].map(name=>[`trials/${name}/catalog.json`,`trials/${name}/pages`]),
 ];
 const read = path => JSON.parse(readFileSync(path,'utf8'));
 test('every catalogued lesson has adjacent metadata and a Markdown lesson', () => {
@@ -41,7 +43,7 @@ test('catalogue generation uses lesson files, detects drift and requires a lesso
     copyFileSync('scripts/generate-catalog.mjs',join(base,'scripts/generate-catalog.mjs'));
     mkdirSync(join(base,'src/gramlot_examples'),{recursive:true});
     copyFileSync('src/gramlot_examples/groups.json',join(base,'src/gramlot_examples/groups.json'));
-    const families=[['pages','catalog.json'],['tutorial_gallery/pages','catalog.json'],['chart_gallery/pages','catalog.json'],['documentation_gallery/pages','catalog.json'],['base/pages','catalog.json'],['base/pages','asqueel-catalog.json'],['base/pages','invoice-relations-catalog.json'],['base/pages','cached-trial-catalog.json'],['base/pages','selection-trial-catalog.json'],['base/pages','chart-reports-catalog.json'],['base/pages','chart-types-catalog.json'],...['page_store','chat_base','kajenn_db','ai','terminal'].map(n=>[`trials/${n}/pages`,'catalog.json'])];
+    const families=[['pages','catalog.json'],['tutorial_gallery/pages','catalog.json'],['chart_gallery/pages','catalog.json'],['documentation_gallery/pages','catalog.json'],['advanced_gallery/pages','catalog.json'],['base/pages','catalog.json'],['base/pages','asqueel-catalog.json'],['base/pages','invoice-relations-catalog.json'],['base/pages','cached-trial-catalog.json'],['base/pages','selection-trial-catalog.json'],['base/pages','chart-reports-catalog.json'],...['kajenn_db','terminal'].map(n=>[`trials/${n}/pages`,'catalog.json'])];
     for(const [i,[pages,catalog]] of families.entries()) {
         const dir=join(base,'src/gramlot_examples',pages,`family-${i}`);mkdirSync(dir,{recursive:true});
         writeFileSync(join(dir,'_family.json'),JSON.stringify({key:`family-${i}`,title:'Family',order:i,catalog}));
@@ -49,6 +51,10 @@ test('catalogue generation uses lesson files, detects drift and requires a lesso
         writeFileSync(join(dir,'01-example.json'),JSON.stringify({key,title:'Original',description:'Short description',tags:['example'],order:0}));
         writeFileSync(join(dir,'01-example.py'),'');writeFileSync(join(dir,'01-example.md'),'# Lesson');
     }
+    mkdirSync(join(base,'src/gramlot_examples/examples_gallery'));
+    const tool = join(base,'src/gramlot_examples/pages/family-0/02-tool');
+    writeFileSync(tool+'.json',JSON.stringify({key:'tool',title:'Editor',description:'Editor',tags:['tool'],order:1,presentation:'tool'}));
+    writeFileSync(tool+'.py','');writeFileSync(tool+'.md','# Editor');
     const run=(...args)=>spawnSync(process.execPath,[join(base,'scripts/generate-catalog.mjs'),...args],{encoding:'utf8'});
     assert.equal(run().status,0);assert.equal(run('--check').status,0);
     const metadata=join(base,'src/gramlot_examples/pages/family-0/01-example.json');

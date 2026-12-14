@@ -1,25 +1,42 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import mygramlot from '../../gallery/dist/menu-trial/descriptor.js';
+// The presentation settings of a page, as the Settings of a FramePage show them: label and values of each choice.
+const SETTINGS = {
+    themeName: ["Theme", "base:Base,mimi:Mimi,joanna:Joanna"],
+    appearance: ["Appearance", "base:Filled,tonal:Tonal,outlined:Outlined,elevated:Elevated"],
+};
+const LESSONS = [["Theme profiles", "11_theme_profiles"], ["Appearances", "12_appearances"], ["Spacing density", "13_density"]];
+
 function icon(path) {
     return ("data:image/svg+xml," + encodeURIComponent((("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#7c899c\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"" + path) + "\"/></svg>")));
 }
 
-export class PreviewPage extends BasePage {
+export class PreviewPage extends GalleryPage {
     static gramlots = [mygramlot];
-    static profile = "Compact";
-    static density = "28px controls / 13px text";
+    static profile = "Theme profiles";
+    static summary = "Change the theme profile and compare forms, menus, tables and windows.";
+    static setting = "themeName";
 
     main(root) {
 
         const page = root.main({class: "example-page stack", max_width: "1000px", gap: "var(--gramlot-space-4)"});
         page.h1((this.constructor.profile + " · workspace"));
-        page.p((this.constructor.density + ". Compare forms, menus, tables and windows."), {class: "muted"});
-        const links = page.nav({display: "flex", gap: "var(--gramlot-space-3)", flex_wrap: "wrap", aria_label: "Compare appearance profiles"});
-        for (const [caption, path] of [["Joanna · 32px", "11_joanna"], ["Compact · 28px", "12_compact"], ["Mimi · 24px", "13_mimi"]]) {
-            links.a(caption, {href: ("/pages/05-menus/" + path), target: "_top"});
+        page.p(this.constructor.summary, {class: "muted"});
+        const links = page.nav({display: "flex", gap: "var(--gramlot-space-3)", flex_wrap: "wrap", aria_label: "Compare the presentation settings"});
+        for (const [caption, path] of LESSONS) {
+            links.a(caption, {href: path});
         }
-        page.p("Profile links open a standalone preview. Gallery Settings let you combine theme, colors and light/dark independently. Save is local only.", {class: "muted"});
-        page.a("Open gallery · Settings", {href: "/", target: "_top"});
+        const look = page.formlet({datapath: "look", columns: 1, lbl_position: "L", id: "look-settings"});
+        if (this.constructor.setting === "density") {
+            look.horizontalSlider({id: "look-density", lbl: "Spacing", value: "^.density", min: -4, max: 4, step: 1,
+                live: true, width: "16rem"});
+        } else {
+            const [label, values] = SETTINGS[this.constructor.setting];
+            look.filteringSelect({id: ("look-" + this.constructor.setting), lbl: label, value: ("^." + this.constructor.setting), values: values,
+                validate_notnull: true});
+        }
+        page.dataController({func: "mountLook", _onStart: true});
+        page.p("The setting changes this page. In the gallery it also changes the gallery Settings. Save is local only.", {class: "muted"});
         const frame = page.framePane({height: "360px", border: "1px solid var(--gramlot-border)", border_radius: "var(--gramlot-radius-lg)", overflow: "hidden"});
         const bar = frame.top.menu({presentation: "bar", icon_size: 18, padding: "2px 4px", background: "var(--gramlot-surface-subtle)", border_bottom: "1px solid var(--gramlot-border)", id: "theme-toolbar"});
         bar.menuline("documenti:save", {icon: icon("M5 3h12l4 4v14H3V3h2ZM7 3v6h9V3M7 21v-8h10v8"), disabled: "^preview.locked"});
@@ -62,7 +79,7 @@ export class PreviewPage extends BasePage {
             head.th(label);
         }
         const body = table.tbody();
-        for (const [ref, text, state] of [["PO-1048", "Workspace review", "Ready"], ["PO-1049", "Toolbar alignment", "In progress"], ["PO-1050", "Focus and contrast", "Ready"], ["PO-1051", "Compact form", "Done"]]) {
+        for (const [ref, text, state] of [["PO-1048", "Workspace review", "Ready"], ["PO-1049", "Toolbar alignment", "In progress"], ["PO-1050", "Focus and contrast", "Ready"], ["PO-1051", "Short form", "Done"]]) {
             const row = body.tr();
             for (const value of [ref, text, state]) {
                 row.td(value);

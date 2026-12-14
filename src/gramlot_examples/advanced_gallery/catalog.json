@@ -1,4 +1,180 @@
 {
   "common": true,
-  "families": []
+  "families": [
+    {
+      "key": "pagestore-lessons",
+      "title": "PageStore and WebSocket",
+      "group": "server-demos",
+      "folder": "90-page_store",
+      "examples": [
+        {
+          "key": "pagestore-01",
+          "title": "Bidirectional Bag binding",
+          "description": "Two client Bags share one server branch through dataBinder.",
+          "tags": [
+            "store",
+            "web",
+            "socket",
+            "bidirectional",
+            "bag",
+            "binding"
+          ],
+          "folder": "01_bidirectional"
+        },
+        {
+          "key": "pagestore-02",
+          "title": "Publish a customer request",
+          "description": "Publish a key; a subscribed PageStore controller puts the record and outcome in its Bag.",
+          "tags": [
+            "store",
+            "web",
+            "socket",
+            "publish",
+            "customer",
+            "request",
+            "lookup"
+          ],
+          "folder": "02_customer_lookup"
+        },
+        {
+          "key": "pagestore-03",
+          "title": "Publish from a page family",
+          "description": "Direct and nested iframes and connected windows publish through the primary's single WebSocket.",
+          "tags": [
+            "store",
+            "web",
+            "socket",
+            "publish",
+            "family"
+          ],
+          "sourceFiles": [
+            "pages/90-page_store/04_nested_branch.py",
+            "pages/90-page_store/04_nested_branch.js",
+            "pages/90-page_store/04_nested_branch.rs",
+            "pages/90-page_store/02_customer_lookup.py",
+            "pages/90-page_store/02_customer_lookup.js",
+            "pages/90-page_store/02_customer_lookup.rs"
+          ],
+          "folder": "03_family"
+        },
+        {
+          "key": "pagestore-04",
+          "title": "Publish to another page",
+          "description": "A child window publishes to the PageStore of another page owned by the same owner.",
+          "tags": [
+            "store",
+            "web",
+            "socket",
+            "publish",
+            "another",
+            "cross"
+          ],
+          "sourceFiles": [
+            "pages/90-page_store/02_customer_lookup.py",
+            "pages/90-page_store/02_customer_lookup.js",
+            "pages/90-page_store/02_customer_lookup.rs"
+          ],
+          "folder": "05_cross_page"
+        }
+      ]
+    },
+    {
+      "key": "chat-lessons",
+      "title": "Chat",
+      "group": "server-demos",
+      "folder": "92-chat",
+      "examples": [
+        {
+          "key": "chat-01",
+          "title": "Echo and interactive replies",
+          "description": "A bound conversation with text, feedback and interactive Source replies.",
+          "tags": [
+            "chat",
+            "echo",
+            "interactive",
+            "replies"
+          ],
+          "folder": "01-echo"
+        }
+      ]
+    },
+    {
+      "key": "ai-lessons",
+      "title": "AI assistants",
+      "group": "server-demos",
+      "folder": "93-ai",
+      "examples": [
+        {
+          "key": "ai-01",
+          "title": "AI chat with images",
+          "description": "Talk with an Anthropic model and ask it to draw: the server PageStore calls Anthropic and OpenAI, the page receives text and Source.",
+          "tags": [
+            "ai",
+            "llm",
+            "chat",
+            "anthropic",
+            "openai",
+            "image"
+          ],
+          "requires": [
+            "endpoint",
+            "llm"
+          ],
+          "sourceFiles": [
+            "providers.js"
+          ],
+          "folder": "01-chat"
+        },
+        {
+          "key": "ai-02",
+          "title": "Visual editor with assistant",
+          "description": "Describe a change in words: the assistant reads the Gramlot manuals and edits the Source of the visual editor one validated step at a time.",
+          "tags": [
+            "ai",
+            "llm",
+            "visual",
+            "editor",
+            "source",
+            "assistant"
+          ],
+          "requires": [
+            "endpoint",
+            "llm"
+          ],
+          "sourceFiles": [
+            "providers.js"
+          ],
+          "folder": "02-visual_editor"
+        }
+      ]
+    },
+    {
+      "key": "system-analysis",
+      "title": "Real-time",
+      "group": "server-demos",
+      "folder": "10-realtime",
+      "examples": [
+        {
+          "key": "system-monitor-01",
+          "title": "System monitor",
+          "description": "Compose movable charts and grids over live Data Bags.",
+          "requires": [
+            "endpoint",
+            "pagestore"
+          ],
+          "tags": [
+            "psutil",
+            "CPU",
+            "memory",
+            "processes"
+          ],
+          "sourceFiles": [
+            "system_sampler.js",
+            "system_sampler.rs"
+          ],
+          "folder": "system_analysis"
+        }
+      ]
+    }
+  ]
 }

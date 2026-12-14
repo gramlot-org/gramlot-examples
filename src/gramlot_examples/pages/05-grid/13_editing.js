@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main = root.main({padding:"20px", max_width:"1120px", margin:"0 auto"});
         const form = main.div({form:true, datapath:"sample", node_label:"editing", selfsubscribe_formStatus:"this.SET('ui.status',p_0.status); this.SET('ui.canSave',p_0.canSave);"});
@@ -31,16 +31,3 @@ export class Page extends BasePage {
     }
 }
 Page.registerEndpoint('check_reference');
-
-export class Logic {
-    async validateAndAccept(node) {
-        const session = node.formState;
-        node.SET('ui.notice','Checking every declared cell, including rows outside the viewport…');
-        try {
-            const valid = await session.validate();
-            node.SET('ui.notice', valid && session.accept()
-                ? 'Accepted locally. Restore now returns to this snapshot.'
-                : 'Not accepted. Check Errors and unfinished drafts. If data changed during validation, run the check again.');
-        } catch (error) { node.SET('ui.notice',`Validation could not finish: ${error.message}`); }
-    }
-}

@@ -1,8 +1,8 @@
 """Two independent collection views share the same resident Bag nodes."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(datapath='sample', padding='16px')
         main_content.button('Toggle Linen chair quantity: 12 / 0', id='shared-update', action='toggleQuantity')

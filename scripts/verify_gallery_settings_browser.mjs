@@ -12,7 +12,7 @@ for (const [name,engine] of [['chromium',chromium],['webkit',webkit]]) {
  const gear=page.locator('.drawer[aria-label="Open bottom region"]'),popup=page.locator('#gallery-settings');
  await gear.waitFor();assert.equal(await popup.isVisible(),false);const before=await page.locator('.index-main').boundingBox();
  await gear.click();await popup.waitFor();assert.deepEqual(await page.locator('.index-main').boundingBox(),before);
- await page.locator('#index-appearance').selectOption('mimi');await page.locator('#index-theme').selectOption('dark');
+ await page.locator('#index-themeName').selectOption('mimi');await page.locator('#index-theme').selectOption('dark');
  await page.locator('#gallery-label-position').selectOption('R');await page.keyboard.press('Escape');assert.equal(await popup.isVisible(),false);
  await galleryRow(page, 'w17');
  await (await galleryRow(page, 'w17')).click();const frame=page.frameLocator('#frame-w17');

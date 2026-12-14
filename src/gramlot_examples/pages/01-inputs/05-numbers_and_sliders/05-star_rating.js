@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const form = root.formlet({datapath:"review", columns:1, max_width:"24rem"});
         form.horizontalSlider({lbl:"Number of stars", value:"^.limit", default:5,

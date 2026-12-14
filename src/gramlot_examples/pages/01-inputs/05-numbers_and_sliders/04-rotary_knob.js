@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const form = root.formlet({datapath:"level", columns:2, col_min_width:"9rem", max_width:"32rem"});
         form.checkbox({lbl:"Slider style", label:"Thin track", value:"^.thin", default:true});

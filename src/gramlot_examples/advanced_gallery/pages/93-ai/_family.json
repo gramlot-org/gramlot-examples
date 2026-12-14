@@ -1,0 +1,7 @@
+{
+  "key": "ai-lessons",
+  "title": "AI assistants",
+  "order": 2,
+  "catalog": "catalog.json",
+  "group": "server-demos"
+}

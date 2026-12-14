@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class: 'example-page stack', datapath: 'clicks'});
         const form = main_content.form({class: 'card stack'});
@@ -18,12 +18,5 @@ export class Page extends BasePage {
         main_content.output('^.count', {id: 'count'});
         main_content.html_label('Executions', {for: 'runs'});
         main_content.output('^.runs', {id: 'runs'});
-    }
-}
-
-export class Logic {
-    countBurst(node, {button_counter}) {
-        node.SET('.count', button_counter);
-        node.SET('.runs', node.GET('.runs') + 1);
     }
 }

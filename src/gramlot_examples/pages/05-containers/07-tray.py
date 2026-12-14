@@ -1,10 +1,8 @@
 """A workspace composed from ordinary Source nodes; layout lives in Data."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
-    devices = ("desktop", "tablet", "phone")
-
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(class_="example-page stack", padding="12px", max_width="none", width="100%")
         surface = main_content.framePane(height="max(700px, calc(100dvh - 100px))", border="1px solid var(--gramlot-border)", border_radius="8px")

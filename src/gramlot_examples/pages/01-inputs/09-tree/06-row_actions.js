@@ -1,8 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
-    static devices = ['desktop', 'tablet', 'phone'];
-
+export class Page extends GalleryPage {
     main(root) {
         const content = root.main({class: 'example-page stack', datapath: 'rowActionsDemo'});
         content.h2('Act on a row without selecting it');
@@ -23,27 +21,5 @@ export class Page extends BasePage {
         results.code('^.selected', {lbl: 'Selected path', id: 'selected-row-path'});
         results.code('^.acted', {lbl: 'Last acted-on path', id: 'acted-row-path'});
         results.div('^.message', {lbl: 'Last action', id: 'row-action-message'});
-    }
-}
-
-export class Logic {
-    presentRowAction(source, {item, action}) {
-        const mode = item.attr.actionMode;
-        const checklist = action === 'inspect' && mode === 'checklist';
-        return {
-            hidden: action === 'inspect' && mode === 'menu',
-            icon: checklist ? 'confirm' : 'info',
-            title: checklist ? 'Inspect checklist' : 'Inspect row'
-        };
-    }
-
-    inspectRow(source, {item, path}) {
-        source.SET('.acted', path);
-        source.SET('.message', `Inspected ${item.attr.caption}`);
-    }
-
-    recordRow(source, {path}) {
-        source.SET('.acted', path);
-        source.SET('.message', 'Recorded the row path');
     }
 }

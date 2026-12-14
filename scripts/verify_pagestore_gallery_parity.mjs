@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
 const extensions = {Python: 'py', JavaScript: 'js', Rust: 'rs'};
-const sources = new URL('../src/gramlot_examples/trials/page_store/pages/90-page_store/', import.meta.url);
+const sources = new URL('../src/gramlot_examples/advanced_gallery/pages/90-page_store/', import.meta.url);
 const lessons = [
     ['pagestore-01', 'Bidirectional Bag binding', ['01_bidirectional']],
     ['pagestore-02', 'Publish a customer request', ['02_customer_lookup']],

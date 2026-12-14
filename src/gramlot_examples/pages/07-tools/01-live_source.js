@@ -1,37 +1,26 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-// These browser actions change Source, never DOM elements. `this` is the button node; its builder holds the Source.
-const ACTIONS = {
-    add: "this.builder.wrapSource(this.builder.source.getNode('main.main_content.work.items')).li('A new item', {class: 'card'})",
-    remove: "const items = this.builder.source.getItem('main.main_content.work.items'); const last = items.getNodes().at(-1); if (last) items.popNode(last.label)",
-    clear: "this.builder.source.getItem('main.main_content.work.items').clear()",
-    rename: "this.builder.source.getNode('main.main_content.heading').setValue('Source is alive!')",
-    color: "this.builder.source.getNode('main.main_content.motion.scene.ball').setAttr({fill: 'var(--gramlot-warning)'})",
-    stop: "this.builder.source.getItem('main.main_content').popNode('motion')",
-};
-
-export class Page extends BasePage {
-
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({node_label: 'main_content', class: 'example-page stack'});
-        main_content.h1('Editable heading', {node_label:'heading'});
-        this.workspace(main_content);
+        const heading = main_content.h1('Editable heading', {node_label: 'heading'});
+        this.workspace(main_content, heading);
         this.motion(main_content);
     }
 
-    action_button(root, title, action) {
-        root.menuline({caption:title, action:ACTIONS[action]});
-    }
-
-    workspace(main_content) {
+    workspace(main_content, heading) {
         const work = main_content.section({node_label: 'work', class: 'card stack'});
         work.h2('Build a list live');
-        const toolbar = work.menu({presentation:'bar'});
-        for (const [title, action] of [['Add item', 'add'], ['Remove last', 'remove'], ['Clear list', 'clear'], ['Change heading', 'rename']]) {
-            this.action_button(toolbar, title, action);
-        }
+        const toolbar = work.menu({presentation: 'bar'});
         const items = work.ul({node_label: 'items', class: 'live-items'});
         for (const title of ['Explore the Source', 'Try a live change']) items.li(title, {class: 'card'});
+
+        toolbar.menuline({caption: 'Add item', items,
+            action: "this.builder.wrapSource(items).li('A new item', {class: 'card'})"});
+        toolbar.menuline({caption: 'Remove last', items,
+            action: "const last = items.value.getNodes().at(-1); if (last) items.value.popNode(last.label)"});
+        toolbar.menuline({caption: 'Clear list', items, action: 'items.value.clear()'});
+        toolbar.menuline({caption: 'Change heading', heading, action: "heading.setValue('Source is alive!')"});
     }
 
     motion(main_content) {
@@ -40,18 +29,10 @@ export class Page extends BasePage {
         motion.dataController({func: 'animate', _timing: 0.05});
         const scene = motion.svg({node_label: 'scene', viewBox: '0 0 320 100', role: 'img', aria_label: 'A circle moving from side to side'});
         scene.line({x1: 30, y1: 50, x2: 290, y2: 50, stroke: 'var(--gramlot-action)', stroke_width: 2});
-        scene.circle({node_label: 'ball', cx: 160, cy: 50, r: 16, fill: 'var(--gramlot-action)'});
+        const ball = scene.circle({node_label: 'ball', cx: 160, cy: 50, r: 16, fill: 'var(--gramlot-action)'});
         const toolbar = motion.menu({presentation:'bar'});
-        this.action_button(toolbar, 'Change ball color', 'color');
-        this.action_button(toolbar, 'Remove animation', 'stop');
-    }
-}
-
-/** Logic of 13_live_source.py and 13_live_source.js: the controller of the motion section. */
-export class Logic {
-    /** Every `_timing` tick: the ball moves along its line; the position depends on elapsed time, not on the tick count. */
-    animate(node) {
-        const ball = this.page.src.source.getNode('main.main_content.motion.scene.ball');
-        ball.setAttr({cx: 160 + 110 * Math.sin(performance.now() / 700)});
+        toolbar.menuline({caption: 'Change ball color', ball,
+            action: "ball.setAttr({fill: 'var(--gramlot-warning)'})"});
+        toolbar.menuline({caption: 'Remove animation', motion, action: 'motion.parentBag.popNode(motion.label)'});
     }
 }

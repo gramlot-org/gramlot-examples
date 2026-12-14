@@ -1,7 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
-    static devices = ['desktop', 'tablet', 'phone'];
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class:'example-page stack', padding:'12px', max_width:'none', width:'100%'});
         const surface = main_content.framePane({height:'max(700px, calc(100dvh - 100px))', border:'1px solid var(--gramlot-border)', border_radius:'8px'});

@@ -1,8 +1,8 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const REGIONS = [['North', 12, 'var(--gramlot-action)'], ['South', 9, 'var(--gramlot-warning)'], ['West', 15, 'var(--gramlot-success)']];
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const header = root.header();

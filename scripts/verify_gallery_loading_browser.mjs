@@ -36,7 +36,7 @@ for (const engine of (process.env.ENGINES === "chromium" ? [chromium] : process.
     if(engine===chromium) assert.ok(frames[1].some(r=>r.transfer===0 && r.decoded>0),'collections reused from browser cache');
     assert.deepEqual(errors,[]);
    }
-   console.log(JSON.stringify({engine:engine.name(),run,shell,textbox:times[0],mela:times[1],return:times[2],collectionBytes:frames.map(rs=>rs.reduce((n,r)=>n+r.transfer,0)),errors}));
+   console.log(JSON.stringify({engine:engine.name(),run,shell,textbox:times[0],touch:times[1],return:times[2],collectionBytes:frames.map(rs=>rs.reduce((n,r)=>n+r.transfer,0)),errors}));
    await context.close();
   }
  } finally { await browser.close(); }

@@ -1,9 +1,9 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 OPTIONS = (("ada", "Ada Lovelace"), ("alan", "Alan Turing"), ("grace", "Grace Hopper"))
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack")
         pane.html_label("Record", for_="record")

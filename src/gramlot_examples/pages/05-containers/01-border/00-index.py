@@ -1,10 +1,9 @@
 """Introduction to the borderContainer lesson group."""
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = "Border containers"
-    devices = ("desktop", "tablet", "phone")
 
     def main(self, root):
         main_content = root.main(class_="example-page stack", padding="24px")

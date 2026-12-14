@@ -1,6 +1,6 @@
 // Run on each target OS; an optional URL selects an installed copy of the sampler.
 import assert from 'node:assert/strict';
-const {SystemSampler}=await import(process.argv[2]||new URL('../src/gramlot_examples/base/system_sampler.js',import.meta.url));
+const {SystemSampler}=await import(process.argv[2]||new URL('../src/gramlot_examples/advanced_gallery/system_sampler.js',import.meta.url));
 const sampler=new SystemSampler();
 const control={getItem:path=>path==='window'?'60':path==='process_limit'?'20':true};
 function finite(value){

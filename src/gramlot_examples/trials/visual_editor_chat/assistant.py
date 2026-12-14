@@ -1,5 +1,6 @@
 """Example-local model loop, advanced only by acknowledged Source edits."""
 import ast
+import asyncio
 import json
 import logging
 import os
@@ -139,6 +140,11 @@ def get_assistant():
         allowed=allowed_models())
 
 class SourceAssistantStore(ChatPageStore):
+    def __init__(self):
+        super().__init__()
+        self.loop=None
+        self.edits=set()
+
     def main(self,root):
         super().main(root)
         self.usage=SessionUsage()
@@ -151,44 +157,59 @@ class SourceAssistantStore(ChatPageStore):
         root.dataSetter('providerContext',Bag())
         root.dataController(func='assistant_ack',ack='^editing.ack')
 
-    def process_message(self,text):
+    def reset_conversation(self,chat_id):
+        super().reset_conversation(chat_id)
+        self.data.set_item('editing.pendingRequest','[]')
+
+    async def process_message(self,text):
+        # The model calls block: they run in a worker thread through asyncio.to_thread.
+        self.loop=asyncio.get_running_loop()
+        if self.request_attachment_refs: raise ValueError('Use text instructions for this Source editing trial')
+        limit=await self.run_sync(self._start,text)
+        if limit is not None: return limit
+        try:
+            result=await self._next()
+            return result if result is not None else 'Editing started. Each change is validated in the editor before I continue.'
+        except Exception:
+            await self.run_sync(self._stop)
+            raise
+
+    def _start(self,text):
         assistant=get_assistant()
         if self.data.get_item('editing.active'): raise ValueError('An edit is already running')
-        if self.request_attachment_refs: raise ValueError('Use text instructions for this Source editing trial')
         if self.data.get_item('editing.model') not in assistant.models: raise ValueError('Choose an available model')
         try:
             self.usage.count_message()
         except Unavailable as error:
             return str(error)
-        if not len(self.data.get_item('chats.main.messages')):
-            self.data.set_item('editing.pendingRequest','[]')
         context=self.data.get_item('editing.context')
         if not isinstance(context,Bag) or not context.get_item('source'): raise ValueError('The current Source is missing')
         self.data.set_item('providerContext',Bag(dict(run=context.get_item('run'),index=0,
             mode=context.get_item('mode') or 'source',language=context.get_item('language'),
             codeWritable=context.get_item('codeWritable') is True,instruction=text,
-            model=self.data.get_item('editing.model'),messages=json.dumps(get_assistant().start(
+            model=self.data.get_item('editing.model'),messages=json.dumps(assistant.start(
                 text,context,json.loads(self.data.get_item('editing.pendingRequest')))))))
         self.data.set_item('editing.operations',Bag())
         self.data.set_item('editing.active',True)
-        try:
-            result=self._next()
-            return result if result is not None else 'Editing started. Each change is validated in the editor before I continue.'
-        except Exception:
-            self.data.set_item('editing.active',False)
-            self.data.set_item('chats.main.feedback','')
-            raise
+        return None
 
-    def _next(self):
-        state=self.data.get_item('providerContext')
+    def _stop(self):
+        self.data.set_item('editing.active',False)
+        self.data.set_item('chats.main.feedback','')
+
+    async def _next(self):
+        state=await self.run_sync(self.data.get_item,'providerContext')
         index=state.get_item('index')
-        self.data.set_item('chats.main.feedback','Assessing request…' if index==0 else f'Preparing change {index+1}…')
+        await self.run_sync(self.data.set_item,'chats.main.feedback','Assessing request…' if index==0 else f'Preparing change {index+1}…')
         try:
             messages=json.loads(state.get_item('messages'))
-            result=get_assistant().step(messages,state.get_item('model'),index,on_read=self._reading,mode=state.get_item("mode"),language=state.get_item("language"),code_writable=state.get_item("codeWritable"))
-            state.set_item('messages',json.dumps(messages))
+            result=await asyncio.to_thread(get_assistant().step,messages,state.get_item('model'),index,on_read=self._reading,mode=state.get_item("mode"),language=state.get_item("language"),code_writable=state.get_item("codeWritable"))
         except anthropic.APIError:
             raise ValueError('Anthropic could not complete the request; applied changes remain visible') from None
+        return await self.run_sync(self._keep_step,state,index,messages,result)
+
+    def _keep_step(self,state,index,messages,result):
+        state.set_item('messages',json.dumps(messages))
         if 'text' in result:
             pending=[]
             if result.get('decision') in {'code','clarify'}:
@@ -196,8 +217,7 @@ class SourceAssistantStore(ChatPageStore):
                          dict(role='user',content=state.get_item('instruction')),
                          dict(role='assistant',content=result['text'])]
             self.data.set_item('editing.pendingRequest',json.dumps(pending,ensure_ascii=False))
-            self.data.set_item('editing.active',False)
-            self.data.set_item('chats.main.feedback','')
+            self._stop()
             return result['text']
         self.data.set_item('editing.pendingRequest','[]')
         state.set_item('callId',result['callId'])
@@ -207,10 +227,12 @@ class SourceAssistantStore(ChatPageStore):
         return None
 
     def _reading(self,reference):
+        # Runs in the worker thread of the model call.
         detail=reference.get('section','Contents')
         logging.getLogger(__name__).info('Documentation read: %s | %s | %s',
             reference['id'],detail,reference['digest'])
-        self.data.set_item('chats.main.feedback',f"Reading {reference['title']}: {detail}")
+        asyncio.run_coroutine_threadsafe(self.run_sync(self.data.set_item,'chats.main.feedback',
+            f"Reading {reference['title']}: {detail}"),self.loop).result()
 
     def assistant_ack(self,node,ack):
         if not isinstance(ack,Bag) or not self.data.get_item('editing.active'): return
@@ -227,14 +249,23 @@ class SourceAssistantStore(ChatPageStore):
             content=json.dumps(payload,ensure_ascii=False,default=str))])]
         state.set_item('messages',json.dumps(messages))
         state.set_item('index',state.get_item('index')+1)
+        # A controller must not wait for the model: the next step runs as a task on the server loop.
+        edit=asyncio.run_coroutine_threadsafe(self._continue(),self.loop)
+        self.edits.add(edit)
+        edit.add_done_callback(self.edits.discard)
+
+    async def _continue(self):
         try:
-            result=self._next()
-            if result is not None: self._finish(result)
+            result=await self._next()
+            if result is not None: await self.run_sync(self._finish,result)
         except Exception as error:
-            self._finish(f'Editing stopped: {error}. Applied changes remain visible.')
+            await self.run_sync(self._finish,f'Editing stopped: {error}. Applied changes remain visible.')
+
+    def close(self):
+        super().close()
+        for edit in list(self.edits): edit.cancel()
 
     def _finish(self,text):
-        self.data.set_item('editing.active',False)
-        self.data.set_item('chats.main.feedback','')
+        self._stop()
         self.data.get_item('chats.main.messages').set_item('m_'+uuid4().hex,text,
             _attributes=dict(role='assistant',author='Assistant'))

@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from gramlot import GramlotBuilder
-from gramlot.collection import standard_collections
+from gramlot.collection import grammar_document, standard_collections
 from gramlot.server import GramlotServer
 import gramlot_examples
 from gramlot_examples.gallery.collections import collections
@@ -24,7 +24,7 @@ def load_page():
 
 
 def sessions(page):
-    builder = GramlotBuilder(collections=[json.loads(c.verify()[c.grammar]) for c in (*standard_collections(), *collections())])
+    builder = GramlotBuilder(collections=[grammar_document(c.verify()[c.grammar]) for c in (*standard_collections(), *collections())])
     page.main(builder.root)
     found = []
 

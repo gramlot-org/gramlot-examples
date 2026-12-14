@@ -1,7 +1,8 @@
 """The provisional Python menu trial bootstraps its prepared collection and resolver."""
 from pathlib import Path
 import unittest
-from genro_tytx import from_tytx, to_tytx
+from genro_tytx import to_tytx
+from gramlot.documents import read_answer
 from gramlot.server import GramlotFileServer
 import gramlot_examples
 from gramlot_examples.gallery.collections import collections
@@ -21,21 +22,21 @@ class MenuTrialTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('menu-trial', opened.html)
 
         async def call(kind, name, params=None):
-            return from_tytx(await server.call(to_tytx(dict(id='trial', pageId=opened.page_id,
+            return read_answer(await server.call(to_tytx(dict(id='trial', pageId=opened.page_id,
                 contentType=kind, name=name, params=params or {}))))
 
-        source = await call('source', 'main')
+        source, blocks = await call('source', 'main')
         self.assertNotIn('error', source)
-        wire = to_tytx(source['value'])
+        wire = ''.join(blocks[0].to_tytxl())
         for value in ('framePane', 'documenti:save', 'documenti:toggleDetails', '^document.details', 'export_menu'):
             self.assertIn(value, wire)
-        reply = await call('data', 'export_menu', dict(document_id=99))
+        reply, blocks = await call('data', 'export_menu', dict(document_id=99))
         self.assertNotIn('error', reply)
-        pdf = reply['value'].getNode('pdf')
+        pdf = blocks[0].getNode('pdf')
         self.assertEqual(pdf.attr['command'], 'documenti:export')
         self.assertEqual(pdf.attr['parameters'], dict(id=99, format='PDF'))
         self.assertEqual(pdf.attr['disabled'], '^document.locked')
-        failed = await call('data', 'export_menu', dict(document_id=99, fail=True))
+        failed, _ = await call('data', 'export_menu', dict(document_id=99, fail=True))
         self.assertEqual(failed['error']['code'], 'application_error')
 
     async def test_chapter_catalogue_pages_and_nested_resolver(self):
@@ -50,10 +51,10 @@ class MenuTrialTests(unittest.IsolatedAsyncioTestCase):
                 server = TrialServer(str(path.parent), collections=collections())
                 opened = await server.open_page('/' + path.stem)
                 self.addCleanup(server.close_page, opened.page_id)
-                reply = from_tytx(await server.call(to_tytx(dict(id=key, pageId=opened.page_id,
+                reply, blocks = read_answer(await server.call(to_tytx(dict(id=key, pageId=opened.page_id,
                     contentType='source', name='main', params={}))))
                 self.assertNotIn('error', reply)
-                wire = to_tytx(reply['value'])
+                wire = ''.join(blocks[0].to_tytxl())
                 if key in ('menu-02', 'menu-03'):
                     self.assertIn('tabContainer', wire)
                     self.assertIn('menuline', wire)
@@ -70,13 +71,15 @@ class MenuTrialTests(unittest.IsolatedAsyncioTestCase):
         opened = await server.open_page('/07_resolver')
         self.addCleanup(server.close_page, opened.page_id)
         async def call(name, **params):
-            return from_tytx(await server.call(to_tytx(dict(id='resolver', pageId=opened.page_id,
+            envelope, blocks = read_answer(await server.call(to_tytx(dict(id='resolver', pageId=opened.page_id,
                 contentType='data', name=name, params=params))))
-        result = (await call('export_menu', document_id=7))['value']
+            self.assertNotIn('error', envelope)
+            return blocks[0]
+        result = await call('export_menu', document_id=7)
         self.assertEqual(result.getNode('current').attr['hidden'], '^document.hidden')
         self.assertEqual(result.getNode('details').attr['checked'], '^document.details')
         self.assertEqual(result.getNode('formats').value.getNode('pdf').attr['parameters']['id'], 7)
         self.assertEqual(result.getNode('recent').attr['resolver'], 'recent_menu')
-        recent = (await call('recent_menu', document_id=7))['value']
+        recent = await call('recent_menu', document_id=7)
         self.assertEqual(recent.getNode('previous').attr['parameters']['id'], 6)
-        self.assertEqual(len((await call('export_menu', document_id=0))['value']), 0)
+        self.assertEqual(len(await call('export_menu', document_id=0)), 0)

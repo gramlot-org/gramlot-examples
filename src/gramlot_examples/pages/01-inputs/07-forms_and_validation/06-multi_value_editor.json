@@ -1,0 +1,15 @@
+{
+  "key": "multi-value-editor",
+  "title": "Edit a counter with multiValueEditor",
+  "description": "Customize a button and its counter. Press the button to see the new count in the editor.",
+  "tags": [
+    "multiValueEditor",
+    "attributes",
+    "Bag",
+    "fields",
+    "button",
+    "variant",
+    "colorpicker"
+  ],
+  "order": 42
+}

@@ -1,7 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
-    static devices = ['desktop', 'tablet', 'phone'];
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class:'example-page stack'});
         const group = main_content.groupBox({id:'validation-group',datapath:'profile',copy:true,lbl:'Profile · field validations',max_width:'64rem'});
@@ -52,11 +51,3 @@ export class Page extends BasePage {
     }
 }
 Page.registerEndpoint('check_name');
-
-export class Logic {
-    checkNickname(node, {value}) {
-        return value.toLowerCase() === 'admin' ? {errorcode:'reserved',message:'Choose a nickname other than admin.'} : true;
-    }
-    accepted(node, {value}) { node.SET('.validation_status', 'Accepted: ' + value); }
-    rejected(node, {result}) { node.SET('.validation_status', 'Rejected: ' + result.error); }
-}

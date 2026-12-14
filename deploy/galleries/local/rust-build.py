@@ -63,8 +63,7 @@ def prepare_context(context, examples, js, server, asqueel=None):
     subprocess.run(["node", server / "prepare.mjs", js, prepared, examples], check=True)
     build_inputs = root / "prepared"
     build_inputs.mkdir()
-    for name in ("order.tytx", "catalog.json"):
-        shutil.copy2(prepared / name, build_inputs / name)
+    shutil.copy2(prepared / "catalog.json", build_inputs / "catalog.json")
     routes = (prepared / "routes.rs").read_text().replace(str(examples), "/src/gramlot/examples")
     (build_inputs / "routes.rs").write_text(routes)
 
@@ -80,7 +79,6 @@ def prepare_context(context, examples, js, server, asqueel=None):
             staged[filename] = "/opt/gallery/" + str(target.relative_to(assets.parent))
         runtime["files"][url] = staged[filename]
     (assets.parent / "runtime.json").write_text(json.dumps(runtime))
-    copy_tree(examples / "deploy/galleries/chart-data", context / "runtime/chart-data")
     shutil.rmtree(prepared)
     shutil.copy2(Path(__file__).with_name("rust.Dockerfile"), context / "Dockerfile")
     shutil.copy2(Path(__file__).with_name("rust-entrypoint.sh"), context)

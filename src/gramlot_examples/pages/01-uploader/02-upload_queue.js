@@ -1,4 +1,5 @@
-import {Page as BasePage, UploadTarget} from '@gramlot/gramlot/page';
+import {UploadTarget} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 class InspectUpload extends UploadTarget {
     constructor(fields) { super({maxBytes:1024 * 1024}); this.fields = fields; this.size = 0; this.outcome = {state:'pending'}; }
@@ -7,7 +8,7 @@ class InspectUpload extends UploadTarget {
     abort() { if (this.outcome.state !== 'completed') this.outcome = {state:'unsaved'}; return this.outcome; }
     status() { return this.outcome; }
 }
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({datapath:'uploadDemo', padding:'16px'});
 
@@ -28,14 +29,3 @@ export class Page extends BasePage {
     }
 }
 Page.registerUpload('inspect_file');
-export class Logic {
-    /** The bootstrap capabilities of this server decide whether Upload can transfer files. */
-    uploadNotice() {
-        return this.page.capabilities.includes('upload')
-            ? 'This server accepts uploads.'
-            : 'This server does not accept uploads: Upload marks each file "Upload is unavailable in this environment". '
-              + 'Choosing files and the browser queue still work. Run the gallery with gramlot uvicorn gallery, '
-              + 'or open the serverless download, to complete a transfer.';
-    }
-    uploadCompleted(node, {item}) { node.SET('.lastCompleted', `Last completed: ${item.value.getItem('name')}`); }
-}

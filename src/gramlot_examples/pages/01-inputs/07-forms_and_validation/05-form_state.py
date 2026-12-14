@@ -1,11 +1,10 @@
 import asyncio
 
-from gramlot import Page as BasePage, endpoint
+from gramlot import endpoint
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
-    devices = ("desktop", "tablet", "phone")
-
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(class_="example-page stack", max_width="48rem")
         form = main_content.groupBox(lbl="Profile", form=True, datapath="record",

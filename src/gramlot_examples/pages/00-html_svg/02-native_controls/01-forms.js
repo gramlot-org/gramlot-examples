@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         root.input({type: 'text', value: 'Ada', lbl: 'Name', box_width: 'min(100%, 28rem)'});
         const summary = root.div({lbl: 'Summary', box_width: 'min(100%, 28rem)',

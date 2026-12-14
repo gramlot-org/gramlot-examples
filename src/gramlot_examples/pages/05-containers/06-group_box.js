@@ -1,6 +1,5 @@
-import {Page as BasePage} from "@gramlot/gramlot/page";
-export class Page extends BasePage {
-    static devices = ['desktop', 'tablet', 'phone'];
+import {GalleryPage} from "@gramlot/gramlot-examples/gallery";
+export class Page extends GalleryPage {
     static locale = 'it-IT';
     main(root) {
         const main_content = root.main({class:'example-page stack'});

@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class: 'grouplet-demo', datapath: 'order'});
         main_content.dataFormula({result_path: '.shipping.canClear', formula: '!invoiced', invoiced: '^.invoiced', _init: true});

@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         drawing = root.svg(viewBox="0 0 200 100", width="300", role="img", aria_label="A circle and a rectangle")
         drawing.circle(cx=50, cy=50, r=30, fill="red")

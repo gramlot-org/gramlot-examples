@@ -1,8 +1,6 @@
-import { Page as BasePage } from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
-    static devices = ['desktop', 'tablet', 'phone'];
-
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class: 'layout-canvas'});
         const border = main_content.borderContainer({
@@ -26,7 +24,7 @@ export class Page extends BasePage {
         });
         search.textbox({
             value: '^.search',
-            lbl: 'Search customers',
+            variant: "search", lbl: 'Search customers',
             placeholder: 'Type a name',
         });
         const filters = border.contentPane({

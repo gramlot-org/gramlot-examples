@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.contentPane(datapath="toolbar")
         tabs = pane.tabContainer(height="28rem")
@@ -41,7 +41,7 @@ class Page(BasePage):
         self.command(bar, "Save", "save")
         bar.spacer(flex=1)
         slot = bar.menuline(group=True)
-        slot.textbox(value="^.query", live=True, lbl="Find", id="toolbar-search")
+        slot.textbox(value="^.query", live=True, lbl="Find", variant="search", id="toolbar-search")
         frame.contentPane(region="center").p("^.query", mask="Search: {}", id="query-result")
 
     def overflow(self, pane):

@@ -1,10 +1,10 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 FIELDS = (("Text", "text", "text"), ("Number", "number", "number"), ("Range", "range", "range"),
           ("Date", "date", "date"), ("Color", "color", "color"))
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="edit")
         pane.html_label("Write at every keystroke (live)", for_="live")

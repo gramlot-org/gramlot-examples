@@ -1,4 +1,6 @@
 name: gramlot-gallery-local
+# The hosted galleries mount the shared-files bundle at /gallery-shared. Locally the same
+# path binds the source folders of deploy/galleries.
 x-pg: &pg
   PGHOST: ${GALLERY_PGHOST:-gramlot-04-postgres}
   PGDATABASE: test_invoice_pg_xl
@@ -13,7 +15,11 @@ services:
     environment:
       <<: *pg
       PGUSER: gramlot_python_reader
-    volumes: ["python-password:/run/pgpass:ro"]
+    volumes:
+      - python-password:/run/pgpass:ro
+      - ../chart-data:/gallery-shared/chart-data:ro
+      - ../public-module:/gallery-shared/public-module:ro
+      - ../tab_page:/gallery-shared/tab_page:ro
   node:
     image: gramlot-gallery-node:local
     pull_policy: never
@@ -21,12 +27,20 @@ services:
     environment:
       <<: *pg
       PGUSER: gramlot_node_reader
-    volumes: ["node-password:/run/pgpass:ro"]
+    volumes:
+      - node-password:/run/pgpass:ro
+      - ../chart-data:/gallery-shared/chart-data:ro
+      - ../public-module:/gallery-shared/public-module:ro
+      - ../tab_page:/gallery-shared/tab_page:ro
   rust:
     image: gramlot-gallery-rust:local
     pull_policy: never
     ports: ["127.0.0.1:${GALLERY_RUST_PORT:-18095}:8080"]
-    volumes: ["rust-password:/run/pgpass:ro"]
+    volumes:
+      - rust-password:/run/pgpass:ro
+      - ../chart-data:/gallery-shared/chart-data:ro
+      - ../public-module:/gallery-shared/public-module:ro
+      - ../tab_page:/gallery-shared/tab_page:ro
   fixture-pg:
     profiles: ["fixture"]
     image: postgres:17

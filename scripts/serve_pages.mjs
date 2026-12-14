@@ -2,8 +2,8 @@
  * Serve one folder of JavaScript pages with the core GramlotFileServer: `node scripts/serve_pages.mjs <folder> <port>`.
  *
  * The counterpart of `serve_pages.py` on the same page protocol: the runtime at `runtimeUrl`, the
- * core themes under `/themes/`, the `.js` and `.css` files below the pages folder (the page
- * modules, whose `Logic` the browser imports), the pages, and `rpc` (the request envelope,
+ * core themes under `/themes/`, the `.js` and `.css` files of `companionFile` (the page
+ * modules, whose `Logic` the browser imports, and the requires of the page classes), the pages, and `rpc` (the request envelope,
  * answered by `call`) and `close` as POST.
  * No Content-Security-Policy, as with the default of the adapters: the inline
  * expressions and actions of the pages (for example the click of e10 and e13) need eval.
@@ -55,8 +55,9 @@ export function servePages(folder, port) {
                 if (path === server.markdownUrl) return reply(200, await readFile(runtimeAsset('gramlot-markdown.js')), MEDIA_TYPES['.js']);
                 if (path === server.runtimeUrl) return reply(200, await readFile(runtimeAsset()), MEDIA_TYPES['.js']);
                 if (path.startsWith('/themes/') || /\.(js|css)$/.test(path)) {
+                    // The page modules and companions below the pages folder, and the requires of the page classes.
                     const file = path.startsWith('/themes/')
-                        ? await servedFile(THEMES, path.slice('/themes/'.length)) : await servedFile(pages, path);
+                        ? await servedFile(THEMES, path.slice('/themes/'.length)) : await server.companionFile(decodeURIComponent(path));
                     return file ? reply(200, await readFile(file), MEDIA_TYPES[extname(file)]) : reply(404, 'Not found', 'text/plain');
                 }
                 const opened = await server.openPage(pageRoutes[path.split('/').at(-1)] ?? path);
@@ -69,7 +70,7 @@ export function servePages(folder, port) {
                 server.closePage(JSON.parse(body).pageId);
                 return reply(200, '{}', 'application/json');
             }
-            if (path === server.rpcUrl) return reply(200, await server.call(body), 'application/json');
+            if (path === server.rpcUrl) return reply(200, await server.call(body), 'application/jsonl');
             return reply(404, 'Not found', 'text/plain');
         } catch (error) {
             if (error instanceof PageNotFound) return reply(404, 'Not found', 'text/plain');

@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'demo'});
@@ -33,7 +33,7 @@ export class Page extends BasePage {
     delayed_search(pane) {
         const delayed = pane.section({class: 'card stack'});
         delayed.h2('Wait for a pause (_delay)');
-        delayed.textbox({lbl: 'Search', value: '^.query', live: true, id: 'query'});
+        delayed.textbox({lbl: 'Search', value: '^.query', live: true, variant: "search", id: 'query'});
         delayed.p('^.searched', {id: 'searched'});
         delayed.dataController({script: "this.SET('.searched', 'Searching for ' + query)", query: '^.query', _delay: 400});
     }
@@ -62,12 +62,4 @@ export class Page extends BasePage {
         }
     }
 
-}
-
-/** Named methods for the optional path-filtering exercise. */
-export class Logic {
-    countPath(node, {counter}) { node.SET(counter, node.GET(counter) + 1); }
-    setName(node) { node.SET('.filter.name', 'Grace'); }
-    replaceFilter(node) { node.SET('.filter', node.GET('.replacement').deepcopy()); }
-    changeCity(node) { node.SET('.filter.address.city', 'Milan'); }
 }

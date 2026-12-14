@@ -1,9 +1,10 @@
 """Local microphone analysis feeding shared chart stores."""
 
-from gramlot import IndexPage, Page as BasePage
+from gramlot import IndexPage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     title = "Microphone · waveform and spectrum"
 
     def main(self, root):

@@ -1,8 +1,8 @@
-"""A polyphonic synthesizer: Page in Python, Logic in 03-synthesizer.js beside it."""
+"""A polyphonic synthesizer: Page in Python. The browser file is 03-synthesizer_aux.js beside it."""
 
 from urllib.parse import quote
 
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 WHITE_WIDTH = 40
@@ -27,7 +27,7 @@ def wave_icon(path):
     return "data:image/svg+xml," + quote(svg, safe="-_.!~*'()")
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     """Three octaves, C3 to C6 before the Octave transpose. Each key writes the note and its intensity
     under `keyboard`. The intensity is 1 at the top of the key and 127 at its bottom edge.
     Every held note sounds: `keyboard.held` holds one node for each note, with its intensity.
@@ -38,7 +38,7 @@ class Page(BasePage):
     title = "Synthesizer"
 
     def main(self, root):
-        border = root.borderContainer(height="100vh", design="sidebar", datapath="keyboard", class_="synth-frame")
+        border = root.borderContainer(design="sidebar", datapath="keyboard", class_="synth-frame")
         self.sounds_drawer(border.contentPane(region="left", width=220, splitter=True, minSize=160, maxSize=360,
                                               drawer=True, drawer_label="Sounds", class_="sounds-drawer"))
         self.sound_drawer(border.contentPane(region="right", width=340, splitter=True, minSize=280, maxSize=520,
@@ -80,7 +80,7 @@ class Page(BasePage):
     def sounds_drawer(self, drawer):
         """The sound library: factory sounds and the ones saved in this browser, with a search field."""
         drawer.h2("Sounds", class_="drawer-title")
-        drawer.textbox(value="^.soundSearch", placeholder="Search", id="sound-search", width="100%", live=True)
+        drawer.textbox(value="^.soundSearch", placeholder="Search", variant="search", id="sound-search", width="100%", live=True)
         drawer.tree(storepath=".library", selectedPath="^.librarySelection", labelAttribute="caption",
                     hideValues=True, searchText="^.soundSearch", selectedLabelClass="chosen-sound", id="sound-library")
 

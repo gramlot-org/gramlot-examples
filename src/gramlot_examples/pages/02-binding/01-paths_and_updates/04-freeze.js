@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'board'});
@@ -17,32 +17,5 @@ export class Page extends BasePage {
         const items = board.ul({nodeId: 'items', id: 'items'});
         for (const number of [1, 2, 3]) items.li(`Item ${number}`);
 
-    }
-}
-
-/** Logic of 04-freeze.py and 04-freeze.js: each button's nested controller calls one method. */
-export class Logic {
-    sourceNode(nodeId) {
-        return this.page.src.builder.nodeById(nodeId);
-    }
-
-    freeze(node) {
-        this.page.src.renderer.freeze(this.sourceNode('board'));
-        node.SET('.frozen', true);
-    }
-
-    add(node) {
-        node.SET('.count', node.GET('.count') + 1);
-    }
-
-    removeLast() {
-        const items = this.sourceNode('items').value;
-        const last = items.getNodes().at(-1);
-        if (last) items.popNode(last.label);
-    }
-
-    thaw(node) {
-        this.page.src.renderer.unfreeze(this.sourceNode('board'));
-        node.SET('.frozen', false);
     }
 }

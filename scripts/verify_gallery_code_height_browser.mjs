@@ -37,7 +37,12 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
             await fillsPanel();
         }
         await page.setViewportSize({width: 1440, height: 1000});
-        await page.getByRole('tab', {name: 'Code', exact: true}).press('Shift+Enter');
+        // Drag the tab out of the strip: the panel opens in a floating window.
+        const tab = await page.getByRole('tab', {name: 'Code', exact: true}).boundingBox();
+        await page.mouse.move(tab.x + tab.width / 2, tab.y + tab.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(tab.x + tab.width / 2, tab.y + 80, {steps: 6});
+        await page.mouse.up();
         await fillsPanel();
         await page.getByRole('button', {name: 'Close window', exact: true}).click();
         await fillsPanel();

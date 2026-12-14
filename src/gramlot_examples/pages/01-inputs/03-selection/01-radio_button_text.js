@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
     main(root) {
         const fields = root.formlet({datapath:'delivery', columns:1, max_width:'36rem'});
         fields.radioButtonText({value:'^.method', lbl:'Delivery', id:'shipping',

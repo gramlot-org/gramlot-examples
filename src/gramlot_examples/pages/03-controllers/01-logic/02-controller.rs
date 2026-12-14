@@ -42,7 +42,7 @@ fn fired_events(parent: &mut impl Pane) {
 fn delayed_search(parent: &mut impl Pane) {
     let mut delayed = parent.section(kw! { class: "card stack" });
     delayed.h2(kw! {}).set_text("Wait for a pause (_delay)");
-    delayed.textbox(kw! { lbl: "Search", value: "^.query", live: true, id: "query" });
+    delayed.textbox(kw! { lbl: "Search", value: "^.query", live: true, variant: "search", id: "query" });
     delayed.p(kw! { id: "searched" }).set_text("^.searched");
     delayed.dataController(kw! {
         script: "this.SET('.searched', 'Searching for ' + query)", query: "^.query",

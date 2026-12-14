@@ -1,4 +1,4 @@
-import {createDOMPurify, loadMarkdown} from '@gramlot/gramlot';
+import {renderMarkdownHtml} from '@gramlot/gramlot';
 
 /**
  * Render the current README, retaining HTML support behind the gallery policy.
@@ -8,11 +8,9 @@ import {createDOMPurify, loadMarkdown} from '@gramlot/gramlot';
  */
 export async function renderReadme(element, {base = null, lessons = null} = {}) {
     const text = element.textContent;
-    const {default: MarkdownIt} = await loadMarkdown();
+    const html = await renderMarkdownHtml(text, element.ownerDocument);
     if (!element.isConnected || element.textContent !== text) return;
-    const markdown = new MarkdownIt({html:true});
-    const purifier = createDOMPurify(element.ownerDocument.defaultView);
-    element.innerHTML = purifier.sanitize(markdown.render(text), {USE_PROFILES:{html:true}});
+    element.innerHTML = html;
     if (base !== null) linkLessons(element, base, lessons);
 }
 

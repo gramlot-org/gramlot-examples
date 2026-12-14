@@ -1,8 +1,8 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 const ROWS = [['North', 12, 8], ['South', 9, 11], ['West', 15, 6]];
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         root.h1('A small regional report');

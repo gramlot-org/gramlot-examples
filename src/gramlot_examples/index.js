@@ -1,11 +1,12 @@
 import {collections} from './gallery/collections.js';
+import {directoryIndex, pageTitle} from './gallery/catalog-navigation.js';
+
+export {directoryIndex, pageTitle};
 /** Gramlot example pages, the gallery page and its catalogue. */
 import {existsSync, readFileSync, readdirSync, statSync, lstatSync, realpathSync} from 'node:fs';
 import {Bag} from '@gramlot/gramlot';
 import {basename, dirname, extname, join, relative, sep, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createRequire} from 'node:module';
-const require = createRequire(import.meta.url);
 
 const PACKAGE = fileURLToPath(new URL('./', import.meta.url));
 const MEDIA_TYPES = {'.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json'};
@@ -174,8 +175,8 @@ export function availableFilters(gallery) {
  * Each item of `catalogs` is a pair `[catalog.json, pages folder]` of one environment, or of the
  * common catalogue of a separate gallery (`"common": true`, see `galleryCatalogs`).
  * `routes` maps each key to its JavaScript page, its same-name stylesheet and its logic
- * module: `NN_name_aux.js`, else `NN_name.js`, the page module itself, whose `Logic` export
- * the server takes (the server throws when both hold a `Logic`). `assets` maps each URL to its
+ * module. Common lessons keep browser code in a separate `NN_name_aux.js` file.
+ * Environment pages may export Logic from their page module. `assets` maps each URL to its
  * file and media type. `filters` are the declared lesson filters of the `filters.json` files beside
  * the catalogues (see `availableFilters`). Nothing is written or served here.
  */
@@ -224,7 +225,10 @@ export function buildGallery({catalogs = []} = {}) {
             const page = example.requires?.includes('python') ? join(gallery, 'python-lesson.js') : join(folder, `${example.folder}.js`);
             if (!existsSync(page)) throw new Error(`Missing page: ${page}`);
             const stylesheet = join(folder, `${example.folder}.css`);
-            const logic = example.requires?.includes('python') ? null : [join(folder, `${example.folder}_aux.js`), page].find(path => existsSync(path));
+            const companion = join(folder, `${example.folder}_aux.js`);
+            const commonLesson = folder === join(PACKAGE, 'pages', family.folder);
+            const logic = example.requires?.includes('python') ? null
+                : existsSync(companion) ? companion : commonLesson ? null : page;
             routes[example.key] = {page, stylesheet: existsSync(stylesheet) ? stylesheet : null, logic, url: `pages/${family.folder}/${example.folder}`};
             if (Object.hasOwn(example, 'presentation')) routes[example.key].presentation = example.presentation;
             if (Object.hasOwn(example, 'sourceFiles')) {
@@ -265,27 +269,6 @@ export function buildGallery({catalogs = []} = {}) {
         route.data = existsSync(data) ? data : null;
     }
     return {families, routes, assets, collections, filters};
-}
-
-/** Read the title from the actual page class, or the first Markdown H1. */
-export function pageTitle(path) {
-    const metadata = path.slice(0, -extname(path).length) + ".json";
-    if (existsSync(metadata)) {
-        const {title} = JSON.parse(readFileSync(metadata, "utf8"));
-        if (title) return title;
-    }
-    if (extname(path) === '.md') {
-        const match = readFileSync(path, 'utf8').match(/^# +(.+?)\s*#*\s*$/m);
-        if (!match) throw new Error(`Markdown index requires a level-one heading: ${path}`);
-        return match[1];
-    }
-    return require(path).Page.title;
-}
-
-export function directoryIndex(folder) {
-    const indexes = ['00-index.js', '00-index.md'].map(name => join(folder, name)).filter(existsSync);
-    if (indexes.length !== 1) throw new Error(`Directory requires exactly one executable or Markdown index: ${folder}`);
-    return indexes[0];
 }
 
 /**

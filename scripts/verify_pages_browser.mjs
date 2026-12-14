@@ -1,10 +1,11 @@
 /**
- * Open every example page in Chromium through the core GramlotFileServer of each language:
- * `node scripts/verify_pages_browser.mjs <Python base URL> <JavaScript base URL>`, each a
- * `serve_pages` server on `src/gramlot_examples/pages` (`<base>/<family>/<NN_name>`).
+ * Open every example page in Chromium through the gallery of each language, as the published gallery serves it:
+ * `node scripts/verify_pages_browser.mjs <Python base URL> <JavaScript base URL>`, each the mount of the
+ * `gallery` application of the site of `gramlot-gallery` (`<base>/<family>/<NN_name>?wrapper=data`).
+ * The `data` wrapper of GalleryPage gives each lesson its start data (`foo_data.tytx`).
  * Every catalogue entry must have an observable behavior check and start without errors
  * or failed requests. Checks cover static content, bindings, named Logic, lifecycle,
- * local file exchange, endpoints and fragments through `POST /gramlot/rpc`.
+ * local file exchange, endpoints and fragments through `POST /gramlot/rpc` or the WebSocket channel `/gramlot/store`.
  * Integration checks can reuse verifyExample with their page and recorded request envelopes.
  */
 import assert from 'node:assert/strict';
@@ -617,7 +618,7 @@ export async function verifyExample(page, key, calls = []) {
 }
 
 async function check(browser, base, family, example) {
-    const url = `${base}/${family.folder}/${example.folder}`;
+    const url = `${base}/${family.folder}/${example.folder}?wrapper=data`;
     const page = await browser.newPage();
     const errors = [];
     const calls = [];
@@ -625,6 +626,14 @@ async function check(browser, base, family, example) {
         if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/gramlot/rpc')) {
             calls.push(JSON.parse(request.postData()));
         }
+    });
+    // On a server with the WebSocket channel of a PageStore, the page sends the same request envelopes there.
+    page.on('websocket', socket => {
+        if (!new URL(socket.url()).pathname.endsWith('/gramlot/store')) return;
+        socket.on('framesent', ({payload}) => {
+            const message = typeof payload === 'string' && payload.startsWith('{') ? JSON.parse(payload) : null;
+            if (message?.contentType) calls.push(message);
+        });
     });
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -637,6 +646,8 @@ async function check(browser, base, family, example) {
     });
     assert.equal(await page.evaluate(() => window.gramlot.state), 'started', `${url}: ${errors.join('; ')}`);
     assert.ok(await page.evaluate(() => document.getElementById('gramlot-root').childElementCount > 0), url);
+    // The bootstrap holds the page (no pointer events) until its start calls end; it removes the marker when it shows the page.
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-gramlot-loading'));
     await verifyExample(page, example.key, calls).catch(error => {
         throw new Error(`${url}: ${error.message}; browser errors: ${errors.join('; ')}`, {cause:error});
     });

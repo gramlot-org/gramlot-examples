@@ -1,7 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
-    static devices = ['desktop', 'tablet', 'phone'];
+export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({datapath: 'estimate', class: 'estimate-page'});
         const fields = main_content.formlet({columns: 1, lbl_position: 'TL', box_c_width: '100%'});

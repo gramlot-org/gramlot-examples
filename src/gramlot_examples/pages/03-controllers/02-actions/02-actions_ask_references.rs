@@ -58,7 +58,7 @@ pub fn main() -> Vec<El> {
     button_2.dataController(kw! { func: "changeSource", target: target_1.node_attr() });
     let mut button_3 = page_main.button(kw! { id: "dom-reference" });
     button_3.set_text("Read DOM reference");
-    button_3.dataController(kw! { func: "describeDom", target: target_1.dom_attr() });
+    button_3.dataController(kw! { func: "describeDom", target: target_1.node_attr() });
     page_main
         .p(kw! { id: "reference-result" })
         .set_text("^.reference");

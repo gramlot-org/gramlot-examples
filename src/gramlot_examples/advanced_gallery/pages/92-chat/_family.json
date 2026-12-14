@@ -1,0 +1,7 @@
+{
+  "key": "chat-lessons",
+  "title": "Chat",
+  "order": 1,
+  "catalog": "catalog.json",
+  "group": "server-demos"
+}

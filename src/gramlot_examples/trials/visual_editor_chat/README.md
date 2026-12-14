@@ -109,7 +109,7 @@ No publication, deployment or TestFlight upload is part of this consolidation.
 <a id="ge-trial-visual-chat-006"></a>
 ## 006 · Gallery lesson and hosted configuration — 2026-11-06
 
-The lesson `ai-02` of the `ai` catalogue (`trials/ai/pages/93-ai/02-visual_editor.py`)
+The lesson `ai-02` of the Advanced gallery catalogue (`advanced_gallery/pages/93-ai/02-visual_editor.py`)
 composes the editor with this chat and uses `SourceAssistantStore` as its PageStore.
 The examples documents of `documentation.json` are now package-relative and are
 read from the installed `gramlot_examples`; the former paths under the checkout's

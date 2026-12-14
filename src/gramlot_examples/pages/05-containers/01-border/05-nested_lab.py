@@ -1,9 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
-    devices = ("desktop", "tablet", "phone")
-
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(class_="example-page stack")
         options = main_content.details()
@@ -54,7 +52,7 @@ class Page(BasePage):
                                     minSize=90, maxSize=240, drawer_label="Navigation", background=fills["nav"], **drawer, default_width=150)
         nav.contentPane(region="top", height="40px", padding="10px").strong("Navigation")
         navbody = nav.contentPane(region="center", padding="12px")
-        navbody.textbox(id="lab-search", value="^search", lbl="Search", width="100%", default='')
+        navbody.textbox(variant="search", id="lab-search", value="^search", lbl="Search", width="100%", default='')
         navbody.radioButtonText(value="^section", lbl="Section", values="profile:Profile,orders:Orders,history:History", cols=1, default='profile')
         nav.contentPane(region="bottom", height="54px", padding="10px").span("^section", mask="Section: {}")
         details = outer.borderContainer(id="lab-details", region="right", width="^regions.outer.right",

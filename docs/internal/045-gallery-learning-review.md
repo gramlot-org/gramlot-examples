@@ -185,7 +185,7 @@ Pick a container by what should happen to the user’s work. Closing a drawer sh
 | [Border events and controllers](../../src/gramlot_examples/pages/05-containers/01-border/06-border_events.py) | Open or close a drawer and resize a region. Compare the event counters and payloads to see the notifications received by controllers. | Inspect the payload when a region opens or resizes. |
 | [Tabs](../../src/gramlot_examples/pages/05-containers/02-tabs.py) | type a one-letter customer name, switch to Notes and return. The invalid draft remains in the same field; the accepted Data value stays unchanged. | Switch or close tabs and predict which draft survives. |
 | [Switch pages in a single stack](../../src/gramlot_examples/pages/05-containers/03-stack.py) | Use the slider above the stack to visit a demo, edit it and return later. There is one central stack; a visited page keeps its state. | Switch the visible pane while keeping visited pages alive. |
-| [Compare desktop and touch themes](../../src/gramlot_examples/pages/05-containers/03-mela.py) | Compare the theme previews, open a menu and edit a field. Open dialog and floating windows to compare modality while keeping the same controls. | Compare touch and desktop presentation on the same controls. |
+| [Compare desktop and touch themes](../../src/gramlot_examples/pages/05-containers/03-desktop_and_touch.py) | Compare the theme previews, open a menu and edit a field. Open dialog and floating windows to compare modality while keeping the same controls. | Compare touch and desktop presentation on the same controls. |
 | [Dialog: modal editing](../../src/gramlot_examples/pages/05-containers/04-dialog.py) | Open the dialog and try the background counter: it is blocked until you close the dialog. Edit the title, close and reopen: the draft is retained. | Block background interaction during a modal edit. |
 | [Floating: keep the page usable](../../src/gramlot_examples/pages/05-containers/05-floating.py) | Open the floating window, then use the background counter. Both remain usable. Edit the title and watch the page update; close and reopen to keep the same draft. | Keep the background usable while editing a floating window. |
 | [groupBox: group fields and copy Data](../../src/gramlot_examples/pages/05-containers/06-group_box.py) | Edit the customer, then use the group's copy command. Only that datapath is copied; the note in the other group is excluded. TYTX preserves types. | Copy the Data scoped to one field group. |
@@ -252,7 +252,7 @@ Build the smallest useful command bar first. Add a submenu when there are relate
 | [Complete document workspace](../../src/gramlot_examples/pages/05-menus/08_workspace.py) | Popup and toolbar together, central content, bindings, remote export, confirmation and delay. | Trace an export command through a complete document workspace. |
 | [Window commands](../../src/gramlot_examples/pages/05-menus/09_windows.py) | Modal and nonmodal windows around a retained frame, with movement, resize and collapse. | Compare modal and floating command targets with a retained frame. |
 | [Complete dialog editor](../../src/gramlot_examples/pages/05-menus/10_dialog_editor.py) | A modal framePane with a top toolbar, editable draft and bottom Save/Cancel actions. | Keep edits in a draft until Save or Cancel in a modal frame. |
-| [Compare workspace themes](../../src/gramlot_examples/pages/05-menus/11_joanna.py) | Enter a draft and switch the theme in Settings while the editor remains open. Inspect the same fields and toolbar after the change. | Evaluate a density or palette on the same working page without mixing style changes with changes of content. |
+| [Compare theme profiles](../../src/gramlot_examples/pages/05-menus/11_theme_profiles.py) | Enter a draft and switch the theme in Settings while the editor remains open. Inspect the same fields and toolbar after the change. | Evaluate a density or palette on the same working page without mixing style changes with changes of content. |
 | [Complete floating editor](../../src/gramlot_examples/pages/05-menus/14_floating_editor.py) | The same editor in a nonmodal floating window, with top toolbar, fields and bottom Save/Cancel. | Apply Save and Cancel to a floating editing frame. |
 
 ### Editors
@@ -405,10 +405,10 @@ Work out who owns the shared state before wiring two pages together. A mirrored 
 
 | Lesson | Try this and observe the result | What you can now decide or explain |
 | --- | --- | --- |
-| [Bidirectional Bag binding](../../src/gramlot_examples/trials/page_store/pages/90-page_store/01_bidirectional.py) | Two client Bags share one server branch through dataBinder. | Bind two client Bags to one branch of a server store. |
-| [Publish a customer request](../../src/gramlot_examples/trials/page_store/pages/90-page_store/02_customer_lookup.py) | Publish a key; a subscribed PageStore controller puts the record and outcome in its Bag. | Publish a customer key and read the resulting record and outcome. |
-| [Publish from a page family](../../src/gramlot_examples/trials/page_store/pages/90-page_store/03_family.py) | Direct and nested iframes and connected windows publish through the primary's single WebSocket. | Share a primary page's WebSocket with connected frames or windows. |
-| [Publish to another page](../../src/gramlot_examples/trials/page_store/pages/90-page_store/05_cross_page.py) | A child window publishes to the PageStore of another page owned by the same owner. | Address a message to another page. |
+| [Bidirectional Bag binding](../../src/gramlot_examples/advanced_gallery/pages/90-page_store/01_bidirectional.py) | Two client Bags share one server branch through dataBinder. | Bind two client Bags to one branch of a server store. |
+| [Publish a customer request](../../src/gramlot_examples/advanced_gallery/pages/90-page_store/02_customer_lookup.py) | Publish a key; a subscribed PageStore controller puts the record and outcome in its Bag. | Publish a customer key and read the resulting record and outcome. |
+| [Publish from a page family](../../src/gramlot_examples/advanced_gallery/pages/90-page_store/03_family.py) | Direct and nested iframes and connected windows publish through the primary's single WebSocket. | Share a primary page's WebSocket with connected frames or windows. |
+| [Publish to another page](../../src/gramlot_examples/advanced_gallery/pages/90-page_store/05_cross_page.py) | A child window publishes to the PageStore of another page owned by the same owner. | Address a message to another page. |
 
 ### Chat
 
@@ -416,7 +416,7 @@ Use a conversation to inspect how replies reach the page after an action. Some r
 
 | Lesson | Try this and observe the result | What you can now decide or explain |
 | --- | --- | --- |
-| [Echo and interactive replies](../../src/gramlot_examples/trials/chat_base/pages/92-chat/01-echo.py) | A bound conversation with text, feedback and interactive Source replies. | Receive both text and interactive Source replies in a bound conversation. |
+| [Echo and interactive replies](../../src/gramlot_examples/advanced_gallery/pages/92-chat/01-echo.py) | A bound conversation with text, feedback and interactive Source replies. | Receive both text and interactive Source replies in a bound conversation. |
 
 ### AI assistants
 
@@ -424,5 +424,5 @@ These are service-backed integrations. Follow the user request and the returned 
 
 | Lesson | Try this and observe the result | What you can now decide or explain |
 | --- | --- | --- |
-| [AI chat with images](../../src/gramlot_examples/trials/ai/pages/93-ai/01-chat.py) | Talk with an Anthropic model and ask it to draw: the server PageStore calls Anthropic and OpenAI, the page receives text and Source. | Receive model text and generated images through a PageStore. |
-| [Visual editor with assistant](../../src/gramlot_examples/trials/ai/pages/93-ai/02-visual_editor.py) | Describe a change in words: the assistant reads the Gramlot manuals and edits the Source of the visual editor one validated step at a time. | Inspect how an assistant edits a visual Source tree in validated steps. |
+| [AI chat with images](../../src/gramlot_examples/advanced_gallery/pages/93-ai/01-chat.py) | Talk with an Anthropic model and ask it to draw: the server PageStore calls Anthropic and OpenAI, the page receives text and Source. | Receive model text and generated images through a PageStore. |
+| [Visual editor with assistant](../../src/gramlot_examples/advanced_gallery/pages/93-ai/02-visual_editor.py) | Describe a change in words: the assistant reads the Gramlot manuals and edits the Source of the visual editor one validated step at a time. | Inspect how an assistant edits a visual Source tree in validated steps. |

@@ -1,5 +1,6 @@
 import base64
-from gramlot import Page as BasePage, upload
+from gramlot import upload
+from gramlot_examples.gallery import GalleryPage
 from gramlot.server import UploadTarget
 
 
@@ -29,7 +30,7 @@ class TemporaryImage(UploadTarget):
         return self.outcome
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(datapath="imageDemo", padding="16px")
         main_content.dataController(func="attachBrowserCamera", _onStart=True)

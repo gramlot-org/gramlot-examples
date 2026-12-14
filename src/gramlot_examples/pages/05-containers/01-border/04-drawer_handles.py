@@ -1,9 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
-    devices = ("desktop", "tablet", "phone")
-
+class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(class_="layout-canvas")
         border = main_content.borderContainer(id="handles-demo", datapath="workspace", height="100%",
@@ -14,7 +12,7 @@ class Page(BasePage):
         search = border.contentPane(region="top", height="80px", minSize=36, splitter=True,
                                     drawer="^.drawerSearch", drawer_label="Search", drawer_icon="search",
                                     padding="10px", background=surface)
-        search.textbox(lbl="Search customers", value="^.search", placeholder="Type a name")
+        search.textbox(variant="search", lbl="Search customers", value="^.search", placeholder="Type a name")
 
         filters = border.contentPane(region="left", width="^.filtersWidth", minSize=70, splitter=True,
                                      drawer="^.drawerFilters", drawer_label="Filters",

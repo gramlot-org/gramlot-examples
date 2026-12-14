@@ -1,6 +1,6 @@
-import {Page as BasePage} from '@gramlot/gramlot/page';
+import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
-export class Page extends BasePage {
+export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.contentPane({datapath: "toolbar"});
@@ -37,7 +37,7 @@ export class Page extends BasePage {
         this.command(bar, "Save", "save");
         bar.spacer({flex: 1});
         const slot = bar.menuline({group: true});
-        slot.textbox({value: "^.query", live: true, lbl: "Find", id: "toolbar-search"});
+        slot.textbox({value: "^.query", live: true, lbl: "Find", variant: "search", id: "toolbar-search"});
         frame.contentPane({region: "center"}).p("^.query", {mask: "Search: {}", id: "query-result"});
     }
 

@@ -100,7 +100,7 @@ pub fn main() -> Vec<El> {
     let mut content_pane_4 =
         border_container.contentPane(kw! { region: "center", padding: "12px" });
     content_pane_4.textbox(
-        kw! { default: "", id: "lab-search", value: "^search", lbl: "Search", width: "100%" },
+        kw! { default: "", variant: "search", id: "lab-search", value: "^search", lbl: "Search", width: "100%" },
     );
     content_pane_4.radioButtonText(kw! {
         default: "profile", value: "^section", lbl: "Section",

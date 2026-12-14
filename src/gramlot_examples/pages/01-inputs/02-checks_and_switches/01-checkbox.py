@@ -1,7 +1,7 @@
-from gramlot import Page as BasePage
+from gramlot_examples.gallery import GalleryPage
 
 
-class Page(BasePage):
+class Page(GalleryPage):
     def main(self, root):
         fields = root.formlet(datapath="preferences", columns=1, max_width="32rem")
         fields.checkbox(value="^.newsletter", lbl="Newsletter", id="newsletter",

@@ -1,5 +1,4 @@
-"""Check public lesson coverage, local HTML links and paired guide anchors."""
-import posixpath
+"""Check the public pages, local HTML links and paired guide anchors."""
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -29,34 +28,18 @@ class Links(HTMLParser):
 
 def main():
     site = ROOT / 'build/docs-site'
-    catalog = json.loads((ROOT / 'src/gramlot_examples/catalog.json').read_text())
-    expected = {'index.html', 'lessons/index.html', 'search.html', 'genindex.html',
+    expected = {'index.html', 'search.html', 'genindex.html',
                 *(str(Path(p).with_suffix('.html')) for p in GUIDES)}
-    count = 0
-    lessons = {}
-    for family in catalog['families']:
-        prefix = f"lessons/{family['key']}"
-        expected.add(f'{prefix}/index.html')
-        for example in family['examples']:
-            expected.add(f"{prefix}/{example['folder']}.html")
-            lessons[f"{prefix}/{example['folder']}.html"] = example['key']
-            count += 1
-    playground = {'playgrounds/index.html', *(f'playgrounds/{key}/index.html' for key in lessons.values())}
-    documentation = {'documentation/index.html', 'documentation/triangle/index.html', 'documentation/many/index.html'}
     actual = {str(p.relative_to(site)) for p in site.rglob('*.html')}
-    assert actual == expected | playground | documentation, f'Public page coverage differs: {actual ^ (expected | playground | documentation)}'
+    assert actual == expected, f'Public page coverage differs: {actual ^ expected}'
     parsed = {}
     for relative in actual:
         p = site / relative
         links = Links()
         links.feed(p.read_text())
         parsed[p.resolve()] = links
-    for lesson, key in lessons.items():
-        frames = parsed[(site / lesson).resolve()].frames
-        assert len(frames) == 1, f'Expected one playground in {lesson}'
-        frame = frames[0]
-        assert frame['src'] == posixpath.relpath(f'playgrounds/{key}/index.html', posixpath.dirname(lesson)), lesson
-        assert frame.get('title') and frame.get('loading') == 'lazy', lesson
+        # The lessons run in the gallery: a page of the manual has no frame.
+        assert not links.frames, f'Unexpected frame in {relative}'
     for p, links in parsed.items():
         for href in links.links:
             url = urlsplit(href)
@@ -78,7 +61,7 @@ def main():
     search = (site / 'searchindex.js').read_text()
     index = json.loads(search.removeprefix('Search.setIndex(').removesuffix(')'))
     assert set(index['docnames']) == {p[:-5] for p in expected - {'search.html', 'genindex.html'}}, 'Search scope differs'
-    print(f'Validated {count} lessons, {len(GUIDES)} paired guides, search scope and all local links/anchors.')
+    print(f'Validated {len(GUIDES)} paired guides, search scope and all local links/anchors.')
 
 
 if __name__ == '__main__':

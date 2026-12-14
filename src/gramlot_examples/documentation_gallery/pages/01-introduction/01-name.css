@@ -1,5 +1,11 @@
-/* Keep the documentation examples light regardless of the system appearance. */
-:root {
+.one-value {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 52px 20px 20px;
+  box-sizing: border-box;
+  background: #fff;
+  color: var(--gramlot-ink);
   color-scheme: light;
   --gramlot-field-height: 2.25rem;
   --gramlot-ink: #243449;
@@ -15,6 +21,4 @@
   --gramlot-selected: #eaf0fc;
 }
 
-body { margin: 0; padding: 52px 20px 20px; background: #fff; }
-#gramlot-root { max-width: 360px; margin: 0 auto; }
-#gramlot-root > * + * { margin-top: 14px; }
+.one-value > * + * { margin-top: 14px; }
