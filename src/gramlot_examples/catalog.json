@@ -1931,6 +1931,25 @@
             "icons"
           ],
           "folder": "07-gramlot_catalog"
+        },
+        {
+          "key": "qr-barcodes",
+          "title": "QR Code & Barcodes",
+          "description": "Turn text or a link into a QR code. Choose a barcode format and edit its sample to see the result as you type.",
+          "tags": [
+            "qrCode",
+            "QR code",
+            "barCode",
+            "barcodes",
+            "drawing",
+            "CODE128",
+            "EAN",
+            "UPC",
+            "ITF",
+            "JsBarcode",
+            "lean-qr"
+          ],
+          "folder": "08-qr_barcodes"
         }
       ]
     },

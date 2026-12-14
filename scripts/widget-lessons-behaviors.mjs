@@ -1,6 +1,56 @@
 import assert from 'node:assert/strict';
 
 export const widgetLessonsBehaviors = {
+    async 'qr-barcodes'(page) {
+        const qr = page.getByRole('img', {name: 'QR code'});
+        const barcode = page.locator('gramlot-bar-code');
+        const message = page.getByRole('textbox', {name: 'Text or URL'});
+        const value = page.getByRole('textbox', {name: 'Value'});
+        const format = page.getByRole('combobox', {name: 'Format'});
+        const show = page.getByRole('button', {name: 'Show options'});
+        const image = () => qr.evaluate(canvas => canvas.toDataURL());
+        const initial = await image();
+        assert.equal(await value.inputValue(), '00123ABC');
+        await message.fill('Visit Gramlot');
+        await page.waitForFunction(before => {
+            const canvas = document.querySelector('gramlot-qr-code').shadowRoot.querySelector('canvas');
+            return canvas && canvas.toDataURL() !== before;
+        }, initial);
+        assert.equal(await value.inputValue(), '00123ABC');
+
+        await show.click();
+        const formats = await page.getByRole('option').allTextContents();
+        assert.equal(new Set(formats).size, 22);
+        for (const name of formats) {
+            await page.getByRole('option', {name, exact: true}).click();
+            await barcode.getByRole('img', {name: name + ' barcode', exact: true}).waitFor();
+            if (name !== formats.at(-1)) await show.click();
+        }
+
+        const group = page.getByRole('group', {name: 'Barcode'});
+        await group.click({button: 'right'});
+        assert.equal(await page.getByRole('menuitemcheckbox').count(), formats.length);
+        for (const name of formats) {
+            assert.equal(await page.getByRole('menuitemcheckbox', {
+                name, exact: true, checked: name === formats.at(-1),
+            }).count(), 1, name);
+        }
+        await page.getByRole('menuitemcheckbox', {name: 'EAN2'}).getByRole('button').click();
+        await barcode.getByRole('img', {name: 'EAN2 barcode'}).waitFor();
+        assert.equal(await format.inputValue(), 'EAN2');
+        assert.equal(await value.inputValue(), '05');
+        await value.fill('5');
+        await barcode.getByText('Cannot encode this value.').waitFor();
+        assert.equal(await barcode.locator('canvas').count(), 0);
+        await page.getByRole('button', {name: 'Restore sample'}).click();
+        await barcode.getByRole('img', {name: 'EAN2 barcode'}).waitFor();
+        assert.equal(await value.inputValue(), '05');
+        assert.equal(await message.inputValue(), 'Visit Gramlot');
+        await message.fill('');
+        await qr.waitFor({state: 'detached'});
+        assert.ok(await barcode.locator('canvas').isVisible());
+    },
+
     async 'multi-value-editor'(page, text) {
         const count = () => page.evaluate(() => gramlot.data.getItem('counter.score.count'));
         assert.equal(await count(), 12);

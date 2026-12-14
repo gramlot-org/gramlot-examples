@@ -64,6 +64,10 @@ test('basic pages see all environment components and metadata descriptors',async
  const typst=await server.resolvePage('06-editors/05-typst');
  assert.deepEqual(typst.gramlots.map(c=>c.name),['typst']);
  assert.ok(server.pageCollections(typst).some(c=>c.name==='typst'));
+ const codes=await server.resolvePage('06-editors/08-qr_barcodes');
+ assert.ok(server.collections.some(c=>c.name==='drawing'));
+ assert.ok(!server.collections.some(c=>c.name==='barcodes'));
+ assert.deepEqual(codes.gramlots.map(c=>c.name),['barcodes']);
  const gallery=buildGallery();
  for(const collection of gallery.collections)assert.equal(gallery.assets[`/gallery/dist/${collection.name}/descriptor.js`].type,'text/javascript');
 });

@@ -63,6 +63,15 @@ def test_examples_do_not_repeat_environment_collection_imports():
             assert f'from gramlot.collections.{collection.name} ' not in source.read_text(), source
 
 
+def test_qr_uses_standard_drawing_and_only_adds_barcodes():
+    root = Path(__file__).parents[1] / 'src/gramlot_examples/pages'
+    server = GramlotFileServer(root, collections=collections())
+    lesson = server.resolve_page('06-editors/08-qr_barcodes')
+    supplied = {c.name for c in server.collections}
+    assert 'drawing' in supplied and 'barcodes' not in supplied
+    assert [c.name for c in page_collections(lesson)] == ['barcodes']
+
+
 def test_typst_is_declared_by_its_lesson_only():
     # typst is outside the standard set (gramlot-org/gramlot#84): the page that uses it declares it.
     root = Path(__file__).parents[1] / 'src/gramlot_examples/pages'
@@ -99,5 +108,5 @@ def test_standard_imports_are_only_declared_in_gallery_environment():
             continue  # Shared environment and the isolated experimental collection.
         for node in ast.walk(ast.parse(source.read_text())):
             if isinstance(node, ast.ImportFrom) and (node.module or '').startswith('gramlot.collections.'):
-                # A page declares only collections outside the standard set (typst).
+                # A page declares only collections outside the standard set.
                 assert node.module.split('.')[2] not in standard, source
