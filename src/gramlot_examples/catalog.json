@@ -1238,9 +1238,9 @@
             "desktop",
             "touch",
             "themes",
-            "mela"
+            "appearance"
           ],
-          "folder": "03-mela"
+          "folder": "03-desktop_and_touch"
         },
         {
           "key": "dialog_window",
@@ -1813,17 +1813,16 @@
         },
         {
           "key": "menu-11",
-          "title": "Compare workspace themes",
-          "description": "Edit a customer, keep the form open and change theme in Gallery Settings. Compare density, focus, toolbar commands and the retained draft.",
+          "title": "Compare theme profiles",
+          "description": "Edit a customer, keep the draft and change the theme profile: Base, Mimi or Joanna. Compare colors, field height and spacing.",
           "tags": [
             "menus",
             "toolbars",
             "themes",
-            "density",
             "palette",
-            "focus"
+            "settings"
           ],
-          "folder": "11_joanna"
+          "folder": "11_theme_profiles"
         },
         {
           "key": "menu-14",

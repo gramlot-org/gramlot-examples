@@ -1,7 +1,15 @@
-"""One Source specimen shared by the three appearance preview pages."""
+"""One Source specimen shared by the three lessons of the presentation settings: theme, appearance and spacing."""
 from urllib.parse import quote
 from gramlot_examples.collections.menu_trial import mygramlot
 from gramlot_examples.gallery import GalleryPage
+
+
+# The presentation settings of a page, as the Settings of a FramePage show them: label and values of each choice.
+SETTINGS = {
+    "themeName": ("Theme", "base:Base,mimi:Mimi,joanna:Joanna"),
+    "appearance": ("Appearance", "base:Filled,tonal:Tonal,outlined:Outlined,elevated:Elevated"),
+}
+LESSONS = (("Theme profiles", "11_theme_profiles"), ("Appearances", "12_appearances"), ("Spacing density", "13_density"))
 
 
 def icon(path):
@@ -10,18 +18,27 @@ def icon(path):
 
 class PreviewPage(GalleryPage):
     gramlots = [mygramlot]
-    profile = "Compact"
-    density = "28px controls / 13px text"
+    profile = "Theme profiles"
+    summary = "Change the theme profile and compare forms, menus, tables and windows."
+    setting = "themeName"
 
     def main(self, root):
         page = root.main(class_="example-page stack", max_width="1000px", gap="var(--gramlot-space-4)")
         page.h1(self.profile + " · workspace")
-        page.p(self.density + ". Compare forms, menus, tables and windows.", class_="muted")
-        links = page.nav(display="flex", gap="var(--gramlot-space-3)", flex_wrap="wrap", aria_label="Compare appearance profiles")
-        for caption, path in (("Joanna · 32px", "11_joanna"), ("Compact · 28px", "12_compact"), ("Mimi · 24px", "13_mimi")):
-            links.a(caption, href="/pages/05-menus/"+path, target="_top")
-        page.p("Profile links open a standalone preview. Gallery Settings let you combine theme, colors and light/dark independently. Save is local only.", class_="muted")
-        page.a("Open gallery · Settings", href="/", target="_top")
+        page.p(self.summary, class_="muted")
+        links = page.nav(display="flex", gap="var(--gramlot-space-3)", flex_wrap="wrap", aria_label="Compare the presentation settings")
+        for caption, path in LESSONS:
+            links.a(caption, href=path)
+        look = page.formlet(datapath="look", columns=1, lbl_position="L", id="look-settings")
+        if self.setting == "density":
+            look.horizontalSlider(id="look-density", lbl="Spacing", value="^.density", min=-4, max=4, step=1,
+                                  live=True, width="16rem")
+        else:
+            label, values = SETTINGS[self.setting]
+            look.filteringSelect(id="look-" + self.setting, lbl=label, value="^.%s" % self.setting, values=values,
+                                 validate_notnull=True)
+        page.dataController(func="mountLook", _onStart=True)
+        page.p("The setting changes this page. In the gallery it also changes the gallery Settings. Save is local only.", class_="muted")
         frame = page.framePane(height="360px", border="1px solid var(--gramlot-border)", border_radius="var(--gramlot-radius-lg)", overflow="hidden")
         bar = frame.top.menu(presentation="bar", icon_size=18, padding="2px 4px", background="var(--gramlot-surface-subtle)", border_bottom="1px solid var(--gramlot-border)", id="theme-toolbar")
         bar.menuline("documenti:save", icon=icon("M5 3h12l4 4v14H3V3h2ZM7 3v6h9V3M7 21v-8h10v8"), disabled="^preview.locked")
@@ -61,7 +78,7 @@ class PreviewPage(GalleryPage):
         head = table.thead().tr()
         for label in ("Reference", "Description", "Status"): head.th(label)
         body = table.tbody()
-        for ref, text, state in (("PO-1048", "Workspace review", "Ready"), ("PO-1049", "Toolbar alignment", "In progress"), ("PO-1050", "Focus and contrast", "Ready"), ("PO-1051", "Compact form", "Done")):
+        for ref, text, state in (("PO-1048", "Workspace review", "Ready"), ("PO-1049", "Toolbar alignment", "In progress"), ("PO-1050", "Focus and contrast", "Ready"), ("PO-1051", "Short form", "Done")):
             row = body.tr()
             for value in (ref, text, state): row.td(value)
         footer = frame.bottom.menu(presentation="bar", padding="2px 4px", icon_size=18, background="var(--gramlot-surface-subtle)", border_top="1px solid var(--gramlot-border)")

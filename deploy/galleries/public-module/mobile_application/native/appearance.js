@@ -1,6 +1,6 @@
 import {Page as BasePage} from '@gramlot/gramlot/page';
 export class Page extends BasePage {
-    static css = ['/themes/gramlot-base/theme.css','/themes/gramlot-compact/theme.css','/themes/mela/theme.css','/index.css'];
+    static css = ['/themes/gramlot-base/theme.css','/index.css'];
     main(root) {
         root.dataController({"func": "deviceAttach", "_init": true, "notificationId": 1, "notificationTitle": "Gramlot PoC", "notificationBody": "This notification comes from Data. Tap to return to the example.", "notificationDelay": 5});
         root.dataController({"func": "deviceOpenShortcut", "request": "^gramlot.device.shortcuts.request"});
@@ -10,7 +10,7 @@ export class Page extends BasePage {
         node4.h1("Appearance and controls", {});
         const node7 = node4.nav({});
         node7.a("All examples", {"href": "./index"});
-        node4.p("Mela theme · follows the system light or dark appearance.", {"class": "note"});
+        node4.p("Base theme · follows the system light or dark appearance.", {"class": "note"});
         const node10 = node4.section({"class": "device-card"});
         node10.h2("Your profile", {});
         node10.dataSetter({"destination_path": "view.appearance.name", "value": "Julia"});

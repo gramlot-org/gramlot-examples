@@ -11,7 +11,7 @@ EXAMPLES = tuple((entry['id'], entry['title']) for entry in CATALOG['entries'])
 
 class DevicePage(BasePage):
     gramlots = [inputs, layout]
-    css = ("/themes/gramlot-base/theme.css", "/themes/gramlot-compact/theme.css", "/themes/mela/theme.css", "/index.css")
+    css = ("/themes/gramlot-base/theme.css", "/index.css")
     push_register = None
 
     def main(self, root):

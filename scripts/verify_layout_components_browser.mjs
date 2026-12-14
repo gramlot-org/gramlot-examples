@@ -20,7 +20,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]) {
   assert.equal(await input.evaluate(el=>el.getRootNode().activeElement===el),true);
   await input.press('Tab');assert.equal(await frame.evaluate(()=>window.gramlot.data.getItem('customer.name')),'Grace');
   await page.locator('.drawer[aria-label="Open bottom region"]').click();
-  await page.locator('#index-appearance').selectOption('mimi');
+  await page.locator('#index-themeName').selectOption('mimi');
   await page.locator('#index-theme').selectOption('dark');
   await page.locator('#gallery-label-position').selectOption('example');
   await page.locator('.drawer[aria-label="Close bottom region"]').click();

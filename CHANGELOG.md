@@ -56,6 +56,14 @@ MAJOR.MINOR version of the core.
   chart types lessons are in the chart gallery.
 - The Read the Docs manual is a guide to the gallery.
 - The PostgreSQL lessons use asqueel 0.10.2.
+- The theme lessons use the settings of the core 0.6.0. The lessons
+  `05-menus/11_theme_profiles`, `12_appearances` and `13_density` replace
+  `11_joanna`, `12_compact` and `13_mimi`. They change the theme (Base, Mimi,
+  Joanna), the appearance (Filled, Tonal, Outlined, Elevated) and the spacing
+  (-4 to 4). The lesson `05-containers/03-desktop_and_touch` replaces `03-mela`.
+- The gallery and the mobile module do not use the appearances Compact and
+  Mela, which the core 0.6.0 removed. A native application starts with the
+  Tonal appearance.
 
 ### Removed
 
