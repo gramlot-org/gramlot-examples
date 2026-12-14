@@ -69,7 +69,11 @@ jobs:
         run: npm test
       - name: Test pages, gallery and buildGallery with Bun
         if: matrix.runtime == 'bun'
-        run: bun test --timeout 30000 ./tests
+        # One process per file, as node --test does: a page module reads its settings once, at import.
+        run: |
+          status=0
+          for file in tests/*.test.js; do bun test --timeout 30000 "./$file" || status=1; done
+          exit $status
 
   python:
     name: Python ${{ matrix.python-version }}
