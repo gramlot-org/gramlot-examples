@@ -1,7 +1,5 @@
 # gramlot-examples
 
-Current release: **0.6.1**.
-
 The common example pages of [Gramlot](https://github.com/gramlot-org/gramlot), the
 gallery page that presents them, and its catalogue. Published as a package that
 depends only on the Gramlot core:
