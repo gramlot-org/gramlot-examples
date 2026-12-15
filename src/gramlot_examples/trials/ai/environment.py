@@ -12,6 +12,7 @@ here is written into Source, Data or logs.
   default to 20 and 5; otherwise there is no limit unless they are set.
 """
 import os
+from importlib import import_module
 
 NOT_CONFIGURED = 'AI examples are not configured on this server.'
 MODELS = 'GRAMLOT_AI_MODELS'
@@ -29,6 +30,16 @@ def require(*names):
     """Raise ``Unavailable`` with the not-configured message when a variable is empty or absent."""
     if not all(os.environ.get(name) for name in names):
         raise Unavailable(NOT_CONFIGURED)
+
+
+def provider_sdk(name):
+    """Load an optional provider only when its AI lesson needs it."""
+    try:
+        return import_module(name)
+    except ModuleNotFoundError as error:
+        if error.name != name:
+            raise
+        raise Unavailable(NOT_CONFIGURED) from None
 
 
 def allowed_models():

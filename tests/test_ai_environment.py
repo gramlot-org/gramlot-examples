@@ -70,3 +70,35 @@ def test_notice_is_ordinary_source():
     unavailable_notice(builder.root, NOT_CONFIGURED)
     assert NOT_CONFIGURED in builder.to_tytx()
     assert environment.HOSTED_MAX_MESSAGES == 20 and environment.HOSTED_MAX_IMAGES == 5
+
+
+def test_optional_clients_are_not_needed_to_import_lessons(monkeypatch):
+    import subprocess
+    import sys
+
+    for name in ('ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GRAMLOT_DOCS_ROOT'):
+        monkeypatch.setenv(name, 'fixture')
+    subprocess.run([sys.executable, '-c', """
+import sys
+sys.modules['anthropic'] = sys.modules['openai'] = None
+from gramlot_examples.trials.ai.environment import NOT_CONFIGURED, Unavailable
+from gramlot_examples.trials.chat.anthropic_chat import get_provider
+from gramlot_examples.trials.chat.openai_images import get_images
+from gramlot_examples.trials.visual_editor_chat.assistant import get_assistant
+for factory in (get_provider, get_images, get_assistant):
+    try:
+        factory()
+    except Unavailable as error:
+        assert str(error) == NOT_CONFIGURED
+    else:
+        raise AssertionError(factory)
+"""], check=True)
+
+
+def test_provider_dependency_failure_is_not_hidden(monkeypatch):
+    def broken_import(name):
+        raise ModuleNotFoundError('missing dependency', name='dependency')
+
+    monkeypatch.setattr(environment, 'import_module', broken_import)
+    with pytest.raises(ModuleNotFoundError, match='missing dependency'):
+        environment.provider_sdk('anthropic')

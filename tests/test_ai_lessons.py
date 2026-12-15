@@ -7,8 +7,8 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 from uuid import uuid4
 import pytest
-pytest.importorskip("anthropic", reason="Install the chat extra to test optional AI providers")
-pytest.importorskip("openai", reason="Install the chat extra to test optional AI providers")
+anthropic = pytest.importorskip("anthropic", reason="Install the chat extra to test optional AI providers")
+openai = pytest.importorskip("openai", reason="Install the chat extra to test optional AI providers")
 from genro_bag import Bag
 from gramlot import GramlotBuilder
 from gramlot.collection import grammar_document, standard_collections
@@ -72,9 +72,8 @@ class OpenAI:
 def environment(monkeypatch, tmp_path):
     for name in VARIABLES:
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(anthropic_chat.anthropic, 'Anthropic', Anthropic)
-    monkeypatch.setattr(assistant.anthropic, 'Anthropic', Anthropic)
-    monkeypatch.setattr(openai_images.openai, 'OpenAI', OpenAI)
+    monkeypatch.setattr(anthropic, 'Anthropic', Anthropic)
+    monkeypatch.setattr(openai, 'OpenAI', OpenAI)
     monkeypatch.setattr(assistant, 'DocumentationIndex', lambda core, examples: NS(index=lambda: {}))
     Anthropic.instances.clear()
     clear_caches()

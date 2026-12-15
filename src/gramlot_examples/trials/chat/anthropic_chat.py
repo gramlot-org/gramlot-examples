@@ -2,10 +2,9 @@
 from functools import lru_cache
 from pathlib import Path
 from dataclasses import dataclass
-import anthropic
 import base64
 import json
-from gramlot_examples.trials.ai.environment import MODELS, allowed_models, require
+from gramlot_examples.trials.ai.environment import MODELS, allowed_models, provider_sdk, require
 
 EFFORTS = ('low', 'medium', 'high', 'xhigh', 'max')
 
@@ -83,6 +82,7 @@ class AnthropicChat:
         return ChatReply(self._text(response))
 
     def _request(self, parameters):
+        anthropic = provider_sdk('anthropic')
         try:
             return self.client.messages.create(**parameters)
         except anthropic.AuthenticationError:
@@ -107,6 +107,7 @@ class AnthropicChat:
 def get_provider():
     """Use only the server process environment; never send credentials to Source."""
     require('ANTHROPIC_API_KEY')
+    anthropic = provider_sdk('anthropic')
     return AnthropicChat(anthropic.Anthropic(timeout=60, max_retries=0), allowed=allowed_models())
 
 

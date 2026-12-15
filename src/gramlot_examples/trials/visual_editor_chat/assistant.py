@@ -7,11 +7,10 @@ import os
 from pathlib import Path
 from functools import lru_cache
 from uuid import uuid4
-import anthropic
 from genro_bag import Bag
 from genro_tytx import from_tytx
 from gramlot import ChatPageStore
-from gramlot_examples.trials.ai.environment import MODELS, SessionUsage, Unavailable, allowed_models, require
+from gramlot_examples.trials.ai.environment import MODELS, SessionUsage, Unavailable, allowed_models, provider_sdk, require
 from .documentation import DocumentationIndex
 
 _TOOLS = json.loads(Path(__file__).with_suffix(".tools.json").read_text(encoding="utf-8"))
@@ -135,6 +134,7 @@ def validate_operation(operation):
 def get_assistant():
     # The core manuals come from GRAMLOT_DOCS_ROOT; the examples documents from this package.
     require('ANTHROPIC_API_KEY','GRAMLOT_DOCS_ROOT')
+    anthropic = provider_sdk('anthropic')
     return SourceAssistant(anthropic.Anthropic(timeout=60,max_retries=0),
         DocumentationIndex(Path(os.environ['GRAMLOT_DOCS_ROOT']),Path(__file__).resolve().parents[2]),
         allowed=allowed_models())
@@ -198,6 +198,7 @@ class SourceAssistantStore(ChatPageStore):
         self.data.set_item('chats.main.feedback','')
 
     async def _next(self):
+        anthropic = provider_sdk('anthropic')
         state=await self.run_sync(self.data.get_item,'providerContext')
         index=state.get_item('index')
         await self.run_sync(self.data.set_item,'chats.main.feedback','Assessing request…' if index==0 else f'Preparing change {index+1}…')
