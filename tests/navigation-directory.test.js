@@ -154,16 +154,15 @@ test("chart directory titles come from metadata", () => {
     assert.equal(navigationDirectory("05-charts").getNode("chart-bars").attr.title, "Bars and live data");
 });
 
-test('the hosted Chart index navigates to all sixteen lessons; the main Charts folder keeps the grid lessons', () => {
+test('the hosted Chart index navigates to all twenty-two lessons; the main Charts folder keeps the grid lessons', () => {
     const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
-    const catalogs = JSON.parse(readFileSync(join(root, 'chart_gallery/catalogs.json'), 'utf8'))
-        .map(([catalog, pages]) => [join(root, catalog), join(root, pages)]);
+    const catalogs = [[join(root, 'chart_gallery/catalog.json'), join(root, 'chart_gallery/pages')]];
     const {families, routes} = buildGallery({catalogs});
     const branches = navigationDirectory('', catalogs).getNodes();
-    assert.deepEqual(branches.map(node => node.label), ['chart-types', 'charts-simple', 'charts-3d', 'chart-territories']);
+    assert.deepEqual(branches.map(node => node.label), ['chart-types', 'chart-reports', 'charts-simple', 'charts-3d', 'chart-territories']);
     const leaves = branches.flatMap(node => node.attr.directory
         ? navigationDirectory(node.attr.directory, catalogs).getNodes() : [node]);
-    assert.equal(leaves.length, 16);
+    assert.equal(leaves.length, 22);
     assert.deepEqual(leaves.map(node => node.label).sort(), families.flatMap(family => family.examples.map(lesson => lesson.key)).sort());
     for (const leaf of leaves) assert.equal(leaf.attr.url, routes[leaf.label].url);
     assert.deepEqual(navigationDirectory('01-simple', catalogs).getNodes().map(node => node.label), ['chart-shares', 'chart-points']);
@@ -218,13 +217,15 @@ test('a page whose metadata says catalogued: false keeps its route but is not li
     assert.ok(buildGallery({catalogs}).routes['pages/95-hidden/03-support']);
 });
 
-test('the Advanced catalogue has sixteen native lessons with the same database routes as navigation', () => {
+test('Asqueel owns the nine database routes and Advanced has no duplicate', () => {
     const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
-    const manifest = JSON.parse(readFileSync(join(root, 'advanced_gallery/catalogs.json')));
-    const catalogs = manifest.map(pair => pair.map(path => join(root, path)));
+    const catalogs = [[join(root, 'asqueel_gallery/catalog.json'), join(root, 'asqueel_gallery/pages')]];
+    const advanced = buildGallery({catalogs: [[join(root, 'advanced_gallery/catalog.json'), join(root, 'advanced_gallery/pages')]]});
+    assert.equal(advanced.families.flatMap(family => family.examples).length, 8);
     const {families, routes} = buildGallery({catalogs});
     const keys = families.flatMap(family => family.examples.map(lesson => lesson.key));
-    assert.equal(keys.length, 16);
+    assert.equal(keys.length, 9);
+    for (const key of keys) assert.equal(advanced.routes[key], undefined);
     assert.equal(new Set(keys).size, keys.length);
     for (const family of families) for (const lesson of family.examples) {
         const route = routes[lesson.key];
@@ -234,7 +235,7 @@ test('the Advanced catalogue has sixteen native lessons with the same database r
         }
     }
     assert.deepEqual(navigationDirectory('database-demos', catalogs).getNodes().map(node => node.label),
-        ['base-asqueel', 'base-asqueel-05', 'base-asqueel-06', 'base-asqueel-03']);
+        ['base-asqueel', 'base-asqueel-03', 'asqueel-only-01', 'base-asqueel-05', 'base-asqueel-06']);
     assert.deepEqual(navigationDirectory('81-asqueel', catalogs).getNodes().map(node => node.label),
         ['base-asqueel-01', 'base-asqueel-04']);
     assert.deepEqual(navigationDirectory('82-grid-database', catalogs).getNodes().map(node => node.label),

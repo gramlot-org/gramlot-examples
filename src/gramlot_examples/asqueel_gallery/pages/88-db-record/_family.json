@@ -1,0 +1,7 @@
+{
+  "key": "database-record",
+  "title": "DB Record",
+  "order": 4,
+  "catalog": "catalog.json",
+  "group": "database-demos"
+}

@@ -1,18 +1,16 @@
-from urllib.parse import quote
 from gramlot_examples.gallery import GalleryPage
 
 
-STAGES = {'idea': 'M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11ZM9 21h6', 'review': 'M4 4h16v16H4ZM8 9h8M8 13h6', 'ready': 'm5 12 4 4L19 6'}
+STAGES = {"idea": "edit", "review": "search", "ready": "confirm"}
 
 
 class Page(GalleryPage):
     def main(self, root):
         content = root.main(datapath="workspace", class_="example-content stack", max_width="48rem", padding="12px")
-        actions = content.div(display="flex", flex_wrap="wrap", gap="8px")
-        actions.button("Open dialog", action="this.SET('.open', true)")
-        actions.button("Background counter", action="this.SET('.clicks', (this.GET('.clicks') || 0) + 1)")
-        card = content.section(class_="card stack")
-        card.h2("The page behind the window")
+        actions = content.menu(presentation="bar", aria_label="Dialog controls")
+        actions.menuline(caption="Open dialog", action="this.SET('.open', true)")
+        actions.menuline(caption="Background counter", action="this.SET('.clicks', (this.GET('.clicks') || 0) + 1)")
+        card = content.groupBox(lbl="The page behind the window")
         card.div("^.clicks", mask="Background clicks: {}", role="status")
         card.div("^.title", mask="Shared title: {}")
         window = content.dialog(title="Edit document", open="^.open", width="440px", height="300px",
@@ -20,9 +18,8 @@ class Page(GalleryPage):
         window.frame.left.set_attr(dict(width="44px", background="var(--gramlot-surface-subtle)",
                                         border_right="1px solid var(--gramlot-border)"))
         stages = window.frame.left.menu(presentation="bar", orientation="vertical", labelPosition="tooltip", icon_size=20)
-        for stage, drawing in STAGES.items():
-            icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7c899c" stroke-width="1.8"><path d="' + drawing + '"/></svg>'
-            stages.menuline(caption=stage.title(), tooltip=stage.title(), icon="data:image/svg+xml," + quote(icon, safe=""),
+        for stage, icon in STAGES.items():
+            stages.menuline(caption=stage.title(), icon=icon,
                             checked=f"^.stage:={{}} === '{stage}'", action=f"this.SET('.stage', '{stage}')")
         toolbar = window.frame.top.menu(presentation="bar", padding="3px 6px",
                                        background="var(--gramlot-surface-subtle)")

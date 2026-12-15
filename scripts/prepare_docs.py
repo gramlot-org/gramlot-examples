@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GUIDES = ("docs/030-using-the-gallery.md", "docs/035-feature-coverage.md", "docs/005-repository-map.md", "docs/020-mobile-modules.md", "docs/010-gallery.md")
+GUIDES = ("docs/030-using-the-gallery.md", "docs/015-database-galleries.md", "docs/035-feature-coverage.md", "docs/005-repository-map.md", "docs/020-mobile-modules.md", "docs/010-gallery.md")
 REPOSITORY = "https://github.com/gramlot-org/gramlot-examples/blob/main/"
 # A lesson link that starts with "/" names a path of the hosted gallery site.
 HOSTED_GALLERY = "https://gallery-py.gramlot.dev"
@@ -27,10 +27,13 @@ def stage():
     def add_toc(text, entries, caption):
         positions = [text.find(marker) for marker in ("\n## ", "\n<details>")]
         position = min((p for p in positions if p >= 0), default=len(text))
-        return text[:position] + toc(entries, caption) + text[position:]
+        release = "\nCurrent release: {sub-ref}`release`.\n"
+        return text[:position] + release + toc(entries, caption) + text[position:]
 
     for source, target in documents.items():
         text = (ROOT / source).read_text()
+        if source == "docs/015-database-galleries.md":
+            text = text.partition("> **Historical record**")[0]
         if source == "docs/010-gallery.md":
             # Keep old block URLs usable, but do not teach superseded implementations.
             anchors = re.findall(r'<a id="([^"]+)"></a>', text)

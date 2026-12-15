@@ -14,12 +14,8 @@ const RECORDS: [(&str, &str, u32); 3] = [
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut catalog = page.div(kw! { class: "example-page stack", datapath: "catalog" });
-    let mut form = catalog.form(kw! { class: "card stack" });
-    form.html_label(kw! { r#for: "record" }).set_text("Record");
-    let mut select = form.select(kw! { id: "record", value: "^.record_id" });
-    for (id, name, _) in RECORDS {
-        select.option(kw! { value: id }).set_text(name);
-    }
+    catalog.filteringSelect(kw! { lbl: "Record", id: "record", value: "^.record_id",
+        values: RECORDS.map(|(id, name, _)| format!("{id}:{name}")).join(",") });
 
     catalog
         .section(kw! {

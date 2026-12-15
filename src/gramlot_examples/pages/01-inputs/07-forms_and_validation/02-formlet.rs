@@ -9,14 +9,8 @@ pub fn main() -> Vec<El> {
     options
         .summary(kw! {})
         .set_text("Options · change the behavior");
-    let mut controls = options.formlet(kw! { class: "stack", max_width: "24rem" });
-    controls
-        .html_label(kw! { r#for: "columns" })
-        .set_text("Columns");
-    let mut select =
-        controls.select(kw! { id: "columns", value: "^columns", width: "6rem", default: "2" });
-    select.option(kw! { value: "1" }).set_text("One");
-    select.option(kw! { value: "2" }).set_text("Two");
+    options.filteringSelect(kw! { lbl: "Columns", id: "columns", value: "^columns", width: "6rem", default: "2",
+        values: "1:One,2:Two" });
     let mut fields = main_content.formlet(kw! {
         id: "fields", columns: "^columns:=Number({})", datapath: "customer",
         lbl_position: "L", lbl_text_align: "right", box_c_width: "100%",

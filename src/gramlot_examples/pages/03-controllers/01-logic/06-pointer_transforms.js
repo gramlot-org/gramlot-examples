@@ -6,21 +6,14 @@ export class Page extends GalleryPage {
 
     main(root) {
         const main_content = root.main({class: 'example-page stack', datapath: 'transforms'});
-        const sizes = main_content.section({class: 'card stack'});
-        sizes.h2('1. A number becomes a CSS length');
-        sizes.html_label('Width in pixels', {for: 'width-input'});
-        sizes.input({id: 'width-input', type: 'number', value: '^.width', live: true});
+        const sizes = main_content.groupBox({lbl: '1. A number becomes a CSS length'});
+        sizes.numberTextBox({lbl: 'Width in pixels', id: 'width-input', value: '^.width', live: true});
         sizes.div('Width', {id: 'width-preview', width: '^.width:{}px', background_color: '#456bc4', color: 'white'});
-        const state = main_content.section({class: 'card stack'});
-        state.h2('2. A boolean becomes another boolean');
-        state.html_label('Draft: allow editing', {for: 'draft-input'});
-        state.input({id: 'draft-input', type: 'checkbox', value: '^.draft'});
-        state.html_label('Name', {for: 'name-input'});
-        state.input({id: 'name-input', value: '^.name', readonly: '^.draft:=!{}'});
-        const display = main_content.section({class: 'card stack'});
-        display.h2('3. Format a number, then wrap the text');
-        display.html_label('Amount', {for: 'amount-input'});
-        display.input({id: 'amount-input', type: 'number', value: '^.amount', live: true});
+        const state = main_content.groupBox({lbl: '2. A boolean becomes another boolean'});
+        state.checkbox({lbl: 'Draft: allow editing', id: 'draft-input', value: '^.draft'});
+        state.textbox({lbl: 'Name', id: 'name-input', value: '^.name', readonly: '^.draft:=!{}'});
+        const display = main_content.groupBox({lbl: '3. Format a number, then wrap the text'});
+        display.numberTextBox({lbl: 'Amount', id: 'amount-input', value: '^.amount', live: true});
         display.p('^.amount', {id: 'amount-display', format: '0.00', mask: 'Total: {} €'});
         display.p('Amount tooltip', {id:'amount-title', title:"^.amount:=_F({}, {pattern: '0.00', mask: '{} €'})"});
     }

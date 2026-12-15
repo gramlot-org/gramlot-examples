@@ -8,6 +8,7 @@ from genro_tytx import to_tytx
 from gramlot.documents import read_answer
 from gramlot.collection import page_collections
 from gramlot.server import GramlotFileServer
+from gramlot.page import db_capabilities
 from gramlot_examples import build_gallery, navigation_directory
 from gramlot_examples.gallery.collections import collections
 from gramlot.collection import standard_collections
@@ -15,6 +16,12 @@ from gramlot.collection import standard_collections
 
 def source_wire(server, route):
     """Open the page ``route`` of ``server`` and return its main Source as .tytxl text."""
+    class Application:
+        db_capabilities = db_capabilities(base=True, extended=True)
+
+    application = Application()
+    server.application = application
+
     async def main_source():
         opened = await server.open_page("/" + route)
         request = to_tytx({"id": "1", "pageId": opened.page_id, "contentType": "source", "name": "main", "params": {}})
@@ -31,7 +38,7 @@ def source_wire(server, route):
     ("89-invoice-relations/01-invoice_relations", "load_invoice_relations", "relations-customer", "invoice-relations-grid"),
 ])
 def test_read_only_lessons_use_native_selection_and_clear_empty_results(route, endpoint, field, target):
-    pages = Path(str(files("gramlot_examples"))) / "base/pages"
+    pages = Path(str(files("gramlot_examples"))) / "asqueel_gallery/pages"
     server = GramlotFileServer(pages, collections=collections())
     page = server.resolve_page(route)()
     wire = source_wire(server, route)
@@ -70,20 +77,20 @@ def test_asqueel_state_customer_lesson_builds_only_with_explicit_catalog():
     root = Path(str(files('gramlot_examples'))) / 'base'
     common = [(root / 'catalog.json', root / 'pages')]
     assert 'base-asqueel-01' not in build_gallery(common)['routes']
-    gallery = build_gallery([*common, (root / 'asqueel-catalog.json', root / 'pages')])
+    root = root.parent / 'asqueel_gallery'
+    gallery = build_gallery([(root / 'catalog.json', root / 'pages')])
     route = gallery['routes']['base-asqueel-01']
     server = GramlotFileServer(route['page'].parent, collections=collections())
     wire = source_wire(server, route['page'].stem)
-    for value in ('dbSelect', 'states', 'customers', '$state=:state',
+    for value in ('dbSelect', 'invc.state', 'invc.customer', '$state=:state',
                   'condition_state', '^.state', 'weakCondition', '^.weak',
                   'caption_field', '^.state_caption', 'name:Full name,code:Code'):
         assert value in wire
 
 
 def test_asqueel_catalog_is_reachable_from_gallery_navigation():
-    root = Path(str(files('gramlot_examples'))) / 'base'
-    catalogs = [(root / 'catalog.json', root / 'pages'),
-                (root / 'asqueel-catalog.json', root / 'pages')]
+    root = Path(str(files('gramlot_examples'))) / 'asqueel_gallery'
+    catalogs = [(root / 'catalog.json', root / 'pages')]
     tree = navigation_directory(catalogs=catalogs)
     assert next(node for node in tree.nodes if node.attr.get('directory') == 'database-demos').attr['url'] == 'groups/database-demos'
     group = navigation_directory('database-demos', catalogs=catalogs)

@@ -6,4 +6,4 @@
  */
 export {catalogNavigation} from './catalog-navigation.js';
 export {GalleryIndexPage} from './gallery-index-page.js';
-export {GalleryPage} from './gallery-page.js';
+export {GalleryPage, galleryPageClass} from './gallery-page.js';

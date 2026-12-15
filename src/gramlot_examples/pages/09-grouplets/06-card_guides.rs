@@ -12,18 +12,14 @@ pub fn main() -> Vec<El> {
         city: "^.shipping.address.city", country: "^.shipping.address.country",
         contact: "^.customer.contact", _init: true,
     });
-    let mut bar = content.div(kw! { class: "demo-toolbar" });
-    bar.button(kw! {
-        id: "guide-reload", action: "this.SET('.revision', this.GET('.revision') + 1)",
-    })
-    .set_text("Reload guided cards");
-    bar.checkbox(kw! {
+    let mut bar = content.menu(kw! { presentation: "bar", aria_label: "Handover controls" });
+    bar.menuline(kw! { caption: "Reload guided cards", id: "guide-reload", action: "this.SET('.revision', this.GET('.revision') + 1)" });
+    bar.menuline(kw! { group: true }).checkbox(kw! {
         value: "^.showGuide", lbl: "Show delivery guide", lbl_position: "R",
         id: "guide-visible",
     });
     content.grouplet(kw! { remote: "guided_cards", remote_revision: "^.revision" });
-    let mut summary = content.section(kw! { class: "demo-panel demo-summary" });
-    summary.h2(kw! {}).set_text("Handover summary");
+    let mut summary = content.groupBox(kw! { lbl: "Handover summary", class: "demo-summary" });
     summary
         .strong(kw! { id: "guide-customer-summary" })
         .set_text("^.customer.name");

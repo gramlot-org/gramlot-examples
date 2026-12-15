@@ -31,28 +31,15 @@ pub fn main() -> Vec<El> {
         result_path: ".value", formula: "Number(choice)", choice: "^.choice",
         _init: true,
     });
-    let mut select =
-        div.select(kw! { value: "^.choice", default: "1024", lbl: "FFT size", width: "100px" });
-    for (label, value) in [
-        ("256", "256"),
-        ("512", "512"),
-        ("1024", "1024"),
-        ("2048", "2048"),
-        ("4096", "4096"),
-        ("8192", "8192"),
-    ] {
-        select.option(kw! { value: value }).set_text(label);
-    }
+    div.filteringSelect(kw! { value: "^.choice", default: "1024", lbl: "FFT size", width: "100px",
+        values: "256,512,1024,2048,4096,8192" });
     let mut div_node = menuline.div(kw! { datapath: ".frameRate" });
     div_node.dataFormula(kw! {
         result_path: ".value", formula: "Number(choice)", choice: "^.choice",
         _init: true,
     });
-    let mut select_2 = div_node
-        .select(kw! { value: "^.choice", default: "20", lbl: "Updates / second", width: "100px" });
-    for (label, value) in [("5", "5"), ("10", "10"), ("20", "20"), ("30", "30")] {
-        select_2.option(kw! { value: value }).set_text(label);
-    }
+    div_node.filteringSelect(kw! { value: "^.choice", default: "20", lbl: "Updates / second", width: "100px",
+        values: "5,10,20,30" });
     menu.spacer(kw! { flex: 1.0 });
     let mut menuline_node = menu.menuline(kw! { group: true, gap: "8px" });
     menuline_node

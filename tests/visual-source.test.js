@@ -3,9 +3,6 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {Gramlot, GramlotBuilder, Bag} from '@gramlot/gramlot';
 import catalog from '@gramlot/gramlot/components/catalog';
-import inputs from '@gramlot/gramlot/components/inputs';
-import layout from '@gramlot/gramlot/components/layout';
-import tree from '@gramlot/gramlot/components/tree';
 import uploads from '@gramlot/gramlot/components/uploads';
 import {Page} from '../src/gramlot_examples/pages/07-tools/02-visual_source.js';
 import {Logic} from '../src/gramlot_examples/pages/07-tools/02-visual_source_aux.js';
@@ -19,7 +16,7 @@ function fixture(t, dataRoot = 'pageData', seed = true) {
     window.HTMLDialogElement.prototype.show = window.HTMLDialogElement.prototype.showModal = function () {this.open = true;};
     window.HTMLDialogElement.prototype.close = function () {this.open = false;};
     window.HTMLElement.prototype.showPopover = function () {};
-    const collections = [inputs, layout, tree, uploads, catalog];
+    const collections = [...catalog.dependencies, uploads, catalog];
     const app = new Gramlot({document:window.document, transport:false, collections});
     app.src.logicRegistry.register(Logic, {group:null, resource:'visual-source-test'});
     const builder = new GramlotBuilder(null, {collections});
@@ -51,6 +48,7 @@ test('gallery editor composes the shared component and edits its page-only Sourc
     assert.ok(f.window.document.getElementById('visual-source-tree'));
     const picker = f.window.document.querySelector('gramlot-catalog#visual-catalog');
     assert.equal(picker.parameters.draggable, true);
+    assert.ok(picker.querySelector('.gramlot-catalog-icons'), 'the catalog renders its icon grid');
     assert.equal(f.app.data.getItem('__editor.catalogue.components.root'), 'gramlot');
     // Core 0.6.0 shows the roots as pages of the catalog; the active root and its components are in the Data.
     assert.equal(f.app.data.getItem('__editor.catalogue.selectedPage'), 'gramlot');

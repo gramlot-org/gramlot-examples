@@ -6,11 +6,8 @@ class Page(GalleryPage):
         main_content = root.main(class_="example-page stack")
         options = main_content.details(max_width="32rem")
         options.summary("Options · change the behavior")
-        controls = options.formlet(class_="stack", max_width="24rem")
-        controls.html_label("Columns", for_="columns")
-        select = controls.select(id="columns", value="^columns", width="6rem", default='2')
-        select.option("One", value="1")
-        select.option("Two", value="2")
+        options.filteringSelect(lbl="Columns", id="columns", value="^columns", width="6rem", default='2',
+            values="1:One,2:Two")
         fields = main_content.formlet(id="fields", columns="^columns:=Number({})", datapath="customer",
                                       lbl_position="L", lbl_text_align="right",
                                       box_c_width="100%", max_width="44rem", gap="10px 16px")

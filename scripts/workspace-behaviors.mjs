@@ -154,8 +154,8 @@ export const workspaceBehaviors = {
         assert.equal(await page.locator('#basic-window dialog').evaluate(e=>e.matches(':modal')),true);
         await page.locator('#basic-window').getByRole('button',{name:'Close window',exact:true}).click();
         await page.locator('#open-floating button').click();
-        await page.locator('#background-field').fill('Still editable');
-        assert.equal(await page.locator('#background-field').inputValue(),'Still editable');
+        await page.locator('#background-field input').fill('Still editable');
+        assert.equal(await page.locator('#background-field input').inputValue(),'Still editable');
     },
     async color_maker(page) {
         await page.locator('.maker-header gramlot-button button').click();

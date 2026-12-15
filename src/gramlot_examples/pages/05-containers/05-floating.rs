@@ -8,13 +8,10 @@ pub fn main() -> Vec<El> {
         datapath: "workspace", class: "example-content stack", max_width: "48rem",
         padding: "12px",
     });
-    let mut div = page_main.div(kw! { display: "flex", flex_wrap: "wrap", gap: "8px" });
-    div.button(kw! { action: "this.SET('.open', true)" })
-        .set_text("Open floating");
-    div.button(kw! { action: "this.SET('.clicks', (this.GET('.clicks') || 0) + 1)" })
-        .set_text("Background counter");
-    let mut section = page_main.section(kw! { class: "card stack" });
-    section.h2(kw! {}).set_text("The page behind the window");
+    let mut actions = page_main.menu(kw! { presentation: "bar", aria_label: "Floating window controls" });
+    actions.menuline(kw! { caption: "Open floating", action: "this.SET('.open', true)" });
+    actions.menuline(kw! { caption: "Background counter", action: "this.SET('.clicks', (this.GET('.clicks') || 0) + 1)" });
+    let mut section = page_main.groupBox(kw! { lbl: "The page behind the window" });
     section
         .div(kw! { mask: "Background clicks: {}", role: "status" })
         .set_text("^.clicks");
@@ -35,13 +32,13 @@ pub fn main() -> Vec<El> {
         presentation: "bar", orientation: "vertical", labelPosition: "tooltip",
         icon_size: 20.0,
     });
-    for (caption,tooltip,icon_src,checked,action) in [("Idea","Idea","data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237c899c%22%20stroke-width%3D%221.8%22%3E%3Cpath%20d%3D%22M12%203a6%206%200%200%200-3%2011v3h6v-3a6%206%200%200%200-3-11ZM9%2021h6%22%2F%3E%3C%2Fsvg%3E","^.stage:={} === 'idea'","this.SET('.stage', 'idea')"),("Review","Review","data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237c899c%22%20stroke-width%3D%221.8%22%3E%3Cpath%20d%3D%22M4%204h16v16H4ZM8%209h8M8%2013h6%22%2F%3E%3C%2Fsvg%3E","^.stage:={} === 'review'","this.SET('.stage', 'review')"),("Ready","Ready","data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237c899c%22%20stroke-width%3D%221.8%22%3E%3Cpath%20d%3D%22m5%2012%204%204L19%206%22%2F%3E%3C%2Fsvg%3E","^.stage:={} === 'ready'","this.SET('.stage', 'ready')")]
-                                     {
-menu.menuline(kw! {
-    caption: caption, tooltip: tooltip, icon: icon_src, checked: checked,
-    action: action,
-});
-}
+    for (stage, caption, icon) in [("idea", "Idea", "edit"), ("review", "Review", "search"), ("ready", "Ready", "confirm")] {
+        menu.menuline(kw! {
+            caption: caption, icon: icon,
+            checked: format!("^.stage:={{}} === '{stage}'"),
+            action: format!("this.SET('.stage', '{stage}')"),
+        });
+    }
     let mut content_pane_2 = frame.contentPane(
         kw! { region: "top", node_label: "top", display: "flex", flex_direction: "column" },
     );

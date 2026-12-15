@@ -1,7 +1,4 @@
-import {readFile} from 'node:fs/promises';
 import {Bag,createDecimal,PageStore as BasePageStore} from '@gramlot/gramlot/page';
-import {SqlBuilder} from '@asqueel/asqueel-js';
-import {openNodePostgres} from '@asqueel/asqueel-js/adapters/postgres';
 const limits=['100','500','1000','2000','5000','10000','20000','50000','100000','200000','500000'];
 const fields=['id','customer_name','state','invoice_number','invoice_date','product_code','description','quantity','unit_price','tot_price'];
 const columns='$id,@invoice_id.@customer_id.account_name AS customer_name,@invoice_id.@customer_id.state AS state,@invoice_id.inv_number AS invoice_number,@invoice_id.date AS invoice_date,@product_id.code AS product_code,@product_id.description AS description,$quantity,$unit_price,$tot_price';
@@ -19,10 +16,11 @@ export class PageStore extends BasePageStore {
         });
     }
     async connect() {
-        if(this.db)return;
-        const source=(await readFile(new URL('./invoice_model.tytx',import.meta.url),'utf8')).trim();
-        this.adapter=await openNodePostgres({host:process.env.PGHOST,database:process.env.PGDATABASE,options:'-c statement_timeout=120000'},{readOnly:false});
-        this.db=SqlBuilder.fromTytx(source).queries(this.adapter);this.table=this.db.table('invc.invoice_row');
+        if(this.cachedQueries)return;
+        const {adapter,queries}=await this.application.invoices.openCachedSelection();
+        this.adapter=adapter;
+        this.cachedQueries=queries;
+        this.table=queries.table('invc.invoice_row');
     }
     async window({request_id,limit,seed,sorted_by,start,count,refresh=false}) {
         if(!limits.includes(limit)||!Number.isSafeInteger(start)||start<0||!Number.isSafeInteger(count)||count<1||count>1000||typeof refresh!=='boolean'||typeof seed!=='string'||typeof sorted_by!=='string')throw new Error('Invalid selection request');
@@ -31,7 +29,7 @@ export class PageStore extends BasePageStore {
         if(changed){let tick=performance.now();const selected=Math.min(Number(limit),await this.table.query().count());this.timings={count_ms:performance.now()-tick,materialize_ms:0,search_ms:0,sort_ms:0};
             const query=this.table.query({columns,order_by:'$id',limit:Number(limit)});tick=performance.now();
             if(selected>this.threshold){this.total=await query.fetch({destinationName:this.owner+':rows',cacheAdapter:this.adapter});this.timings.materialize_ms=performance.now()-tick;this.cached=true;this.records=null;}
-            else {if(this.cached)await this.db.cleanupCachedTables(this.owner,this.adapter);this.cached=false;this.records=await query.fetch();this.total=this.records.length;}
+            else {if(this.cached)await this.cachedQueries.cleanupCachedTables(this.owner,this.adapter);this.cached=false;this.records=await query.fetch();this.total=this.records.length;}
             this.limit=limit;this.revision++;
         }
         const criteriaChanged=changed||seed!==this.seed||sorted_by!==this.sort;let records,window_ms=0;
@@ -51,7 +49,7 @@ export class PageStore extends BasePageStore {
     close() {
         if(this.closed)return;
         super.close();
-        this.pending=this.pending.finally(async()=>{if(this.adapter){try{if(this.cached)await this.db.cleanupCachedTables(this.owner,this.adapter);}finally{await this.adapter.close();}}});
+        this.pending=this.pending.finally(async()=>{if(this.adapter){try{if(this.cached)await this.cachedQueries.cleanupCachedTables(this.owner,this.adapter);}finally{await this.adapter.close();}}});
         this.pending.catch(error=>console.error('Cache cleanup failed',error));
     }
 }

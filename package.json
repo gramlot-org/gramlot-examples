@@ -1,6 +1,6 @@
 {
   "name": "@gramlot/gramlot-examples",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Gramlot example pages, the gallery page and its catalogue.",
   "license": "Apache-2.0",
   "repository": {
@@ -15,14 +15,14 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@gramlot/gramlot": "^0.6.0",
-    "systeminformation": "5.33.31"
+    "@gramlot/gramlot": "*",
+    "systeminformation": "6.0.2"
   },
   "bin": {
     "gramlot-gallery": "./src/gramlot_examples/site.js"
   },
   "peerDependencies": {
-    "@asqueel/asqueel-js": ">=0.10.0 <0.11.0",
+    "@asqueel/asqueel-js": "*",
     "@gramlot/gramlot-js-server": "*"
   },
   "peerDependenciesMeta": {
@@ -36,8 +36,8 @@
   "devDependencies": {
     "@genrojs/bag": "*",
     "esbuild": "0.28.2",
-    "highlight.js": "^11.11.1",
-    "jsdom": "27.0.1"
+    "highlight.js": "^11.13.0",
+    "jsdom": "31.3.0"
   },
   "exports": {
     ".": "./src/gramlot_examples/index.js",
@@ -56,6 +56,7 @@
     "NOTICE",
     "src/gramlot_examples/index.js",
     "src/gramlot_examples/site.js",
+    "src/gramlot_examples/mobile.js",
     "src/gramlot_examples/start/index.js",
     "src/gramlot_examples/start/index_aux.js",
     "src/gramlot_examples/catalog.json",
@@ -78,21 +79,13 @@
     "src/gramlot_examples/documentation_gallery/pages/**/*.md",
     "src/gramlot_examples/documentation_gallery/pages/**/*.json",
     "src/gramlot_examples/documentation_gallery/pages/**/*.css",
-    "src/gramlot_examples/chart_gallery/catalogs.json",
     "src/gramlot_examples/base/database.rs",
     "src/gramlot_examples/base/invoice_model.tytx",
     "src/gramlot_examples/base/db_select.rs",
-    "src/gramlot_examples/base/asqueel-catalog.json",
-    "src/gramlot_examples/base/cached-trial-catalog.json",
-    "src/gramlot_examples/base/pages/84-cached-selection/*.{py,js,rs,md,json}",
-    "src/gramlot_examples/base/invoice-relations-catalog.json",
-    "src/gramlot_examples/base/pages/{87-db-selection,88-db-record,89-invoice-relations}/*.{js,py,rs,json,md}",
     "src/gramlot_examples/tutorial_gallery",
     "src/gramlot_examples/asqueel_gallery",
     "src/gramlot_examples/gallery/asqueel.svg",
     "src/gramlot_examples/base/selection_trial.py",
-    "src/gramlot_examples/base/pages/81-asqueel/*.{js,py,rs,json,md}",
-    "src/gramlot_examples/base/pages/82-grid-database/*.{js,py,rs,json,md}",
     "src/gramlot_examples/trials/{ai,chat_base,chat,visual_editor_chat}/**/*.{js,py,rs,json,md,css,xml,txt}",
     "src/gramlot_examples/chart_gallery/chart_branch_editor.{js,py,rs}",
     "src/gramlot_examples/advanced_gallery",
@@ -106,6 +99,7 @@
     "src/gramlot_examples/chart_gallery/pages/**/*.json",
     "src/gramlot_examples/chart_gallery/pages/**/*.tytx",
     "src/gramlot_examples/gallery/rust-index.js",
+    "src/gramlot_examples/gallery/family-navigation.js",
     "src/gramlot_examples/gallery/page.rs",
     "src/gramlot_examples/gallery/catalog.rs",
     "src/gramlot_examples/gallery/workspace.js",
@@ -137,8 +131,6 @@
     "src/gramlot_examples/trials/page_store/README.md",
     "src/gramlot_examples/trials/menu/theme_preview.js",
     "src/gramlot_examples/collections/menu_trial",
-    "src/gramlot_examples/base/chart-reports-catalog.json",
-    "src/gramlot_examples/base/pages/85-chart-reports/*.{py,js,rs,json,md}",
     "src/gramlot_examples/base/chart_report.{py,js,rs}",
     "src/gramlot_examples/base/report_data.rs",
     "src/gramlot_examples/base/report_data.js",

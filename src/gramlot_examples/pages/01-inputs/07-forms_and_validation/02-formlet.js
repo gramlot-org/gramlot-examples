@@ -4,10 +4,8 @@ export class Page extends GalleryPage {
         const main_content = root.main({class:'example-page stack'});
         const options = main_content.details({max_width: "32rem"});
         options.summary("Options · change the behavior");
-        const controls = options.formlet({class: "stack",max_width:'24rem'});
-        controls.html_label('Columns',{for:'columns'});
-        const select = controls.select({default: "2", id:'columns',value:'^columns',width:'6rem'});
-        select.option('One',{value:'1'});select.option('Two',{value:'2'});
+        options.filteringSelect({lbl: "Columns", default: "2", id:'columns',value:'^columns',width:'6rem',
+            values: "1:One,2:Two"});
         const fields = main_content.formlet({id:'fields',columns:'^columns:=Number({})',datapath:'customer',
             lbl_position:'L',lbl_text_align:'right',box_c_width:'100%',max_width:'44rem',gap:'10px 16px'});
         fields.textbox({id:'first-name',value:'^.name',lbl:'Name'});

@@ -5,12 +5,11 @@ from gramlot_examples.gallery import GalleryPage
 class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(class_="grouplet-demo", datapath="visit")
-        toolbar = main_content.div(class_="demo-toolbar")
-        toolbar.button("Reload site section", id="reload-site", action="this.SET('.revision', this.GET('.revision') + 1)")
-        toolbar.span("Draft held in this page", class_="demo-badge")
+        toolbar = main_content.menu(presentation="bar", aria_label="Visit controls")
+        toolbar.menuline(caption="Reload site section", id="reload-site", action="this.SET('.revision', this.GET('.revision') + 1)")
+        toolbar.menuline(group=True).span("Draft held in this page", class_="demo-badge")
         main_content.grouplet(id="site-dossier", datapath=".site", remote="site_profile", remote_revision="^visit.revision", class_="demo-panel")
-        summary = main_content.section(class_="demo-panel demo-summary")
-        summary.h2("Visit briefing")
+        summary = main_content.groupBox(lbl="Visit briefing", class_="demo-summary")
         summary.strong("^.site.name", id="site-summary")
         summary.p("^.site.contact.name", id="contact-summary")
         summary.p("^.site.contact.phone", id="phone-summary")

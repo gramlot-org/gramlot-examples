@@ -8,7 +8,7 @@ x-pg: &pg
 services:
   python:
     image: gramlot-gallery-python:local
-    command: "python /app/serve-python.py ${GALLERY_PYTHON_EDIT_FLAG:-}"
+    command: "gramlot-gallery --host 0.0.0.0 --port 8080 ${GALLERY_PYTHON_EDIT_FLAG:-}"
 
     pull_policy: never
     ports: ["127.0.0.1:${GALLERY_PYTHON_PORT:-18093}:8080"]

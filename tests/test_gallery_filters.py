@@ -13,8 +13,7 @@ PACKAGE = Path(__file__).resolve().parents[1] / "src" / "gramlot_examples"
 ENDPOINT_USE = re.compile(r"@endpoint|registerEndpoint|@upload|registerUpload|@source|registerSource|dataRpc\(|dataRemote\(|\.remote\(")
 ENVIRONMENTS = [
     *((PACKAGE / "base" / f"{name}.json", PACKAGE / "base" / "pages")
-      for name in ("catalog", "asqueel-catalog", "cached-trial-catalog", "selection-trial-catalog",
-                   "chart-reports-catalog")),
+      for name in ("catalog", "selection-trial-catalog")),
     *((PACKAGE / "trials" / name / "catalog.json", PACKAGE / "trials" / name / "pages")
       for name in ("kajenn_db", "terminal")),
 ]
@@ -41,7 +40,7 @@ class GalleryFilterTests(unittest.TestCase):
 
     def test_declared_filters_each_match_a_lesson(self):
         gallery = build_gallery(ENVIRONMENTS)
-        labels = ["All", "Plain", "Server", "DB", "Kajenn/Asqueel"]
+        labels = ["All", "Plain", "Server", "DB"]
         self.assertEqual([rule["label"] for rule in gallery["filters"]], labels)
         self.assertEqual([rule["label"] for rule in available_filters(gallery)], labels)
         advanced = build_gallery(ADVANCED)
@@ -72,7 +71,7 @@ class GalleryFilterTests(unittest.TestCase):
         declare([{"label": "Django", "any": ["django"]}])
         merged = merge_filters([PACKAGE / "catalog.json", catalog])
         self.assertEqual([rule["label"] for rule in merged],
-                         ["All", "Plain", "Server", "DB", "Kajenn/Asqueel", "Django"])
+                         ["All", "Plain", "Server", "DB", "Django"])
         declare([{"label": "Server", "any": ["other"]}])
         with self.assertRaisesRegex(ValueError, "Conflicting definitions"):
             merge_filters([PACKAGE / "catalog.json", catalog])
@@ -100,10 +99,8 @@ class GalleryFilterTests(unittest.TestCase):
 
     def test_environment_lessons_are_filtered_through_their_catalogue(self):
         labels = lambda bag: [node.label for node in bag.nodes]
-        self.assertEqual(labels(navigation_directory("", ENVIRONMENTS, "Kajenn/Asqueel"))[-1:], ["database-demos"])
-        # Single-lesson families show their lesson in their place.
-        self.assertEqual(labels(navigation_directory("database-demos", ENVIRONMENTS, "Kajenn/Asqueel")),
-                         ["base-asqueel", "base-asqueel-05", "base-asqueel-06", "base-asqueel-03", "asqueel-only-01", "chart-reports"])
+        # Database lessons moved to their own applications. Their page classes control availability.
+        self.assertNotIn("base-asqueel", labels(navigation_directory("database-demos", ENVIRONMENTS)))
         # The Real-time folder of the common catalogue holds the browser lessons.
         self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS)),
                          ["chart-reports-04", "system-monitor-02", "realtime-03"])

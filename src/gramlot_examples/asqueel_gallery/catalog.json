@@ -1,4 +1,201 @@
 {
   "common": true,
-  "families": []
+  "families": [
+    {
+      "key": "base-asqueel",
+      "title": "DB Select",
+      "group": "database-demos",
+      "folder": "81-asqueel",
+      "examples": [
+        {
+          "key": "base-asqueel-01",
+          "title": "State and customer",
+          "description": "Filter customers by the selected state.",
+          "tags": [
+            "asqueel",
+            "selectors",
+            "state",
+            "customer",
+            "customers"
+          ],
+          "sourceFiles": [
+            "base/database.rs",
+            "base/db_select.rs"
+          ],
+          "folder": "01-state_customers"
+        },
+        {
+          "key": "base-asqueel-04",
+          "title": "Multiple customers",
+          "description": "Choose a state, then tick several customers in the popup. The complete eligible list is loaded.",
+          "tags": [
+            "asqueel",
+            "database",
+            "checkbox",
+            "multiple",
+            "popup",
+            "condition"
+          ],
+          "sourceFiles": [
+            "base/database.rs",
+            "base/db_select.rs"
+          ],
+          "folder": "02-checkbox_customers"
+        }
+      ]
+    },
+    {
+      "key": "base-db-grid",
+      "title": "Grid",
+      "group": "database-demos",
+      "folder": "82-grid-database",
+      "examples": [
+        {
+          "key": "base-asqueel-03",
+          "title": "Grid on a database query",
+          "description": "Load up to 100,000 invoice rows with related customers and products, then search and sort them in the browser.",
+          "tags": [
+            "grid",
+            "database",
+            "dataRpc",
+            "selection",
+            "invoice",
+            "rows"
+          ],
+          "sourceFiles": [
+            "base/database.rs",
+            "base/selection_trial.py"
+          ],
+          "folder": "02-invoice_rows"
+        }
+      ]
+    },
+    {
+      "key": "asqueel-cached",
+      "title": "Grid · Asqueel only",
+      "group": "database-demos",
+      "folder": "84-cached-selection",
+      "examples": [
+        {
+          "key": "asqueel-only-01",
+          "title": "Asqueel only · cached invoice rows",
+          "description": "Server-side cachedFetch, search and sort; only a small window resides in the browser.",
+          "tags": [
+            "grid",
+            "asqueel",
+            "only",
+            "cached",
+            "invoice",
+            "rows"
+          ],
+          "sourceFiles": [
+            "base/selection_trial.py",
+            "base/cached_selection.js",
+            "base/report_data.js",
+            "base/cached_selection.rs",
+            "base/database.rs"
+          ],
+          "folder": "01-invoice_rows"
+        }
+      ]
+    },
+    {
+      "key": "database-selection",
+      "title": "DB Selection",
+      "group": "database-demos",
+      "folder": "87-db-selection",
+      "examples": [
+        {
+          "key": "base-asqueel-05",
+          "title": "Customers by state",
+          "description": "Choose a state to read up to 25 customers.",
+          "tags": [
+            "postgresql",
+            "asqueel",
+            "db-selection"
+          ],
+          "sourceFiles": [
+            "base/database.rs",
+            "base/db_select.rs"
+          ],
+          "folder": "01-customer_list"
+        }
+      ]
+    },
+    {
+      "key": "database-record",
+      "title": "DB Record",
+      "group": "database-demos",
+      "folder": "88-db-record",
+      "examples": [
+        {
+          "key": "base-asqueel-06",
+          "title": "Customer record",
+          "description": "Look up one customer and inspect the address and state.",
+          "tags": [
+            "postgresql",
+            "asqueel",
+            "db-record"
+          ],
+          "sourceFiles": [
+            "base/database.rs",
+            "base/db_select.rs"
+          ],
+          "folder": "01-customer_record"
+        }
+      ]
+    },
+    {
+      "key": "invoice-model",
+      "title": "Asqueel · Invoice relations",
+      "folder": "89-invoice-relations",
+      "examples": [
+        {
+          "key": "asqueel-relations-01",
+          "title": "Follow invoice relations",
+          "description": "Follow invoice lines to their invoice, customer and product.",
+          "tags": [
+            "postgresql",
+            "asqueel",
+            "invoice-relations"
+          ],
+          "sourceFiles": [
+            "base/database.rs",
+            "base/db_select.rs"
+          ],
+          "folder": "01-invoice_relations"
+        },
+        {
+          "key": "asqueel-relations-02",
+          "title": "Explore the invoice model",
+          "description": "Inspect customer fields and expand the relations to invoices, invoice lines and products.",
+          "tags": [
+            "asqueel",
+            "tree",
+            "invoice",
+            "model"
+          ],
+          "sourceFiles": [
+            "base/database.rs"
+          ],
+          "folder": "02-model_tree"
+        },
+        {
+          "key": "asqueel-relations-03",
+          "title": "Browse customer invoices",
+          "description": "Expand a customer and an invoice to inspect its lines and products.",
+          "tags": [
+            "asqueel",
+            "tree",
+            "invoice",
+            "records"
+          ],
+          "sourceFiles": [
+            "base/database.rs"
+          ],
+          "folder": "03-customer_invoices"
+        }
+      ]
+    }
+  ]
 }

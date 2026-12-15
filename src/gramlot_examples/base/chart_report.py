@@ -1,9 +1,10 @@
 """A host-neutral chart report using standard RPC, shared charts and one result Bag."""
 from genro_bag import Bag
-from gramlot import Page as BasePage, ChartPane, endpoint
+from gramlot import ChartPane, endpoint
+from gramlot_examples.gallery import GalleryPage
 
-class ChartReportPage(BasePage):
-    report_links = [('index','Live Australian sales'), ('attributes','Attributes fixture'),
+class ChartReportPage(GalleryPage):
+    report_links = [('attributes','Attributes fixture'),
                     ('values','Values fixture')]
     row_mode = 'attributes'
     title = 'Reusable chart report'

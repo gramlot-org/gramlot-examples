@@ -1,0 +1,15 @@
+{
+  "key": "asqueel-relations-03",
+  "title": "Browse customer invoices",
+  "description": "Expand a customer and an invoice to inspect its lines and products.",
+  "tags": [
+    "asqueel",
+    "tree",
+    "invoice",
+    "records"
+  ],
+  "order": 2,
+  "sourceFiles": [
+    "base/database.rs"
+  ]
+}

@@ -5,12 +5,9 @@ export class Page extends GalleryPage {
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'quote'});
 
-        const form = pane.form({class: 'card stack'});
-        form.html_label('Quantity', {for: 'quantity'});
-        form.input({type: 'number', min: 0, value: '^.quantity', live: true, id: 'quantity'});
+        pane.numberTextBox({lbl: 'Quantity', min: 0, value: '^.quantity', live: true, id: 'quantity'});
 
-        const result = pane.section({class: 'card stack'});
-        result.h2('Quote');
+        const result = pane.groupBox({lbl: 'Quote'});
         const facts = result.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, key] of [['Total', 'total'], ['Status', 'status']]) {
             facts.div(`^.${key}`, {lbl: label, id: key});

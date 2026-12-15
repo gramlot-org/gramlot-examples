@@ -67,10 +67,7 @@ async function verifyGaugesTheme(page, catalogue, example, language) {
     }
 }
 const json = async path => JSON.parse(await readFile(new URL(path, examples), 'utf8'));
-const families = [];
-for (const [catalog] of await json('chart_gallery/catalogs.json')) {
-    families.push(...(await json(catalog)).families);
-}
+const {families} = await json('chart_gallery/catalog.json');
 
 const browser = await chromium.launch({
     executablePath: process.env.CHROME,

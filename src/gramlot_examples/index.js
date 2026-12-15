@@ -35,13 +35,20 @@ function readCatalog(catalog, pages, common) {
         }
         const entry = {...family, path: join(pages, family.folder)};
         if (family.examples.some(example => Object.hasOwn(example, 'sourceFiles'))) {
-            entry.sourceRoot = realpathSync(dirname(catalog));
+            entry.sourceRoot = sourceRoot(dirname(catalog), family.examples);
             for (const example of family.examples) if (Object.hasOwn(example, 'sourceFiles')) {
                 resolveSourceFiles(entry.sourceRoot, example.sourceFiles);
             }
         }
         return entry;
     });
+}
+
+/** The package owns base/ helpers shared by several installed galleries. */
+export function sourceRoot(directory, examples) {
+    directory = realpathSync(directory);
+    const shared = examples.every(item => (item.sourceFiles ?? []).every(name => name.startsWith('base/')));
+    return dirname(directory) === realpathSync(PACKAGE) && shared ? realpathSync(PACKAGE) : directory;
 }
 
 /** Resolve supplementary code paths inside the catalogue directory. */

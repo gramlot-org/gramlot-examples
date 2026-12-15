@@ -3,11 +3,22 @@ import argparse
 import logging
 import os
 import subprocess
-import tempfile
 from pathlib import Path
-from gramlot_py_server.uvicorn import serve
-from gramlot_py_server.gallery import stage
+from gramlot_py_server.uvicorn import serve_site
 from gramlot_examples.gallery.collections import collections
+
+def chat_application(python_page):
+    """Serve the editor alone, with an explicit document selected by the operator."""
+    import gramlot_examples
+    folder = Path(gramlot_examples.__file__).parent / 'trials/visual_editor_chat/editor'
+    from gramlot_py_server.uvicorn import Application
+
+    class ChatApplication(Application):
+        editor_python = python_page
+
+    return dict(code='visual_chat', mount='pages/07-tools', pages=folder,
+                app_class=ChatApplication, websocket=True, collections=collections())
+
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
@@ -36,14 +47,4 @@ if __name__ == '__main__':
     logger.setLevel(logging.INFO)
     logger.addHandler(logging.StreamHandler())
     get_assistant()
-    with tempfile.TemporaryDirectory(prefix='gramlot-visual-gallery-') as folder:
-        assets=stage(Path(folder), [], '', remote_edit=False,
-                     editor_python=args.python_page)
-        editor_page=Path(folder)/"pages/07-tools/02-visual_source.py"
-        with editor_page.open("a") as stream:
-            stream.write("\nfrom gramlot_examples.trials.visual_editor_chat.assistant import SourceAssistantStore as PageStore\nPage.editor_chat = True\n")
-            if args.python_page is not None:
-                stream.write("\nPage.remote_edit = True\n")
-        print(f'Visual editor gallery: http://127.0.0.1:{args.port}/pages/07-tools/02-visual_source', flush=True)
-        serve(folder,host='127.0.0.1',port=args.port,websocket=True,
-              assets=assets,collections=collections())
+    serve_site([chat_application(args.python_page)], host='127.0.0.1', port=args.port)

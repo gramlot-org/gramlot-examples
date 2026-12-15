@@ -1,6 +1,5 @@
 """Local microphone analysis feeding shared chart stores."""
 
-from gramlot import IndexPage
 from gramlot_examples.gallery import GalleryPage
 
 
@@ -21,9 +20,9 @@ class Page(GalleryPage):
                      disabled="^.running:={} === false", action="this.SET('.running', false)")
         controls = bar.menuline(group=True, gap="8px")
         self.number_choice(controls.div(datapath=".fftSize"), "FFT size", 1024,
-                           [256, 512, 1024, 2048, 4096, 8192])
+                           "256,512,1024,2048,4096,8192")
         self.number_choice(controls.div(datapath=".frameRate"), "Updates / second", 20,
-                           [5, 10, 20, 30])
+                           "5,10,20,30")
         bar.spacer(flex=1)
         status = bar.menuline(group=True, gap="8px")
         status.span("^.status", id="audio-status")
@@ -44,9 +43,8 @@ class Page(GalleryPage):
 
     def number_choice(self, pane, label, default, values):
         pane.dataFormula(".value", "Number(choice)", choice="^.choice", _init=True)
-        select = pane.select(value="^.choice", default=str(default), lbl=label, width="100px")
-        for value in values:
-            select.option(str(value), value=str(value))
+        pane.filteringSelect(value="^.choice", default=str(default), lbl=label, width="100px",
+            values=values)
 
     def signal_chart(self, pane, title, coordinate, measure, minimum, maximum):
         pane.h3(title)

@@ -26,36 +26,24 @@ pub fn main() -> Vec<El> {
         id: "form-code", value: "^.code", lbl: "Code (remote check)",
         validate_remote: "check_code", validate_timeout: 3000,
     });
-    let mut actions =
-        profile.div(kw! { display: "flex", gap: "8px", align_items: "center", margin_top: "10px" });
-    actions.span(kw! {
+    let mut actions = profile.menu(kw! { presentation: "bar", aria_label: "Profile actions" });
+    actions.menuline(kw! { group: true }).span(kw! {
         id: "form-status", role: "status", font_weight: "600",
         color: "^ui.status:=({ok:'var(--gramlot-success,#247044)',changed:'var(--gramlot-warning,#805600)',error:'var(--gramlot-error,#b3261e)',pending:'var(--gramlot-text-secondary)'}[{}])",
     }).set_text("^ui.status");
-    actions.button(kw! {
-        id: "form-save", disabled: "^ui.canSave:=!{}",
-        action: "if(this.formState.accept()){this.SET('ui.notice','Local snapshot accepted. No server write.');}",
-    }).set_text("Save locally");
-    actions.button(kw! {
-        id: "form-restore",
-        action: "this.formState.restore(); this.SET('ui.notice','Restored the accepted snapshot.');",
-    }).set_text("Restore");
+    actions.menuline(kw! { caption: "Save locally", id: "form-save", disabled: "^ui.canSave:=!{}",
+        action: "if(this.formState.accept()){this.SET('ui.notice','Local snapshot accepted. No server write.');}" });
+    actions.menuline(kw! { caption: "Restore", id: "form-restore",
+        action: "this.formState.restore(); this.SET('ui.notice','Restored the accepted snapshot.');" });
     page_main
         .p(kw! { color: "var(--gramlot-text-secondary)" })
         .set_text("^ui.notice");
-    let mut group_box = page_main.groupBox(kw! { lbl: "Current Data", class: "stack" });
-    group_box
-        .div(kw! { lbl: "Name", lbl_position: "L" })
-        .set_text("^record.name");
-    group_box
-        .div(kw! { lbl: "Amount", lbl_position: "L" })
-        .set_text("^record.amount");
-    group_box
-        .div(kw! { lbl: "Date", lbl_position: "L", format: "short", dtype: "D" })
-        .set_text("^record.date");
-    group_box
-        .div(kw! { lbl: "Code", lbl_position: "L" })
-        .set_text("^record.code");
+    let mut panel = page_main.groupBox(kw! { lbl: "Current Data", datapath: "record" });
+    let mut facts = panel.formlet(kw! { columns: 2, col_min_width: "14rem", lbl_position: "L" });
+    facts.div(kw! { lbl: "Name" }).set_text("^.name");
+    facts.div(kw! { lbl: "Amount" }).set_text("^.amount");
+    facts.div(kw! { lbl: "Date", format: "short", dtype: "D" }).set_text("^.date");
+    facts.div(kw! { lbl: "Code" }).set_text("^.code");
     page
 }
 

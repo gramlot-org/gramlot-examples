@@ -8,8 +8,7 @@ export class Page extends GalleryPage {
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'buttons'});
 
-        const nested = pane.section({class: 'card stack'});
-        nested.h2('A controller nested in the button');
+        const nested = pane.groupBox({lbl: 'A controller nested in the button'});
         const button = nested.button('Press me, also with Shift or Alt', {id: 'press'});
         button.dataController({script: `this.SET('.clicks', button_counter); this.SET('.keys', ${KEYS})`});
         const facts = nested.formlet({columns: 2, col_min_width: '12rem'});
@@ -17,8 +16,7 @@ export class Page extends GalleryPage {
             facts.div(`^.${key}`, {lbl: label, id: key});
         }
 
-        const fired = pane.section({class: 'card stack'});
-        fired.h2('fire and fire_<name>');
+        const fired = pane.groupBox({lbl: 'fire and fire_<name>'});
         fired.button('Save (fire)', {fire: '.saved', id: 'save'});
         fired.p('^.saved_with', {id: 'saved-with'});
         fired.button('Save and close (fire_save, fire_close)', {fire_save: '.command', fire_close: '.command',

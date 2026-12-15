@@ -7,7 +7,7 @@ for(const engine of [chromium,webkit]) {
   const context=await browser.newContext();const page=await context.newPage();const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const cases=[
-   ['04-rpc/02-remote_data/01-remote','#record',[]],
+   ['04-rpc/02-remote_data/01-remote','#record',['inputs']],
    ['01-inputs/09-tree/01-basics','gramlot-tree',['inputs','tree']],
    ['06-editors/02-options','.cm-editor',['inputs','layout','editors']],
    ['06-editors/05-typst','gramlot-typst-preview',['layout','editors','typst']]
@@ -20,7 +20,8 @@ for(const engine of [chromium,webkit]) {
    await page.waitForFunction(()=>window.gramlot?.state==='started');
    await page.locator(selector).first().waitFor();
    if(route.includes('/01-remote')) {
-    await page.locator('#record').selectOption('desk');
+    await page.locator('#record .toggle').click();
+    await page.getByRole('option', {name: 'Desk', exact: true}).click();
     await page.locator('#stock').filter({hasText:'0 in stock'}).waitFor();
    }
    if(route.includes('/05-typst')) await page.getByRole('img',{name:'Typst document preview'}).waitFor({timeout:60000});

@@ -40,7 +40,7 @@ const LOGIC = {
     },
     async c03(page, text) {
         assert.equal(await text('#final'), '80');
-        await page.fill('#price', '120');
+        await page.fill('#price input', '120');
         await page.waitForFunction(() => document.getElementById('final').textContent === '108');
         assert.equal(await text('#changes'), '1');
     },
@@ -89,7 +89,7 @@ const ENDPOINTS = {
     },
     async c10(page, text) {
         await page.waitForFunction(() => document.getElementById('status').textContent === 'Answered 10 for 1');
-        await page.fill('#quantity', '12');
+        await page.fill('#quantity input', '12');
         await page.waitForFunction(() => document.getElementById('status').textContent === 'Answered 96 for 12');
         assert.equal(await text('#total'), '96');
     },
@@ -103,7 +103,8 @@ const ENDPOINTS = {
     },
     async c12(page, text) {
         await page.waitForFunction(() => document.getElementById('stock')?.textContent === '3 in stock');
-        await page.selectOption('#record', 'chair');
+        await page.locator('#record .toggle').click();
+        await page.getByRole('option', {name: 'Chair', exact: true}).click();
         await page.waitForFunction(() => document.getElementById('stock')?.textContent === '12 in stock');
         assert.equal(await text('#name'), 'Chair');
     },
@@ -111,17 +112,20 @@ const ENDPOINTS = {
         const requests = () => calls.filter(({contentType, name}) => contentType === 'source' && name === 'rules').length;
         await page.waitForFunction(() => document.getElementById('mounts').textContent === '1');
         assert.equal(requests(), 1);
-        await page.selectOption('#product', 'products.spot');
+        await page.locator('#product .toggle').click();
+        await page.getByRole('option', {name: 'Spotlight', exact: true}).click();
         await page.waitForFunction(() => document.getElementById('name').textContent === 'Spotlight');
         await page.waitForTimeout(300);
         assert.equal(await text('#mounts'), '1', 'the existing fragment stays mounted');
         assert.equal(requests(), 1, 'same category skips a transport call, independently of mounts');
-        await page.selectOption('#product', 'products.chair');
+        await page.locator('#product .toggle').click();
+        await page.getByRole('option', {name: 'Chair', exact: true}).click();
         await page.waitForFunction(() => document.getElementById('mounts').textContent === '2');
         assert.equal(requests(), 2);
         assert.equal(await text('#status'), 'Mounted the seating rules');
         assert.equal(await text('#rule'), 'Ships in a week, assembly required.');
-        await page.selectOption('#product', 'products.lamp');
+        await page.locator('#product .toggle').click();
+        await page.getByRole('option', {name: 'Lamp', exact: true}).click();
         await page.waitForFunction(() => document.getElementById('mounts').textContent === '3');
         assert.equal(requests(), 3, 'last-result cache, not all categories');
     },
@@ -131,7 +135,8 @@ const ENDPOINTS = {
         await page.click('#read-menu');
         assert.equal(await text('#read-value'), 'Soup, Risotto, Fish');
         assert.equal(requests(), 1);
-        await page.selectOption('#table', 'drinks');
+        await page.locator('#table .toggle').click();
+        await page.getByRole('option', {name: 'Drinks', exact: true}).click();
         await page.waitForFunction(() => document.getElementById('menu').textContent === 'Water, Lemonade, Coffee');
         assert.equal(await text('#read-value'), 'Soup, Risotto, Fish');
         await page.waitForTimeout(BUTTON_GUARD_MS);
@@ -352,17 +357,20 @@ Object.assign(LOGIC, {
         assert.equal(await page.locator('svg[role="img"]').count(), 0);
     },
     async b02(page,text) {
-        await page.selectOption('#record','people.alan');
+        await page.locator('#record .toggle').click();
+        await page.getByRole('option', {name: 'Alan Turing', exact: true}).click();
         assert.equal(await text('#field'), 'Computer science');
-        await page.fill('#name-field','A. M. Turing'); await page.locator('#name-field').blur();
-        await page.selectOption('#record','people.grace');
+        await page.fill('#name-field input','A. M. Turing'); await page.locator('#name-field input').blur();
+        await page.locator('#record .toggle').click();
+        await page.getByRole('option', {name: 'Grace Hopper', exact: true}).click();
         assert.equal(await text('#name'),'Grace Hopper');
-        await page.selectOption('#record','people.alan');
-        assert.equal(await page.inputValue('#name-field'),'A. M. Turing');
+        await page.locator('#record .toggle').click();
+        await page.getByRole('option', {name: 'Alan Turing', exact: true}).click();
+        assert.equal(await page.inputValue('#name-field input'),'A. M. Turing');
     },
     async b03(page,text) {
-        assert.equal(await page.inputValue('#customer'),'Grace Hopper');
-        assert.equal(await page.inputValue('#quantity'),'1');
+        assert.equal(await page.inputValue('#customer input'),'Grace Hopper');
+        assert.equal(await page.inputValue('#quantity input'),'1');
         assert.equal(await text('#out-note'),'No note');
         assert.equal(await text('#out-price'),'12.5');
     },
@@ -422,7 +430,7 @@ Object.assign(LOGIC, {
         assert.equal(await page.locator('#draft-city input').inputValue(), '');
     },
     async c01(page,text) {
-        await input(page,'#vat input','0.1'); assert.equal(await text('#gross'),'60');
+        await page.locator('#vat input').fill('0.1'); assert.equal(await text('#gross'),'60');
         await input(page,'#quantity input','10'); assert.equal(await text('#gross'),'137.5');
     },
     async c04(page,text) {
@@ -550,15 +558,15 @@ LOGIC.c21 = async (page, text) => {
 LOGIC.c22 = async (page, text) => {
     const width = () => page.locator('#width-preview').evaluate(node => node.style.width);
     assert.equal(await width(), '38px');
-    await page.locator('#width-input').fill('80');
+    await page.locator('#width-input input').fill('80');
     assert.equal(await width(), '80px');
     assert.equal(await page.evaluate(() => gramlot.data.getItem('transforms.width')), 80);
-    await page.locator('#width-input').fill('');
+    await page.locator('#width-input input').fill('');
     assert.equal(await width(), '');
-    assert.equal(await page.locator('#name-input').evaluate(node => node.readOnly), true);
-    await page.locator('#draft-input').check();
-    assert.equal(await page.locator('#name-input').evaluate(node => node.readOnly), false);
-    await page.locator('#amount-input').fill('45.5');
+    assert.equal(await page.locator('#name-input input').evaluate(node => node.readOnly), true);
+    await page.locator('#draft-input input').check();
+    assert.equal(await page.locator('#name-input input').evaluate(node => node.readOnly), false);
+    await page.locator('#amount-input input').fill('45,5');
     assert.equal(await text('#amount-display'), 'Total: 45,50 €');
     assert.equal(await page.locator('#amount-title').getAttribute('title'), '45,50 €');
     assert.equal(await page.evaluate(() => gramlot.data.getItem('transforms.amount')), 45.5);

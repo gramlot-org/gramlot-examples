@@ -9,8 +9,7 @@ export class Page extends GalleryPage {
     }
 
     workspace(main_content, heading) {
-        const work = main_content.section({node_label: 'work', class: 'card stack'});
-        work.h2('Build a list live');
+        const work = main_content.groupBox({lbl: 'Build a list live', node_label: 'work'});
         const toolbar = work.menu({presentation: 'bar'});
         const items = work.ul({node_label: 'items', class: 'live-items'});
         for (const title of ['Explore the Source', 'Try a live change']) items.li(title, {class: 'card'});
@@ -24,8 +23,7 @@ export class Page extends GalleryPage {
     }
 
     motion(main_content) {
-        const motion = main_content.section({node_label: 'motion', class: 'card stack'});
-        motion.h2('An animated Source attribute');
+        const motion = main_content.groupBox({lbl: 'An animated Source attribute', node_label: 'motion'});
         motion.dataController({func: 'animate', _timing: 0.05});
         const scene = motion.svg({node_label: 'scene', viewBox: '0 0 320 100', role: 'img', aria_label: 'A circle moving from side to side'});
         scene.line({x1: 30, y1: 50, x2: 290, y2: 50, stroke: 'var(--gramlot-action)', stroke_width: 2});

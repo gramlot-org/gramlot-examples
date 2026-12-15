@@ -16,15 +16,14 @@ pub fn main() -> Vec<El> {
             class: "demo-panel",
         });
     }
-    let mut summary = main_content.section(kw! { class: "demo-panel" });
-    summary.h2(kw! {}).set_text("Order routing preview");
+    let mut summary = main_content.groupBox(kw! { lbl: "Order routing preview" });
     let mut rows = summary.div(kw! { class: "demo-addresses" });
     for (slot, title) in [
         ("billing", "Send the invoice to"),
         ("shipping", "Deliver the goods to"),
     ] {
-        let mut div = rows.div(kw! { datapath: format!(".{}", slot), class: "demo-summary" });
-        div.h3(kw! {}).set_text(title);
+        let mut div = rows.groupBox(kw! { lbl: title, datapath: format!(".{}", slot), class: "demo-summary" });
+
         div.strong(kw! { id: format!("{}-recipient-summary", slot) })
             .set_text("^.recipient");
         div.p(kw! { id: format!("{}-street-summary", slot) })

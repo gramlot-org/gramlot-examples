@@ -10,13 +10,19 @@ This package guide also retains dated engineering and delivery records below;
 those records describe their stated revision, not current API guarantees.
 
 
-The workspace opens **Tutorial**, a four-step customer directory. **Base** is the component reference, **Chart** groups chart examples, and **Advanced** covers RPC, PostgreSQL, PageStore and AI integrations. Its three Asqueel lessons compare a flat invoice query, a tree of model relations and a tree of customer records. See [Using the gallery](030-using-the-gallery.md) for the learning sequence.
+The workspace opens **Tutorial** at `/tutorial_gallery/`. **Base** is the
+component reference at `/gallery/`. **Advanced** covers PageStore, chat and AI
+integrations at `/advanced_gallery/`. **Chart** at `/chart_gallery/` includes six
+report lessons. The nine invoice lessons belong to **Asqueel** at
+`/asqueel_gallery/`. See [Database lessons](015-database-galleries.md) for
+database configuration and [Using the gallery](030-using-the-gallery.md) for
+the learning sequence.
 
-The rail selects a retained pane in the workspace's central stack. Inspector and Settings act on the active gallery. Use Navigation to open the tree; search finds lessons within that gallery. The rail moves to the bottom on narrow portrait screens. Direct entries are `/tutorial_gallery/`, `/gallery/` (Base), `/chart_gallery/` and `/advanced_gallery/`. The former `/asqueel_gallery/` workspace entry opens Advanced.
+Each gallery owns a single `catalog.json` beside its `pages` folder. Search
+and navigation omit unavailable database lessons. The Code panel shows the
+lesson and read-only supporting files. Editing is limited to the native page
+on a server started with `--remote-edit`.
 
-In Code, the native server language opens first. Switch tabs to compare the available implementations. Python, JavaScript and Rust use the same ordered catalogues. In Advanced, Echo works without AI provider credentials; the provider-backed assistants require server configuration.
-
-The ordered catalogue is `src/gramlot_examples/advanced_gallery/catalogs.json`.
 With all three servers running, execute the following from the examples repository.
 Pass the Python, JavaScript and Rust origins in that order.
 
@@ -53,12 +59,10 @@ with `"common": true` replaces the package catalogue and its `pages` folder (§0
 
 ## 012 · Requirements and filters
 
-Sidecar `.json` of a lesson: `requires`, a list of free strings (`"endpoint"`, `"python"`,
-`"psutil"`, `"db"`, `"asqueel"`, `"llm"`). No `requires` = runs everywhere. `tags` stay for topics.
-The generator copies it into `catalog.json`; a hand-written catalogue puts it in the example.
-Not a list of non-empty strings = error in `build_gallery` / `buildGallery`.
-A lesson using `@endpoint`, `registerEndpoint`, `@upload`, `registerUpload`, `@source`, `registerSource`, `dataRpc`, `remote(` or `dataRemote` requires
-`"endpoint"`; one test per language enforces it.
+Hosted database lessons declare class-level `requires`. The start search and
+the gallery navigation use the same inherited capability check as the server
+(GC-000 §11.157). The following filter metadata applies to static catalogues
+and local trials.
 
 Filters are data: `filters.json` beside a `catalog.json`, a list of rules `{"label", "requires": []}`
 or `{"label", "any": [...]}` or `{"label"}`:
@@ -67,7 +71,7 @@ or `{"label", "any": [...]}` or `{"label"}`:
   `"any": [...]` = lessons whose `requires` intersects the list;
 - `label` required, unique per file; one of `requires` / `any` per rule.
 
-The common catalogue ships `All`, `Plain` (`requires: []`), `Server` (`endpoint`), `DB` (`db`), `Kajenn/Asqueel` (`asqueel`). An environment adds filters with a
+The common catalogue ships `All`, `Plain` (`requires: []`), `Server` (`endpoint`), `DB` (`db`). An environment adds filters with a
 `filters.json` beside its `catalog.json` (the `ai` catalogue: `AI (LLM)`, `any: ["llm"]`, §955); the same label in two files must be identical or
 `build_gallery` raises. `build_gallery` / `buildGallery` return `filters`; `available_filters(gallery)` /
 `availableFilters(gallery)` keep the rules matching at least one catalogued lesson;
@@ -131,9 +135,9 @@ Python gallery (`deploy/galleries/public_database.py`) does not stage it. Local 
   `filters.json` (All), `pages/` = introduction + `01-simple` (`chart-shares`,
   `chart-points`), `02-3d` (`chart-bars-3d`, `chart-surface`), `03-maps`
   (`chart-territories`), each with a Markdown folder page.
-- All three hosts consume `chart_gallery/catalogs.json`. The family `86-chart-types`
+- All three hosts consume `chart_gallery/catalog.json`. The family `86-chart-types`
   of the same pages folder has eleven native Python, JavaScript and Rust lessons.
-  Each of the sixteen lessons opens the running language in Code. Tab order is Python,
+  The sixteen chart examples and six report lessons have sources in three languages. Tab order is Python,
   JavaScript, Rust. Initial Data is shared across language versions.
 - Main Charts family keeps `chart-bars`, `chart-trends`, `grid-charts`; its folder page links
   `/chart_gallery/`, the chart gallery introduction links `/gallery/`.

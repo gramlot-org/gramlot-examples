@@ -8,10 +8,7 @@ use serde_json::{json, Value};
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut page_div = page.div(kw! { class: "example-page stack", datapath: "stock" });
-    let mut section = page_div.section(kw! { class: "card stack" });
-    section
-        .h2(kw! {})
-        .set_text("A dataRpc nested in the button");
+    let mut section = page_div.groupBox(kw! { lbl: "A dataRpc nested in the button" });
     let mut button = section.button(kw! { id: "reserve" });
     button.set_text("Reserve the item");
     button.dataRpc(kw! {
@@ -28,10 +25,7 @@ pub fn main() -> Vec<El> {
     dl.div(kw! { lbl: "Item", id: "item" }).set_text("^.item");
     dl.div(kw! { lbl: "Reserved", id: "reserved" }).set_text("^.reserved");
     dl.div(kw! { lbl: "Error", id: "error" }).set_text("^.error");
-    let mut section_node = page_div.section(kw! { class: "card stack" });
-    section_node
-        .h2(kw! {})
-        .set_text("Authorization and visibility");
+    let mut section_node = page_div.groupBox(kw! { lbl: "Authorization and visibility" });
     section_node
         .p(kw! { auth: "admin", id: "protected-source" })
         .set_text("Source-auth marker");

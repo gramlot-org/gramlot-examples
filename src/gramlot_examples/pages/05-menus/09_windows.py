@@ -10,10 +10,9 @@ class Page(GalleryPage):
             ("Movable dialog", "Open movable dialog", "openModal", "open-modal"),
             ("Floating window", "Open floating window", "openFloating", "open-floating"),
         ):
-            block = choices.section(class_="card stack")
-            block.h2(title)
+            block = choices.groupBox(lbl=title)
             block.button(caption, action=action, id=key)
-        main_content.input(value="^windows.background", live=True, id="background-field", width="100%", margin="12px 0", lbl="Background field")
+        main_content.textbox(value="^windows.background", live=True, id="background-field", width="100%", margin="12px 0", lbl="Background field")
         main_content.p("^windows.notice", id="window-notice")
         self.contents(root.dialog(title="Basic modal dialog", open="^windows.basic", width="440px", height="310px", id="basic-window"), "basic")
         self.contents(root.dialog(title="Movable modal dialog", open="^windows.modal", collapsed="^windows.collapsed", movable=True, resizable=True, collapsible=True, maximizable=True, maximized="^windows.modal_maximized", beforeClose="beforeClose", width="440px", height="360px", id="modal-window"), "modal")
@@ -27,11 +26,9 @@ class Page(GalleryPage):
         bar.spacer(flex=1)
         bar.menuline(group=True).span("Frame top", font_size="12px")
         content = frame.center.contentPane(frameTarget=True, selfsubscribe_save="save", padding="12px", overflow="auto")
-        content.input(value="^windows.draft", live=True, width="100%", lbl="Window draft")
+        content.textbox(value="^windows.draft", live=True, width="100%", lbl="Window draft")
         if kind != "basic":
-            row = content.div(margin="12px 0")
-            row.input(type="checkbox", value="^windows.locked", id=kind+"-locked")
-            row.html_label("Prevent closing", for_=kind+"-locked")
+            content.checkbox(lbl="Prevent closing", margin="12px 0", value="^windows.locked", id=kind+"-locked")
         content.p("^windows.notice")
         footer = frame.bottom.menu(presentation="bar", padding="4px")
         footer.menuline(group=True).span("Frame bottom", font_size="12px")

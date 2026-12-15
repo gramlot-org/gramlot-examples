@@ -71,6 +71,14 @@ class GalleryPage(Page):
         """Build the lesson frame without assigning a Data scope to the example."""
         card = json.loads(self.storage.node(f"{self.application.code}:{lesson}.json").read_text())
         texts = self.lesson_texts(lesson)
+        helpers = []
+        if "sourceFiles" in card:
+            from gramlot_examples import resolve_source_files, source_root
+
+            directory = source_root(Path(self.application.pages_root).parent, [card])
+            helpers = resolve_source_files(directory, card["sourceFiles"])
+            for index, path in enumerate(helpers):
+                texts.set_item(f"helper_{index}", path.read_text())
         root.dataSetter("_gramlot.gallery", texts)
         frame = root.borderContainer(class_="gramlot-gallery-frame", height="100%")
         header = frame.contentPane(region="top", padding="8px 16px", datapath="_gramlot.gallery").header()
@@ -98,6 +106,10 @@ class GalleryPage(Page):
             else:
                 file.codeMirror(value=f"^.{name}", language=language, readonly=True, height="100%", box_height="100%")
 
+        for index, path in enumerate(helpers):
+            language = next(lang for _, suffix, lang in self.code_files if suffix == path.suffix)
+            file = files.contentPane(title=path.name, pageName=f"helper_{index}", height="100%")
+            file.codeMirror(value=f"^.helper_{index}", language=language, readonly=True, height="100%", box_height="100%")
         if card.get("presentation") == "content":
             return example.main(class_="example-page stack")
         return example

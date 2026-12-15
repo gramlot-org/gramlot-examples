@@ -27,8 +27,7 @@ pub fn main() -> Vec<El> {
         text: "=.text",
     });
     page_main.h2(kw! {}).set_text("Two independent receivers");
-    let mut section = page_main.section(kw! { class: "card stack", datapath: ".left" });
-    section.h3(kw! {}).set_text("Left");
+    let mut section = page_main.groupBox(kw! { lbl: "Left", datapath: ".left" });
     section
         .dataController(kw! { func: "receive", selfsubscribe_refresh: true })
         .with_reference(&target_1);
@@ -41,8 +40,7 @@ pub fn main() -> Vec<El> {
     section
         .p(kw! { id: "received-left" })
         .set_text("^.received");
-    let mut section_2 = page_main.section(kw! { class: "card stack", datapath: ".right" });
-    section_2.h3(kw! {}).set_text("Right");
+    let mut section_2 = page_main.groupBox(kw! { lbl: "Right", datapath: ".right" });
     section_2
         .dataController(kw! { func: "receive", selfsubscribe_refresh: true })
         .with_reference(&target_2);

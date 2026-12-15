@@ -5,16 +5,13 @@ from gramlot_examples.gallery import GalleryPage
 class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(class_="grouplet-demo", datapath="customer")
-        toolbar = main_content.div(class_="demo-toolbar")
-        toolbar.html_label("Customer type", for_="customer-kind")
-        choice = toolbar.select(id="customer-kind", value="^.kind")
-        choice.option("Private customer", value="person")
-        choice.option("Company", value="company")
-        toolbar.span("Draft held in this page", class_="demo-badge")
+        toolbar = main_content.menu(presentation="bar", aria_label="Customer details")
+        toolbar.menuline(group=True).filteringSelect(lbl="Customer type", id="customer-kind", value="^.kind",
+            values="person:Private customer,company:Company")
+        toolbar.menuline(group=True).span("Draft held in this page", class_="demo-badge")
         workspace = main_content.div(class_="demo-workspace")
         workspace.grouplet(id="customer-fields", remote="customer_fields", remote_kind="^.kind", class_="demo-panel")
-        summary = workspace.aside(class_="demo-panel demo-summary")
-        summary.h2("Contact preview")
+        summary = workspace.groupBox(lbl="Contact preview", class_="demo-summary")
         summary.strong("^.email", id="customer-email-summary")
         summary.p("^.phone", id="customer-phone-summary")
         summary.p("^.notes", id="customer-notes-summary")

@@ -5,25 +5,17 @@ use serde_json::Value;
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut main_content = page.main(kw! { class: "grouplet-demo", datapath: "customer" });
-    let mut toolbar = main_content.div(kw! { class: "demo-toolbar" });
-    toolbar
-        .html_label(kw! { r#for: "customer-kind" })
-        .set_text("Customer type");
-    let mut choice = toolbar.select(kw! { id: "customer-kind", value: "^.kind" });
-    choice
-        .option(kw! { value: "person" })
-        .set_text("Private customer");
-    choice.option(kw! { value: "company" }).set_text("Company");
-    toolbar
-        .span(kw! { class: "demo-badge" })
+    let mut toolbar = main_content.menu(kw! { presentation: "bar", aria_label: "Customer details" });
+    toolbar.menuline(kw! { group: true }).filteringSelect(kw! { lbl: "Customer type", id: "customer-kind", value: "^.kind",
+        values: "person:Private customer,company:Company" });
+    toolbar.menuline(kw! { group: true }).span(kw! { class: "demo-badge" })
         .set_text("Draft held in this page");
     let mut workspace = main_content.div(kw! { class: "demo-workspace" });
     workspace.grouplet(kw! {
         id: "customer-fields", remote: "customer_fields", remote_kind: "^.kind",
         class: "demo-panel",
     });
-    let mut summary = workspace.aside(kw! { class: "demo-panel demo-summary" });
-    summary.h2(kw! {}).set_text("Contact preview");
+    let mut summary = workspace.groupBox(kw! { lbl: "Contact preview", class: "demo-summary" });
     summary
         .strong(kw! { id: "customer-email-summary" })
         .set_text("^.email");

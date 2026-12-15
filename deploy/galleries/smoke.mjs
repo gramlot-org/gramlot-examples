@@ -89,7 +89,7 @@ try {
       const chartCatalogue = await catalogue(page, 'chart_gallery');
       const families = await chartCatalogue.evaluate(() => gramlot.data.getItem('galleryIndex.navigation').getNodes().map(node => node.label));
       assert.ok(families.includes('charts-simple'), families.join());
-      await page.goto(`${site}/chart_gallery/pages/00-index`);
+      await page.goto(`${site}/chart_gallery/00-index`);
       await page.waitForFunction(() => window.gramlot?.state === 'started');
       assert.equal(await page.locator('a[href="/gallery/"]').count(), 1);
       assert.deepEqual(errors, []);

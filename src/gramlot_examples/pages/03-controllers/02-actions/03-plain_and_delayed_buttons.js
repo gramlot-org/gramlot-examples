@@ -14,9 +14,8 @@ export class Page extends GalleryPage {
         main_content.button('Delayed controller', {id: 'delayed-controller', _delay: 600}).dataController({func: 'countBurst'});
         main_content.button('Delayed confirmation', {id: 'delayed-ask', _delay: 600,
             action: "this.SET('.count', _counter); this.SET('.runs', this.GET('.runs') + 1)", ask: 'Run this group of clicks?'});
-        main_content.html_label('Clicks', {for: 'count'});
-        main_content.output('^.count', {id: 'count'});
-        main_content.html_label('Executions', {for: 'runs'});
-        main_content.output('^.runs', {id: 'runs'});
+        const results = main_content.formlet({columns: 2});
+        results.output('^.count', {lbl: 'Clicks', id: 'count'});
+        results.output('^.runs', {lbl: 'Executions', id: 'runs'});
     }
 }

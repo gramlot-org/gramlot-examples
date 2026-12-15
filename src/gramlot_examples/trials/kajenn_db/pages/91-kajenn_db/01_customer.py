@@ -1,29 +1,27 @@
 """Load and save an Asqueel customer; the binder carries records and outcomes."""
 from genro_bag import Bag
-from gramlot import Page as BasePage, PageStore as BasePageStore
+from gramlot import PageStore as BasePageStore
+from gramlot_py_server.db.asqueel import AsqueelPage
 
 CHOICES = 20
 
 
-class Page(BasePage):
+class Page(AsqueelPage):
 
     def main(self, root):
         pane = root.div(datapath='view', style='padding:20px;max-width:700px;display:grid;gap:10px')
         pane.dataBinder('.request', 'request')
         pane.dataBinder('.customer', 'customer')
         pane.dataBinder('.customers', 'customers')
-        pane.filteringSelect(id='customer-choice', value='^.choice', values='^.customers.values', separator=';',
+        pane.filteringSelect(id='customer-choice', value='^.request.pkey', values='^.customers.values', separator=';',
                              lbl='Customer to load', placeholder='Type part of a name')
-        pane.dataController("this.SET('.request.pkey', choice)", choice='^.choice', _if='choice')
-        pane.html_label('Customer ID to load', for_='customer-key')
-        pane.input(id='customer-key', value='^.request.pkey')
+        pane.textbox(lbl='Customer ID to load', id='customer-key', value='^.request.pkey')
         pane.button('Reload customer', id='reload-customer',
                     action="gramlot.publish({topic: 'reload_customer', server: true}, {});")
         pane.div('^.customer?pkey', lbl='Loaded ID', id='loaded-key')
-        pane.html_label('Name', for_='customer-name')
-        pane.input(id='customer-name', value='^.customer.record.name')
-        pane.html_label('Email', for_='customer-email')
-        pane.input(id='customer-email', value='^.customer.record.email')
+        fields = pane.formlet(columns=2, col_min_width='14rem')
+        fields.textbox(lbl='Name', id='customer-name', value='^.customer.record.name')
+        fields.textbox(lbl='Email', id='customer-email', value='^.customer.record.email')
         pane.button('Save customer', id='save-customer',
                     action="gramlot.publish({topic: 'save_customer', server: true}, {});")
         results = pane.formlet(columns=3, col_min_width="12rem")
@@ -46,7 +44,7 @@ class PageStore(BasePageStore):
 
     def list_customers(self, node):
         """Offer the first customers by key and load the first one by name."""
-        db = self.db()
+        db = self.db
         try:
             rows = db.table('app.customer').query(columns='$id,$name', order_by='$id', limit=CHOICES).fetch()
             db.commit()
@@ -69,7 +67,7 @@ class PageStore(BasePageStore):
         if pkey is None or pkey == '':
             return
         self.status('loading')
-        db = self.db()
+        db = self.db
         try:
             row = db.table('app.customer').query(where='$id=:pkey', pkey=pkey).fetchRecord()
             record = Bag(dict(row.items()))
@@ -96,7 +94,7 @@ class PageStore(BasePageStore):
             self.status('error', 'Email is required.')
             return
         self.status('saving')
-        db = self.db()
+        db = self.db
         try:
             table = db.table('app.customer')
             table.query(where='$id=:pkey', pkey=pkey).fetchRecord()

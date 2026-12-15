@@ -23,7 +23,7 @@ GRAMMARS = [grammar_document(item.verify()[item.grammar]) for item in standard_c
 RPC_HEADERS = {"content-type": "application/json"}
 # The galleries of the site: the code of the application, its folder in the package and the title of its index page.
 GALLERIES = {"tutorial_gallery": ("tutorial_gallery", "Tutorial"), "gallery": ("", "Base"),
-             "chart_gallery": ("chart_gallery", "Chart"), "advanced_gallery": ("advanced_gallery", "Advanced"),
+             "chart_gallery": ("chart_gallery", "Chart"), "asqueel_gallery": ("asqueel_gallery", "Asqueel"), "advanced_gallery": ("advanced_gallery", "Advanced"),
              "documentation_gallery": ("documentation_gallery", "Documentation")}
 
 
@@ -96,7 +96,7 @@ def test_the_index_pages_and_the_start_page():
     lessons = lambda branch: sum(lessons(node.value) if isinstance(node.value, Bag) else node.attr["title"] != "Overview"
                                  for node in branch.nodes)
     shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
-    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 16, 8, 4]
+    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 22, 8, 4]
     assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
     start = module_of(REPOSITORY / "src/gramlot_examples/start/index.py").Page
     assert issubclass(start, MultiFramePage)
@@ -275,6 +275,10 @@ async def test_the_site_opens_each_lesson_that_is_a_gallery_page():
     transport = httpx.ASGITransport(app=server, raise_app_exceptions=False)
     async with running(server), httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         for gallery, lesson, pages in gallery_pages():
+            if gallery == "asqueel_gallery" or lesson in ("85-chart-reports/sales", "85-chart-reports/australian_timeline",
+                                                          "85-chart-reports/australian_geography"):
+                assert (await client.get(f"/{gallery}/{lesson}")).status_code == 404
+                continue
             html, answer, _ = await opened(client, f"/{gallery}/{lesson}?wrapper=data,gallery")
             assert f"/{gallery}/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
             assert "_gramlot.gallery" in answer and "gramlot.dev.openInspector()" in answer, lesson
@@ -585,6 +589,10 @@ async def test_the_site_opens_each_gallery_page_on_each_server_with_no_kajenn(se
     async with site_on(server, site.applications(server)) as (client, _):
         refused = []
         for gallery, lesson, pages in gallery_pages():
+            if gallery == "asqueel_gallery" or lesson in ("85-chart-reports/sales", "85-chart-reports/australian_timeline",
+                                                          "85-chart-reports/australian_geography"):
+                assert (await client.get(f"/{gallery}/{lesson}")).status_code == 404
+                continue
             store = getattr(module_of(pages / f"{lesson}.py"), "PageStore", PageStore)
             if server in ("django", "flask") and store.on_startup is not PageStore.on_startup:
                 # Flask and Django end the event loop with the request: they refuse a PageStore with ``on_startup``.
@@ -592,6 +600,10 @@ async def test_the_site_opens_each_gallery_page_on_each_server_with_no_kajenn(se
                 assert (await client.get(f"/{gallery}/{lesson}")).status_code == 500, lesson
                 assert f"Uvicorn or Kajenn, not {server.capitalize()}" in caplog.text, lesson
                 refused.append(lesson)
+                continue
+            if gallery == "asqueel_gallery" or lesson in ("85-chart-reports/sales", "85-chart-reports/australian_timeline",
+                                                          "85-chart-reports/australian_geography"):
+                assert (await client.get(f"/{gallery}/{lesson}")).status_code == 404
                 continue
             html, answer, _ = await opened(client, f"/{gallery}/{lesson}?wrapper=data,gallery")
             assert f"/{gallery}/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
@@ -635,3 +647,36 @@ def test_lesson_url_preserves_query_and_fragment():
     from gramlot_examples.gallery.catalog_navigation import lesson_url
 
     assert lesson_url("a?lang=it%20IT&wrapper=old#b") == "a?lang=it%20IT&wrapper=data,gallery#b"
+
+
+@pytest.mark.asyncio
+async def test_invoice_gallery_uses_page_requirements_and_shows_all_sources():
+    from types import SimpleNamespace
+    from gramlot.page import db_capabilities as capabilities
+    from gramlot_examples.site import applications
+
+    mounts = applications("uvicorn")
+    geo = {"type": "FeatureCollection", "features": []}
+    for mount in mounts:
+        if mount["code"] not in ("chart_gallery", "asqueel_gallery"):
+            continue
+
+        class InvoiceApplication(mount["app_class"]):
+            db_capabilities = capabilities(base=True, extended=True)
+            invoices = SimpleNamespace(geography=SimpleNamespace(states=geo), report_geojson=geo)
+
+        mount["app_class"] = InvoiceApplication
+    async with site_on("uvicorn", mounts) as (client, _):
+        _, start, _ = await opened(client, "/")
+        assert "/asqueel_gallery/" in start
+        found = []
+        for gallery, lesson, pages in gallery_pages():
+            if gallery != "asqueel_gallery" and not lesson.startswith("85-chart-reports/"):
+                continue
+            card = json.loads((pages / f"{lesson}.json").read_text())
+            assert "requires" not in card
+            _, answer, _ = await opened(client, f"/{gallery}/{lesson}?wrapper=data,gallery")
+            for source in card.get("sourceFiles", ()):
+                assert re.search(r"title\W+" + re.escape(Path(source).name), answer)
+            found.append(lesson)
+        assert len(found) == len(set(found)) == 15

@@ -33,7 +33,7 @@ python_url=$(origin "$(docker compose port python 8080)")
 node_url=$(origin "$(docker compose port node 8080)")
 rust_url=$(origin "$(docker compose port rust 8080)")
 docker compose exec -T node node /app/verify-node-database.mjs
-editable_id=$(docker compose run -d --no-deps -p 127.0.0.1::8080 python python /app/serve-python.py --remote-edit)
+editable_id=$(docker compose run -d --no-deps -p 127.0.0.1::8080 python gramlot-gallery --host 0.0.0.0 --port 8080 --remote-edit)
 editable_url=$(origin "$(docker port "$editable_id" 8080/tcp)")
 node ../../../scripts/verify_python_remote_edit.mjs "$editable_url" "$python_url"
 sh check-images.sh "$python_url" "$node_url" "$rust_url"

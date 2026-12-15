@@ -125,33 +125,33 @@ class UpdaterTests(unittest.TestCase):
         # The repository name first; the server installs the same recipe as automation/Dockerfile.python.
         here=Path(__file__).parent
         recipe=(here/'Dockerfile.python').read_text()
-        self.assertIn("'gramlot-examples[kajenn,chat,system-monitor]'",recipe)
+        self.assertIn("'gramlot-examples[asqueel,chat,system-monitor]'",recipe)
         self.assertIn('GRAMLOT_DOCS_ROOT=/app/gramlot-docs',recipe)
         self.assertNotIn('API_KEY',recipe)
         self.assertNotIn('llm.env',(Path(__file__).parent/'Dockerfile.node').read_text())
     def test_websocket_route_is_https_python_only(self):
         config=(Path(__file__).parent/'nginx.conf').read_text()
-        # One Python application serves every gallery: the PageStore channel is at the site root.
-        self.assertEqual(config.count('location = /gramlot/store'),1)
+        # Each application has a PageStore channel under its own mount.
+        self.assertEqual(config.count('location ~ ^/(?:[a-z_]+/|mobile-application/)?gramlot/store$'),1)
         self.assertNotIn('location = /gallery/gramlot/store',config)
-        self.assertLess(config.index('listen 443 ssl'),config.index('location = /gramlot/store'))
-        self.assertLess(config.index('location = /gramlot/store'),config.index('server_name gallery-js.gramlot.dev;',config.index('listen 443 ssl')))
+        self.assertLess(config.index('listen 443 ssl'),config.index('location ~ ^/(?:[a-z_]+/|mobile-application/)?gramlot/store$'))
+        self.assertLess(config.index('location ~ ^/(?:[a-z_]+/|mobile-application/)?gramlot/store$'),config.index('server_name gallery-js.gramlot.dev;',config.index('listen 443 ssl')))
     def test_galleries_are_mounted_and_earlier_links_redirected(self):
         here=Path(__file__).parent
         config=(here/'nginx.conf').read_text()
         assets='location ~ ^/((gallery|chart_gallery|documentation_gallery)/(assets|gallery|themes)|assets|themes)/'
         self.assertEqual(config.count(assets),2)
         self.assertEqual(config.count('location /pages/ { return 301 /gallery$request_uri; }'),2)
-        self.assertEqual(config.count('location /mobile-application/ { return 301 /gallery$request_uri; }'),1)
+        self.assertNotIn('location /mobile-application/ { return 301', config)
         node=(here/'Dockerfile.node').read_text()
-        for name in ('serve-node.mjs','serve-mobile.mjs'):
-            self.assertIn(name,node)
+        self.assertIn('CMD ["./node_modules/.bin/gramlot-gallery", "--host", "0.0.0.0", "--port", "8080"]',node)
+        self.assertNotIn('serve-node.mjs',node)
         python=(here/'Dockerfile.python').read_text()
         self.assertIn('CMD ["gramlot-gallery", "--host", "0.0.0.0", "--port", "8080"]',python)
         self.assertIn('http://127.0.0.1:8080/gallery/',python)
     def test_shared_files_come_from_the_mounted_bundle(self):
         here=Path(__file__).parent
-        for name in ('Dockerfile.node','local/Dockerfile.node','local/Dockerfile.python'):
+        for name in ('Dockerfile.node','Dockerfile.python','local/Dockerfile.node','local/Dockerfile.python'):
             recipe=(here/name).read_text()
             self.assertIn('GRAMLOT_GALLERY_SHARED=/gallery-shared',recipe)
             copies='\n'.join(line for line in recipe.splitlines() if line.startswith('COPY'))

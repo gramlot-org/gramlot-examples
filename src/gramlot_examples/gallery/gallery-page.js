@@ -1,6 +1,7 @@
 /** The page class of the lessons of the galleries. The Python counterpart is gallery_page.py. */
-import {readdirSync, realpathSync} from 'node:fs';
-import {relative, sep} from 'node:path';
+import {sourceRoot, resolveSourceFiles} from '../index.js';
+import {readdirSync, readFileSync, realpathSync} from 'node:fs';
+import {dirname, basename, extname, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Bag} from '@gramlot/gramlot';
 import {Page} from '@gramlot/gramlot/page';
@@ -30,94 +31,106 @@ const REVERT = "this.SET('.javascript', saved); this.SET('.status', 'The last sa
  * lesson. The label position (`lbl_position`) is the default of the fields of the lesson. The touch mode
  * (`touchMode`) goes to the browser method `gramlot.gallery.setTouchMode` (`gallery_page.js`).
  */
-export class GalleryPage extends galleryLesson(Page) {
-    // The files `gallery_page.js` and `gallery_page.css`, beside this file.
-    static module_url = import.meta.url;
-    static js_requires = 'gallery_page';
-    static css_requires = 'gallery_page';
+export function galleryPageClass(Base) {
+    class GalleryPage extends galleryLesson(Base) {
+        // The files `gallery_page.js` and `gallery_page.css`, beside this file.
+        static module_url = import.meta.url;
+        static js_requires = 'gallery_page';
+        static css_requires = 'gallery_page';
 
-    lessonPath() {
-        const pageFile = realpathSync(fileURLToPath(this.constructor.module_url));
-        return relative(realpathSync(this.application.gramlotServer.pagesDir), pageFile)
-            .replace(/\.[^./\\]+$/, '').split(sep).join('/');
-    }
-
-    get remoteEdit() { return this.application.remoteEdit; }
-
-    lessonCard(lesson) {
-        return JSON.parse(this.storage.node(`${this.application.code}:${lesson}.json`).readText());
-    }
-
-    lessonData(lesson) {
-        const data = this.storage.node(`${this.application.code}:${lesson}_data.tytx`);
-        return data.exists() ? data.readText() : null;
-    }
-
-    overviews() {
-        const texts = new Bag();
-        for (const file of readdirSync(this.application.gramlotServer.pagesDir, {recursive: true}).sort()) {
-            const path = file.split(sep).join('/');
-            if (!path.endsWith('/' + INDEX + '.md')) continue;
-            const key = path.slice(0, -3);
-            const text = this.storage.node(`${this.application.code}:${path}`).readText();
-            texts.setItem(key, this.application.lessonLinks(key, text));
+        lessonPath() {
+            const pageFile = realpathSync(fileURLToPath(this.constructor.module_url));
+            return relative(realpathSync(this.application.gramlotServer.pagesDir), pageFile)
+                .replace(/\.[^./\\]+$/, '').split(sep).join('/');
         }
-        return texts;
-    }
 
-    /**
-     * Write the JavaScript file of `lesson` as a text that the user changes, with `Save` and `Revert`.
-     *
-     * The Data of the lesson has the text in `javascript`, the last saved text in `saved` and the revision
-     * of the file in `revision`. `Save` writes the new revision. The Python method is `python_editor`:
-     * each language saves the file of the lesson in that language.
-     */
-    javascriptEditor(pane, lesson, language) {
-        pane.dataFormula({result_path: '.unchanged', formula: 'javascript == saved', javascript: '^.javascript',
-            saved: '^.saved', _init: true});
-        const frame = pane.borderContainer({height: '100%'});
-        const bar = frame.contentPane({region: 'top', padding: '6px'});
-        bar.button('Save', {disabled: '^.unchanged'}).dataRpc(
-            {method: 'lesson_save', result_path: '.revision', lesson, content: '=.javascript', revision: '=.revision',
-                _onResult: SAVED, _onError: SAVE_ERROR});
-        bar.button('Revert', {disabled: '^.unchanged', saved: '=.saved', action: REVERT, margin_left: '6px',
-            ask: {title: 'Revert', msg: 'Discard the changes and go back to the last saved text?'}});
-        bar.span('^.status', {role: 'status', margin_left: '12px'});
-        frame.contentPane({region: 'center'}).codeMirror({value: '^.javascript', language, height: '100%', box_height: '100%'});
-    }
+        get remoteEdit() { return this.application.remoteEdit; }
 
-    /**
-     * Save `content` as the JavaScript file of `lesson`; return the new revision of the file.
-     *
-     * The application refuses the call when its `remoteEdit` is false.
-     */
-    lesson_save({lesson, content, revision}) {
-        if (lesson !== this.lessonPath()) throw new Error('A lesson can only save its own file');
-        return this.application.lessonSave(lesson, content, revision);
-    }
+        lessonCard(lesson) {
+            return JSON.parse(this.storage.node(`${this.application.code}:${lesson}.json`).readText());
+        }
 
-    /**
-     * Return the texts of the files of `lesson` that exist, from the storage mount of the gallery.
-     *
-     * `lesson` is the path of the lesson below the pages folder, without extension. The Bag has
-     * `explanation` for `foo.md` and one item for each file of `codeFiles`.
-     */
-    lessonTexts(lesson) {
-        const texts = new Bag();
-        const files = [['explanation', '.md'], ...this.constructor.codeFiles.map(([caption, suffix]) => [caption.toLowerCase(), suffix])];
-        for (const [name, suffix] of files) {
-            const file = this.storage.node(`${this.application.code}:${lesson}${suffix}`);
-            if (file.exists()) texts.setItem(name, file.readText());
+        lessonData(lesson) {
+            const data = this.storage.node(`${this.application.code}:${lesson}_data.tytx`);
+            return data.exists() ? data.readText() : null;
         }
-        if (texts.getNode('explanation') !== null) {
-            texts.setItem('explanation', this.application.lessonLinks(lesson, texts.getItem('explanation')));
+
+        overviews() {
+            const texts = new Bag();
+            for (const file of readdirSync(this.application.gramlotServer.pagesDir, {recursive: true}).sort()) {
+                const path = file.split(sep).join('/');
+                if (!path.endsWith('/' + INDEX + '.md')) continue;
+                const key = path.slice(0, -3);
+                const text = this.storage.node(`${this.application.code}:${path}`).readText();
+                texts.setItem(key, this.application.lessonLinks(key, text));
+            }
+            return texts;
         }
-        if (this.application.remoteEdit) {
-            texts.setItem('saved', texts.getItem('javascript'));
-            texts.setItem('revision', this.application.lessonDocument(lesson).revision);
-            texts.setItem('status', '');
+
+        /**
+         * Write the JavaScript file of `lesson` as a text that the user changes, with `Save` and `Revert`.
+         *
+         * The Data of the lesson has the text in `javascript`, the last saved text in `saved` and the revision
+         * of the file in `revision`. `Save` writes the new revision. The Python method is `python_editor`:
+         * each language saves the file of the lesson in that language.
+         */
+        javascriptEditor(pane, lesson, language) {
+            pane.dataFormula({result_path: '.unchanged', formula: 'javascript == saved', javascript: '^.javascript',
+                saved: '^.saved', _init: true});
+            const frame = pane.borderContainer({height: '100%'});
+            const bar = frame.contentPane({region: 'top', padding: '6px'});
+            bar.button('Save', {disabled: '^.unchanged'}).dataRpc(
+                {method: 'lesson_save', result_path: '.revision', lesson, content: '=.javascript', revision: '=.revision',
+                    _onResult: SAVED, _onError: SAVE_ERROR});
+            bar.button('Revert', {disabled: '^.unchanged', saved: '=.saved', action: REVERT, margin_left: '6px',
+                ask: {title: 'Revert', msg: 'Discard the changes and go back to the last saved text?'}});
+            bar.span('^.status', {role: 'status', margin_left: '12px'});
+            frame.contentPane({region: 'center'}).codeMirror({value: '^.javascript', language, height: '100%', box_height: '100%'});
         }
-        return texts;
+
+        /**
+         * Save `content` as the JavaScript file of `lesson`; return the new revision of the file.
+         *
+         * The application refuses the call when its `remoteEdit` is false.
+         */
+        lesson_save({lesson, content, revision}) {
+            if (lesson !== this.lessonPath()) throw new Error('A lesson can only save its own file');
+            return this.application.lessonSave(lesson, content, revision);
+        }
+
+        /**
+         * Return the texts of the files of `lesson` that exist, from the storage mount of the gallery.
+         *
+         * `lesson` is the path of the lesson below the pages folder, without extension. The Bag has
+         * `explanation` for `foo.md` and one item for each file of `codeFiles`.
+         */
+        lessonTexts(lesson, card) {
+            const texts = new Bag();
+            const files = [['explanation', '.md'], ...this.constructor.codeFiles.map(([caption, suffix]) => [caption.toLowerCase(), suffix])];
+            for (const [name, suffix] of files) {
+                const file = this.storage.node(`${this.application.code}:${lesson}${suffix}`);
+                if (file.exists()) texts.setItem(name, file.readText());
+            }
+            if (card.sourceFiles) {
+                const directory = sourceRoot(dirname(this.application.pagesRoot), [card]);
+                resolveSourceFiles(directory, card.sourceFiles).forEach((path, i) => {
+                    const [, , language] = this.constructor.codeFiles.find(([, suffix]) => suffix === extname(path));
+                    texts.setItem(`helper_${i}`, readFileSync(path, 'utf8'), {title: basename(path), language});
+                });
+            }
+            if (texts.getNode('explanation') !== null) {
+                texts.setItem('explanation', this.application.lessonLinks(lesson, texts.getItem('explanation')));
+            }
+            if (this.application.remoteEdit) {
+                texts.setItem('saved', texts.getItem('javascript'));
+                texts.setItem('revision', this.application.lessonDocument(lesson).revision);
+                texts.setItem('status', '');
+            }
+            return texts;
+        }
     }
+    GalleryPage.registerEndpoint('lesson_save');
+    return GalleryPage;
 }
-GalleryPage.registerEndpoint('lesson_save');
+
+export const GalleryPage = galleryPageClass(Page);

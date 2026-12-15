@@ -13,10 +13,8 @@ ON_REMOTE = "this.SET('mounts', (this.GET('mounts') ?? 0) + 1); this.SET('status
 class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack")
-        pane.html_label("Product", for_="product")
-        choice = pane.select(id="product", value="^current", default='products.lamp')
-        for key, product in PRODUCTS.items():
-            choice.option(product["name"], value=f"products.{key}")
+        pane.filteringSelect(lbl="Product", id="product", value="^current", default='products.lamp',
+            values=",".join(f"products.{key}:{item['name']}" for key, item in PRODUCTS.items()))
 
         card = pane.article(datapath="^current", class_="card stack")
         card.h2("^.name", id="name")

@@ -15,7 +15,7 @@ A choice loads a page fragment built by the host. You learn when to request stru
 
 ## Read the page
 
-The select writes `.record_id`. `remote` belongs to the details element, and its prefixed parameter follows that value. Python `@source` / JS `Page.registerSource('details')` declares a fragment method that populates a root.
+The `filteringSelect` writes `.record_id`. `remote` belongs to the details element, and its prefixed parameter follows that value. Python `@source` / JS `Page.registerSource('details')` declares a fragment method that populates a root.
 
 ```python
 details = pane.section("Waiting for the server", class_="card stack", id="details")

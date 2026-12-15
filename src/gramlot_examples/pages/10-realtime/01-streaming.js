@@ -8,8 +8,8 @@ export class Page extends GalleryPage {
         main_content.h1('Sine waves in streaming');
         main_content.p('600 samples per curve. Change the update rate, pause, or compare engines using the chart settings.');
         const bar = main_content.menu({presentation:'bar'});
-        const rate = bar.menuline({group:true}).select({value:'^.rate', default:'30', lbl:'Updates / second', lbl_position:'L', id:'stream-rate', width:'80px'});
-        for (const hz of [2, 10, 30, 60]) rate.option(String(hz), {value:String(hz)});
+        bar.menuline({group:true}).filteringSelect({value:'^.rate', default:'30', lbl:'Updates / second', lbl_position:'L', id:'stream-rate', width:'80px',
+            values: "2,10,30,60"});
         bar.menuline({caption:'Pause / resume', id:'stream-toggle', action:"this.SET('.running',!this.GET('.running'))"});
         bar.menuline({caption:'Reset', id:'stream-reset', action:'reset'});
         const readings = bar.menuline({group:true});

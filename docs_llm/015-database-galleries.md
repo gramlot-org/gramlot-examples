@@ -1,79 +1,80 @@
-# 015 · Base database gallery
+# 015 · Database lessons
 
 Document ID: **GE-015**.
-
-> Local integration candidate; not a published release.
 
 <a id="ge-015-005"></a>
 ## 005 · Open the examples
 
 Block ID: **GE-015-005**.
 
-Base adds a shared customer lesson to the ordinary gallery, served by matching
-Python server launchers. Pages contain Source, Data bindings and components.
-Connections, native models and dataset tooling belong to the server integration.
-See GP-035 for setup. The Application/Invoice gallery is excluded from this local
-release candidate and preserved separately.
+For the Python site install the `asqueel` extra of `gramlot-examples` and use
+Kajenn. For Node install `@gramlot/gramlot-js-server` and the PostgreSQL
+dependencies of `@asqueel/asqueel-js`. Set `PGDATABASE` explicitly to an
+Invoice database and configure the PostgreSQL connection on the server.
+For the map examples set `GRAMLOT_GALLERY_SHARED` to the directory containing
+`chart-data/states.geojson` and `chart-data/sal/`.
 
 ```sh
-python -m gramlot_py_server.gallery.base --backend asqueel --port 61401
-python -m gramlot_py_server.gallery.base --backend sqlalchemy --port 61402
-python -m gramlot_py_server.gallery.base --backend django --port 61403
+gramlot-gallery --server kajenn --port 8790
+npx gramlot-gallery --server node --port 8791
 ```
 
-Each command serves the same-origin gallery on localhost. Open its port and select
-the customer lesson. Use Code to inspect the Python declaration. Remote Edit stays
-disabled. The customer page declares only the inputs collection.
+Open the root of the selected site. The menu and search use the requirements
+of each database lesson. Without a database the Asqueel entry disappears and
+Chart keeps its local examples. An unsupported page returns HTTP 404.
 
 <a id="ge-015-010"></a>
-## 010 · Base dataset
+## 010 · Invoice data
 
 Block ID: **GE-015-010**.
 
-base/model.json defines a fixed physical dataset, not a universal ORM model:
-
-| Table | Columns | Rows in the verified copy |
-| --- | ---: | ---: |
-| state | 2 | 8 |
-| customer | 4 | 3,200 |
-| invoice | 5 | 60,179 |
-| product | 4 | 1,695 |
-| invoice_row | 6 | 410,429 |
-
-The three dedicated copies retain every row, types, nullability, keys and four
-relations. Only columns are reduced. No logical-deletion policy is inferred.
-Source test_invoice_pg_xl remains read-only; no records or credentials belong here.
+The model connects `invc.state`, `invc.customer`, `invc.invoice`,
+`invc.invoice_row` and `invc.product`. Normal queries are read-only.
+Cached invoice rows also need a writable Asqueel cache schema. Keep credentials
+and configuration on the server. Each application owns the services it uses.
 
 <a id="ge-015-015"></a>
 ## 015 · What to try
 
 Block ID: **GE-015-015**.
 
-Search by account name, choose a record and inspect the caption, locality and state.
-Reopen and clear the selection. Type into dbComboBox: Enter keeps the text; arrows
-or a click explicitly choose a suggestion. All changes stay in the page Data.
-This is a read-only selector trial, not a form/save framework.
+Start at `/asqueel_gallery/81-asqueel/01-state_customers`. Select a state and a
+customer. Switch the state label between name and code and compare a mandatory
+condition with a preference. Continue with the resident grid (82), cached
+selection (84), list (87), record (88) and invoice relations (89).
+
+The six report lessons belong to `/chart_gallery/` in `85-chart-reports`.
+Attribute rows, Value rows and Monthly snapshots use local data. Australian
+sales, Sales over time and States and suburbs use live reports.
+The Code panel includes the supporting source files alongside each lesson.
 
 <a id="ge-015-020"></a>
-## 020 · One page across providers
+## 020 · Page requirements
 
 Block ID: **GE-015-020**.
 
-Base receives selector_parameters from its runner. SQLAlchemy exposes state_name
-through an outer join; Django through an F annotation. Asqueel resolves the relation
-from its own model. This is ordinary Python page configuration, not a new browser API.
+The selector endpoint on `DbPage` requires `base.pkey`,
+`base.caption_field` and `base.query`. A page that uses
+`self.db.table(...)` inherits `AsqueelPage` and also requires
+`extended.table`. The server checks the inherited requirements before it
+opens the page. The gallery applies the same check when it builds navigation.
+The page receives the default database from its application.
 
 <a id="ge-015-025"></a>
 ## 025 · Direct auxiliary relations
 
 Block ID: **GE-015-025**.
 
-Declare auxColumns='@state.name' for Asqueel. No aliasColumn or per-field auxiliary
-registration is required. The returned _state_name is used by
-selected__state_name='.state_name' and by {_state_name} in templates. Invalid model
-paths produce an error. SQLAlchemy/Django retain their explicit native projections.
-HTML templates are sanitized and record values are inserted as text. Connections and concrete models belong to the server integration; Python page
-endpoints query through its injected service.
+The customer selector uses `table='invc.customer'` with
+`caption_field='account_name'` and `auxColumns='@state.name'`.
+Asqueel returns the compiled field `_state_name`. A `selected__state_name`
+binding can copy that value into Data. The state selector uses
+`table='invc.state'` and a caption field of `name` or `code`.
+Search and lookup use `select_qs` and `select_id`, respectively.
+
+> **Historical record** — The remaining sections describe earlier trials,
+> including their original launchers, paths and dataset sizes. For the current
+> site use §§005–025 above.
 
 <a id="ge-015-030"></a>
 ## 030 · Integration checkpoint
@@ -116,6 +117,8 @@ branch in §030 remain unchanged. This is local consolidation, not publication.
 <a id="ge-015-045"></a>
 ## 045 · State and customer (Asqueel)
 
+Block ID: **GE-015-045**.
+
 The Asqueel runner adds base/asqueel-catalog.json to the common Base catalog.
 Open Asqueel selectors → State and customer. Choose State, then Customer. Changing
 State retains the old customer and displays an error when it no longer qualifies.
@@ -128,10 +131,10 @@ weakCondition='^.weak'. This capability is Asqueel-only; no equivalent expressio
 translator is installed for SQLAlchemy or Django. The database remains read-only.
 
 
-<a id="ge-015-045"></a>
-## 045 · XL invoice-row Grid — 2026-10-29
+<a id="ge-015-046"></a>
+## 046 · XL invoice-row Grid — 2026-10-29
 
-Block ID: **GE-015-045**.
+Block ID: **GE-015-046**.
 
 Owner requested the XL source for Base and a resident invoice-row Grid with
 limits through 100,000, server timings, related customer name/state, invoice

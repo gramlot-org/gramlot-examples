@@ -12,8 +12,7 @@ export class Page extends GalleryPage {
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'stock'});
 
-        const calls = pane.section({class: 'card stack'});
-        calls.h2('A dataRpc nested in the button');
+        const calls = pane.groupBox({lbl: 'A dataRpc nested in the button'});
         const reserve = calls.button('Reserve the item', {id: 'reserve'});
         reserve.dataRpc({method: 'reserve', result_path: '.reserved', item: '=.item', _onError: SHOW_ERROR});
         const cancel = calls.button('Cancel the order (auth)', {id: 'cancel'});
@@ -23,8 +22,7 @@ export class Page extends GalleryPage {
             facts.div(`^.${key}`, {lbl: label, id: key});
         }
 
-        const auth = pane.section({class: 'card stack'});
-        auth.h2('Authorization and visibility');
+        const auth = pane.groupBox({lbl: 'Authorization and visibility'});
         auth.p('Source-auth marker', {auth: 'admin', id: 'protected-source'});
         auth.p('Hidden marker is still delivered', {hidden: true, id: 'hidden-source'});
 

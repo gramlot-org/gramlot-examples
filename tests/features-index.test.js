@@ -10,7 +10,7 @@ import catalog from '../src/gramlot_examples/catalog.json' with {type:'json'};
 import {mountFeatureProgress, markFeatureExampleSeen, openFeatureExample} from '../src/gramlot_examples/gallery/browser/gallery-features.js';
 import {GalleryState} from '../src/gramlot_examples/gallery/browser/gallery-state.js';
 
-const optionalCatalogs = [...['asqueel', 'selection-trial', 'cached-trial'].map(name => `base/${name}-catalog.json`), 'chart_gallery/catalog.json']
+const optionalCatalogs = ['asqueel_gallery/catalog.json', 'base/selection-trial-catalog.json', 'chart_gallery/catalog.json']
     .map(name => JSON.parse(readFileSync(new URL(`../src/gramlot_examples/${name}`, import.meta.url))));
 const entries = features.flatMap(group => group.features);
 // A real page: the gallery state is reached by address in its Data. Disposing `mounted` also
@@ -236,8 +236,7 @@ test('optional examples open from the host catalogue and unavailable progress is
 test('specialist task guides cover exactly the lessons in their respective catalogues', () => {
     for (const name of ['tutorial_gallery','chart_gallery','advanced_gallery','asqueel_gallery']) {
         const load = file => JSON.parse(readFileSync(new URL('../src/gramlot_examples/' + file, import.meta.url)));
-        const lessons = new Set(load(name + '/catalogs.json').flatMap(([catalog]) =>
-            load(catalog).families.flatMap(group => group.examples.map(item => item.key))));
+        const lessons = new Set(load(name + '/catalog.json').families.flatMap(group => group.examples.map(item => item.key)));
         const guide = guides[name];
         const tasks = guide.groups.flatMap(group => group.features);
         assert.deepEqual(new Set(tasks.flatMap(item => item.examples)), lessons);

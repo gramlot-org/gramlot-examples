@@ -9,8 +9,7 @@ export class Page extends GalleryPage {
         customer.p('^.name', {id: 'customer-preview', color: '^ui.accent'});
         customer.p('^.city', {id: 'customer-city'});
         pane.colorpicker({lbl: 'Accent', value: '^ui.accent', default: '#2563eb', id: 'accent'});
-        const draft = pane.section({datapath: 'draft', class: 'card stack'});
-        draft.h2('Try an empty form');
+        const draft = pane.groupBox({lbl: 'Try an empty form', datapath: 'draft'});
         const fields = draft.formlet({col_min_width: '14rem'});
         fields.textbox({lbl: 'Draft name', value: '^.name', default: '', live: true, id: 'draft-name'});
         fields.textbox({lbl: 'Draft city', value: '^.city', default: '', live: true, id: 'draft-city'});

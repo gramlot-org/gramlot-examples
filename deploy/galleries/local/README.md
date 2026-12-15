@@ -1,5 +1,11 @@
 # Run the three gallery servers in local Docker
 
+Python and Node run the installed `gramlot-gallery` command. Each gallery owns its pages folder.
+With `PGDATABASE` configured, open database lessons in Asqueel and sales reports in Chart.
+Only lessons supported by the host are offered. The optional Capacitor module uses
+`GRAMLOT_GALLERY_SHARED/public-module/mobile_application` and has its own mount at
+`/mobile-application/`. The public commands leave remote editing disabled.
+
 Use the local Docker Desktop context. The servers listen on loopback and share a private PostgreSQL 17 copy of Invoice XL. Each server uses its own read-only login. Keep the password volumes private.
 
 Run the following commands from this directory. Set GRAMLOT_JS to the core js directory with installed npm dependencies, GRAMLOT_JS_SERVER and GRAMLOT_PY_SERVER to the adapter checkouts, ASQUEEL_JS to the Asqueel checkout with the PostgreSQL adapter, and GRAMLOT_RUST_SERVER to the Rust server checkout. The Rust build expects the sibling Genro and Asqueel repositories used by its Cargo manifests. Pass `--asqueel /path/to/asqueel-rs` to build from a separate Asqueel checkout.
@@ -20,14 +26,14 @@ With the images built, run `./test-images.sh` from this directory. The test star
 
 Run `python3 prepare-postgres.py` and then `docker compose up -d`. The first database setup needs PostgreSQL 17 client tools and a readable local database named test_invoice_pg_xl on the Mac socket in /tmp. Subsequent runs reuse the data volume. The Node build prepares the browser assets shared by the three images.
 
-Open [Python](http://127.0.0.1:18093/), [JavaScript](http://127.0.0.1:18094/) or [Rust](http://127.0.0.1:18095/). The workspace opens Tutorial. Its four lessons build a customer directory. The sidebar also opens the Base and Chart references and Advanced. In **Advanced → Asqueel · Invoice relations**, open **Explore the invoice model** to inspect the table relationships or **Browse customer invoices** to expand a customer, invoice, line and product. **Follow invoice relations** shows up to 25 related invoice lines together. **Advanced** also contains the DB Select, DB Selection, DB Record and Grid lessons.
+Open [Python](http://127.0.0.1:18093/), [JavaScript](http://127.0.0.1:18094/) or [Rust](http://127.0.0.1:18095/). The workspace opens Tutorial. Its four lessons build a customer directory. The sidebar also opens the Base and Chart references and Advanced. In **Asqueel · Invoice relations**, open **Explore the invoice model** to inspect the table relationships or **Browse customer invoices** to expand a customer, invoice, line and product. **Follow invoice relations** shows up to 25 related invoice lines together. These lessons only appear in Asqueel.
 
 ```sh
 docker compose ps
 docker compose exec -T node node /app/verify-node-database.mjs
 python3 ../../../scripts/verify_postgres_gallery_parity.py \
-  http://127.0.0.1:18093/advanced_gallery http://127.0.0.1:18094/advanced_gallery \
-  http://127.0.0.1:18095/advanced_gallery
+  http://127.0.0.1:18093/asqueel_gallery http://127.0.0.1:18094/asqueel_gallery \
+  http://127.0.0.1:18095/asqueel_gallery
 ```
 
 The Python verifier needs genro-bag and genro-tytx. Use the examples checkout's Playwright installation to run `verify_base_gallery_parity.mjs`, `verify_advanced_gallery_parity.mjs` and `verify_chart_gallery_parity.mjs` with the three origins in Python, JavaScript, Rust order. Set CHROME to a local Chromium executable if needed. Use docker compose stop to stop the gallery servers.

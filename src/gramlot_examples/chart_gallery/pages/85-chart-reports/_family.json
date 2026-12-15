@@ -1,0 +1,7 @@
+{
+  "key": "chart-reports",
+  "title": "Charts · Live reports",
+  "order": 4,
+  "catalog": "catalog.json",
+  "group": "database-demos"
+}

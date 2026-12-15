@@ -1,7 +1,7 @@
 // Run inside the Node gallery container with its normal PostgreSQL environment.
 import assert from 'node:assert/strict';
 import {openNodePostgres} from '@asqueel/asqueel-js/adapters/postgres';
-import {openInvoiceSelectors} from '@gramlot/gramlot-js-server/gallery/base/asqueel';
+import {openInvoiceDatabase} from '@gramlot/gramlot-js-server/gallery/base/asqueel';
 
 const adapter = await openNodePostgres({});
 try {
@@ -23,19 +23,19 @@ try {
     await adapter.close();
 }
 
-const {selectors, queries, close} = await openInvoiceSelectors();
+const db = await openInvoiceDatabase();
 try {
-    const states = await selectors.select({dbtable: 'states', _querystring: '', limit: 1});
-    assert.equal(states.rows.length, 1);
-    const customers = await selectors.select({dbtable: 'customers', _querystring: '', limit: 1});
-    assert.equal(customers.rows.length, 1);
-    const rows = await queries.table('invc.invoice_row').query({
+    const states = await db.query('invc.state', ['code','name'], [], ['code'], 1);
+    assert.equal(states.length, 1);
+    const customers = await db.query('invc.customer', ['id','account_name'], [], ['id'], 1);
+    assert.equal(customers.length, 1);
+    const rows = await db.table('invc.invoice_row').query({
         columns: '@invoice_id.@customer_id.account_name AS customer_name, @product_id.code AS product_code',
         limit: 1,
     }).fetch();
     assert.equal(rows.length, 1);
     assert.ok(rows[0].customer_name && rows[0].product_code);
 } finally {
-    await close();
+    await db.close();
 }
 console.log('PASS Node PostgreSQL reader, selectors and joined invoice rows');

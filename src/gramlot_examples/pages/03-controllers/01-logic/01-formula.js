@@ -8,8 +8,7 @@ export class Page extends GalleryPage {
         form.numberTextBox({lbl: "Price", id: "price", dtype: "R", live: true, value: "^.price"});
         form.numberTextBox({lbl: "Quantity", id: "quantity", dtype: "R", live: true, value: "^.quantity"});
         form.numberTextBox({lbl: "VAT rate", id: "vat", dtype: "R", live: true, value: "^.vat"});
-        const result = pane.section({class: 'card stack'});
-        result.h2('Results');
+        const result = pane.groupBox({lbl: 'Results'});
         const facts = result.formlet({columns: 2, col_min_width: '12rem'});
         for (const [label, key] of [['Total (price × quantity)', 'total'], ['Gross (total × (1 + VAT), = vat)', 'gross'],
             ['Size (_if / _else)', 'size']]) {

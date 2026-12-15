@@ -5,19 +5,17 @@ class Page(GalleryPage):
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="order")
 
-        work = pane.div(class_="grid lesson-workbench")
-        form = work.form(class_="card stack")
-        form.html_label("Customer", for_="customer")
-        form.input(value="^.customer", id="customer")
-        form.html_label("Quantity (default 1)", for_="quantity")
-        form.input(type="number", value="^.quantity", default=1, id="quantity")
-        form.html_label("Note (default_value wins over default)", for_="note")
-        form.input(value="^.note", default_value="No note", default="Never used", id="note")
-        form.html_label("Price", for_="price")
-        form.input(type="number", value="^.price", attr_currency="EUR", id="price")
+        pane.dataSetter(".customer", "Ada Lovelace")
+        pane.dataSetter(".price", 12.5)
 
-        summary = work.section(class_="card stack")
-        summary.h2("The Data")
+        work = pane.div(class_="grid lesson-workbench")
+        form = work.formlet(class_="card stack")
+        form.textbox(lbl="Customer", value="^.customer", id="customer")
+        form.numberTextBox(lbl="Quantity (default 1)", value="^.quantity", default=1, id="quantity")
+        form.textbox(lbl="Note (default_value wins over default)", value="^.note", default_value="No note", default="Never used", id="note")
+        form.numberTextBox(lbl="Price", value="^.price", attr_currency="EUR", id="price")
+
+        summary = work.groupBox(lbl="The Data")
         facts = summary.formlet(columns=2, col_min_width="12rem")
         for label, pointer, key in (("Customer", "^.customer", "out-customer"),
                                     ("Quantity", "^.quantity", "out-quantity"),
@@ -27,8 +25,5 @@ class Page(GalleryPage):
                                     ("Shipping city", "^.shipping.city", "out-city")):
             facts.div(pointer, lbl=label, id=key)
 
-        pane.dataSetter(".customer", "Ada Lovelace")
-        pane.dataSetter(".price", 12.5)
-        later = pane.section(class_="muted")
-        later.dataSetter(".customer", "Grace Hopper")
-        later.dataSetter(".shipping", {"city": "London", "zone": "EU"})
+        summary.dataSetter(".customer", "Grace Hopper")
+        summary.dataSetter(".shipping", {"city": "London", "zone": "EU"})

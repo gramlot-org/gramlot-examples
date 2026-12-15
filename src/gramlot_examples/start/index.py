@@ -1,6 +1,7 @@
 from genro_bag import Bag
 from gramlot import MultiFramePage
 from gramlot_examples.tutorial_gallery.pages.index import Page as Tutorial
+from gramlot_examples.asqueel_gallery.pages.index import Page as Asqueel
 from gramlot_examples.pages.index import Page as Base
 from gramlot_examples.chart_gallery.pages.index import Page as Chart
 from gramlot_examples.advanced_gallery.pages.index import Page as Advanced
@@ -30,8 +31,17 @@ class Page(MultiFramePage):
     )
 
     def menubar(self, bar):
-        for index, icon, url in self.galleries:
+        hosted = self.application.gallery_navigation if self.application is not None else {}
+        galleries = list(self.galleries)
+        if hosted.get("asqueel_gallery"):
+            galleries.append((Asqueel, "database", "/asqueel_gallery/"))
+        self.search_trees = []
+        for index, icon, url in galleries:
             self.openframe(bar, caption=index.title, icon=icon, url=url)
+            self.search_trees.append(hosted.get(url.strip("/"), index.navigation))
+        if self.application is not None and self.application.show_mobile:
+            self.openframe(bar, caption="Mobile application", icon="home", url="/mobile-application/")
+            self.search_trees.append(None)
         bar.spacer(flex=1)
         bar.menuline(id="gallery-search-button", caption="Search all galleries", icon="search",
                      action="this.SET('.searchOpen', true)")
@@ -40,9 +50,11 @@ class Page(MultiFramePage):
     def center(self, pane):
         super().center(pane)
         choices = []
-        for record, (index, _, _) in zip(self.frames, self.galleries, strict=True):
+        for record, tree in zip(self.frames, self.search_trees, strict=True):
+            if tree is None:
+                continue
             code = record["code"]
-            choices.extend(search_choices(index.navigation, code, [record["caption"]]))
+            choices.extend(search_choices(tree, code, [record["caption"]]))
             child = pane.value.get_node_by_attr("id", f"{self.shell_id}-{code}-iframe")
             child.set_attr({"onStarted": f"this.SET('.ready.{code}', true)"})
             pane.dataController(func="openSearchResult", choice="^.searchChoice", frame=code,

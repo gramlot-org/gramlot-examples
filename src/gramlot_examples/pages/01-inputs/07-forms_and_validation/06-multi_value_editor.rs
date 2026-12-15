@@ -48,8 +48,8 @@ pub fn main() -> Vec<El> {
         class: "grid", align_items: "start",
         grid_template_columns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))",
     });
-    button_editor(&mut editors.section(kw! { class: "card stack", min_width: 0 }));
-    score_editor(&mut editors.section(kw! { class: "card stack", min_width: 0 }));
+    button_editor(&mut editors.groupBox(kw! { lbl: "Button attributes", min_width: 0 }));
+    score_editor(&mut editors.groupBox(kw! { lbl: "Counter values", min_width: 0 }));
     main_content.p(kw! { color: "var(--gramlot-text-secondary)" }).set_text(
         "Remove Disabled with ×. Choose disabled from the suggestions and press + to restore it.",
     );
@@ -57,7 +57,7 @@ pub fn main() -> Vec<El> {
 }
 
 fn button_editor(pane: &mut impl Pane) {
-    pane.h3(kw! {}).set_text("Button attributes");
+
     let fields = Bag::from([
         BagNode::new("caption", Value::Null)
             .attr("label", "Caption")
@@ -81,7 +81,7 @@ fn button_editor(pane: &mut impl Pane) {
 }
 
 fn score_editor(pane: &mut impl Pane) {
-    pane.h3(kw! {}).set_text("Counter values");
+
     let fields = Bag::from([
         BagNode::new("title", Value::Null)
             .attr("label", "Title")

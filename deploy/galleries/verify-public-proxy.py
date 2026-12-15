@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
-spec = importlib.util.spec_from_file_location('gallery_entry', Path(__file__).with_name('serve-mobile.py'))
+spec = importlib.util.spec_from_file_location('gallery_entry', Path(__file__).with_name('container_proxy.py'))
 entry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(entry)
 route = 'Iface Destination Gateway\neth0 00000000 010011AC\neth0 000011AC 00000000\n'

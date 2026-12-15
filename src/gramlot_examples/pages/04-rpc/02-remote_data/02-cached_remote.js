@@ -12,9 +12,8 @@ export class Page extends GalleryPage {
 
     main(root) {
         const pane = root.div({class: 'example-page stack'});
-        pane.html_label('Product', {for: 'product'});
-        const choice = pane.select({default: "products.lamp", id: 'product', value: '^current'});
-        for (const [key, product] of Object.entries(PRODUCTS)) choice.option(product.name, {value: `products.${key}`});
+        pane.filteringSelect({lbl: "Product", default: "products.lamp", id: 'product', value: '^current',
+            values: Object.entries(PRODUCTS).map(([key, item]) => `products.${key}:${item.name}`).join(",")});
 
         const card = pane.article({datapath: '^current', class: 'card stack'});
         card.h2('^.name', {id: 'name'});

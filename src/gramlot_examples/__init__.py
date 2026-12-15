@@ -37,12 +37,19 @@ def read_catalog(catalog, pages, common):
             check_requires(example.get("requires"), f"{catalog}: {example['key']}")
         entry = {**family, "path": Path(pages) / family["folder"]}
         if any("sourceFiles" in example for example in family["examples"]):
-            entry["source_root"] = Path(catalog).parent.resolve()
+            entry["source_root"] = source_root(Path(catalog).parent, family["examples"])
             for example in family["examples"]:
                 if "sourceFiles" in example:
                     resolve_source_files(entry["source_root"], example["sourceFiles"])
         families.append(entry)
     return families
+
+
+def source_root(directory, examples):
+    """The package owns base/ helpers shared by several installed galleries."""
+    directory = directory.resolve()
+    shared = all(name.startswith("base/") for item in examples for name in item.get("sourceFiles", ()))
+    return PACKAGE if directory.parent == PACKAGE and shared else directory
 
 
 def resolve_source_files(root, names):

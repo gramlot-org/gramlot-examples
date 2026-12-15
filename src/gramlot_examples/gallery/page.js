@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {basename, extname, join} from 'node:path';
 import {availableFilters, buildGallery, navigationDirectory, resolveSourceFiles} from '../index.js';
 import {otherSourceVersions} from './source-versions.js';
-import {Bag} from '@gramlot/gramlot';
+import {familyNavigation} from './family-navigation.js';
 import {IndexPage} from '@gramlot/gramlot/page';
 
 /** An environment subclass sets `catalogs`, the pairs `[catalog.json, pages folder]` of `buildGallery`. */
@@ -17,17 +17,7 @@ export class Page extends IndexPage {
     static catalogs = [];
     /** The filters that match at least one lesson of this host, the first one being the default. */
     static get filters() { return availableFilters(buildGallery({catalogs: this.catalogs})); }
-    static get navigation() {
-        const tree = new Bag();
-        for (const family of this.families) {
-            const branch = new Bag();
-            for (const lesson of family.examples) {
-                branch.setItem(lesson.key, null, {title: lesson.title, url: lesson.frameUrl});
-            }
-            tree.setItem(family.key, branch, {title: family.title});
-        }
-        return tree;
-    }
+    static get navigation() { return familyNavigation(this.families); }
 
     navigation_section({directory, filter = null}) {
         return navigationDirectory(directory, this.constructor.catalogs, filter);

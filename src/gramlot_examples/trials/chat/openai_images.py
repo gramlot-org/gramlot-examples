@@ -1,8 +1,7 @@
 """Direct Images API for the chat trial's explicit /image command."""
 import base64
 from functools import lru_cache
-import openai
-from gramlot_examples.trials.ai.environment import require
+from gramlot_examples.trials.ai.environment import provider_sdk, require
 from .anthropic_chat import ChatError
 
 IMAGE_MODELS = {'gpt-image-2.5-sunburst': 'Sunburst 2.5', 'gpt-image-2.5-flare': 'Flare 2.5'}
@@ -17,6 +16,7 @@ class OpenAIImages:
             raise ChatError('No supported GPT Image 2.5 models are available for this key.')
 
     def generate(self, prompt, *, model):
+        openai = provider_sdk('openai')
         if not isinstance(model, str) or model not in self.models:
             raise ChatError('Select an available image model.')
         if not prompt.strip():
@@ -45,4 +45,5 @@ class OpenAIImages:
 @lru_cache(maxsize=1)
 def get_images():
     require('OPENAI_API_KEY')
+    openai = provider_sdk('openai')
     return OpenAIImages(openai.OpenAI(timeout=120, max_retries=0))

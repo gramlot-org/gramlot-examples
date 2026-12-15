@@ -1,44 +1,26 @@
 # Native mobile modules
 
-Document ID: **GE-020**. Updated: **2026-11-02**.
+Document ID: **GE-020**. Updated: **2026-12-14**.
 
 <a id="ge-020-005"></a>
-## 005 · A separate catalogue, one gallery
+## 005 · Standalone Mobile application
 
-The Mobile application module stays in `gramlot-capacitor/examples/mobile_application`.
-Its `catalog.json` owns the example declarations (currently seventeen). The host registers that
-catalogue with a root-relative mount and integration resource; the gallery does
-not keep a second example list. Python registration uses `Page.gallery_modules`;
-the host's `stage(..., modules=[registration])` supplies it. This integration is deployed on the public Python gallery as `mobile-20261025`
-(2026-10-25); physical-device acceptance is separate.
+The owner selected an independent application on 2026-12-14 (“autionomo”).
+Open `/mobile-application/` directly. The gallery site links to it when the public
+module is available under `GRAMLOT_GALLERY_SHARED/public-module/mobile_application`.
+The site starts without the module as well. The original catalogue belongs to
+`gramlot-capacitor/examples/mobile_application`. Its entries declare prerequisites.
+The index and the page routes exclude entries whose prerequisites are missing.
 
-```python
-from mobile_application import CATALOG
-registration = dict(
-    catalog=CATALOG,
-    mount='/mobile-application',
-    integration='/mobile-application/device-provider.js',
-    prerequisites=[],
-)
-```
-
-Native iOS/Android Capacitor apps show this branch automatically. In a browser
-or installed PWA it is hidden by default. When the host registers the module,
-Settings offers **Show mobile examples**. The preference lives in
-`galleryIndex.showMobileExamples` and is saved in localStorage with the other
-gallery settings. Enabling it shows the same catalogue immediately, including
-on Android browsers; it does not grant native capabilities.
-
-Native detection is presentation, not authorization. Native apps require HTTPS;
-all integrations must use the same origin. Browser previews also work on localhost.
-Browser panels explain **Requires the native app for device features**. The
-existing provider reports unsupported capabilities through `gramlot.device`;
-there is no simulated plugin or browser substitute. Selecting a leaf opens its page directly in a Source-owned iframe;
-there is no extra launch button. The server resolves the selection against its
-registered catalogue instead of accepting a client-selected URL.
+The Python and JavaScript hosts serve the supplied pages directly. Each application
+has its own assets, including `device-provider.js` and `catalog.json`. The Rust
+shell packages the same index with links to native Rust lessons. Browser checks
+cover navigation and page startup. Native plugin acceptance requires a device.
 
 <a id="ge-020-010"></a>
 ## 010 · Broker and lifetime
+
+**Historical record** — The embedded gallery and its appearance settings in sections 010 and 015 describe the former integration.
 
 The trusted integration resource installs one `DeviceFrameHost` before its
 entries become visible. The broker checks exact origin, the actual Source-owned
@@ -77,21 +59,17 @@ and touch minimum while retaining compact desktop dimensions.
 <a id="ge-020-020"></a>
 ## 020 · Public preparation and beta limits
 
-The Python host serves `/mobile-application/catalog.json`, the eligible page
-routes and public assets. Module contents are packaged separately; only the
-catalogue, module Python, page companions/CSS, generated provider and two synthetic
-scanner images are copied. Mac configuration, APNs material, user media and
-`__pycache__` are excluded. `deploy/galleries/prepare-mobile.py` prepares this
-artifact; `serve-mobile.py` stages and runs the gallery with Remote Edit disabled.
-`Dockerfile.python` in `deploy/galleries/` (formerly `Dockerfile.python-mobile`) is the public Python profile (see the deployment record below).
-It requires public packages that actually contain this integration; it is not an
-instruction to publish or deploy the unaccepted candidate.
+Prepare the checked public module from `deploy/galleries/public-module/mobile_application`
+with `deploy/galleries/prepare-mobile.py` and a fresh destination. The deployment mounts
+its parent folder under `/gallery-shared/public-module`. The public bundle includes
+Python pages, companions, the provider, scanner images and the native entry points
+of the eligible pages. Keep device credentials, media and private project state outside it.
+Use `gramlot-gallery` with remote editing disabled. No deployment is implied.
 
 With no configured prerequisites, fifteen mobile entries are offered, including motion and SQLite.
 **Server push is unavailable in this beta:** production APNs registration/delivery
 is not configured. The local sandbox backend is not reused. Shortcut entry also
-requires a top-level app integration and is omitted. The module index explains
-unavailable prerequisites; unconfigured page routes are not staged.
+requires a top-level app integration and is omitted. The module index omits unavailable entries and their page routes return 404.
 
 The ordinary Universal Link target remains
 `https://gallery-py.gramlot.dev/pages/01-inputs/04-colorpicker` (Choose and bind a color).
@@ -110,6 +88,8 @@ upload is authorized by this preparation.
 
 <a id="ge-020-025"></a>
 ## 025 · Live deployment and demonstration IDE
+
+**Historical record**
 
 The owner authorized the Python site deployment on 2026-10-25, explicitly keeping
 Remote Edit off and excluding TestFlight uploads. The public service uses a

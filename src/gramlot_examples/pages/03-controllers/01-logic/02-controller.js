@@ -15,32 +15,28 @@ export class Page extends GalleryPage {
     }
 
     value_changes(pane) {
-        const check = pane.section({class: 'card stack'});
-        check.h2('React to a value');
+        const check = pane.groupBox({lbl: 'React to a value'});
         check.textbox({lbl: 'Name', value: '^.name', live: true, id: 'name'});
         check.p('The name is empty', {id: 'warning', class: 'status status--warning', visible: '^.invalid'});
         check.dataController({script: "this.SET('.invalid', !name.trim())", name: '^.name', _init: true});
     }
 
     fired_events(pane) {
-        const fired = pane.section({class: 'card stack'});
-        fired.h2('React to a fired path');
+        const fired = pane.groupBox({lbl: 'React to a fired path'});
         fired.button('Send a request', {fire: '.request', id: 'request'});
         fired.p('^.requests', {id: 'requests'});
         fired.dataController({script: "this.SET('.requests', requests + 1)", _fired: '^.request', requests: '=.requests'});
     }
 
     delayed_search(pane) {
-        const delayed = pane.section({class: 'card stack'});
-        delayed.h2('Wait for a pause (_delay)');
+        const delayed = pane.groupBox({lbl: 'Wait for a pause (_delay)'});
         delayed.textbox({lbl: 'Search', value: '^.query', live: true, variant: "search", id: 'query'});
         delayed.p('^.searched', {id: 'searched'});
         delayed.dataController({script: "this.SET('.searched', 'Searching for ' + query)", query: '^.query', _delay: 400});
     }
 
     timed_updates(pane) {
-        const timed = pane.section({class: 'card stack'});
-        timed.h2('Run at start and at intervals (_onStart, _timing)');
+        const timed = pane.groupBox({lbl: 'Run at start and at intervals (_onStart, _timing)'});
         timed.filteringSelect({lbl: 'Interval in seconds', values: '0,1,5', value: '^.interval', id: 'interval', default: '1'});
         timed.p('^.ticks', {id: 'ticks'});
         timed.dataController({script: "this.SET('.ticks', (ticks ?? 0) + 1)", ticks: '=.ticks', _timing: '^.interval',
@@ -48,8 +44,7 @@ export class Page extends GalleryPage {
     }
 
     path_filters(pane) {
-        const filtered = pane.section({class: 'card stack'});
-        filtered.h2('Advanced: _userChanges filters paths, not input origin');
+        const filtered = pane.groupBox({lbl: 'Advanced: _userChanges filters paths, not input origin'});
         filtered.textbox({lbl: 'Tracked name', value: '^.filter.name', id: 'tracked-name'});
         for (const [label, method] of [['SET the name', 'setName'], ['Replace containing Bag', 'replaceFilter'],
             ['Change address child', 'changeCity']]) {

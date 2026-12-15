@@ -7,10 +7,8 @@ export class Page extends GalleryPage {
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'catalog'});
 
-        const form = pane.form({class: 'card stack'});
-        form.html_label('Record', {for: 'record'});
-        const choice = form.select({value: '^.record_id', id: 'record'});
-        for (const [key, [name]] of Object.entries(RECORDS)) choice.option(name, {value: key});
+        pane.filteringSelect({lbl: "Record", value: '^.record_id', id: 'record',
+            values: Object.entries(RECORDS).map(([id, [name]]) => `${id}:${name}`).join(",")});
 
         const details = pane.section('Waiting for the server', {class: 'card stack', id: 'details'});
         details.remote('details', {record_id: '^.record_id'});

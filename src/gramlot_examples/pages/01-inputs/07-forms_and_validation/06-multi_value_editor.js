@@ -20,14 +20,14 @@ export class Page extends GalleryPage {
 
         const editors = main_content.div({class:'grid', align_items:'start',
             grid_template_columns:'repeat(auto-fit, minmax(min(100%, 22rem), 1fr))'});
-        this.buttonEditor(editors.section({class:'card stack', min_width:0}));
-        this.scoreEditor(editors.section({class:'card stack', min_width:0}));
+        this.buttonEditor(editors.groupBox({lbl: "Button attributes", min_width: 0}));
+        this.scoreEditor(editors.groupBox({lbl: "Counter values", min_width: 0}));
         main_content.p('Remove Disabled with ×. Choose disabled from the suggestions and press + to restore it.',
             {color:'var(--gramlot-text-secondary)'});
     }
 
     buttonEditor(pane) {
-        pane.h3('Button attributes');
+
         const fields = new Bag();
         fields.setItem('caption', null, {label:'Caption', dtype:'T'});
         fields.setItem('variant', null, {label:'Variant', dtype:'T', widget:'filteringSelect',
@@ -38,7 +38,7 @@ export class Page extends GalleryPage {
     }
 
     scoreEditor(pane) {
-        pane.h3('Counter values');
+
         const fields = new Bag();
         fields.setItem('title', null, {label:'Title', dtype:'T'});
         fields.setItem('count', null, {label:'Count', dtype:'L'});

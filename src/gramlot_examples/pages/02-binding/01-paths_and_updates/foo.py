@@ -10,8 +10,7 @@ class Page(GalleryPage):
         customer.p("^.city", id="customer-city")
         pane.colorpicker(lbl="Accent", value="^ui.accent", default="#2563eb", id="accent")
 
-        draft = pane.section(datapath="draft", class_="card stack")
-        draft.h2("Try an empty form")
+        draft = pane.groupBox(lbl="Try an empty form", datapath="draft")
         fields = draft.formlet(col_min_width="14rem")
         fields.textbox(lbl="Draft name", value="^.name", default="", live=True, id="draft-name")
         fields.textbox(lbl="Draft city", value="^.city", default="", live=True, id="draft-city")

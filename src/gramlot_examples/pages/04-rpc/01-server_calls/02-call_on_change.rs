@@ -8,12 +8,8 @@ use serde_json::{json, Value};
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut pane = page.div(kw! { class: "example-page stack", datapath: "quote" });
-    let mut form = pane.form(kw! { class: "card stack" });
-    form.html_label(kw! { r#for: "quantity" })
-        .set_text("Quantity");
-    form.input(kw! { r#type: "number", min: 0, value: "^.quantity", live: true, id: "quantity" });
-    let mut result = pane.section(kw! { class: "card stack" });
-    result.h2(kw! {}).set_text("Quote");
+    pane.numberTextBox(kw! { lbl: "Quantity", min: 0, value: "^.quantity", live: true, id: "quantity" });
+    let mut result = pane.groupBox(kw! { lbl: "Quote" });
     let mut facts = result.formlet(kw! { columns: 2, col_min_width: "12rem" });
     for (label, key) in [("Total", "total"), ("Status", "status")] {
         facts.div(kw! { lbl: label, id: key }).set_text(format!("^.{}", key));

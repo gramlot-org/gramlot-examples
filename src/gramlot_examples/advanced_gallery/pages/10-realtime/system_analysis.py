@@ -1,6 +1,5 @@
 """Live system dashboard. See system_analysis.md for the guided walkthrough."""
 import asyncio
-from urllib.parse import quote
 from collections import deque
 from datetime import datetime, timezone
 from time import monotonic, perf_counter
@@ -13,14 +12,6 @@ from gramlot_examples.gallery import GalleryPage
 STORES = ('interfaces', 'cores', 'processes', 'cpu_history',
           'memory_history', 'disk_history', 'network_history', 'memory_usage',
           'swap_usage', 'disk_usage', 'process_memory')
-
-
-ICONS = {
-    name: 'data:image/svg+xml,' + quote(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        f'<path fill="#7c899c" d="{path}"/></svg>', safe='')
-    for name, path in [('Play', 'M7 4v16l14-8z'), ('Stop', 'M5 5h14v14H5z')]
-}
 
 
 class Page(GalleryPage):
@@ -64,17 +55,13 @@ class Page(GalleryPage):
         bar = pane.menu(presentation='bar', label='Sampling controls', icon_size=20,
                         labelPosition='tooltip', padding='4px 8px', background='var(--gramlot-surface-subtle)')
         for caption, running in [('Play', True), ('Stop', False)]:
-            bar.menuline(caption=caption, tooltip=f'{caption} sampling', icon=ICONS[caption],
+            bar.menuline(caption=caption, tooltip=f'{caption} sampling', icon=caption.lower(),
                          disabled='^.control.running' if running else '^.control.running:={} === false', action=f"this.SET('.control.running', {str(running).lower()})")
         controls = bar.menuline(group=True, gap='8px')
-        controls.span('Tick every')
-        selector = controls.select(value='^.control.interval', width='80px', label='Sampling interval')
-        for value in ('0.1', '0.25', '0.5', '1'):
-            selector.option(f'{value} s', value=value)
-        controls.span('History')
-        selector = controls.select(value='^.control.window', width='110px', label='History duration')
-        for value, label in [('60', '1 minute'), ('300', '5 minutes'), ('900', '15 minutes')]:
-            selector.option(label, value=value)
+        controls.filteringSelect(value='^.control.interval', width='80px', lbl="Tick every", lbl_position="L",
+            values="0.1:0.1 s,0.25:0.25 s,0.5:0.5 s,1:1 s")
+        controls.filteringSelect(value='^.control.window', width='110px', lbl="History", lbl_position="L",
+            values="60:1 minute,300:5 minutes,900:15 minutes")
         menu = bar.menuline(caption='Add panel', labelPosition='after').menu()
         for index, (key, title) in enumerate(self.panels):
             menu.menuline(caption=title, checked=f'^.control.panels.{key}', action=f"this.SET('.control.panels.{key}', true)")
@@ -124,10 +111,8 @@ class Page(GalleryPage):
     def process_memory_panel(self, frame):
         toolbar = frame.top.menu(presentation='bar', label='Process memory controls', padding='4px 8px')
         controls = toolbar.menuline(group=True, gap='8px')
-        controls.span('Largest processes')
-        selector = controls.select(value='^.control.process_limit', width='100px', label='Process count')
-        for value, label in [('10', '10'), ('20', '20'), ('50', '50'), ('0', 'All')]:
-            selector.option(label, value=value)
+        controls.filteringSelect(value='^.control.process_limit', width='100px', lbl="Largest processes", lbl_position="L",
+            values="10,20,50,0:All")
         self.chart(frame.center, 'process_memory', 'horizontalBar', 'process',
                    [('memory_mib', 'Resident memory MiB', '#3ba272')])
         frame.bottom.div('RSS may count shared pages repeatedly. The process grid remains complete.', padding='4px 8px')

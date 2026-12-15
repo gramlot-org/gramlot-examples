@@ -15,10 +15,10 @@ export class Page extends GalleryPage {
         main_content.checkbox({default: false, value: '^.hideValues', lbl: 'Hide scalar values', id: 'tree-hide-values'});
         main_content.tree({storepath: '.nodes', hideValues: '^.hideValues', labelAttribute: 'caption', selectedPath: '^.selection', id: 'example-tree', class: 'example-bag-tree'});
         main_content.code('^.selection', {lbl: 'Selected path', id: 'tree-selected-path'});
-        const actions = main_content.formlet({columns: 3, col_min_width: "8rem"});
-        actions.button('Select notes', {id: 'tree-select-notes', action: "this.SET('.selection', 'documents.notes')"});
-        actions.button('Add document', {id: 'tree-add', action: "this.SET('.nodes.documents.new_document', 'New text')"});
-        actions.button('Rename notes', {id: 'tree-rename', action: "this.SET('.nodes.documents.notes?caption', 'Meeting notes')"});
+        const actions = main_content.menu({presentation: "bar", aria_label: "Document actions"});
+        actions.menuline({caption: 'Select notes', id: 'tree-select-notes', action: "this.SET('.selection', 'documents.notes')"});
+        actions.menuline({caption: 'Add document', id: 'tree-add', action: "this.SET('.nodes.documents.new_document', 'New text')"});
+        actions.menuline({caption: 'Rename notes', id: 'tree-rename', action: "this.SET('.nodes.documents.notes?caption', 'Meeting notes')"});
     }
 
     styles(main_content) {
@@ -54,8 +54,7 @@ export class Page extends GalleryPage {
         main_content.tree({storepath: '.nodes', checkedPaths: '^.checked', checkChildren: true,
             labelAttribute: 'caption', hideValues: true, id: 'checkbox-tree'});
         main_content.button('Clear checks', {action: "this.SET('.checked', '')"});
-        main_content.div('Checked paths', {class: 'muted'});
-        main_content.code('^.checked', {id: 'checked-paths'});
+        main_content.code('^.checked', {lbl: "Checked paths", id: 'checked-paths'});
     }
 
     row_actions(content) {

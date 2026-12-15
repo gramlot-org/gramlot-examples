@@ -3,6 +3,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import tomllib
 from urllib.parse import unquote, urlsplit
 
 from prepare_docs import ROOT, GUIDES
@@ -32,6 +33,11 @@ def main():
                 *(str(Path(p).with_suffix('.html')) for p in GUIDES)}
     actual = {str(p.relative_to(site)) for p in site.rglob('*.html')}
     assert actual == expected, f'Public page coverage differs: {actual ^ expected}'
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+    home = (site / "index.html").read_text()
+    assert home.count("Current release:") == 1 and f"Current release: {version}." in home, (
+        f"Expected a single release label matching package version {version}"
+    )
     parsed = {}
     for relative in actual:
         p = site / relative

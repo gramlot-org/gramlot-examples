@@ -5,13 +5,8 @@ use serde_json::Value;
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut div = page.div(kw! { class: "example-page stack" });
-    div.html_label(kw! { r#for: "product" }).set_text("Product");
-    let mut choice = div.select(kw! { id: "product", value: "^current", default: "products.lamp" });
-    for (key, name) in [("lamp", "Lamp"), ("spot", "Spotlight"), ("chair", "Chair")] {
-        choice
-            .option(kw! { value: format!("products.{key}") })
-            .set_text(name);
-    }
+    div.filteringSelect(kw! { lbl: "Product", id: "product", value: "^current", default: "products.lamp",
+        values: "products.lamp:Lamp,products.spot:Spotlight,products.chair:Chair" });
     let mut card = div.article(kw! { datapath: "^current", class: "card stack" });
     card.h2(kw! { id: "name" }).set_text("^.name");
     card.div(kw! {

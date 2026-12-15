@@ -14,11 +14,7 @@ pub fn main() -> Vec<El> {
     page_main
         .p(kw! { role: "status", id: "background-result" })
         .set_text("^editor.background");
-    let mut saved_document = page_main.section(kw! {
-        margin_top: "20px", padding: "16px",
-        border: "1px solid var(--gramlot-border-control)", border_radius: "8px",
-    });
-    saved_document.h2(kw! {}).set_text("Saved document");
+    let mut saved_document = page_main.groupBox(kw! { lbl: "Saved document", margin_top: "20px" });
     saved_document
         .h3(kw! { id: "saved-title" })
         .set_text("^editor.saved.title");

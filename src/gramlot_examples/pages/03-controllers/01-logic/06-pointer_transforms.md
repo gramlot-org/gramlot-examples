@@ -24,7 +24,7 @@ Read `.width`, then replace `{}` in the text after `:`. A Data number 38 becomes
 ## An expression keeps its result type
 
 ```python
-main_content.input(value="^.name", readonly="^.draft:=!{}")
+state.textbox(lbl="Name", id="name-input", value="^.name", readonly="^.draft:=!{}")
 ```
 
 After `:=` comes a JavaScript expression. If Draft is false, `!{}` is true: Name is read-only. With Draft true it becomes editable. `:!{}` would create text instead, which is not the intended boolean result.

@@ -33,13 +33,8 @@ pub fn main() -> Vec<El> {
             ask: "Run this group of clicks?",
         })
         .set_text("Delayed confirmation");
-    main_content
-        .html_label(kw! { r#for: "count" })
-        .set_text("Clicks");
-    main_content.output(kw! { id: "count" }).set_text("^.count");
-    main_content
-        .html_label(kw! { r#for: "runs" })
-        .set_text("Executions");
-    main_content.output(kw! { id: "runs" }).set_text("^.runs");
+    let mut results = main_content.formlet(kw! { columns: 2 });
+    results.output(kw! { lbl: "Clicks", id: "count" }).set_text("^.count");
+    results.output(kw! { lbl: "Executions", id: "runs" }).set_text("^.runs");
     page
 }

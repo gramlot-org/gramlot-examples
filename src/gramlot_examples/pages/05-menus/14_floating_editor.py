@@ -20,8 +20,7 @@ class Page(GalleryPage):
         self.footer(frame)
 
     def saved_document(self, main_content):
-        summary = main_content.section(margin_top="20px", padding="16px", border="1px solid var(--gramlot-border-control)", border_radius="8px")
-        summary.h2("Saved document")
+        summary = main_content.groupBox(lbl="Saved document", margin_top="20px")
         summary.h3("^editor.saved.title", id="saved-title")
         summary.p("^editor.saved.author", id="saved-author")
         summary.p("^editor.saved.notes", id="saved-notes", white_space="pre-wrap")

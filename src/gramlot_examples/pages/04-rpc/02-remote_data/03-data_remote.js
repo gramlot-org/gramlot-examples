@@ -7,18 +7,14 @@ export class Page extends GalleryPage {
     main(root) {
         const pane = root.div({class: 'example-page stack', datapath: 'kitchen'});
 
-        const form = pane.form({class: 'card stack'});
-        form.html_label('Table', {for: 'table'});
-        const choice = form.select({value: '^.table', id: 'table'});
-        for (const key of Object.keys(MENUS)) choice.option(key[0].toUpperCase() + key.slice(1), {value: key});
+        pane.filteringSelect({lbl: "Table", value: '^.table', id: 'table',
+            values: Object.keys(MENUS).map(key => `${key}:${key[0].toUpperCase()+key.slice(1)}`).join(",")});
 
-        const result = pane.section({class: 'card stack'});
-        result.h2('Menu, loaded by the server when it is read');
+        const result = pane.groupBox({lbl: 'Menu, loaded by the server when it is read'});
         result.p('^.menu', {id: 'menu'});
 
         result.button('Read current value', {id: 'read-menu'}).dataController({func: 'readMenu'});
-        result.p('Snapshot returned by the explicit read:', {class: 'muted'});
-        result.p('^.read_value', {id: 'read-value'});
+        result.p('^.read_value', {lbl: "Snapshot returned by the explicit read", id: 'read-value'});
 
         pane.dataRemote({destination_path: '.menu', method: 'load_menu', cacheTime: 5, table: '^.table'});
     }

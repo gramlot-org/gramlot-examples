@@ -9,7 +9,7 @@ const owners=()=>new Set((process.env.GALLERY_KUBECONFIG
 const before=owners();
 const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 try {const p=await b.newPage();p.on('pageerror',e=>console.log('ERROR',e.message));
-await p.goto(`${origin}/asqueel_gallery/pages/84-cached-selection/01-invoice_rows`);
+await p.goto(`${origin}/asqueel_gallery/84-cached-selection/01-invoice_rows`);
 await p.waitForFunction(()=>window.gramlot?.data?.getItem('trial.selection.mode')||window.gramlot?.data?.getItem('trial.inbox.error'),{},{timeout:45000});
 const state=()=>p.evaluate(()=>({mode:gramlot.data.getItem('trial.selection.mode'),total:gramlot.data.getItem('trial.selection.window.total'),rows:gramlot.data.getItem('trial.selection.rows')?.length,status:gramlot.data.getItem('trial.status'),error:gramlot.data.getItem('trial.inbox.error')}));
 console.log('initial',await state());assert.equal((await state()).mode,'cachedFetch');

@@ -3,12 +3,11 @@ export class Page extends GalleryPage {
     main(root) {
         const main = root.main({class:'grouplet-demo',datapath:'order'});
         main.dataFormula({result_path:'.shipping.guide',formula:"enabled ? '### Delivery for ' + customer + '\\n\\n**Current destination:** ' + (city || 'enter a city') + ', ' + (country || 'enter a country') + '.\\n\\n**Contact to confirm access:** ' + (contact || 'enter a contact') + '.\\n\\n### Before booking the carrier\\n\\n1. Agree a delivery window with the receiving team.\\n2. Check that the selected entrance is open during that window.\\n3. Describe unloading restrictions and who the driver should call.\\n\\nThe address card has a separate guide for the destination fields. These instructions follow the current draft, even while the card is folded.' : ''",enabled:'^.showGuide',customer:'^.customer.name',city:'^.shipping.address.city',country:'^.shipping.address.country',contact:'^.customer.contact',_init:true});
-        const bar=main.div({class:'demo-toolbar'});
-        bar.button('Reload guided cards',{id:'guide-reload',action:"this.SET('.revision', this.GET('.revision') + 1)"});
-        bar.checkbox({value:'^.showGuide',lbl:'Show delivery guide',lbl_position:'R',id:'guide-visible'});
+        const bar = main.menu({presentation: "bar", aria_label: "Handover controls"});
+        bar.menuline({caption: 'Reload guided cards', id:'guide-reload',action:"this.SET('.revision', this.GET('.revision') + 1)"});
+        bar.menuline({group: true}).checkbox({value:'^.showGuide',lbl:'Show delivery guide',lbl_position:'R',id:'guide-visible'});
         main.grouplet({remote:'guided_cards',remote_revision:'^.revision'});
-        const summary=main.section({class:'demo-panel demo-summary'});
-        summary.h2('Handover summary');
+        const summary=main.groupBox({lbl: 'Handover summary', class: "demo-summary"});
         summary.strong('^.customer.name',{id:'guide-customer-summary'});
         summary.p('^.customer.contact',{id:'guide-contact-summary'});
         summary.p('^.customer.email'); summary.p('^.shipping.address.recipient'); summary.p('^.shipping.address.street');

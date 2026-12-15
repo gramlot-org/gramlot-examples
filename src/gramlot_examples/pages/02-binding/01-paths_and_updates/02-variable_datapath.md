@@ -15,15 +15,15 @@ One card can show different records. Change its Data context and watch all its f
 
 ## Read the page
 
-The select stores a **path string**, such as `people.alan`, in `current`. The card’s `datapath="^current"` follows that choice; all `.name`, `.field` and `.born` references resolve within the selected record.
+The `filteringSelect` stores a **path string**, such as `people.alan`, in `current`. The card’s `datapath="^current"` follows that choice; all `.name`, `.field` and `.born` references resolve within the selected record.
 
 ```python
 card = pane.article(datapath="^current", class_="card stack")
 card.h2("^.name", id="name")
-card.input(value="^.name", id="name-field")
+card.textbox(lbl="Edit the name of this record", value="^.name", id="name-field")
 ```
 
-The records are loaded as a nested Bag from `02-variable_datapath_data.tytx`. The select uses `default="people.ada"` for its initial context.
+The records are loaded as a nested Bag from `02-variable_datapath_data.tytx`. The `filteringSelect` uses `default="people.ada"` for its initial context.
 
 Python builds Source on the server; its JavaScript counterpart builds it on Node/Bun or in a standalone Worker. Bindings, actions and any Logic execute in the browser; Python strings containing JavaScript are not executed by Python.
 
@@ -35,9 +35,9 @@ Python builds Source on the server; its JavaScript counterpart builds it on Node
 
 ## Change it and check yourself
 
-Add another person to `PEOPLE` with `name`, `field` and `born`; reload and choose them.
+Add a person under `people` in the Data file with `name`, `field` and `born`. Add the matching path and caption to `values`, reload and choose them.
 
-**Answer:** the existing select loop adds an option and the same card shows the new record. No separate handlers are needed for the three displays or edit field.
+**Answer:** the selector writes the new path to `current` and the same card shows the new record. No separate handlers are needed for the three displays or edit field.
 
 ## The same example across stages
 

@@ -1,0 +1,7 @@
+{
+  "key": "database-selection",
+  "title": "DB Selection",
+  "order": 3,
+  "catalog": "catalog.json",
+  "group": "database-demos"
+}

@@ -7,6 +7,17 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+## [0.6.1] — 2026-12-15
+
+### Changed
+
+- Organize the gallery by lesson folder. Find nine database lessons in
+  Asqueel and six chart lessons in Chart (#62).
+- Keep the optional Mobile application at /gallery/mobile-application/.
+- Simplify example code across 46 lessons (#67). Try QR codes and
+  barcodes with choices shared by the selector and the menu (#326).
+- Load AI dependencies only for the lessons that need them.
+
 ## [0.6.0] — 2026-12-13
 
 ### Breaking changes
@@ -108,7 +119,8 @@ MAJOR.MINOR version of the core.
 
 - The Python server filter of the gallery. No lesson requires the Python server now.
 
-[Unreleased]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/gramlot-org/gramlot-examples/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/gramlot-org/gramlot-examples/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/gramlot-org/gramlot-examples/compare/v0.3.46...v0.5.0

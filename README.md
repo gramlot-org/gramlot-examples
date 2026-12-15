@@ -12,8 +12,6 @@ npm install @gramlot/gramlot-examples
 [![PyPI](https://img.shields.io/pypi/v/gramlot-examples)](https://pypi.org/project/gramlot-examples/)
 [![npm](https://img.shields.io/npm/v/@gramlot/gramlot-examples)](https://www.npmjs.com/package/@gramlot/gramlot-examples)
 
-Current release: 0.5.1.
-
 ## The gallery
 
 The gallery is a site with four galleries: Tutorial, Base, Chart and Advanced. Each

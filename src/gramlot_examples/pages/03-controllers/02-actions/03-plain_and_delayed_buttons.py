@@ -16,7 +16,6 @@ class Page(GalleryPage):
         main_content.button("Delayed confirmation", id="delayed-ask", _delay=600,
                             action="this.SET('.count', _counter); this.SET('.runs', this.GET('.runs') + 1)",
                             ask="Run this group of clicks?")
-        main_content.html_label("Clicks", for_="count")
-        main_content.output("^.count", id="count")
-        main_content.html_label("Executions", for_="runs")
-        main_content.output("^.runs", id="runs")
+        results = main_content.formlet(columns=2)
+        results.output("^.count", lbl="Clicks", id="count")
+        results.output("^.runs", lbl="Executions", id="runs")

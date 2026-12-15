@@ -22,10 +22,7 @@ class SessionAccess:
     """The host role: one Asqueel ContextDb for the synchronous store code of a test."""
 
     def __init__(self, mydb):
-        self.mydb = mydb
-
-    def db(self, name=None):
-        return self.mydb
+        self.db = mydb
 
 
 @pytest.fixture
@@ -42,7 +39,8 @@ def store(tmp_path):
     asqueel = AsqueelDb(model.customer_model(database))
     mydb = asqueel.open()
     store = page.PageStore()
-    store._database_access = SessionAccess(mydb)
+    application = SessionAccess(mydb)
+    store._application = lambda: application
     store.start()
     try:
         yield store

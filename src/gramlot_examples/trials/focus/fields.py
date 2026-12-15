@@ -45,8 +45,8 @@ def fields(page):
     choices.filteringSelect(lbl='Choose a size', value='^.size', values=sizes)
     choices.comboBox(lbl='Font family', value='^.font', values='Serif,Sans,Mono', default='Serif')
     choices.callbackSelect(lbl='Paper finish', value='^.finish', callback='searchFinishes', default='matte')
-    choices.dbSelect(lbl='Choose a state', value='^.state', dbtable='states')
-    choices.dbComboBox(lbl='State or free text', value='^.stateText', dbtable='states')
+    choices.dbSelect(lbl='Choose a state', value='^.state', table='invc.state', caption_field='name')
+    choices.dbComboBox(lbl='State or free text', value='^.stateText', table='invc.state', caption_field='name')
 
     states = _field_group(page, 'Field states', '.fields.states', form=True,
                       hint='Type an incomplete address in Email and press Tab to see the validation message.')

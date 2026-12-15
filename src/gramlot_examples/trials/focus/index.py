@@ -5,8 +5,8 @@ from uuid import uuid4
 
 from genro_bag import Bag
 from genro_tytx import from_tytx
-from gramlot import Page as BasePage, PageStore as BasePageStore, endpoint, upload
-from gramlot.db import DatabaseSelectors
+from gramlot import PageStore as BasePageStore, endpoint, upload
+from gramlot.db import DbPage
 from gramlot.page import terminal
 from gramlot.server import UploadTarget
 
@@ -48,7 +48,7 @@ class SampleFile(UploadTarget):
         return self.outcome
 
 
-class Page(DatabaseSelectors, BasePage):
+class Page(DbPage):
     title = 'Widget focus · Gramlot'
 
     def main(self, root):

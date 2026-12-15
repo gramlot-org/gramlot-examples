@@ -10,7 +10,8 @@ const targets = [
     ['tutorial_gallery/catalog.json','tutorial_gallery/pages'],
     ['chart_gallery/catalog.json','chart_gallery/pages'],
     ['documentation_gallery/catalog.json','documentation_gallery/pages'],
-    ...['catalog.json','asqueel-catalog.json','cached-trial-catalog.json','selection-trial-catalog.json'].map(name=>[`base/${name}`,'base/pages']),
+    ['asqueel_gallery/catalog.json','asqueel_gallery/pages'],
+    ...['catalog.json','selection-trial-catalog.json'].map(name=>[`base/${name}`,'base/pages']),
     ['advanced_gallery/catalog.json','advanced_gallery/pages'],
     ...['kajenn_db','terminal'].map(name=>[`trials/${name}/catalog.json`,`trials/${name}/pages`]),
 ];
@@ -43,7 +44,7 @@ test('catalogue generation uses lesson files, detects drift and requires a lesso
     copyFileSync('scripts/generate-catalog.mjs',join(base,'scripts/generate-catalog.mjs'));
     mkdirSync(join(base,'src/gramlot_examples'),{recursive:true});
     copyFileSync('src/gramlot_examples/groups.json',join(base,'src/gramlot_examples/groups.json'));
-    const families=[['pages','catalog.json'],['tutorial_gallery/pages','catalog.json'],['chart_gallery/pages','catalog.json'],['documentation_gallery/pages','catalog.json'],['advanced_gallery/pages','catalog.json'],['base/pages','catalog.json'],['base/pages','asqueel-catalog.json'],['base/pages','invoice-relations-catalog.json'],['base/pages','cached-trial-catalog.json'],['base/pages','selection-trial-catalog.json'],['base/pages','chart-reports-catalog.json'],...['kajenn_db','terminal'].map(n=>[`trials/${n}/pages`,'catalog.json'])];
+    const families=[['pages','catalog.json'],['tutorial_gallery/pages','catalog.json'],['chart_gallery/pages','catalog.json'],['documentation_gallery/pages','catalog.json'],['advanced_gallery/pages','catalog.json'],['base/pages','catalog.json'],['asqueel_gallery/pages','catalog.json'],['base/pages','selection-trial-catalog.json'],...['kajenn_db','terminal'].map(n=>[`trials/${n}/pages`,'catalog.json'])];
     for(const [i,[pages,catalog]] of families.entries()) {
         const dir=join(base,'src/gramlot_examples',pages,`family-${i}`);mkdirSync(dir,{recursive:true});
         writeFileSync(join(dir,'_family.json'),JSON.stringify({key:`family-${i}`,title:'Family',order:i,catalog}));

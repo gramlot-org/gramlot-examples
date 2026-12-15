@@ -1,16 +1,13 @@
 """Shared Python Source for the separate, Data-driven device examples."""
 from gramlot import Page as BasePage, endpoint
 from genro_bag import Bag
-from gramlot.collections.inputs import mygramlot as inputs
-from gramlot.collections.layout import mygramlot as layout
 from mobile_application import CATALOG
 
 
-EXAMPLES = tuple((entry['id'], entry['title']) for entry in CATALOG['entries'])
+EXAMPLES = tuple((entry['id'], entry['title']) for entry in CATALOG['entries'] if not entry['requires'])
 
 
 class DevicePage(BasePage):
-    gramlots = [inputs, layout]
     css = ("/themes/gramlot-base/theme.css", "/index.css")
     push_register = None
 

@@ -10,11 +10,7 @@ pub fn main() -> Vec<El> {
     page_main
         .button(kw! { action: "this.SET('editor.open', true)", id: "open-editor" })
         .set_text("Edit document");
-    let mut saved_document = page_main.section(kw! {
-        margin_top: "20px", padding: "16px",
-        border: "1px solid var(--gramlot-border-control)", border_radius: "8px",
-    });
-    saved_document.h2(kw! {}).set_text("Saved document");
+    let mut saved_document = page_main.groupBox(kw! { lbl: "Saved document", margin_top: "20px" });
     saved_document
         .h3(kw! { id: "saved-title" })
         .set_text("^editor.saved.title");
