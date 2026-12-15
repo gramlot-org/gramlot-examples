@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gramlot_examples import build_gallery
+from gramlot_examples import PACKAGE, build_gallery
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "environment"
 PAGES = FIXTURE / "pages"
@@ -76,7 +76,7 @@ class BuildGalleryTests(unittest.TestCase):
         self.assertEqual(gallery["assets"]["/pages/aux_family/01_page_aux.js"]["type"], "text/plain")
 
     def test_chart_gallery_common_catalogue_replaces_the_package_catalogue(self):
-        charts = FIXTURE.parents[2] / "src" / "gramlot_examples" / "chart_gallery"
+        charts = PACKAGE / "chart_gallery"
         gallery = build_gallery([(charts / "catalog.json", charts / "pages")])
         self.assertEqual([family["key"] for family in gallery["families"]], ["chart-types", "charts-simple", "charts-3d", "charts-maps", "chart-reports"])
         self.assertNotIn("e01", gallery["routes"])
