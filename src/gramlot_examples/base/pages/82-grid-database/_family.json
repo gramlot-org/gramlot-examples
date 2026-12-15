@@ -1,7 +1,0 @@
-{
-  "key": "base-db-grid",
-  "title": "Grid",
-  "order": 3,
-  "catalog": "asqueel-catalog.json",
-  "group": "database-demos"
-}

@@ -207,7 +207,7 @@ def test_chart_gallery_navigation_lists_its_families_and_the_chart_types():
     root = Path(gramlot_examples.__file__).parent
     catalogs = [(root / "chart_gallery" / "catalog.json", root / "chart_gallery" / "pages")]
     # The group of the chart types holds one family: the tree shows the family.
-    assert [n.label for n in navigation_directory("", catalogs).nodes] == ["chart-types", "charts-simple", "charts-3d", "chart-territories"]
+    assert [n.label for n in navigation_directory("", catalogs).nodes] == ["chart-types", "chart-reports", "charts-simple", "charts-3d", "chart-territories"]
     assert [n.label for n in navigation_directory("01-simple", catalogs).nodes] == ["chart-shares", "chart-points"]
     assert [n.label for n in navigation_directory("05-charts").nodes] == ["chart-bars", "chart-trends", "grid-charts"]
 

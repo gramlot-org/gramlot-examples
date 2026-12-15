@@ -155,7 +155,7 @@ def compose_file(slot, py_image, js_image):
             'restart': 'unless-stopped', 'logging': {'driver': 'json-file', 'options': {'max-size':'10m','max-file':'3'}}}
     services['python'].update({
         'networks': ['default', 'database'],
-        'environment': {'PGHOST': 'gramlot-demo-db', 'PGUSER': 'gramlot_gallery',
+        'environment': {'PGHOST': 'gramlot-demo-db', 'PGDATABASE': 'test_invoice_pg_xl', 'PGUSER': 'gramlot_gallery',
                         'PGPASSFILE': '/run/secrets/postgres.pgpass'},
         'volumes': [f'{ROOT}/secrets/postgres.pgpass:/run/secrets/postgres.pgpass:ro'],
         # Optional: without the file the AI lessons say they are not configured.

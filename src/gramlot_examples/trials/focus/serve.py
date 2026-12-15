@@ -1,16 +1,19 @@
-"""Serve the focus lab with the local read-only demo selectors and editor libraries."""
+"""Serve the focus lab on Kajenn with the invoice database."""
 from pathlib import Path
 
-import uvicorn
-from gramlot_py_server.gallery.base.service import create_database
-from gramlot_py_server.uvicorn import create_application
+from gramlot_py_server.gallery.base.service import invoice_model
+from gramlot_py_server.kajenn import Application
+from kajenn import AsgiServer
+from kajenn.config.templates import DefaultConfiguration
+from kajenn_db.asqueel import AsqueelDbHandler
 
 
-def main():
-    app = create_application(Path(__file__).parent, websocket=True, library_source='local')
-    app.gramlot_server.resolve_page('/').database = create_database('asqueel')
-    uvicorn.run(app, host='127.0.0.1', port=8078, access_log=False)
+class Site(DefaultConfiguration):
+    def applications_section(self, cfg):
+        cfg.databases(handler_class=AsqueelDbHandler).database(code="default", source=invoice_model())
+        cfg.applications().application(code="focus", mount="", app_class=Application, pages=Path(__file__).parent,
+                                      websocket=True, library_source="local").request(body="raw")
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    AsgiServer(config=Site).serve(host="127.0.0.1", port=8078)

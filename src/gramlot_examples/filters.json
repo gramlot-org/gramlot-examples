@@ -2,6 +2,5 @@
   {"label": "All"},
   {"label": "Plain", "requires": []},
   {"label": "Server", "any": ["endpoint"]},
-  {"label": "DB", "any": ["db"]},
-  {"label": "Kajenn/Asqueel", "any": ["asqueel"]}
+  {"label": "DB", "any": ["db"]}
 ]

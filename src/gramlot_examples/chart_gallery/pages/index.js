@@ -5,4 +5,8 @@ import {GalleryIndexPage, catalogNavigation} from '@gramlot/gramlot-examples/gal
 export class Page extends GalleryIndexPage {
     static title = 'Chart';
     static navigation = catalogNavigation(fileURLToPath(new URL('../catalog.json', import.meta.url)));
+
+    get navigation() {
+        return this.application ? this.application.hostedNavigation : super.navigation;
+    }
 }

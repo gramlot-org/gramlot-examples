@@ -12,6 +12,9 @@ gramlot-examples/
 ├── src/gramlot_examples/
 │   ├── __init__.py · py.typed           build_gallery
 │   ├── index.js                         buildGallery
+│   ├── site.py · site.js                Hosted gallery applications
+│   ├── asqueel_gallery/                 Database lessons and catalogue
+│   ├── chart_gallery/                   Chart lessons, reports and catalogue
 │   ├── catalog.json                     Common families
 │   ├── filters.json                     Gallery filters (declared data)
 │   ├── pages/                           README · 00-html_svg (e) · 02-binding (b) · 03-controllers (c)

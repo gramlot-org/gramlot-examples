@@ -1,6 +1,7 @@
 import {Bag} from '@gramlot/gramlot/page';
 import {GalleryStart} from '../gallery/gallery-start.js';
 import {Page as Tutorial} from '../tutorial_gallery/pages/index.js';
+import {Page as Asqueel} from '../asqueel_gallery/pages/index.js';
 import {Page as Base} from '../pages/index.js';
 import {Page as Chart} from '../chart_gallery/pages/index.js';
 import {Page as Advanced} from '../advanced_gallery/pages/index.js';
@@ -23,7 +24,21 @@ export class Page extends GalleryStart {
     ];
 
     menubar(bar) {
-        this.galleryFrames(bar);
+        const hosted = this.application ? this.application.galleryNavigation : new Map();
+        const galleries = [...this.constructor.galleries];
+        if (hosted.get('asqueel_gallery')?.getNodes().length) {
+            galleries.push({index: Asqueel, caption: 'Asqueel', icon: 'database', url: '/asqueel_gallery/'});
+        }
+        this.searchTrees = [];
+        for (const {index, caption, icon, url} of galleries) {
+            this.openframe(bar, {caption, icon, url});
+            this.searchTrees.push(hosted.get(url.slice(1, -1)) ?? index.navigation);
+        }
+        if (this.application?.showMobile) {
+            this.openframe(bar, {caption:'Mobile application', icon:'home', url:'/mobile-application/'});
+            this.searchTrees.push(null);
+        }
+        bar.spacer({flex: 1});
         bar.menuline({id:'gallery-search-button', caption:'Search all galleries', icon:'search',
             action:"this.SET('.searchOpen', true)"});
         this.opensettings(bar);
@@ -33,8 +48,9 @@ export class Page extends GalleryStart {
         super.center(pane);
         const choices = [];
         for (const [i, {code, caption}] of this.frames.entries()) {
-            const {index} = this.constructor.galleries[i];
-            choices.push(...searchChoices(index.navigation, code, [caption]));
+            const tree = this.searchTrees[i];
+            if (!tree) continue;
+            choices.push(...searchChoices(tree, code, [caption]));
             const child = pane.value.getNodeByAttr('id', `${this.constructor.shellId}-${code}-iframe`);
             child.setAttr({onStarted:`this.SET('.ready.${code}', true)`});
             pane.dataController({func:'openSearchResult', choice:'^.searchChoice', frame:code,

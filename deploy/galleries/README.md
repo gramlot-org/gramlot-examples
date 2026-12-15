@@ -1,5 +1,15 @@
 # Automatic hosted galleries
 
+Python and Node run the installed `gramlot-gallery` command. Each gallery owns its pages folder.
+With `PGDATABASE` configured, open database lessons in Asqueel and sales reports in Chart.
+Only lessons supported by the host are offered. The optional Capacitor module uses
+`GRAMLOT_GALLERY_SHARED/public-module/mobile_application` and has its own mount at
+`/mobile-application/`. The public commands leave remote editing disabled.
+
+## Historical record
+
+Earlier deployment procedures below describe the retired staging launchers.
+
 ## Current deployment (2026-11-08)
 
 The galleries run in the k3s cluster (genro/hetzner-kube, `apps/gramlot-galleries`).
@@ -248,10 +258,10 @@ The gallery reads this artifact from `public-module/` of the shared-files bundle
 packages lack the integration; do not bypass that prerequisite. The image itself
 and public deployment remain unqualified until explicitly authorized.
 
-Public verification must cover `/gallery/mobile-application/catalog.json`, all eligible
+Public verification must cover `/mobile-application/catalog.json`, all eligible
 mobile pages/assets, normal gallery examples and
 `/gallery/pages/01-inputs/04-colorpicker`. The module landing route is
-`/gallery/mobile-application/index`. Since 2026-11-07 the module is staged in the gallery
+`/mobile-application/index`. Since 2026-11-07 the module is staged in the gallery
 mounted at `/gallery/` (see “Two galleries and the tab page”); nginx redirects the earlier
 `/mobile-application/` and `/pages/` URLs. Remote Edit remains disabled. Production APNs is not
 configured; push and top-level shortcut entry are omitted. No Mac LAN origin,
@@ -540,7 +550,7 @@ WebKit or `CHROME` to a Chromium executable.
   `@gramlot/gramlot-js-server` (the `gallery.mjs` module beside the exported `node` module) into the
   folder of its name, with the prefix `/<gallery>`. `mergeGalleries` makes the index page of the
   gallery the folder page `<gallery>/<gallery>.js`, and `/<gallery>` answers 301 to `/<gallery>/`. The
-  mobile module is the folder `gallery/mobile-application/` (`stageMobile` of `serve-mobile.mjs`).
+  mobile module is the folder `mobile-application/` (`stageMobile` of `serve-mobile.mjs`).
   The collection files are kept in memory once for the whole site.
 - Node: the protocol URLs are at the site root: `/gramlot/rpc`, `/gramlot/collections/`, `/themes/`,
   and the runtime at `/assets/gramlot.js`. The Node host has no PageStore WebSocket:
@@ -557,8 +567,8 @@ WebKit or `CHROME` to a Chromium executable.
   `assets` and `themes` of the tab page at the root. The WebSocket rule is
   `location = /gramlot/store` (Python only). `location /pages/` redirects to
   `/gallery/pages/` on both hosts and `location /mobile-application/` to
-  `/gallery/mobile-application/` on the Python host.
-- Health checks: `/gallery/mobile-application/catalog.json` (Python),
+  `/mobile-application/` on the Python host.
+- Health checks: `/mobile-application/catalog.json` (Python),
   `/assets/gramlot.js` (Node).
 - `smoke.mjs` and `asqueel-smoke.mjs` still take the site origins: they open the gallery under
   `/gallery`. `smoke.mjs` also checks that the tab page lists both iframes and that each iframe

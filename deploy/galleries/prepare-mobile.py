@@ -12,6 +12,16 @@ def prepare(source, target):
     files = [source / name for name in ('__init__.py', 'page.py', 'catalog.json')]
     files += sorted((source / 'pages').glob('*.py'))
     files += sorted((source / 'pages').glob('*.js'))
+    # Only the published native entry points belong to the public bundle.
+    catalog = json.loads((source / 'catalog.json').read_text())
+    if (source / 'native').is_dir():
+        files.append(source / 'native/index.js')
+        for entry in catalog['entries']:
+            if not entry['requires']:
+                key = entry['id']
+                if not key.isidentifier():
+                    raise ValueError(f'Invalid native page identifier: {key}')
+                files.extend(source / 'native' / (key + suffix) for suffix in ('.js', '.rs'))
     files += [source / 'pages/index.css']
     files += [source / 'assets' / name for name in (
         'device-provider.js', 'barcode-test.png', 'barcode-test-code128.png')]

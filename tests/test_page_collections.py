@@ -84,9 +84,18 @@ def test_typst_is_declared_by_its_lesson_only():
 
 def test_optional_chart_and_system_examples_use_environment_collections(monkeypatch):
     package = Path(__file__).parents[1] / 'src/gramlot_examples'
-    for pages, folder in [('base/pages', '85-chart-reports'), ('advanced_gallery/pages', '10-realtime')]:
+    from types import SimpleNamespace
+    from gramlot.page import db_capabilities as capabilities
+
+    class Application:
+        db_capabilities = capabilities(base=True, extended=True)
+        invoices = SimpleNamespace(geography=SimpleNamespace(states={"type": "FeatureCollection", "features": []}))
+
+    application = Application()
+    for pages, folder in [('chart_gallery/pages', '85-chart-reports'), ('advanced_gallery/pages', '10-realtime')]:
         root = package / pages
         server = GramlotFileServer(root, collections=collections())
+        server.application = application
         sources = list((root / folder).glob('*.py'))
         assert sources, folder
         for source in sources:

@@ -218,16 +218,16 @@ verification remain separate work.
 
 | Feature | Status | Lessons | Exercise |
 | --- | --- | --- | --- |
-| Grid with a resident database selection | **Exercise** | [base-asqueel-03 · Grid on a database query](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/base/pages/82-grid-database/02-invoice_rows.md) | The Grid consumes an ordinary Bag and does not depend on an ORM. This Python example loads invoice rows with related customers and products through dataRpc and an Asqueel service; scroll, search and sort run locally. |
+| Grid with a resident database selection | **Exercise** | [base-asqueel-03 · Grid on a database query](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/asqueel_gallery/pages/82-grid-database/02-invoice_rows.md) | The Grid consumes an ordinary Bag and does not depend on an ORM. This Python example loads invoice rows with related customers and products through dataRpc and an Asqueel service; scroll, search and sort run locally. |
 | Grid typed JSONL loading | **Review** | [selection-trial-02 · Selection trial · progressive JSONL / HTTP](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/base/pages/83-selection-trials/02-jsonl.md) | Local Python/Kajenn experiment: TYTX iterators retain typed values while building an isolated Bag. Only a complete stream replaces the selection; failed, cancelled or superseded loads retain the previous Bag. JSONL is not a general dataRpc transport contract. |
 
 ### Grid · Asqueel only
 
 | Feature | Status | Lessons | Exercise |
 | --- | --- | --- | --- |
-| Asqueel cachedFetch and bounded windows | **Review** | [asqueel-only-01 · Asqueel only · cached invoice rows](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/base/pages/84-cached-selection/01-invoice_rows.md) | Local Asqueel-only experiment. Up to the configurable threshold (1,000 actual rows by default) selections are resident. Above it the database materializes the selection and the browser normally retains 200 rows. Unloaded row heights are estimated. |
-| Asqueel server search and sort | **Review** | [asqueel-only-01 · Asqueel only · cached invoice rows](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/base/pages/84-cached-selection/01-invoice_rows.md) | Search matches words across text columns on the server; it is not typed searchOn. Header clicks request server sorting, Shift adds criteria. Search and sort return to the beginning; obsolete responses cannot replace the current selection. |
-| Asqueel selection snapshot lifecycle | **Review** | [asqueel-only-01 · Asqueel only · cached invoice rows](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/base/pages/84-cached-selection/01-invoice_rows.md) | Reload refreshes the database snapshot; closing the page releases its cache. There is no live refresh or automatic TTL after a process crash. This experiment requires a dedicated cache-writable database configuration. |
+| Asqueel cachedFetch and bounded windows | **Review** | [asqueel-only-01 · Asqueel only · cached invoice rows](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/asqueel_gallery/pages/84-cached-selection/01-invoice_rows.md) | Local Asqueel-only experiment. Up to the configurable threshold (1,000 actual rows by default) selections are resident. Above it the database materializes the selection and the browser normally retains 200 rows. Unloaded row heights are estimated. |
+| Asqueel server search and sort | **Review** | [asqueel-only-01 · Asqueel only · cached invoice rows](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/asqueel_gallery/pages/84-cached-selection/01-invoice_rows.md) | Search matches words across text columns on the server; it is not typed searchOn. Header clicks request server sorting, Shift adds criteria. Search and sort return to the beginning; obsolete responses cannot replace the current selection. |
+| Asqueel selection snapshot lifecycle | **Review** | [asqueel-only-01 · Asqueel only · cached invoice rows](https://github.com/gramlot-org/gramlot-examples/blob/main/src/gramlot_examples/asqueel_gallery/pages/84-cached-selection/01-invoice_rows.md) | Reload refreshes the database snapshot; closing the page releases its cache. There is no live refresh or automatic TTL after a process crash. This experiment requires a dedicated cache-writable database configuration. |
 | Visual Source editor | **Exercise** | [visual_source · Visual editor](../src/gramlot_examples/pages/07-tools/02-visual_source.md) | Insert widgets, edit parameters and copy or import Source branches. |
 
 
@@ -434,7 +434,7 @@ Grid editing (`grid-10`) and the three upload lessons are mapped to the shared f
 <a id="ge-035-selector-caption-field"></a>
 ### Asqueel selector captions
 
-The Base **State and customer** example (`81-asqueel/01-state_customers`) also
+The Asqueel **State and customer** example (`81-asqueel/01-state_customers`) also
 shows reactive `caption_field`: choose Full name or Code and observe that the
 selected state identity and customer condition do not change. The default remains
 server-owned; the override is checked against the exposed selector fields.

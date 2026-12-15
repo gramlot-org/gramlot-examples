@@ -14,13 +14,14 @@ FROM python:3.12-slim
 WORKDIR /app
 RUN --mount=type=bind,from=packages,source=/wheels,target=/wheels \
     python -m pip install --no-cache-dir /wheels/*.whl 'gramlot-py-server[kajenn,kajenn-asqueel,uvicorn,gallery,system-monitor]' \
-        'gramlot-examples[chat]' 'asqueel[postgresql,migration]' 'asqueel-migration[postgresql,validation]' \
+        'gramlot-examples[asqueel,chat,system-monitor]' 'asqueel[postgresql,migration]' 'asqueel-migration[postgresql,validation]' \
     && python -m pip check && useradd --uid 10001 --create-home gallery
+# The optional local --remote-edit flag saves lessons in the disposable container.
+RUN chown -R gallery "$(python -c 'import gramlot_examples, pathlib; print(pathlib.Path(gramlot_examples.__file__).parent)')"
 COPY --from=gramlot_core /docs_llm/ /app/gramlot-docs/
-COPY local/serve-python.py galleries.py public_database.py /app/
 # The deployment mounts the shared-files bundle (chart-data, public-module, tab_page) here.
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GRAMLOT_DOCS_ROOT=/app/gramlot-docs GRAMLOT_GALLERY_SHARED=/gallery-shared
 USER 10001
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=45s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/gallery/', timeout=3).read()"
-CMD ["python", "/app/serve-python.py"]
+CMD ["gramlot-gallery", "--host", "0.0.0.0", "--port", "8080"]

@@ -11,17 +11,17 @@ const targets = [
     {catalog:'chart_gallery/catalog.json', pages:'chart_gallery/pages'},
     {catalog:'documentation_gallery/catalog.json', pages:'documentation_gallery/pages'},
     {catalog:'advanced_gallery/catalog.json', pages:'advanced_gallery/pages'},
-    ...['catalog.json', 'asqueel-catalog.json', 'invoice-relations-catalog.json', 'cached-trial-catalog.json', 'selection-trial-catalog.json', 'chart-reports-catalog.json']
+    {catalog:'asqueel_gallery/catalog.json', pages:'asqueel_gallery/pages'},
+    ...['catalog.json', 'selection-trial-catalog.json']
         .map(catalog => ({catalog:`base/${catalog}`, pages:'base/pages'})),
     ...['kajenn_db', 'terminal'].map(name => ({catalog:`trials/${name}/catalog.json`, pages:`trials/${name}/pages`})),
 ];
 const environments = new Map([
-    ['base/chart-reports-catalog.json','chart-reports'], ['base/catalog.json','base'], ['base/asqueel-catalog.json','base-asqueel'],
-    ['base/invoice-relations-catalog.json','asqueel-relations'], ['base/cached-trial-catalog.json','asqueel-only'], ['base/selection-trial-catalog.json','selection-trial'],
+    ['base/catalog.json','base'], ['base/selection-trial-catalog.json','selection-trial'],
     ['trials/kajenn_db/catalog.json','kajenn-db'], ['trials/terminal/catalog.json','terminal'],
 ]);
 // Common catalogues of separate galleries: they replace the package catalogue (galleryCatalogs).
-const commons = new Set(['examples_gallery/catalog.json', 'tutorial_gallery/catalog.json', 'chart_gallery/catalog.json', 'documentation_gallery/catalog.json', 'advanced_gallery/catalog.json']);
+const commons = new Set(['examples_gallery/catalog.json', 'tutorial_gallery/catalog.json', 'chart_gallery/catalog.json', 'documentation_gallery/catalog.json', 'advanced_gallery/catalog.json', 'asqueel_gallery/catalog.json']);
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
 const groups = new Set(read(resolve(pkg, 'groups.json')).map(group => group.key));
 function walk(dir) {
@@ -39,7 +39,7 @@ function validate(item, p, sourceRoot) {
     if (Object.hasOwn(item, 'sourceFiles')) {
         if (!Array.isArray(item.sourceFiles) || !item.sourceFiles.length || item.sourceFiles.some(name => typeof name !== 'string') ||
             new Set(item.sourceFiles).size !== item.sourceFiles.length) throw new Error(`Invalid sourceFiles: ${p}`);
-        const root = realpathSync(sourceRoot);
+        const root = realpathSync(item.sourceFiles.every(name => name.startsWith('base/')) ? pkg : sourceRoot);
         for (const name of item.sourceFiles) {
             if (!name || name.includes('\\') || isAbsolute(name) || name.split('/').includes('..')) throw new Error(`Invalid sourceFiles path: ${p}`);
             const file = realpathSync(join(root, name));

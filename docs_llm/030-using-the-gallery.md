@@ -20,7 +20,8 @@ The local gallery bar offers these sections.
 | --- | --- |
 | **Tutorial** | Four short steps build a customer directory. Start here. |
 | **Base** | The reference of the components: fields, bindings, logic, server calls, containers, grids, menus and editors. |
-| **Chart** | Simple charts, 3D charts, maps and the chart types. |
+| **Chart** | Simple charts, 3D charts, maps, chart types and six report lessons. |
+| **Asqueel** | Nine [database lessons](015-database-galleries.md) on selectors, grids, customer records and invoice relations. This section appears when the server supports them. |
 | **Advanced** | Real-time pages, PageStore and WebSocket, chat and AI assistants. |
 | **Examples** | Full-page applications. Open **Tools → Visual editor** to build a page and save its Source. |
 

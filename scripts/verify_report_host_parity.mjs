@@ -7,7 +7,7 @@ try {
  for(const [host,origin] of origins.entries()){
   const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   for(const name of ['attributes','values','sales','time_snapshots','australian_timeline','australian_geography']){
-   errors.length=0;await page.goto(origin+'/asqueel_gallery/pages/85-chart-reports/'+name);
+   errors.length=0;await page.goto(origin+'/chart_gallery/'+(host===2?'pages/':'')+'85-chart-reports/'+name);
    const path=['attributes','values','sales'].includes(name)?'report':'sales';
    await page.waitForFunction(path=>window.gramlot?.data?.getItem(path+'.rows')?.length>0,path,{timeout:45000});
    assert.deepEqual(errors,[],origin+' '+name);

@@ -16,6 +16,6 @@ for package in "$GRAMLOT_JS" "$examples" "$GRAMLOT_JS_SERVER/server" "$ASQUEEL_J
     (cd "$package" && npm pack --ignore-scripts --silent --pack-destination "$context/packages")
 done
 cp "$here/Dockerfile.node" "$context/Dockerfile"
-cp "$deploy/serve-node.mjs" "$deploy/serve-mobile.mjs" "$deploy/verify-node-database.mjs" "$context/"
+cp "$deploy/verify-node-database.mjs" "$context/"
 if [ "${GALLERY_PUSH:-0}" = 1 ]; then output=--push; else output=--load; fi
 docker buildx build "$output" --tag "${GALLERY_NODE_IMAGE:-gramlot-gallery-node:local}" "$context"

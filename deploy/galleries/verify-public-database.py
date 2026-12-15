@@ -3,7 +3,30 @@ import importlib.util
 import psycopg
 from psycopg.errors import InsufficientPrivilege
 from asqueel import AsqueelDb
-from public_database import CACHE_THRESHOLD, DATABASE, EXAMPLES, create_database, customer_model
+from asqueel import SqlDatabaseConfig
+from gramlot_py_server.gallery.base.service import InvoiceServices
+from importlib.resources import files
+from pathlib import Path
+from types import SimpleNamespace
+import os
+
+EXAMPLES = Path(str(files('gramlot_examples')))
+DATABASE = os.environ['PGDATABASE']
+services = InvoiceServices(Path(os.environ['GRAMLOT_GALLERY_SHARED']) / 'chart-data')
+CACHE_THRESHOLD = services.cache_threshold
+
+
+def customer_model():
+    """Map the save-demo's logical customer to the existing Invoice table."""
+    source = SqlDatabaseConfig()
+    db = source.source.db(DATABASE, implementation='postgres',
+                          conninfo=f"dbname={DATABASE} options='-c statement_timeout=120000'")
+    customer = db.packages().package('app', sqlschema='invc', sqlprefix=False).table(
+        'customer', pkey='id', sqlname='invc_customer')
+    customer.column('id', dtype='C', size='22')
+    customer.column('name', dtype='T', sqlname='account_name')
+    customer.column('email', dtype='T')
+    return source
 
 with psycopg.connect(dbname=DATABASE) as connection:
     privileges=connection.execute("SELECT rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname=current_user").fetchone()
@@ -45,12 +68,14 @@ try:
 finally:
     customers.close()
 
-spec=importlib.util.spec_from_file_location('public_cached_page',EXAMPLES/'base/pages/84-cached-selection/01-invoice_rows.py')
+spec=importlib.util.spec_from_file_location('public_cached_page',EXAMPLES/'asqueel_gallery/pages/84-cached-selection/01-invoice_rows.py')
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-database=create_database(cached=True)
+database=services.cached_database
+application=SimpleNamespace(invoices=services)
 stores=[module.PageStore(),module.PageStore()]
 for store in stores:
-    store.database=database;store.cache_threshold=CACHE_THRESHOLD;store.start()
+    store._application=lambda: application
+    store.start()
 
 def request(store,**kwargs):
     args=dict(request_id='public-check',limit='1000',seed='',sorted_by='',start=0,count=200,refresh=False)
@@ -90,5 +115,5 @@ finally:
     with database.open() as mydb:
         for store in stores:
             assert mydb.table('_asql_._asql_cached_fetch').query(where='$owner=:owner',owner=store._owner).count()==0
-    database.close()
+    services.close()
 print('PASS public database: restricted role, customer name/email update with rollback, other business writes denied, resident/cached windows, sorting, search, independent owners and cleanup')

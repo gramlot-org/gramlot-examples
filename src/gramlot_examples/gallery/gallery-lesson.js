@@ -30,7 +30,7 @@ export const galleryLesson = Base => class extends Base {
     /** Keep Example at the original Data root. Only the surrounding controls have a gallery scope. */
     examplePane(root, lesson) {
         const card = this.lessonCard(lesson);
-        const texts = this.lessonTexts(lesson);
+        const texts = this.lessonTexts(lesson, card);
         root.dataSetter({destination_path: '_gramlot.gallery', value: texts});
         const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100%'});
         const header = frame.contentPane({region: 'top', padding: '8px 16px', datapath: '_gramlot.gallery'}).header();
@@ -55,6 +55,11 @@ export const galleryLesson = Base => class extends Base {
             const file = files.contentPane({title: caption, pageName: name, height: '100%'});
             if (name === 'javascript' && this.remoteEdit) this.javascriptEditor(file, lesson, language);
             else file.codeMirror({value: `^.${name}`, language, readonly: true, height: '100%', box_height: '100%'});
+        }
+        for (const {label, attr} of texts.getNodes()) {
+            if (!label.startsWith('helper_')) continue;
+            const file = files.contentPane({title: attr.title, pageName: label, height: '100%'});
+            file.codeMirror({value: `^.${label}`, language: attr.language, readonly: true, height: '100%', box_height: '100%'});
         }
         return card.presentation === 'content' ? example.main({class: 'example-page stack'}) : example;
     }

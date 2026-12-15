@@ -21,7 +21,7 @@ from gramlot.documents import read_answer
 
 @contextmanager
 def lesson(mount, slug):
-    url = mount.rstrip('/') + '/pages/' + slug
+    url = mount.rstrip('/') + '/' + slug
     http = build_opener(HTTPCookieProcessor(CookieJar()))
     with http.open(url, timeout=30) as response:
         html = response.read().decode()
@@ -111,7 +111,7 @@ def snapshot(mount, slug):
         if slug.startswith('82-'):
             return {f'grid-{limit}': invoice_rows(read, limit) for limit in [1000, 100]}
 
-        args = dict(dbtable='customers', condition='$state=:state', state='VIC')
+        args = dict(table='invc.customer', caption_field='account_name', condition='$state=:state', state='VIC')
         if slug.startswith('87-'):
             result = read('load_customers', state='VIC')
             rows = [node.attr for node in result['rows'].nodes]
@@ -122,7 +122,7 @@ def snapshot(mount, slug):
                 raise ValueError('expected empty state selection')
             return {'selection': rows, 'missing-state': []}
         if slug.startswith(('88-', '89-')):
-            choices = read('dbSelect', **args, _querystring='', limit=10)
+            choices = read('dbSelect', **args, select_qs='', limit=10)
             ids = [row[choices['identifier']] for row in choices['rows']]
             if not ids:
                 raise ValueError('missing customers for the lookup')
@@ -149,15 +149,15 @@ def snapshot(mount, slug):
                     return {'related-lines': rows, 'missing-customer': []}
             raise ValueError('expected invoice lines for at least one customer')
         if 'checkbox' in slug:
-            choices = read('dbSelect', **args, _querystring='', limit=None)
+            choices = read('dbSelect', **args, select_qs='', limit=None)
             if len(choices['rows']) <= 10:
                 raise ValueError('expected complete customer options')
             return {'multiple': choices}
-        states = read('dbSelect', dbtable='states', _querystring='', limit=10)
-        customers = read('dbSelect', **args, _querystring='', limit=10, auxColumns='@state.name')
+        states = read('dbSelect', table='invc.state', caption_field='name', select_qs='', limit=10)
+        customers = read('dbSelect', **args, select_qs='', limit=10, auxColumns='@state.name')
         if not states['rows'] or len(customers['rows']) != 10:
             raise ValueError('missing selector rows')
-        selected = read('dbSelect', **args, _id=customers['rows'][0][customers['identifier']])
+        selected = read('dbSelect', **args, select_id=customers['rows'][0][customers['identifier']])
         if len(selected['rows']) != 1:
             raise ValueError('customer lookup failed')
         return {'states': states, 'customers': customers, 'by-id': selected}
@@ -188,7 +188,7 @@ def main():
     args = parser.parse_args()
     servers = [('Python', args.python_mount), ('Node', args.node_mount)]
     if args.rust_mount:
-        servers.append(('Rust', args.rust_mount))
+        servers.append(('Rust', args.rust_mount.rstrip('/') + '/pages'))
     ok = True
     for slug in ['81-asqueel/01-state_customers', '81-asqueel/02-checkbox_customers', '82-grid-database/02-invoice_rows',
                  '87-db-selection/01-customer_list', '88-db-record/01-customer_record',

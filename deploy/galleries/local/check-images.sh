@@ -8,7 +8,7 @@ fi
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 scripts="$here/../../../scripts"
 "${PYTHON:-python3}" "$scripts/verify_postgres_gallery_parity.py" \
-    "${1%/}/advanced_gallery" "${2%/}/advanced_gallery" "${3%/}/advanced_gallery"
+    "${1%/}/asqueel_gallery" "${2%/}/asqueel_gallery" "${3%/}/asqueel_gallery"
 node "$scripts/verify_gallery_workspace_navigation.mjs" "$@"
 node "$scripts/verify_base_gallery_parity.mjs" "$@"
 node "$scripts/verify_advanced_gallery_parity.mjs" "$@"

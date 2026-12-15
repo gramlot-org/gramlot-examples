@@ -11,9 +11,7 @@ const root = new URL('../src/gramlot_examples/', import.meta.url);
 const json = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
 async function expectedLessons(gallery, count) {
     const expected = [];
-    for (const [path] of await json(gallery + '/catalogs.json')) {
-        for (const family of (await json(path)).families) expected.push(...family.examples);
-    }
+    for (const family of (await json(gallery + '/catalog.json')).families) expected.push(...family.examples);
     assert.equal(expected.length, count);
     assert.equal(new Set(expected.map(lesson => lesson.key)).size, count);
     return expected;
@@ -21,7 +19,7 @@ async function expectedLessons(gallery, count) {
 
 const catalogues = {
     tutorial_gallery: await expectedLessons('tutorial_gallery', 4),
-    advanced_gallery: await expectedLessons('advanced_gallery', 16),
+    advanced_gallery: await expectedLessons('advanced_gallery', 8),
 };
 const displayedOrder = new Map();
 const browser = await chromium.launch({executablePath: process.env.CHROME});

@@ -22,13 +22,16 @@ import {fileURLToPath} from 'node:url';
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 
+import {readFile} from 'node:fs/promises';
+import {catalogNavigation} from './gallery/catalog-navigation.js';
+import {mobileApplication} from './mobile.js';
 import {galleryApplicationClass} from './gallery/gallery-application.js';
 
 const EXAMPLES = fileURLToPath(new URL('.', import.meta.url));
 const START = join(EXAMPLES, 'start');
 // The galleries of the site: the code of the application and its pages folder in the package.
 export const GALLERIES = {tutorial_gallery: 'tutorial_gallery/pages', gallery: 'pages', chart_gallery: 'chart_gallery/pages',
-    advanced_gallery: 'advanced_gallery/pages', examples_gallery: 'examples_gallery/pages',
+    asqueel_gallery: 'asqueel_gallery/pages', advanced_gallery: 'advanced_gallery/pages', examples_gallery: 'examples_gallery/pages',
     documentation_gallery: 'documentation_gallery/pages'};
 // The hosts of gramlot-js-server: the name of the module and the name of its adapter class.
 export const ADAPTERS = {node: 'Application', bun: 'Application'};
@@ -46,11 +49,49 @@ export const ADAPTERS = {node: 'Application', bun: 'Application'};
 export async function applications(server, remoteEdit = false) {
     const adapter = (await import(`@gramlot/gramlot-js-server/${server}`))[ADAPTERS[server]];
     const gallery = galleryApplicationClass(adapter);
-    const galleries = Object.entries(GALLERIES).map(([code, folder]) =>
-        ({code, pages: join(EXAMPLES, folder), appClass: gallery, remoteEdit}));
+    const mobile = mobileApplication(server);
+    const navigation = new Map();
+    const db = process.env.PGDATABASE
+        ? await (await import('@gramlot/gramlot-js-server/gallery/base/asqueel')).openInvoiceDatabase() : null;
+
+    class CatalogGallery extends gallery {
+        async initialize() {
+            await super.initialize();
+            if (db) this.invoices = await import('./base/report_data.js');
+            const catalog = join(this.pagesRoot, '..', 'catalog.json');
+            const {families} = JSON.parse(await readFile(catalog, 'utf8'));
+            const lessons = [];
+            for (const family of families) {
+                for (const example of family.examples) {
+                    const path = family.folder + '/' + example.folder;
+                    if (this.gramlotServer.supportsPage(await this.gramlotServer.resolvePage(path))) lessons.push(path);
+                }
+            }
+            this.hostedNavigation = catalogNavigation(catalog, lessons);
+            navigation.set(this.code, this.hostedNavigation);
+            return this;
+        }
+
+        async shutdown() {
+            await super.shutdown();
+            if (db && this.code === 'asqueel_gallery') await db.close();
+        }
+    }
+
+    class Start extends adapter {
+        galleryNavigation = navigation;
+        showMobile = mobile !== null;
+    }
+
+    const galleries = Object.entries(GALLERIES).map(([code, folder]) => {
+        const catalog = ['asqueel_gallery', 'chart_gallery'].includes(code);
+        return {code, pages: join(EXAMPLES, folder), appClass: catalog ? CatalogGallery : gallery, remoteEdit,
+            ...(catalog && db ? {db} : {})};
+    });
+    if (mobile) galleries.push(mobile);
     const directory = process.env.GRAMLOT_SITE_ICON_DIRECTORY ?? join(process.env.XDG_STATE_HOME ??
         join(homedir(), '.local', 'state'), 'gramlot', 'newgallery', 'icons');
-    return [...galleries, {code:'start', mount:'', pages:START, appClass:adapter}]
+    return [...galleries, {code:'start', mount:'', pages:START, appClass:Start}]
         .map(mount => ({...mount,siteIconDirectory:directory}));
 }
 
@@ -60,10 +101,14 @@ export async function main() {
         port: {type: 'string', default: '8790'}, 'remote-edit': {type: 'boolean', default: false}}});
     if (!Object.hasOwn(ADAPTERS, options.server)) throw new TypeError(`Unknown server: ${options.server}`);
     const {startSite} = await import(`@gramlot/gramlot-js-server/${options.server}`);
-    const app = await startSite(await applications(options.server, options['remote-edit']),
+    const mounts = await applications(options.server, options['remote-edit']);
+    const app = await startSite(mounts,
         {hostname: options.host, port: Number(options.port)});
     console.log(`New galleries (${options.server}): ${app.url}/`);
-    for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => { await app.close(); process.exit(0); });
+    for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => {
+        await app.close();
+        process.exit(0);
+    });
 }
 
 // The command of the package is a link to this file: compare the real path.

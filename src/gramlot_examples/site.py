@@ -16,17 +16,20 @@ With ``--remote-edit`` the Code panel of a lesson saves the Python file of the l
 """
 import argparse
 import importlib
+import json
 import os
 from importlib.resources import files
 from pathlib import Path
 
+from gramlot_examples.mobile import mobile_application
+from gramlot_examples.gallery import catalog_navigation
 from gramlot_examples.gallery.gallery_application import gallery_application_class
 
 EXAMPLES = Path(str(files("gramlot_examples")))
 START = EXAMPLES / "start"
 # The galleries of the site: the code of the application and its pages folder in the package.
 GALLERIES = {"tutorial_gallery": "tutorial_gallery/pages", "gallery": "pages", "chart_gallery": "chart_gallery/pages",
-             "advanced_gallery": "advanced_gallery/pages", "examples_gallery": "examples_gallery/pages",
+             "asqueel_gallery": "asqueel_gallery/pages", "advanced_gallery": "advanced_gallery/pages", "examples_gallery": "examples_gallery/pages",
              "documentation_gallery": "documentation_gallery/pages"}
 # The servers of gramlot-py-server that have the WebSocket channel of a PageStore. On them every
 # application has the channel (owner decision, 2026-12-11): a level-0 page opens it, and its iframe
@@ -51,9 +54,47 @@ def applications(server, remote_edit=False):
     """
     adapter = getattr(importlib.import_module(f"gramlot_py_server.{server}"), ADAPTERS[server])
     gallery = gallery_application_class(adapter)
-    galleries = [{"code": code, "pages": EXAMPLES / folder, "app_class": gallery, "remote_edit": remote_edit}
-                 for code, folder in GALLERIES.items()]
-    mounts = [*galleries, {"code": "start", "mount": "", "pages": START, "app_class": adapter}]
+    mobile = mobile_application(server)
+    navigation = {}
+    invoices = server == "kajenn" and os.environ.get("PGDATABASE")
+
+    class CatalogGallery(gallery):
+        def add_storage_mount(self):
+            super().add_storage_mount()
+            host = self.gramlot_server
+            catalog = host.pages_dir.parent / "catalog.json"
+            families = json.loads(catalog.read_text())["families"]
+            lessons = [f"{family['folder']}/{example['folder']}"
+                       for family in families for example in family["examples"]]
+            available = [path for path in lessons if host.supports_page(host.resolve_page(path))]
+            self.hosted_navigation = catalog_navigation(catalog, available)
+            navigation[self.code] = self.hosted_navigation
+
+    class InvoiceGallery(CatalogGallery):
+        async def on_startup(self):
+            from gramlot_py_server.gallery.base.service import InvoiceServices
+
+            shared = Path(os.environ.get("GRAMLOT_GALLERY_SHARED", "/gallery-shared"))
+            self.invoices = InvoiceServices(shared / "chart-data")
+            await super().on_startup()
+
+        async def on_remove(self):
+            self.invoices.close()
+            await super().on_remove()
+
+    class Start(adapter):
+        gallery_navigation = navigation
+        show_mobile = mobile is not None
+
+    mounts = []
+    for code, folder in GALLERIES.items():
+        app = gallery
+        if code in ("asqueel_gallery", "chart_gallery"):
+            app = InvoiceGallery if invoices else CatalogGallery
+        mounts.append(dict(code=code, pages=EXAMPLES / folder, app_class=app, remote_edit=remote_edit))
+    if mobile is not None:
+        mounts.append(mobile)
+    mounts.append(dict(code="start", mount="", pages=START, app_class=Start))
     if server in WEBSOCKET_SERVERS:
         for mount in mounts:
             mount["websocket"] = True
@@ -70,6 +111,11 @@ def kajenn_site(remote_edit=False):
 
     class Site(DefaultConfiguration):
         def applications_section(self, cfg):
+            if os.environ.get("PGDATABASE"):
+                from gramlot_py_server.gallery.base.service import invoice_model
+                from kajenn_db.asqueel import AsqueelDbHandler
+
+                cfg.databases(handler_class=AsqueelDbHandler).database(code="default", source=invoice_model())
             section = cfg.applications()
             for application in applications("kajenn", remote_edit):
                 section.application(**application).request(body="raw")

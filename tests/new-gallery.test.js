@@ -22,7 +22,7 @@ const REPOSITORY = fileURLToPath(new URL('..', import.meta.url));
 const EXAMPLES = join(REPOSITORY, 'src/gramlot_examples');
 const GALLERY_MODULE = pathToFileURL(join(EXAMPLES, 'gallery/index.js')).href;
 const GALLERIES = {tutorial_gallery: ['tutorial_gallery', 'Tutorial'], gallery: ['', 'Base'],
-    chart_gallery: ['chart_gallery', 'Chart'], advanced_gallery: ['advanced_gallery', 'Advanced'],
+    chart_gallery: ['chart_gallery', 'Chart'], asqueel_gallery: ['asqueel_gallery', 'Asqueel'], advanced_gallery: ['advanced_gallery', 'Advanced'],
     documentation_gallery: ['documentation_gallery', 'Documentation']};
 
 const moduleOf = path => import(pathToFileURL(path).href);
@@ -88,7 +88,7 @@ async function galleryPages() {
     for (const [gallery, [folder]] of Object.entries(GALLERIES)) {
         const pages = join(EXAMPLES, folder, 'pages');
         for (const lesson of catalogueLessons(gallery)) {
-            if ((await moduleOf(join(pages, `${lesson}.js`))).Page.prototype instanceof GalleryPage) found.push([gallery, lesson, pages]);
+            if ((await moduleOf(join(pages, `${lesson}.js`))).Page.prototype.wrapperGallery) found.push([gallery, lesson, pages]);
         }
     }
     return found;
@@ -142,6 +142,11 @@ test('the site opens each lesson that is a gallery page', async t => {
     const site = await createSite(await applications('node'));
     t.after(() => site.shutdown());
     for (const [gallery, lesson, pages] of await galleryPages()) {
+        if (gallery === 'asqueel_gallery' || ['85-chart-reports/sales', '85-chart-reports/australian_timeline',
+                '85-chart-reports/australian_geography'].includes(lesson)) {
+            assert.equal((await site.fetch(new Request(`http://test/${gallery}/${lesson}`))).status, 404, lesson);
+            continue;
+        }
         const page = await opened(site, `/${gallery}/${lesson}?wrapper=data,gallery`);
         assert.ok(page.text.includes(`/${gallery}/gramlot/requires/GalleryPage/gallery_page.js`), lesson);
         const answer = await call(site, gallery, page, 'source', 'main', {});
@@ -196,7 +201,7 @@ test('the index pages and the start page', async () => {
     const shown = async folder => lessons((await moduleOf(join(EXAMPLES, folder, 'index.js'))).Page.navigation);
     const counts = [];
     for (const folder of ['tutorial_gallery', 'chart_gallery', 'advanced_gallery', 'documentation_gallery']) counts.push(await shown(`${folder}/pages`));
-    assert.deepEqual(counts, [4, 16, 8, 4]);
+    assert.deepEqual(counts, [4, 22, 8, 4]);
     assert.equal(await shown('pages'), JSON.parse(readFileSync(join(EXAMPLES, 'catalog.json'), 'utf8')).families
         .reduce((sum, family) => sum + family.examples.length, 0));
     const {Page: Start} = await moduleOf(join(EXAMPLES, 'start/index.js'));
@@ -456,4 +461,35 @@ test('the command of the package starts the site', async () => {
 test('lesson URLs preserve existing parameters and fragments and replace a previous wrapper', async () => {
     const {lessonUrl} = await import('../src/gramlot_examples/gallery/lesson-url.js');
     assert.equal(lessonUrl('a?lang=it%20IT&wrapper=old#b'), 'a?lang=it%20IT&wrapper=data,gallery#b');
+});
+
+test('the invoice gallery uses page requirements and shows all sources', async t => {
+    const {dbCapabilities} = await import('@gramlot/gramlot/page');
+    const mounts = await applications('node');
+    for (const mount of mounts) {
+        if (['chart_gallery', 'asqueel_gallery'].includes(mount.code)) {
+            mount.db = {capabilities: dbCapabilities({base: true, extended: true})};
+        }
+    }
+    const site = await createSite(mounts);
+    t.after(() => site.shutdown());
+    const geo = () => ({type: 'FeatureCollection', features: []});
+    for (const app of site.applications) {
+        if (['chart_gallery', 'asqueel_gallery'].includes(app.code)) {
+            app.invoices = {codedGeoJSON: geo, stateGeoJSON: geo};
+        }
+    }
+    const found = [];
+    for (const [gallery, lesson, pages] of await galleryPages()) {
+        if (gallery !== 'asqueel_gallery' && !lesson.startsWith('85-chart-reports/')) continue;
+        const card = JSON.parse(readFileSync(join(pages, `${lesson}.json`)));
+        assert.equal(card.requires, undefined);
+        const page = await opened(site, `/${gallery}/${lesson}?wrapper=data,gallery`);
+        const answer = await call(site, gallery, page, 'source', 'main', {});
+        assert.ok(!('error' in answerEnvelope(answer)), `${lesson}: ${answer.slice(0, 300)}`);
+        for (const source of card.sourceFiles ?? []) assert.ok(answer.includes(source.split('/').at(-1)), source);
+        found.push(lesson);
+    }
+    assert.equal(found.length, 15);
+    assert.equal(new Set(found).size, 15);
 });

@@ -2,16 +2,17 @@
 FROM python:3.12-slim
 WORKDIR /app
 # The site of the galleries is the command gramlot-gallery of gramlot-examples, on Kajenn.
-RUN pip install --no-cache-dir --upgrade 'gramlot-examples[kajenn,chat,system-monitor]' \
+RUN pip install --no-cache-dir --upgrade 'gramlot-examples[asqueel,chat,system-monitor]' \
     && pip check \
     && useradd --uid 10001 --create-home gallery
-COPY fetch-gramlot-docs.py /app/
+COPY container_proxy.py verify-public-proxy.py verify-public-database.py fetch-gramlot-docs.py /app/
 # The AI lessons' visual editor assistant reads the core manuals of the installed release.
 # API keys are not part of the image: the deployment passes them in the environment.
 RUN python /app/fetch-gramlot-docs.py /app/gramlot-docs
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GRAMLOT_DOCS_ROOT=/app/gramlot-docs
+ENV GRAMLOT_GALLERY_SHARED=/gallery-shared PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GRAMLOT_DOCS_ROOT=/app/gramlot-docs
 USER gallery
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/gallery/', timeout=3).read()"
 # TLS terminates at the site proxy. Remote Edit is off: the command has no --remote-edit.
+ENTRYPOINT ["python", "/app/container_proxy.py"]
 CMD ["gramlot-gallery", "--host", "0.0.0.0", "--port", "8080"]

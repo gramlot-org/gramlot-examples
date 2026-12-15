@@ -101,5 +101,5 @@ class SelectionTrialPage(BasePage):
 
     @endpoint
     def load_trial_rows(self, limit):
-        records, query_ms = read_records(self.db("invoices"), limit)
+        records, query_ms = read_records(self.db, limit)
         return SelectionTrialRows((dict(record.items()) for record in records), int(limit), query_ms)

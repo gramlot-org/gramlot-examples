@@ -1,3 +1,5 @@
+import {openNodePostgres} from '@asqueel/asqueel-js/adapters/postgres';
+import {SqlBuilder} from '@asqueel/asqueel-js';
 import {readFile} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -5,7 +7,7 @@ import {Bag} from '@gramlot/gramlot/page';
 
 const states={NSW:'New South Wales',VIC:'Victoria',QLD:'Queensland',SA:'South Australia',WA:'Western Australia',TAS:'Tasmania',NT:'Northern Territory',ACT:'Australian Capital Territory'};
 const suffix={NSW:'NSW',VIC:'Vic.',QLD:'Qld',SA:'SA',WA:'WA',TAS:'Tas.',NT:'NT',ACT:'ACT'};
-export const dataRoot=process.env.GRAMLOT_CHART_DATA ?? '/gallery-shared/chart-data';
+export const dataRoot=join(process.env.GRAMLOT_GALLERY_SHARED ?? '/gallery-shared','chart-data');
 const geographyCache=new Map();
 const loadJSON=async file=>JSON.parse(await readFile(join(dataRoot,file),'utf8'));
 export const stateGeoJSON=()=>JSON.parse(readFileSync(join(dataRoot,'states.geojson'),'utf8'));
@@ -13,7 +15,6 @@ const stateCodes=Object.fromEntries(Object.entries(states).map(([code,name])=>[n
 export const codedGeoJSON=()=>({type:'FeatureCollection',features:stateGeoJSON().features.filter(f=>f.properties.name in stateCodes).map(f=>({...f,properties:{...f.properties,name:stateCodes[f.properties.name]}}))});
 
 async function session(work) {
-    const {openNodePostgres}=await import('@asqueel/asqueel-js/adapters/postgres');
     const db=await openNodePostgres({host:process.env.PGHOST,database:process.env.PGDATABASE,options:'-c default_transaction_read_only=on -c statement_timeout=120000'});
     try {await db.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');const result=await work(db);await db.execute('COMMIT');return result;}
     finally {await db.close();}
@@ -80,3 +81,10 @@ export const reports={
         return result;
     }
 };
+
+export async function openCachedSelection() {
+    const source=(await readFile(new URL('./invoice_model.tytx',import.meta.url),'utf8')).trim();
+    const adapter=await openNodePostgres({host:process.env.PGHOST,database:process.env.PGDATABASE,
+        options:'-c statement_timeout=120000'},{readOnly:false});
+    return {adapter,queries:SqlBuilder.fromTytx(source).queries(adapter)};
+}

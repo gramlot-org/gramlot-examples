@@ -5,7 +5,7 @@ import {chromium} from 'playwright';
 import {expect} from 'playwright/test';
 
 const extensions = {Python: 'py', JavaScript: 'js', Rust: 'rs'};
-const source = new URL('../src/gramlot_examples/base/pages/81-asqueel/', import.meta.url);
+const source = new URL('../src/gramlot_examples/asqueel_gallery/pages/81-asqueel/', import.meta.url);
 
 async function choose(example, id, query, name) {
     const input = example.locator('#' + id + ' input');
@@ -20,8 +20,8 @@ async function verify(browser, host, origin) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     try {
-        await page.goto(new URL('/advanced_gallery/', origin).href);
-        const catalogue = page.frameLocator('#catalogue-advanced_gallery');
+        await page.goto(new URL('/asqueel_gallery/', origin).href);
+        const catalogue = page.frameLocator('#catalogue-asqueel_gallery');
         await catalogue.getByRole('searchbox').fill('State and customer');
         await catalogue.locator('#gallery-navigation-tree').getByText('State and customer', {exact: true}).click();
         const example = catalogue.frameLocator('#frame-base-asqueel-01');
@@ -72,7 +72,7 @@ async function verify(browser, host, origin) {
                         return el.editor.view.state.doc.toString();
                     })
                     : await code.locator('pre:visible code').textContent();
-                const path = file === main ? file : '../../' + file;
+                const path = file === main ? file : '../../../base/' + file;
                 assert.equal(text, await readFile(new URL(path, source), 'utf8'));
             }
         }

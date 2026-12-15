@@ -10,7 +10,7 @@ try {
         const page = await browser.newPage();
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
-        const url = new URL('/advanced_gallery/pages/92-chat/01-echo', base);
+        const url = new URL('/advanced_gallery/92-chat/01-echo', base);
         const response = await page.goto(url.href);
         assert.equal(response.status(), 200, url.href);
         const example = page.getByRole('button', {name: 'Source example'});

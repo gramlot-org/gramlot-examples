@@ -11,60 +11,12 @@
   },
   "advanced_gallery": {
     "title": "Advanced features",
-    "intro": "Choose a service operation: load database records, navigate Asqueel invoice relationships, synchronize a PageStore or exchange messages.",
+    "intro": "Share application state, exchange messages and monitor the host.",
     "start": [
-      "base-asqueel-01",
       "pagestore-01",
       "chat-01"
     ],
     "groups": [
-      {
-        "id": "postgres_work",
-        "title": "Query PostgreSQL",
-        "features": [
-          {
-            "id": "pick_customer",
-            "label": "Choose customers",
-            "title": "Choose customers",
-            "description": "Choose a state to narrow the customer list. Use a single selector for one customer or a checkbox popup to keep several.",
-            "examples": [
-              "base-asqueel-01",
-              "base-asqueel-04"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "db_selection",
-            "title": "Customers by state",
-            "label": "Customers by state",
-            "description": "Choose a state to read up to 25 customers.",
-            "examples": [
-              "base-asqueel-05"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "db_record",
-            "title": "Customer record",
-            "label": "Customer record",
-            "description": "Look up one customer and inspect the address and state.",
-            "examples": [
-              "base-asqueel-06"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "query_invoice_rows",
-            "label": "Inspect invoice rows",
-            "title": "Inspect invoice rows",
-            "description": "Load invoice rows with related customer and product fields. Change the row limit and compare the result in the grid.",
-            "examples": [
-              "base-asqueel-03"
-            ],
-            "status": "Exercise"
-          }
-        ]
-      },
       {
         "id": "shared_sessions",
         "title": "Share state between views",
@@ -124,42 +76,6 @@
             "examples": [
               "ai-01",
               "ai-02"
-            ],
-            "status": "Exercise"
-          }
-        ]
-      },
-      {
-        "id": "invoice_relations_group",
-        "title": "Read related records",
-        "features": [
-          {
-            "id": "invoice_relations",
-            "title": "Follow invoice relations",
-            "label": "Follow invoice relations",
-            "description": "Follow invoice lines to their invoice, customer and product.",
-            "examples": [
-              "asqueel-relations-01"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "model_tree",
-            "title": "Explore the invoice model",
-            "label": "Explore the invoice model",
-            "description": "Inspect customer fields and expand the relations to invoices, invoice lines and products.",
-            "examples": [
-              "asqueel-relations-02"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "customer_invoices",
-            "title": "Browse customer invoices",
-            "label": "Browse customer invoices",
-            "description": "Expand a customer and an invoice to inspect its lines and products.",
-            "examples": [
-              "asqueel-relations-03"
             ],
             "status": "Exercise"
           }
@@ -303,12 +219,78 @@
             "status": "Exercise"
           }
         ]
+      },
+      {
+        "id": "live_reports",
+        "title": "Build live reports",
+        "features": [
+          {
+            "id": "annual_sales",
+            "title": "Australian sales",
+            "label": "Australian sales",
+            "description": "Compare live annual sales in a grid, a map and a bar chart.",
+            "examples": [
+              "chart-reports-01"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "sales_over_time",
+            "title": "Sales over time",
+            "label": "Sales over time",
+            "description": "Play daily or monthly sales that the server prepares.",
+            "examples": [
+              "chart-reports-02"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "states_and_suburbs",
+            "title": "States and suburbs",
+            "label": "States and suburbs",
+            "description": "Click an Australian state to inspect its suburbs. The year, the measure and the search stay the same.",
+            "examples": [
+              "chart-reports-03"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "attribute_rows",
+            "title": "Attribute rows",
+            "label": "Attribute rows",
+            "description": "Show the shared charts over records stored in node attributes.",
+            "examples": [
+              "chart-reports-05"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "value_rows",
+            "title": "Value rows",
+            "label": "Value rows",
+            "description": "Use the same report over records stored as value Bags.",
+            "examples": [
+              "chart-reports-06"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "monthly_snapshots",
+            "title": "Monthly snapshots",
+            "label": "Monthly snapshots",
+            "description": "Animate prepared monthly rows with the shared chart configurator.",
+            "examples": [
+              "chart-reports-07"
+            ],
+            "status": "Exercise"
+          }
+        ]
       }
     ]
   },
   "asqueel_gallery": {
     "title": "Asqueel features",
-    "intro": "Read PostgreSQL data, follow the relations of the invoice model and build live reports.",
+    "intro": "Query the invoice database, browse related records and explore a cached selection.",
     "start": [
       "asqueel-relations-01",
       "asqueel-relations-02",
@@ -409,72 +391,6 @@
             "description": "Scroll through invoice rows while the browser keeps a window of 200 rows.",
             "examples": [
               "asqueel-only-01"
-            ],
-            "status": "Exercise"
-          }
-        ]
-      },
-      {
-        "id": "live_reports",
-        "title": "Build live reports",
-        "features": [
-          {
-            "id": "annual_sales",
-            "title": "Australian sales",
-            "label": "Australian sales",
-            "description": "Compare live annual sales in a grid, a map and a bar chart.",
-            "examples": [
-              "chart-reports-01"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "sales_over_time",
-            "title": "Sales over time",
-            "label": "Sales over time",
-            "description": "Play daily or monthly sales that the server prepares.",
-            "examples": [
-              "chart-reports-02"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "states_and_suburbs",
-            "title": "States and suburbs",
-            "label": "States and suburbs",
-            "description": "Click an Australian state to inspect its suburbs. The year, the measure and the search stay the same.",
-            "examples": [
-              "chart-reports-03"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "attribute_rows",
-            "title": "Attribute rows",
-            "label": "Attribute rows",
-            "description": "Show the shared charts over records stored in node attributes.",
-            "examples": [
-              "chart-reports-05"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "value_rows",
-            "title": "Value rows",
-            "label": "Value rows",
-            "description": "Use the same report over records stored as value Bags.",
-            "examples": [
-              "chart-reports-06"
-            ],
-            "status": "Exercise"
-          },
-          {
-            "id": "monthly_snapshots",
-            "title": "Monthly snapshots",
-            "label": "Monthly snapshots",
-            "description": "Animate prepared monthly rows with the shared chart configurator.",
-            "examples": [
-              "chart-reports-07"
             ],
             "status": "Exercise"
           }

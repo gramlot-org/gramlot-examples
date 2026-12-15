@@ -5,7 +5,6 @@ from mobile_application.page import EXAMPLES
 
 class Page(BasePage):
     title = "Mobile application"
-    css = ("/themes/gramlot-base/theme.css")
 
     def main(self, root):
         page = root.main(class_="device-page")

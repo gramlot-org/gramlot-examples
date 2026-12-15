@@ -11,8 +11,8 @@ try {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         try {
-            await page.goto(new URL('/advanced_gallery/', origin).href);
-            const catalogue = page.frameLocator('#catalogue-advanced_gallery');
+            await page.goto(new URL('/asqueel_gallery/', origin).href);
+            const catalogue = page.frameLocator('#catalogue-asqueel_gallery');
             const lesson = 'asqueel-relations-01';
             await catalogue.getByRole('searchbox').fill('Follow invoice relations');
             await catalogue.locator('[role=treeitem][data-path$="' + lesson + '"] > .row').click();

@@ -1,0 +1,18 @@
+{
+  "key": "base-asqueel-03",
+  "title": "Grid on a database query",
+  "description": "Load up to 100,000 invoice rows with related customers and products, then search and sort them in the browser.",
+  "tags": [
+    "grid",
+    "database",
+    "dataRpc",
+    "selection",
+    "invoice",
+    "rows"
+  ],
+  "order": 0,
+  "sourceFiles": [
+    "base/database.rs",
+    "base/selection_trial.py"
+  ]
+}

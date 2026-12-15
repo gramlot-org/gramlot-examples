@@ -1,11 +1,12 @@
 """Load and save an Asqueel customer; the binder carries records and outcomes."""
 from genro_bag import Bag
-from gramlot import Page as BasePage, PageStore as BasePageStore
+from gramlot import PageStore as BasePageStore
+from gramlot_py_server.db.asqueel import AsqueelPage
 
 CHOICES = 20
 
 
-class Page(BasePage):
+class Page(AsqueelPage):
 
     def main(self, root):
         pane = root.div(datapath='view', style='padding:20px;max-width:700px;display:grid;gap:10px')
@@ -43,7 +44,7 @@ class PageStore(BasePageStore):
 
     def list_customers(self, node):
         """Offer the first customers by key and load the first one by name."""
-        db = self.db()
+        db = self.db
         try:
             rows = db.table('app.customer').query(columns='$id,$name', order_by='$id', limit=CHOICES).fetch()
             db.commit()
@@ -66,7 +67,7 @@ class PageStore(BasePageStore):
         if pkey is None or pkey == '':
             return
         self.status('loading')
-        db = self.db()
+        db = self.db
         try:
             row = db.table('app.customer').query(where='$id=:pkey', pkey=pkey).fetchRecord()
             record = Bag(dict(row.items()))
@@ -93,7 +94,7 @@ class PageStore(BasePageStore):
             self.status('error', 'Email is required.')
             return
         self.status('saving')
-        db = self.db()
+        db = self.db
         try:
             table = db.table('app.customer')
             table.query(where='$id=:pkey', pkey=pkey).fetchRecord()

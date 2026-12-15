@@ -44,11 +44,11 @@ def test_specialist_start_links_and_tasks_use_their_own_catalogues():
     grammars = [grammar_document(item.verify()[item.grammar]) for item in (*standard_collections(), *collections())]
     for gallery in ('chart_gallery', 'advanced_gallery', 'asqueel_gallery'):
         examples = {}
-        for catalog_file, pages in json.loads((root / gallery / 'catalogs.json').read_text()):
-            for group in json.loads((root / catalog_file).read_text())['families']:
-                for example in group['examples']:
-                    examples[example['key']] = {
-                        'family': group['key'], 'title': example['title'], 'url': pages + '/' + example['folder']}
+        for group in json.loads((root / gallery / 'catalog.json').read_text())['families']:
+            for example in group['examples']:
+                examples[example['key']] = {
+                    'family': group['key'], 'title': example['title'],
+                    'url': f"/{gallery}/{group['folder']}/{example['folder']}"}
         builder = page.source_builder('main', collections=grammars)
         feature_index(builder.root, examples, gallery)
         nodes = list(walk(builder.source))
