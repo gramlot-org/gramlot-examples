@@ -27,7 +27,8 @@ def stage():
     def add_toc(text, entries, caption):
         positions = [text.find(marker) for marker in ("\n## ", "\n<details>")]
         position = min((p for p in positions if p >= 0), default=len(text))
-        return text[:position] + toc(entries, caption) + text[position:]
+        release = "\nCurrent release: {sub-ref}`release`.\n"
+        return text[:position] + release + toc(entries, caption) + text[position:]
 
     for source, target in documents.items():
         text = (ROOT / source).read_text()
