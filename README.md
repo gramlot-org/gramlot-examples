@@ -15,8 +15,11 @@ npm install @gramlot/gramlot-examples
 ## The gallery
 
 The gallery is a site with four galleries: Tutorial, Base, Chart and Advanced. Each
-lesson shows an example that runs, its explanation and its source in Python,
-JavaScript and Rust.
+lesson shows an example that runs, its explanation and the available source code.
+
+In Chart, open **Comparing series** for four uPlot lessons. In Advanced, open
+**Real-time** to mix waves in **Interactive signal laboratory** or try
+**Signal remote control**. These six lessons include Python and JavaScript.
 
 - Public gallery: [gallery-py.gramlot.dev](https://gallery-py.gramlot.dev/).
 - Guide: [Using the gallery](docs/030-using-the-gallery.md) (GE-030).

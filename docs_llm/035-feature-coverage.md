@@ -6,6 +6,8 @@ Document ID: **GE-035**.
 ## 005 · What this checklist measures
 
 This checklist describes teaching evidence, not exhaustive feature or test coverage.
+Chart includes exercises on synchronized cursors, confidence bands, independent
+samples and missing data. Advanced includes signal mixing and remote control.
 The common catalogue now has **147 lessons**. The Grid review on 2026-10-30 adds
 resident virtualization, floating layouts and typed search, plus optional Python
 catalogues for database loading and the Asqueel-only cached-selection experiment.

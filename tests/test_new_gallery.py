@@ -96,7 +96,7 @@ def test_the_index_pages_and_the_start_page():
     lessons = lambda branch: sum(lessons(node.value) if isinstance(node.value, Bag) else node.attr["title"] != "Overview"
                                  for node in branch.nodes)
     shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
-    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 22, 8, 4]
+    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 26, 10, 4]
     assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
     start = module_of(REPOSITORY / "src/gramlot_examples/start/index.py").Page
     assert issubclass(start, MultiFramePage)

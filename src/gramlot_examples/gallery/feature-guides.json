@@ -96,6 +96,32 @@
             "status": "Exercise"
           }
         ]
+      },
+      {
+        "id": "signals",
+        "title": "Explore signals",
+        "features": [
+          {
+            "id": "signal_mix",
+            "label": "Mix waves",
+            "title": "Mix waves",
+            "description": "Change frequency and phase and compare the combined signal with its inputs.",
+            "examples": [
+              "signal-lab"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "signal_control",
+            "label": "Control another page",
+            "title": "Control another page",
+            "description": "Send settings to the laboratory and read back its peak.",
+            "examples": [
+              "signal-console"
+            ],
+            "status": "Exercise"
+          }
+        ]
       }
     ]
   },
@@ -143,6 +169,19 @@
               "chart-types-05",
               "chart-types-08",
               "chart-types-07"
+            ],
+            "status": "Exercise"
+          },
+          {
+            "id": "chart_series",
+            "label": "Compare time series",
+            "title": "Compare time series",
+            "description": "Link cursors, draw confidence bands and inspect independent samples or gaps in a series.",
+            "examples": [
+              "chart-synchronized",
+              "chart-confidence-bands",
+              "chart-independent",
+              "chart-missing-data"
             ],
             "status": "Exercise"
           }

@@ -1,0 +1,13 @@
+{
+  "key": "chart-confidence-bands",
+  "title": "Confidence bands",
+  "description": "Show the interval around a series of estimates using two supplied bounds.",
+  "tags": [
+    "charts",
+    "chartView",
+    "uplot",
+    "bands",
+    "interval"
+  ],
+  "order": 1
+}

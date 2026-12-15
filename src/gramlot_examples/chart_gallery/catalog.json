@@ -348,6 +348,65 @@
           "folder": "time_snapshots"
         }
       ]
+    },
+    {
+      "key": "charts-series",
+      "title": "Comparing series",
+      "folder": "04-series",
+      "examples": [
+        {
+          "key": "chart-synchronized",
+          "title": "Synchronized charts",
+          "description": "Read two measurements at the same second with a shared X cursor.",
+          "tags": [
+            "charts",
+            "chartView",
+            "uplot",
+            "syncKey",
+            "cursor"
+          ],
+          "folder": "01-synchronized"
+        },
+        {
+          "key": "chart-confidence-bands",
+          "title": "Confidence bands",
+          "description": "Show the interval around a series of estimates using two supplied bounds.",
+          "tags": [
+            "charts",
+            "chartView",
+            "uplot",
+            "bands",
+            "interval"
+          ],
+          "folder": "02-confidence_bands"
+        },
+        {
+          "key": "chart-independent",
+          "title": "Independent series",
+          "description": "Compare two instruments that report their measurements at different times.",
+          "tags": [
+            "charts",
+            "chartView",
+            "uplot",
+            "xFields",
+            "sampling"
+          ],
+          "folder": "03-independent"
+        },
+        {
+          "key": "chart-missing-data",
+          "title": "Missing data",
+          "description": "Keep a break in a line or connect the observations on either side of a missing reading.",
+          "tags": [
+            "charts",
+            "chartView",
+            "uplot",
+            "null",
+            "spanGaps"
+          ],
+          "folder": "04-missing_data"
+        }
+      ]
     }
   ]
 }

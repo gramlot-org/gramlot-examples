@@ -166,7 +166,8 @@ lesson. A group with no entry is omitted, so a host without the database or tria
 
 Families of two catalogues may share a folder: the tree lists one folder with the pages of
 both. The common `pages/10-realtime` (Streaming sine waves, Microphone analysis) is the
-**Real-time** folder of the Base gallery. The System monitor is in the Advanced gallery:
+**Real-time** folder of the Base gallery. System monitor, Interactive signal laboratory and
+Signal remote control are in the Advanced gallery at
 `advanced_gallery/pages/10-realtime`.
 
 A family with `"public": false` in its `_family.json` is a local trial: the generator copies the
@@ -205,7 +206,7 @@ pages of the root from its pages folder. `gallery_catalogs(catalogs)` /
 item of `catalogs`; the gallery commands need no option.
 
 The chart gallery is `src/gramlot_examples/chart_gallery/`: `catalog.json` (generated, with
-`"common": true`), `filters.json` (only **All**) and `pages/` with its introduction and three
+`"common": true`), `filters.json` (only **All**) and `pages/` with its introduction and the following
 families, each a folder with a Markdown folder page:
 
 | Folder | Family | Lessons (keys unchanged) |
@@ -213,12 +214,14 @@ families, each a folder with a Markdown folder page:
 | `01-simple` | Simple charts | Pie and donut (`chart-shares`), Scatter points (`chart-points`) |
 | `02-3d` | 3D charts | 3D bars (`chart-bars-3d`), Points and surfaces (`chart-surface`) |
 | `03-maps` | Maps | Territories (`chart-territories`) |
+| `04-series` | Comparing series | Synchronized charts, Confidence bands, Independent series, Missing data |
 
+The four series lessons and the two signal lessons have Python and JavaScript sources.
 All three servers read `chart_gallery/catalog.json`. The family
 `86-chart-types` of the same pages folder has eleven chart-type lessons.
 The sixteen chart examples and six report lessons have sources in Python,
 JavaScript and Rust. Each lesson uses the same initial Data across hosts. Code
-lists Python, JavaScript and Rust in that order and selects the server's language.
+lists the available languages and selects the server's language when present.
 The chart types live only in the specialized gallery. The Charts family of the main gallery keeps Bars and live data, Lines and areas and
 Temporal snapshots; its folder page links `/chart_gallery/`, and the introduction of the chart
 gallery links `/gallery/`.

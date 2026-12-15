@@ -105,7 +105,7 @@ No folder holds a single entry: at every level, after environment and filter, a 
 one entry is replaced by that entry (group with one family -> the family; family or topic folder
 with one lesson -> the lesson); an empty group is omitted. Families of two catalogues sharing a
 folder are one folder. Common `pages/10-realtime` (sine waves, microphone) = **Real-time** of the
-Base gallery. System monitor: Advanced gallery, `advanced_gallery/pages/10-realtime`.
+Base gallery. System monitor and the signal laboratory and remote control: Advanced gallery, `advanced_gallery/pages/10-realtime`.
 
 `"public": false` in `_family.json` marks a local trial: copied into the catalogue; the public
 Python gallery (`deploy/galleries/public_database.py`) does not stage it. Local trials:
@@ -134,7 +134,8 @@ Python gallery (`deploy/galleries/public_database.py`) does not stage it. Local 
 - Chart gallery: `chart_gallery/` = `catalog.json` (`"common": true`, generated),
   `filters.json` (All), `pages/` = introduction + `01-simple` (`chart-shares`,
   `chart-points`), `02-3d` (`chart-bars-3d`, `chart-surface`), `03-maps`
-  (`chart-territories`), each with a Markdown folder page.
+  (`chart-territories`) and `04-series` (four uPlot comparisons), each with a Markdown folder page.
+  The series and signal lessons provide Python and JavaScript sources.
 - All three hosts consume `chart_gallery/catalog.json`. The family `86-chart-types`
   of the same pages folder has eleven native Python, JavaScript and Rust lessons.
   The sixteen chart examples and six report lessons have sources in three languages. Tab order is Python,

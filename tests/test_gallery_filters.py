@@ -106,7 +106,7 @@ class GalleryFilterTests(unittest.TestCase):
                          ["chart-reports-04", "system-monitor-02", "realtime-03"])
         self.assertEqual(labels(navigation_directory("10-realtime", ENVIRONMENTS, "Plain")), ["chart-reports-04", "system-monitor-02", "realtime-03"])
         # The System monitor is in the Real-time folder of the Advanced gallery.
-        self.assertEqual(labels(navigation_directory("10-realtime", ADVANCED)), ["system-monitor-01"])
+        self.assertEqual(labels(navigation_directory("10-realtime", ADVANCED)), ["signal-console", "signal-lab", "system-monitor-01"])
 
     def test_ai_catalogue_filter_and_requirements(self):
         catalog = ADVANCED[0][0]

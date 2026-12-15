@@ -1,5 +1,47 @@
 import assert from 'node:assert/strict';
+const seriesLessons = ['chart-synchronized', 'chart-confidence-bands', 'chart-independent', 'chart-missing-data'];
+
+async function verifySeries(page, key) {
+    const plots = page.locator('gramlot-chart-view .uplot');
+    const canvas = plots.last().locator('canvas');
+    await canvas.waitFor();
+    const choice = page.locator('select');
+    if (key === 'chart-synchronized') {
+        const overlay = plots.first().locator('.u-over');
+        const {width, height} = await overlay.boundingBox();
+        const readings = plots.locator('.u-value');
+        await overlay.hover({position: {x: width / 2, y: height / 2}});
+        await readings.filter({hasText: /^89$/}).waitFor();
+        assert.deepEqual(await readings.allTextContents(), ['6', '16', '6', '89']);
+        const peer = await canvas.elementHandle();
+        await choice.selectOption('separate');
+        await peer.waitForElementState('hidden');
+        await canvas.waitFor();
+        await overlay.hover({position: {x: width / 4, y: height / 2}});
+        await readings.filter({hasText: /^8$/}).waitFor();
+        assert.deepEqual(await readings.allTextContents(), ['3', '8', '--', '--']);
+        await choice.selectOption('run');
+        return;
+    }
+
+    // Each edit changes the plot, and restoring the option recovers the original drawing.
+    const drawing = () => canvas.evaluate(node => node.toDataURL());
+    const initial = await drawing();
+    for (const index of [1, 0]) {
+        const previous = await canvas.elementHandle();
+        if (key === 'chart-missing-data') {
+            await page.locator('label').filter({hasText: /^Bridge missing readings$/}).click();
+        } else {
+            await choice.selectOption({index});
+        }
+        await previous.waitForElementState('hidden');
+        await canvas.waitFor();
+        assert.equal((await drawing()) === initial, index === 0, key);
+    }
+}
+
 export async function verifyChart(page, key) {
+    if (seriesLessons.includes(key)) return verifySeries(page, key);
    if(key !== 'grid-charts')await page.getByRole('button',{name:'Chart',exact:true}).first().click();
    await page.getByRole('button',{name:'Chart settings',exact:true}).waitFor({timeout:15000});
    await page.locator('gramlot-chart-view svg, gramlot-chart-view canvas').first().waitFor({timeout:30000});
@@ -27,6 +69,7 @@ export async function verifyChart(page, key) {
    }
 }
 export const chartBehaviors = Object.fromEntries([
+    ...seriesLessons,
  'chart-bars','chart-trends','chart-shares','chart-points','grid-charts',
  'chart-bars-3d','chart-surface','chart-territories'
 ].map(key => [key, page => verifyChart(page, key)]));

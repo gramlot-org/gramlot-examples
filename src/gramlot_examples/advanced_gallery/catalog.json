@@ -173,6 +173,32 @@
             "system_sampler.rs"
           ],
           "folder": "system_analysis"
+        },
+        {
+          "key": "signal-lab",
+          "title": "Interactive signal laboratory",
+          "description": "Build up to four signals, mix their samples and save a reproducible experiment.",
+          "tags": [
+            "charts",
+            "uplot",
+            "dataFormula",
+            "waveform",
+            "samples",
+            "signals"
+          ],
+          "folder": "signal_lab"
+        },
+        {
+          "key": "signal-console",
+          "title": "Signal remote control",
+          "description": "Drive the laboratory from a second page and read the peak back through a Data subscription.",
+          "tags": [
+            "iframe",
+            "dataSubscriber",
+            "copy_paths",
+            "signals"
+          ],
+          "folder": "signal_console"
         }
       ]
     }

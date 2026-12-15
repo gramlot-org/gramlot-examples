@@ -7,7 +7,14 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+### Added
+
+- Explore synchronized charts, confidence bands, independent series and missing data in Chart.
+- Mix signals and control the laboratory from a second page in Advanced.
+
 ### Changed
+
+- Select the leaves of a closed remote branch in Hierarchical choices with eagerCheck.
 
 - Compare a two-axis slider with a spring-return joystick in Sliders.
   Try the joystick in Synthesizer to control tremolo and vibrato. Both

@@ -1,7 +1,7 @@
 {
   "key": "checkbox-tree",
   "title": "Hierarchical choices",
-  "description": "Choose a branch: lazy children inherit its check, while disabled nodes keep their state.",
+  "description": "Select a collapsed branch with eagerCheck to load its leaves immediately. Disabled items keep their state.",
   "tags": [
     "checkbox",
     "tree",
@@ -9,7 +9,8 @@
     "popup",
     "lazy",
     "disabled",
-    "checkBoxText"
+    "checkBoxText",
+    "eagerCheck"
   ],
   "requires": [
     "endpoint"

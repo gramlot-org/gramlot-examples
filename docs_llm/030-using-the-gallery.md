@@ -20,9 +20,9 @@ The local gallery bar offers these sections.
 | --- | --- |
 | **Tutorial** | Four short steps build a customer directory. Start here. |
 | **Base** | The reference of the components: fields, bindings, logic, server calls, containers, grids, menus and editors. |
-| **Chart** | Simple charts, 3D charts, maps, chart types and six report lessons. |
+| **Chart** | Simple charts, 3D charts, maps, chart types, six reports and four uPlot lessons in Comparing series. |
 | **Asqueel** | Nine [database lessons](015-database-galleries.md) on selectors, grids, customer records and invoice relations. This section appears when the server supports them. |
-| **Advanced** | Real-time pages, PageStore and WebSocket, chat and AI assistants. |
+| **Advanced** | Real-time pages including Interactive signal laboratory and Signal remote control, PageStore and WebSocket, chat and AI assistants. |
 | **Examples** | Full-page applications. Open **Tools → Visual editor** to build a page and save its Source. |
 
 In **Examples**, choose an application in the tree. It fills the page without
@@ -32,7 +32,7 @@ A lesson has these parts:
 
 - **Example:** the page that runs.
 - **Explanation:** what to try, what changes and why.
-- **Code:** the source of the lesson in Python, JavaScript and Rust.
+- **Code:** the available sources for the lesson. Comparing series and the signal lessons include Python and JavaScript.
 
 For the components and their attributes, read the
 [core manual](https://gramlot.readthedocs.io/en/latest/).
@@ -94,6 +94,11 @@ Open the address that the command prints: `http://127.0.0.1:8790/`.
 
 Each server needs its extra of the package. For example, Flask needs
 `python -m pip install "gramlot-examples[flask]"`.
+
+For the full FastAPI gallery, install
+`python -m pip install "gramlot-examples[fastapi,system-monitor,chat]"`.
+FastAPI loads the system monitor page when building the catalogue, so
+`psutil` must be available even when you open a different lesson.
 
 The lessons of **PageStore and WebSocket** need a WebSocket channel. Only the
 servers `kajenn` and `uvicorn` have it. On the other servers those lessons do not
