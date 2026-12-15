@@ -19,7 +19,7 @@ async function expectedLessons(gallery, count) {
 
 const catalogues = {
     tutorial_gallery: await expectedLessons('tutorial_gallery', 4),
-    advanced_gallery: await expectedLessons('advanced_gallery', 8),
+    advanced_gallery: await expectedLessons('advanced_gallery', 10),
 };
 const displayedOrder = new Map();
 const browser = await chromium.launch({executablePath: process.env.CHROME});

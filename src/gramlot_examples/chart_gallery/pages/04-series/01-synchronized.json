@@ -1,0 +1,13 @@
+{
+  "key": "chart-synchronized",
+  "title": "Synchronized charts",
+  "description": "Read two measurements at the same second with a shared X cursor.",
+  "tags": [
+    "charts",
+    "chartView",
+    "uplot",
+    "syncKey",
+    "cursor"
+  ],
+  "order": 0
+}

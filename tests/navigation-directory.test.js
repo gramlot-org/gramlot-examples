@@ -154,15 +154,15 @@ test("chart directory titles come from metadata", () => {
     assert.equal(navigationDirectory("05-charts").getNode("chart-bars").attr.title, "Bars and live data");
 });
 
-test('the hosted Chart index navigates to all twenty-two lessons; the main Charts folder keeps the grid lessons', () => {
+test('the hosted Chart index navigates to all twenty-six lessons; the main Charts folder keeps the grid lessons', () => {
     const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
     const catalogs = [[join(root, 'chart_gallery/catalog.json'), join(root, 'chart_gallery/pages')]];
     const {families, routes} = buildGallery({catalogs});
     const branches = navigationDirectory('', catalogs).getNodes();
-    assert.deepEqual(branches.map(node => node.label), ['chart-types', 'chart-reports', 'charts-simple', 'charts-3d', 'chart-territories']);
+    assert.deepEqual(branches.map(node => node.label), ['chart-types', 'chart-reports', 'charts-simple', 'charts-3d', 'chart-territories', 'charts-series']);
     const leaves = branches.flatMap(node => node.attr.directory
         ? navigationDirectory(node.attr.directory, catalogs).getNodes() : [node]);
-    assert.equal(leaves.length, 22);
+    assert.equal(leaves.length, 26);
     assert.deepEqual(leaves.map(node => node.label).sort(), families.flatMap(family => family.examples.map(lesson => lesson.key)).sort());
     for (const leaf of leaves) assert.equal(leaf.attr.url, routes[leaf.label].url);
     assert.deepEqual(navigationDirectory('01-simple', catalogs).getNodes().map(node => node.label), ['chart-shares', 'chart-points']);
@@ -221,7 +221,7 @@ test('Asqueel owns the nine database routes and Advanced has no duplicate', () =
     const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
     const catalogs = [[join(root, 'asqueel_gallery/catalog.json'), join(root, 'asqueel_gallery/pages')]];
     const advanced = buildGallery({catalogs: [[join(root, 'advanced_gallery/catalog.json'), join(root, 'advanced_gallery/pages')]]});
-    assert.equal(advanced.families.flatMap(family => family.examples).length, 8);
+    assert.equal(advanced.families.flatMap(family => family.examples).length, 10);
     const {families, routes} = buildGallery({catalogs});
     const keys = families.flatMap(family => family.examples.map(lesson => lesson.key));
     assert.equal(keys.length, 9);
@@ -240,4 +240,11 @@ test('Asqueel owns the nine database routes and Advanced has no duplicate', () =
         ['base-asqueel-01', 'base-asqueel-04']);
     assert.deepEqual(navigationDirectory('82-grid-database', catalogs).getNodes().map(node => node.label),
         ['base-asqueel-03']);
+});
+
+test('slider2d and joystick searches include Sliders and Synthesizer', () => {
+    for (const [directory, key] of [['01-inputs/05-numbers_and_sliders', 'w08'], ['10-realtime', 'realtime-03']]) {
+        const {tags} = navigationDirectory(directory).getNode(key).attr;
+        assert.ok(tags.includes('slider2d') && tags.includes('joystick'), key);
+    }
 });

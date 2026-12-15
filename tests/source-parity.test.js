@@ -6,6 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {GramlotBuilder} from '@gramlot/gramlot';
 import {GramlotFileServer} from '@gramlot/gramlot/server';
 import {collections} from '../src/gramlot_examples/gallery/collections.js';
+import charts from '../src/gramlot_examples/chart_gallery/catalog.json' with {type: 'json'};
+import advanced from '../src/gramlot_examples/advanced_gallery/catalog.json' with {type: 'json'};
 import catalog from '../src/gramlot_examples/catalog.json' with {type: 'json'};
 import {guidedDemo} from '../src/gramlot_examples/gallery/guided-demo.js';
 const python = process.env.GRAMLOT_TEST_PYTHON ?? 'python3';
@@ -72,17 +74,28 @@ else:
     options = dict(title=page.title, locale=page.locale, timeZone=page.time_zone, css=list(page.css))
 print(json.dumps(dict(source=source(b.source), options=options)))
 `;
-for (const example of [...catalog.families.flatMap(family => family.examples.map(item => ({...item, family: family.folder}))), {key: 'guide'}]) {
+function lessons(catalogue, directory) {
+    return catalogue.families.flatMap(family => family.examples.map(item => ({
+        ...item, family: directory + '/' + family.folder
+    })));
+}
+
+for (const example of [
+    ...lessons(catalog, 'pages'),
+    ...lessons(charts, 'chart_gallery/pages').filter(item => item.family.endsWith('/04-series')),
+    ...lessons(advanced, 'advanced_gallery/pages').filter(item => item.key.startsWith('signal-')),
+    {key: 'guide'}
+]) {
     test(`${example.key}: Python and JavaScript author equivalent Source and page options`, async () => {
         const server = new GramlotFileServer(root, {collections});
         // The standard set, the gallery additions and the collections the page declares in gramlots (typst).
         const builder = (PageClass = null) => new GramlotBuilder(null, {collections:
             (PageClass ? server.pageCollections(PageClass) : server.collections).map(item => item.grammar)});
-        const path = example.key === 'guide' ? 'guide' : `src/gramlot_examples/pages/${example.family}/${example.folder}.py`;
+        const path = example.key === 'guide' ? 'guide' : `src/gramlot_examples/${example.family}/${example.folder}.py`;
         let options = null, b;
         if (path === 'guide') { b = builder(); guidedDemo(b.root); }
         else {
-            const {Page} = await import(new URL(`../src/gramlot_examples/pages/${example.family}/${example.folder}.js`, import.meta.url));
+            const {Page} = await import(new URL(`../src/gramlot_examples/${example.family}/${example.folder}.js`, import.meta.url));
             b = builder(Page);
             // The Python main is synchronous; so is the JavaScript main (no dynamic import of a library inside it).
             assert.equal(Page.prototype.main.constructor.name, 'Function', 'main is not async');

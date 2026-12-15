@@ -13,7 +13,7 @@ class Page(GalleryPage):
         lessons = main_content.ul()
         item = lessons.li()
         item.strong('Sliders')
-        item.p('The horizontal and vertical sliders share a level. Try live updates, thin tracks and thumb values in either orientation.')
+        item.p('The horizontal and vertical sliders share a level. Compare the 2D slider, which holds its position, with a joystick that returns to the center.')
         item = lessons.li()
         item.strong('Number editing')
         item.p('Try a comma decimal, an integer and an exact Decimal. Invalid text stays in the field without changing Data.')

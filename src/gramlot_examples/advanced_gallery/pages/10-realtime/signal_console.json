@@ -1,0 +1,12 @@
+{
+  "key": "signal-console",
+  "title": "Signal remote control",
+  "description": "Drive the laboratory from a second page and read the peak back through a Data subscription.",
+  "tags": [
+    "iframe",
+    "dataSubscriber",
+    "copy_paths",
+    "signals"
+  ],
+  "order": 3
+}

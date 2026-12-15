@@ -260,6 +260,8 @@ verification remain separate work.
 | Categorical 3D | Exercise | [chart-bars-3d · 3D bars](../src/gramlot_examples/chart_gallery/pages/02-3d/01-bars_3d.md) |
 | Numeric 3D | Exercise | [chart-surface · Points and surfaces](../src/gramlot_examples/chart_gallery/pages/02-3d/02-surface.md) |
 | GeoJSON maps | Exercise | [chart-territories · Territories](../src/gramlot_examples/chart_gallery/pages/03-maps/01-territories.md) |
+| Comparing time series | Exercise | Synchronized charts, Confidence bands, Independent series and Missing data in Chart |
+| Mixing signals | Exercise | Interactive signal laboratory and Signal remote control in Advanced |
 
 
 ## 020 · Code clarity is a separate checklist

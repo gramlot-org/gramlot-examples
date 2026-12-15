@@ -1,0 +1,14 @@
+{
+  "key": "signal-lab",
+  "title": "Interactive signal laboratory",
+  "description": "Build up to four signals, mix their samples and save a reproducible experiment.",
+  "tags": [
+    "charts",
+    "uplot",
+    "dataFormula",
+    "waveform",
+    "samples",
+    "signals"
+  ],
+  "order": 2
+}

@@ -213,7 +213,10 @@ Object.assign(LOGIC, {
     async 'checkbox-tree'(page) {
         const host=page.locator('#hierarchy');await host.locator('input.summary').click();
  const tree=host.locator('gramlot-tree');
+ const both = 'documents.catalog.guide,documents.catalog.reference';
  await tree.locator('[data-path="documents"] > .row > input').click();
+ await page.waitForFunction(expected => gramlot.data.getItem('selected') === expected, both);
+ assert.equal(await tree.locator('[data-path="documents"]').getAttribute('aria-expanded'), 'false');
  await tree.locator('[data-path="documents"] > .row > .expander').click();
  await tree.locator('[data-path="documents.catalog"] > .row > .expander').click();
  for (const child of ['guide', 'reference']) {
@@ -225,7 +228,7 @@ Object.assign(LOGIC, {
  assert.equal(await tree.locator('[data-path="documents.fixed"] > .row > input').isDisabled(),true);
  assert.equal(await tree.locator('[data-path="documents.blocked"] > .row > input').isChecked(),false);
  assert.equal(await tree.locator('[data-path="documents.blocked"] > .row > input').isDisabled(),true);
- assert.equal(await page.locator('#selected-paths').textContent(), 'documents.catalog');
+ assert.equal(await page.locator('#selected-paths').textContent(), both);
  const identity=await tree.elementHandle();
  await tree.locator('[data-path="documents"] > .row > input').press('Escape');
  await page.locator('#clear').click();

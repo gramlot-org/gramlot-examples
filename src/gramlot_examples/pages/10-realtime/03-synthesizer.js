@@ -52,9 +52,9 @@ export class Page extends GalleryPage {
         pane.p('Shift: hold · Z/X: octave', {class: 'keys-hint'});
         pane.dataController({func: 'syncVoices', held: '^.held', transpose: '=.transpose', layers: '=.synth.layers', attack: '=.synth.attack', release: '=.synth.release',
             cutoff: '=.synth.cutoff', resonance: '=.synth.resonance', volume: '=.synth.volume',
-            vibratoRate: '=.synth.vibratoRate', vibratoDepth: '=.synth.vibratoDepth', balance: '=.synth.balance'});
+            stick: '=.stick', vibratoRate: '=.synth.vibratoRate', vibratoDepth: '=.synth.vibratoDepth', balance: '=.synth.balance'});
         pane.dataController({func: 'updateSynth', cutoff: '^.synth.cutoff', resonance: '^.synth.resonance', volume: '^.synth.volume',
-            vibratoRate: '^.synth.vibratoRate', vibratoDepth: '^.synth.vibratoDepth', balance: '^.synth.balance'});
+            stick: '^.stick', vibratoRate: '^.synth.vibratoRate', vibratoDepth: '^.synth.vibratoDepth', balance: '^.synth.balance'});
         pane.dataController({func: 'listPresets', _onStart: true});
         pane.dataController({func: 'selectSound', selection: '^.librarySelection'});
         pane.dataController({func: 'releaseAll', hold: '^.hold', held: '=.held'});
@@ -96,6 +96,10 @@ export class Page extends GalleryPage {
         const output = this.module(synth, 'Output', 1);
         output.knob({value: '^.volume', default: 70, min: 0, max: 100, step: 1, lbl: 'Volume', lbl_position: 'BC', showValue: true, live: true});
         output.knob({value: '^.balance', default: 0, min: -100, max: 100, step: 1, lbl: 'Balance', lbl_position: 'BC', showValue: true, live: true});
+
+        const modulation = this.module(panel, 'Joystick', 1);
+        modulation.slider2d({point: '^.stick', variant: 'joystick', lbl: 'X tremolo · Y vibrato', lbl_position: 'BC',
+            min: -100, max: 100, step: 1, curve: 'quadratic', returnSpeed: 200, returnEasing: 'ease-out'});
     }
 
     /** A titled panel section with a formlet of `columns` knobs. */

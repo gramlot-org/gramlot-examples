@@ -191,12 +191,15 @@ gramlot.addProxy('logic', {
             analyser.fftSize = FFT_SIZE;
             analyser.minDecibels = MINIMUM_DB;
             filter.connect(volume).connect(panner).connect(compressor).connect(analyser).connect(context.destination);
-            // One vibrato LFO for all voices: its output, scaled to cents, drives the detune of every oscillator.
+            // One LFO drives both pitch in cents and the gain of the whole instrument.
             const vibrato = context.createOscillator();
             const vibratoDepth = context.createGain();
             vibrato.connect(vibratoDepth);
+            const tremoloDepth = context.createGain();
+            tremoloDepth.gain.value = 0;
+            vibrato.connect(tremoloDepth).connect(volume.gain);
             vibrato.start();
-            this.synthAudio = {context, filter, volume, panner, analyser, vibrato, vibratoDepth, voices: new Map(), activeUntil: 0, scopeNode: null};
+            this.synthAudio = {context, filter, volume, panner, analyser, vibrato, vibratoDepth, tremoloDepth, voices: new Map(), activeUntil: 0, scopeNode: null};
         }
         const audio = this.synthAudio;
         if (audio.context.state !== 'running') audio.context.resume();
@@ -271,16 +274,20 @@ gramlot.addProxy('logic', {
         for (const entry of kwargs.held?.getNodes() ?? []) if (entry.value) node.SET(`.held.${entry.label}`, null);
     },
 
-    /** Applies filter, volume, balance and vibrato while the knobs move. */
+    /** Applies the sound and live joystick modulation to all voices. */
     updateSynth(_node, kwargs) {
         const audio = this.synthAudio;
         if (!audio) return;
         audio.filter.frequency.value = kwargs.cutoff;
         audio.filter.Q.value = kwargs.resonance;
-        audio.volume.gain.value = kwargs.volume / 100;
+        const volume = kwargs.volume / 100;
+        // The sine swings equally above and below the midpoint. Keep the peak at the chosen volume.
+        const swing = volume * Math.abs(kwargs.stick?.getItem('x') ?? 0) / 200;
+        audio.volume.gain.value = volume - swing;
+        audio.tremoloDepth.gain.value = swing;
         audio.panner.pan.value = (kwargs.balance ?? 0) / 100;
         audio.vibrato.frequency.value = kwargs.vibratoRate ?? 5;
-        audio.vibratoDepth.gain.value = kwargs.vibratoDepth ?? 0;
+        audio.vibratoDepth.gain.value = (kwargs.vibratoDepth ?? 0) + Math.abs(kwargs.stick?.getItem('y') ?? 0);
     },
 
     /** Writes the scopes to Data while a note sounds, at most every FRAME_MS, for the last note played.

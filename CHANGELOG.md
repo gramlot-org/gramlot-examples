@@ -7,6 +7,21 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+## [0.6.2] — 2026-12-15
+
+### Added
+
+- Explore synchronized charts, confidence bands, independent series and missing data in Chart.
+- Mix signals and control the laboratory from a second page in Advanced.
+
+### Changed
+
+- Select the leaves of a closed remote branch in Hierarchical choices with eagerCheck.
+
+- Compare a two-axis slider with a spring-return joystick in Sliders.
+  Try the joystick in Synthesizer to control tremolo and vibrato. Both
+  lessons use the standard slider2d input in Python and JavaScript.
+
 ## [0.6.1] — 2026-12-15
 
 ### Changed
@@ -119,7 +134,8 @@ MAJOR.MINOR version of the core.
 
 - The Python server filter of the gallery. No lesson requires the Python server now.
 
-[Unreleased]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/gramlot-org/gramlot-examples/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/gramlot-org/gramlot-examples/compare/v0.5.0...v0.5.1

@@ -78,7 +78,7 @@ class BuildGalleryTests(unittest.TestCase):
     def test_chart_gallery_common_catalogue_replaces_the_package_catalogue(self):
         charts = PACKAGE / "chart_gallery"
         gallery = build_gallery([(charts / "catalog.json", charts / "pages")])
-        self.assertEqual([family["key"] for family in gallery["families"]], ["chart-types", "charts-simple", "charts-3d", "charts-maps", "chart-reports"])
+        self.assertEqual([family["key"] for family in gallery["families"]], ["chart-types", "charts-simple", "charts-3d", "charts-maps", "chart-reports", "charts-series"])
         self.assertNotIn("e01", gallery["routes"])
         self.assertEqual(gallery["routes"]["pages/00-index"]["page"], charts / "pages" / "00-index.py")
         self.assertEqual(gallery["routes"]["chart-shares"]["url"], "pages/01-simple/01-shares")

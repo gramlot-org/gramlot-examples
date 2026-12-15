@@ -1,0 +1,13 @@
+{
+  "key": "chart-independent",
+  "title": "Independent series",
+  "description": "Compare two instruments that report their measurements at different times.",
+  "tags": [
+    "charts",
+    "chartView",
+    "uplot",
+    "xFields",
+    "sampling"
+  ],
+  "order": 2
+}

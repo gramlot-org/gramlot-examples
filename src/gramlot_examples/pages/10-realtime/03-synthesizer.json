@@ -1,7 +1,7 @@
 {
   "key": "realtime-03",
   "title": "Synthesizer",
-  "description": "Play a polyphonic Web Audio synthesizer with knobs, a sound library and live scopes.",
+  "description": "Play a polyphonic Web Audio synthesizer. Move the joystick to add tremolo and vibrato in Python and JavaScript.",
   "tags": [
     "audio",
     "synthesizer",
@@ -9,7 +9,11 @@
     "keyboard",
     "tree",
     "drawer",
-    "uplot"
+    "uplot",
+    "slider2d",
+    "joystick",
+    "tremolo",
+    "vibrato"
   ],
   "order": 2
 }
