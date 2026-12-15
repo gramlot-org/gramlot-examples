@@ -7,6 +7,12 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+### Changed
+
+- Compare a two-axis slider with a spring-return joystick in Sliders.
+  Try the joystick in Synthesizer to control tremolo and vibrato. Both
+  lessons use the standard slider2d input in Python and JavaScript.
+
 ## [0.6.1] — 2026-12-15
 
 ### Changed

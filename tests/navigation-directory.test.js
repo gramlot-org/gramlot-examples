@@ -241,3 +241,10 @@ test('Asqueel owns the nine database routes and Advanced has no duplicate', () =
     assert.deepEqual(navigationDirectory('82-grid-database', catalogs).getNodes().map(node => node.label),
         ['base-asqueel-03']);
 });
+
+test('slider2d and joystick searches include Sliders and Synthesizer', () => {
+    for (const [directory, key] of [['01-inputs/05-numbers_and_sliders', 'w08'], ['10-realtime', 'realtime-03']]) {
+        const {tags} = navigationDirectory(directory).getNode(key).attr;
+        assert.ok(tags.includes('slider2d') && tags.includes('joystick'), key);
+    }
+});

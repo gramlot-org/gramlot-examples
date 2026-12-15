@@ -211,3 +211,9 @@ def test_chart_gallery_navigation_lists_its_families_and_the_chart_types():
     assert [n.label for n in navigation_directory("01-simple", catalogs).nodes] == ["chart-shares", "chart-points"]
     assert [n.label for n in navigation_directory("05-charts").nodes] == ["chart-bars", "chart-trends", "grid-charts"]
 
+
+
+def test_slider2d_and_joystick_searches_include_both_lessons():
+    for directory, key in [('01-inputs/05-numbers_and_sliders', 'w08'), ('10-realtime', 'realtime-03')]:
+        tags = navigation_directory(directory).get_node(key).attr['tags']
+        assert {'slider2d', 'joystick'}.issubset(tags), key

@@ -1,7 +1,7 @@
 {
   "key": "w08",
   "title": "Sliders",
-  "description": "Adjust one level horizontally or vertically. Compare stepped, live and committed changes, track thickness and thumb values.",
+  "description": "Compare horizontal and vertical sliders, move a point on a 2D slider and set the return speed and curve of a joystick.",
   "tags": [
     "fields",
     "input",
@@ -11,7 +11,10 @@
     "range",
     "steps",
     "numbers",
-    "sliders"
+    "sliders",
+    "slider2d",
+    "joystick",
+    "vertical"
   ],
   "order": 7,
   "presentation": "content"

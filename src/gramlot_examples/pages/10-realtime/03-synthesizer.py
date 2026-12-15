@@ -60,10 +60,10 @@ class Page(GalleryPage):
         pane.dataController(func="syncVoices", held="^.held", transpose="=.transpose", layers="=.synth.layers",
                             attack="=.synth.attack", release="=.synth.release",
                             cutoff="=.synth.cutoff", resonance="=.synth.resonance", volume="=.synth.volume",
-                            vibratoRate="=.synth.vibratoRate", vibratoDepth="=.synth.vibratoDepth", balance="=.synth.balance")
+                            stick="=.stick", vibratoRate="=.synth.vibratoRate", vibratoDepth="=.synth.vibratoDepth", balance="=.synth.balance")
         pane.dataController(func="updateSynth", cutoff="^.synth.cutoff", resonance="^.synth.resonance",
                             volume="^.synth.volume",
-                            vibratoRate="^.synth.vibratoRate", vibratoDepth="^.synth.vibratoDepth", balance="^.synth.balance")
+                            stick="^.stick", vibratoRate="^.synth.vibratoRate", vibratoDepth="^.synth.vibratoDepth", balance="^.synth.balance")
         pane.dataController(func="listPresets", _onStart=True)
         pane.dataController(func="selectSound", selection="^.librarySelection")
         pane.dataController(func="releaseAll", hold="^.hold", held="=.held")
@@ -112,6 +112,10 @@ class Page(GalleryPage):
                     showValue=True, live=True)
         output.knob(value="^.balance", default=0, min=-100, max=100, step=1, lbl="Balance", lbl_position="BC",
                     showValue=True, live=True)
+
+        modulation = self.module(panel, "Joystick", 1)
+        modulation.slider2d(point="^.stick", variant="joystick", lbl="X tremolo · Y vibrato", lbl_position="BC",
+                            min=-100, max=100, step=1, curve="quadratic", returnSpeed=200, returnEasing="ease-out")
 
     def module(self, parent, title, columns):
         """A titled panel section with a formlet of `columns` knobs."""

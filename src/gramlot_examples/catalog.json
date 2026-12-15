@@ -170,7 +170,7 @@
         {
           "key": "w08",
           "title": "Sliders",
-          "description": "Adjust one level horizontally or vertically. Compare stepped, live and committed changes, track thickness and thumb values.",
+          "description": "Compare horizontal and vertical sliders, move a point on a 2D slider and set the return speed and curve of a joystick.",
           "tags": [
             "fields",
             "input",
@@ -180,7 +180,10 @@
             "range",
             "steps",
             "numbers",
-            "sliders"
+            "sliders",
+            "slider2d",
+            "joystick",
+            "vertical"
           ],
           "presentation": "content",
           "folder": "05-numbers_and_sliders/01-horizontal_slider"
@@ -2164,7 +2167,7 @@
         {
           "key": "realtime-03",
           "title": "Synthesizer",
-          "description": "Play a polyphonic Web Audio synthesizer with knobs, a sound library and live scopes.",
+          "description": "Play a polyphonic Web Audio synthesizer. Move the joystick to add tremolo and vibrato in Python and JavaScript.",
           "tags": [
             "audio",
             "synthesizer",
@@ -2172,7 +2175,11 @@
             "keyboard",
             "tree",
             "drawer",
-            "uplot"
+            "uplot",
+            "slider2d",
+            "joystick",
+            "tremolo",
+            "vibrato"
           ],
           "folder": "03-synthesizer"
         }

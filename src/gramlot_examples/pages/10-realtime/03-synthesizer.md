@@ -17,6 +17,11 @@ Click the synthesizer once to give it the keyboard focus. Then play with the com
 Several keys sound together. Hold Shift to keep the notes sounding: releasing Shift releases them.
 Z and X transpose the whole keyboard one octave down or up.
 
+In the Python or JavaScript example, hold **A** while dragging the **Joystick**.
+Move left or right for tremolo (pulsing volume), up or down for extra vibrato
+(pulsing pitch), or diagonally for both. **Rate Hz** controls both effects.
+Release the joystick while holding the note to hear the original sound return.
+
 Choose a sound in the **Sounds** drawer on the left. Open **Sound** on the right to combine three
 oscillators, then save the result: it appears under My sounds. Open **Scope** at the bottom to see
 the waveform, harmonics and Lissajous figure of the output.
@@ -29,6 +34,11 @@ The main container has `datapath="keyboard"`. All paths below are relative to it
   is the intensity, from 1 to 127. The mouse, the computer keys and Shift write this branch.
 - `.synth` contains the sound: envelope, filter, vibrato, volume, balance and the three layers under
   `.synth.layers`. The knobs and the oscillator fields bind to these values.
+- `.stick` holds the live joystick position outside the saved sound. The native
+  `slider2d(point="^.stick", variant="joystick")` writes both coordinates in one Bag.
+  The quadratic curve gives fine control near the center. Half travel produces
+  25% tremolo on X or 25 extra cents on Y. Both directions use the same depth.
+  On release, `returnSpeed=200` and `returnEasing="ease-out"` bring both axes to zero.
 - `.transpose` is the Octave knob, from −2 to +2.
 
 The keys light up through their `class` attribute: `^.held.n60:={} ? 'key white on' : 'key white'`.
@@ -36,8 +46,8 @@ No handler changes the DOM classes.
 
 ## One Logic for three pages
 
-The JavaScript, Python and Rust files declare the same Page. The browser behaviour is the `Logic`
-class of `03-synthesizer.js`, which all three use. In **Code** it is the shared **Logic** tab.
+The Python and JavaScript pages include the joystick. The Rust page uses the knobs alone.
+All three use the browser logic in `03-synthesizer_aux.js`.
 
 The key and mouse handlers are one line and call a Logic method, for example
 `connect_onpointerdown="gramlot.logic.keyboardPress(this, event)"`. `this` is the Source node, so the
@@ -49,7 +59,7 @@ The controllers name the other methods with `func`:
 - `syncVoices` runs when `.held` changes. It starts one voice for each new note and releases the
   voices whose note left the branch. A changed intensity on a sounding note moves its gain in
   about 15 ms.
-- `updateSynth` runs when the filter, volume or vibrato knobs move. It changes the shared audio
+- `updateSynth` runs when a sound knob or the joystick moves. It changes the shared audio
   nodes, also while notes sound.
 - `listPresets`, `selectSound` and `savePreset` manage the sound library.
 
@@ -59,8 +69,9 @@ and reads the current sound when a voice starts.
 ## The audio graph
 
 Each voice mixes its active layers into one envelope. All voices then pass through a low-pass
-filter, the volume, a stereo balance, a compressor and an analyser. One low-frequency oscillator drives the detune of
-every oscillator: this is the vibrato. The compressor keeps a chord below clipping.
+filter, the volume, a stereo balance, a compressor and an analyser. One low-frequency oscillator drives
+both the detune of every voice and the volume gain. At full tremolo the gain swings from
+silence to the selected volume. At full vibrato the joystick adds 100 cents to the knob setting. The compressor keeps a chord below clipping.
 
 Browsers start audio only inside a user gesture. The handler methods call `unlockAudio()` first:
 it creates the audio context and resumes it when it is suspended.
