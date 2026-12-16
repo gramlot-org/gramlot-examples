@@ -26,12 +26,11 @@ description. Both views keep Inspector, Example, Explanation and Code.
 Owner confirmation, 2026-12-14 (translated): “Yes, title only in the tab
 inside the gallery.”
 
-Open **Settings → Style** on the main toolbar. The gallery follows the
-system color scheme. Choose a named theme and adjust its available Ant
-palette, rounding, density, font size, toolbar labels and motion. Branded
-themes keep their colors. Reset restores the selected theme's defaults.
-Changes apply to open lessons and persist in this browser. In General,
-leave Touch mode on Automatic to follow the device or choose On or Off.
+Open **Settings** on the main toolbar. **General** offers Theme, Scheme,
+Variant and Palette. Choose System to follow the device's color scheme.
+Leave Touch mode on Automatic to follow the device or choose On or Off.
+**Styling** offers presets and adjustments for spacing, contrast, typography,
+geometry and icons. The host supplies these panels to all gallery sections.
 **Widgets** controls label position and the surrounding box. The start
 page shares these choices with the gallery frames and their lessons.
 An explicit label position in a lesson takes precedence over the default.

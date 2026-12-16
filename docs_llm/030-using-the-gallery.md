@@ -55,7 +55,7 @@ unwrapped Examples application.
 6. Select **Explanation** to read how the example works.
 7. Select **Code** to read the source. Select **Python**, **JavaScript** or **Rust**. A lesson with a browser file or a style sheet also has **Logic** and **CSS**.
 
-The round button beside the title of a lesson opens the **Gramlot inspector**.
+The button beside the lesson description opens the **Gramlot inspector**.
 The inspector shows the **Data**, the **Source** and the **Styles** of the lesson.
 Change a value in the example and look at **Data**: the same value changes there.
 
@@ -63,11 +63,10 @@ The gear button on the left opens **Settings**:
 
 | Setting | Effect |
 | --- | --- |
-| **Style → Base theme** | Choose a theme. The scheme follows the system. Reset restores the selected theme. |
-| **Style → Color variant** | Select an Ant palette for an unbranded theme. |
-| **Style → Rounding, Density, Font size** | Adjust the shape, spacing and type scale. |
-| **Style → Toolbar labels** | Choose Automatic, Beside, Below or Icons only. Commands without icons keep their labels. |
-| **Style → Animations and transitions** | Enable or disable motion. |
+| **General → Theme** | Choose the base theme. |
+| **General → Scheme** | Follow the system or choose Light or Dark. |
+| **General → Variant and Palette** | Select the appearance and colors available for the theme. |
+| **Styling** | Choose a preset or adjust spacing, contrast, typography, geometry and icons. |
 | **Tabs** | Show or hide the gallery tabs. They start hidden. Open lessons keep their own tabs. |
 | **Widgets → Label position** | Set the default position of field labels in lessons. |
 | **Touch mode** | The touch mode of the lessons: automatic, on or off. |
