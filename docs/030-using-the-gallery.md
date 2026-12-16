@@ -65,10 +65,12 @@ The gear button on the left opens **Settings**:
 
 | Setting | Effect |
 | --- | --- |
-| **General → Theme** | Choose the base theme. |
-| **General → Scheme** | Follow the system or choose Light or Dark. |
-| **General → Variant and Palette** | Select the appearance and colors available for the theme. |
-| **Styling** | Choose a preset or adjust spacing, contrast, typography, geometry and icons. |
+| **Style → Base theme** | Choose a theme. Light and dark mode follow the system. **Reset all** restores the selected theme's defaults. |
+| **Style → Color variant** | Select an Ant palette for an unbranded theme. |
+| **Style → Spacing** | Drag the dot left or right for horizontal spacing and up or down for vertical spacing. The center uses the theme defaults. |
+| **Style → Rounding, Font size** | Adjust corner rounding and text size. |
+| **Style → Toolbar labels** | Choose Automatic, Beside, Below or Icons only. Commands without icons keep their labels. |
+| **Style → Animations** | Enable or disable motion. |
 | **Tabs** | Show or hide the gallery tabs. They start hidden. Open lessons keep their own tabs. |
 | **Widgets → Label position** | Set the default position of field labels in lessons. |
 | **Touch mode** | The touch mode of the lessons: automatic, on or off. |
