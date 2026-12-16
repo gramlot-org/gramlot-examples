@@ -29,11 +29,12 @@ inside the gallery.”
 Open **Settings → Style** on the main toolbar. Choose a **Base theme**
 and, for unbranded themes, a **Color variant**. Light and dark mode follow
 the system. Drag the **Spacing** dot horizontally or vertically to adjust
-each axis independently. The center uses the theme's spacing. **Reset all**
+each axis independently. The center uses the theme's spacing. **Reset style**
 restores all defaults for the selected theme. Changes apply immediately
 to open lessons and persist in this browser.
 In **General**, leave Touch mode on Automatic to follow the device or choose On or Off.
-**Widgets** controls label position and the surrounding box. The start
+**Widgets** controls label position and the surrounding box. Use **Reset widgets**
+to restore these choices separately from Style. The start
 page shares these choices with the gallery frames and their lessons.
 An explicit label position in a lesson takes precedence over the default.
 

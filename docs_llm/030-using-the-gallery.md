@@ -63,7 +63,7 @@ The gear button on the left opens **Settings**:
 
 | Setting | Effect |
 | --- | --- |
-| **Style → Base theme** | Choose a theme. Light and dark mode follow the system. **Reset all** restores the selected theme's defaults. |
+| **Style → Base theme** | Choose a theme. Light and dark mode follow the system. **Reset style** restores the selected theme's defaults. |
 | **Style → Color variant** | Select an Ant palette for an unbranded theme. |
 | **Style → Spacing** | Drag the dot left or right for horizontal spacing and up or down for vertical spacing. The center uses the theme defaults. |
 | **Style → Rounding, Font size** | Adjust corner rounding and text size. |
@@ -71,6 +71,7 @@ The gear button on the left opens **Settings**:
 | **Style → Animations** | Enable or disable motion. |
 | **Tabs** | Show or hide the gallery tabs. They start hidden. Open lessons keep their own tabs. |
 | **Widgets → Label position** | Set the default position of field labels in lessons. |
+| **Widgets → Variant** | Preview a card or use the theme defaults. Customize text color, background, border, rounding and shadow. **Reset widgets** restores the widget defaults. |
 | **Touch mode** | The touch mode of the lessons: automatic, on or off. |
 
 <a id="ge-030-015"></a>
