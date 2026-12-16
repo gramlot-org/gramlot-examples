@@ -49,7 +49,7 @@ async function opened(site, url) {
 /** Call `name` of the page; return the text of the answer. */
 async function call(site, gallery, page, contentType, name, params) {
     if (contentType === 'source' && name === 'main' && page.wrapper !== null) params = {...params, wrapper: page.wrapper};
-    const response = await site.fetch(new Request(`http://test/${gallery}/gramlot/rpc`, {method: 'POST',
+    const response = await site.fetch(new Request(`http://test${page.config.rpcUrl}`, {method: 'POST',
         headers: {'content-type': 'application/json', cookie: page.cookie},
         body: toTytx({id: 'r1', pageId: page.pageId, contentType, name, params})}));
     assert.equal(response.status, 200);
@@ -148,7 +148,7 @@ test('the site opens each lesson that is a gallery page', async t => {
             continue;
         }
         const page = await opened(site, `/${gallery}/${lesson}?wrapper=data,gallery`);
-        assert.ok(page.text.includes(`/${gallery}/gramlot/requires/GalleryPage/gallery_page.js`), lesson);
+        assert.ok(page.text.includes(`/gramlot/requires/GalleryPage/gallery_page.js`), lesson);
         const answer = await call(site, gallery, page, 'source', 'main', {});
         assert.ok(!('error' in answerEnvelope(answer)), `${lesson}: ${answer.slice(0, 300)}`);
         assert.ok(answer.includes('_gramlot.gallery') && answer.includes('gramlot.dev.openInspector()'), lesson);
@@ -280,33 +280,34 @@ test('the site serves the start page, the galleries and the lessons', async t =>
     const site = await createSite(await applications('node'));
     t.after(() => site.shutdown());
     assert.deepEqual(site.applications.map(application => application.code).sort(),
-        [...Object.keys(GALLERIES), 'examples_gallery', 'start'].sort());
+        ['galleries']);
     assert.match((await opened(site, '/')).text, /<title>Gramlot galleries<\/title>/);
     const examples = await opened(site, '/examples_gallery/');
     assert.ok(examples.text.includes('/examples_gallery/index_aux.js'));
     const navigation = await call(site, 'examples_gallery', examples, 'source', 'main', {});
     assert.ok(navigation.includes('/gallery/07-tools/02-visual_source') && !navigation.includes('wrapper='));
     for (const [gallery, [, title]] of Object.entries(GALLERIES)) {
-        const application = site.applications.find(item => item.code === gallery);
+        const application = site.applications[0];
         // The application has its storage mount: its name is the code, its folder is the pages folder.
         assert.ok(application.storage.hasMount(gallery) && application.remoteEdit === false);
-        assert.equal(application.storage.mounts.get(gallery), application.pagesRoot);
+        assert.equal(application.storage.mounts.get(gallery), application.sections.find(section => section.code === gallery).pagesRoot);
         const index = await opened(site, `/${gallery}/`);
+        assert.equal(index.config.rpcUrl, '/gramlot/rpc');
         assert.ok(index.text.includes(`<title>${title}</title>`), gallery);
-        assert.ok(index.text.includes(`/${gallery}/gramlot/requires/GalleryIndexPage/gallery_index_page.js`));
+        assert.ok(index.text.includes(`/gramlot/requires/GalleryIndexPage/gallery_index_page.js`));
         assert.ok(index.text.includes(`/${gallery}/index_aux.js`));
         // The introduction is a `GalleryPage`.
-        assert.ok((await opened(site, `/${gallery}/00-index?wrapper=data,gallery`)).text.includes(`/${gallery}/gramlot/requires/GalleryPage/gallery_page.js`));
+        assert.ok((await opened(site, `/${gallery}/00-index?wrapper=data,gallery`)).text.includes(`/gramlot/requires/GalleryPage/gallery_page.js`));
     }
-    assert.equal((await site.fetch(new Request('http://test/gallery/gramlot/requires/GalleryIndexPage/gallery_index_page.js'))).status, 200);
+    assert.equal((await site.fetch(new Request('http://test/gramlot/requires/GalleryIndexPage/gallery_index_page.js'))).status, 200);
     // A lesson with the presentation `content`: GalleryPage gives it the container.
     let page = await opened(site, '/tutorial_gallery/01-customer-directory/01-customer_name?wrapper=data,gallery');
     assert.ok((await call(site, 'tutorial_gallery', page, 'source', 'main', {})).includes('example-page stack'));
-    assert.ok(page.text.includes('/tutorial_gallery/gramlot/requires/GalleryPage/gallery_page.js'));
-    assert.ok(!page.text.includes('/tutorial_gallery/gramlot/requires/GalleryPage/gallery_page.css'));
+    assert.ok(page.text.includes('/gramlot/requires/GalleryPage/gallery_page.js'));
+    assert.ok(!page.text.includes('/gramlot/requires/GalleryPage/gallery_page.css'));
     assert.ok(!page.text.includes('_aux.js'));
     // A lesson with start data and a browser file: the data comes from the storage mount of the gallery.
-    const gallery = site.applications.find(item => item.code === 'gallery');
+    const gallery = site.applications[0].sections.find(section => section.code === 'gallery');
     assert.ok(gallery.storage.node('gallery:03-controllers/01-logic/03-named_logic_data.tytx').exists());
     page = await opened(site, '/gallery/03-controllers/01-logic/03-named_logic?wrapper=data,gallery');
     assert.ok(page.text.includes('/gallery/03-controllers/01-logic/03-named_logic_aux.js'));
@@ -358,7 +359,7 @@ test('the lesson wrapper shows the example, explanation and code', async t => {
     assert.ok(answer.split('gramlot-code-mirror').length - 1 === 4 && answer.includes('gramlot-py') && answer.includes('gramlot-rs'));
     assert.ok(answer.includes('gramlot.addProxy('));
     // The application knows the lessons: it gives the address of a lesson to each link to the text of a lesson.
-    const application = site.applications.find(item => item.code === 'gallery');
+    const application = site.applications[0].sections.find(section => section.code === 'gallery');
     const links = (lesson, text) => application.lessonLinks(lesson, text);
     const lesson = '03-controllers/01-logic/03-named_logic';
     assert.equal(links(lesson, '[a](01-formula.md) [b](02-controller.md#part)'),
@@ -477,7 +478,7 @@ test('the invoice gallery uses page requirements and shows all sources', async t
     const {dbCapabilities} = await import('@gramlot/gramlot/page');
     const mounts = await applications('node');
     for (const mount of mounts) {
-        if (['chart_gallery', 'asqueel_gallery'].includes(mount.code)) {
+        if (mount.code === 'galleries') {
             mount.db = {capabilities: dbCapabilities({base: true, extended: true})};
         }
     }
@@ -485,7 +486,7 @@ test('the invoice gallery uses page requirements and shows all sources', async t
     t.after(() => site.shutdown());
     const geo = () => ({type: 'FeatureCollection', features: []});
     for (const app of site.applications) {
-        if (['chart_gallery', 'asqueel_gallery'].includes(app.code)) {
+        if (app.code === 'galleries') {
             app.invoices = {codedGeoJSON: geo, stateGeoJSON: geo};
         }
     }

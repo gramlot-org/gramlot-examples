@@ -42,7 +42,7 @@ export function collectionAssets() {
  * the mixin are in the class that this function returns.
  */
 export function galleryApplicationClass(adapterClass) {
-    return class GalleryApplication extends adapterClass {
+    return class GalleryApplication extends lessonFiles(adapterClass) {
         constructor(pages, {remoteEdit = false, ...options} = {}) {
             // The server imports the page again at each request: a saved lesson runs at once.
             if (remoteEdit) options.reload = true;
@@ -61,6 +61,13 @@ export function galleryApplicationClass(adapterClass) {
         /** The pages folder of the gallery, as an absolute path. */
         get pagesRoot() { return realpathSync(this.gramlotServer.pagesDir); }
 
+        lessonGallery(filename) { return this; }
+    };
+}
+
+/** Shared lesson operations for a standalone folder or a section of the hosted application. */
+function lessonFiles(Base) {
+    return class extends Base {
         /**
          * The document service of the server for the JavaScript file of `lesson`.
          *
@@ -107,4 +114,15 @@ export function galleryApplicationClass(adapterClass) {
             return (await this.lessonFiles(lesson).save({key: lesson, content, revision})).revision;
         }
     };
+}
+
+export class LessonFolder extends lessonFiles(Object) {
+    constructor(application, code, pages) {
+        super();
+        this.storage = application.storage;
+        this.remoteEdit = application.remoteEdit;
+        this.code = code;
+        this.pagesRoot = realpathSync(pages);
+        this.storage.addMount({name: code, protocol: 'local', base_path: this.pagesRoot});
+    }
 }

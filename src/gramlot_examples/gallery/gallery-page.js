@@ -26,7 +26,7 @@ const REVERT = "this.SET('.javascript', saved); this.SET('.status', 'The last sa
  *
  * The index selects `data,gallery`. The first wrapper loads initial Data. The second
  * prepares the surrounding controls and passes the example container to the next stage.
- * The application class of the gallery adds that mount: its name is the `code` of the application.
+ * Each gallery folder owns a storage mount named after its section.
  * The page above the lesson sends its settings: they arrive below `_gramlot.settings` in the Data of the
  * lesson. The label position (`lbl_position`) is the default of the fields of the lesson. The touch mode
  * (`touchMode`) goes to the browser method `gramlot.gallery.setTouchMode` (`gallery_page.js`).
@@ -37,31 +37,35 @@ export function galleryPageClass(Base) {
         static module_url = import.meta.url;
         static js_requires = 'gallery_page';
 
+        get lessonGallery() {
+            return this.application.lessonGallery(realpathSync(fileURLToPath(this.constructor.module_url)));
+        }
+
         lessonPath() {
             const pageFile = realpathSync(fileURLToPath(this.constructor.module_url));
-            return relative(realpathSync(this.application.gramlotServer.pagesDir), pageFile)
+            return relative(realpathSync(this.lessonGallery.pagesRoot), pageFile)
                 .replace(/\.[^./\\]+$/, '').split(sep).join('/');
         }
 
-        get remoteEdit() { return this.application.remoteEdit; }
+        get remoteEdit() { return this.lessonGallery.remoteEdit; }
 
         lessonCard(lesson) {
-            return JSON.parse(this.storage.node(`${this.application.code}:${lesson}.json`).readText());
+            return JSON.parse(this.storage.node(`${this.lessonGallery.code}:${lesson}.json`).readText());
         }
 
         lessonData(lesson) {
-            const data = this.storage.node(`${this.application.code}:${lesson}_data.tytx`);
+            const data = this.storage.node(`${this.lessonGallery.code}:${lesson}_data.tytx`);
             return data.exists() ? data.readText() : null;
         }
 
         overviews() {
             const texts = new Bag();
-            for (const file of readdirSync(this.application.gramlotServer.pagesDir, {recursive: true}).sort()) {
+            for (const file of readdirSync(this.lessonGallery.pagesRoot, {recursive: true}).sort()) {
                 const path = file.split(sep).join('/');
                 if (!path.endsWith('/' + INDEX + '.md')) continue;
                 const key = path.slice(0, -3);
-                const text = this.storage.node(`${this.application.code}:${path}`).readText();
-                texts.setItem(key, this.application.lessonLinks(key, text));
+                const text = this.storage.node(`${this.lessonGallery.code}:${path}`).readText();
+                texts.setItem(key, this.lessonGallery.lessonLinks(key, text));
             }
             return texts;
         }
@@ -94,7 +98,7 @@ export function galleryPageClass(Base) {
          */
         lesson_save({lesson, content, revision}) {
             if (lesson !== this.lessonPath()) throw new Error('A lesson can only save its own file');
-            return this.application.lessonSave(lesson, content, revision);
+            return this.lessonGallery.lessonSave(lesson, content, revision);
         }
 
         /**
@@ -107,22 +111,22 @@ export function galleryPageClass(Base) {
             const texts = new Bag();
             const files = [['explanation', '.md'], ...this.constructor.codeFiles.map(([caption, suffix]) => [caption.toLowerCase(), suffix])];
             for (const [name, suffix] of files) {
-                const file = this.storage.node(`${this.application.code}:${lesson}${suffix}`);
+                const file = this.storage.node(`${this.lessonGallery.code}:${lesson}${suffix}`);
                 if (file.exists()) texts.setItem(name, file.readText());
             }
             if (card.sourceFiles) {
-                const directory = sourceRoot(dirname(this.application.pagesRoot), [card]);
+                const directory = sourceRoot(dirname(this.lessonGallery.pagesRoot), [card]);
                 resolveSourceFiles(directory, card.sourceFiles).forEach((path, i) => {
                     const [, , language] = this.constructor.codeFiles.find(([, suffix]) => suffix === extname(path));
                     texts.setItem(`helper_${i}`, readFileSync(path, 'utf8'), {title: basename(path), language});
                 });
             }
             if (texts.getNode('explanation') !== null) {
-                texts.setItem('explanation', this.application.lessonLinks(lesson, texts.getItem('explanation')));
+                texts.setItem('explanation', this.lessonGallery.lessonLinks(lesson, texts.getItem('explanation')));
             }
-            if (this.application.remoteEdit) {
+            if (this.lessonGallery.remoteEdit) {
                 texts.setItem('saved', texts.getItem('javascript'));
-                texts.setItem('revision', this.application.lessonDocument(lesson).revision);
+                texts.setItem('revision', this.lessonGallery.lessonDocument(lesson).revision);
                 texts.setItem('status', '');
             }
             return texts;

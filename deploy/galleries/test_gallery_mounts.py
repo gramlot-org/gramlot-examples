@@ -16,7 +16,7 @@ MOUNT = "/mobile-application"
 def test_optional_mobile(monkeypatch, tmp_path):
     monkeypatch.setenv("GRAMLOT_GALLERY_SHARED", str(tmp_path))
     monkeypatch.delenv("PGDATABASE", raising=False)
-    assert {item["code"] for item in applications("uvicorn")} == set(GALLERIES) | {"start"}
+    assert {item["code"] for item in applications("uvicorn")} == {"galleries"}
 
 
 def test_site(monkeypatch, tmp_path):
@@ -33,7 +33,7 @@ def test_site(monkeypatch, tmp_path):
             for path in ["", "/gallery", "/tutorial_gallery", "/advanced_gallery", MOUNT]:
                 response = await client.get(path + "/")
                 assert response.status_code == 200, path
-                assert f'"websocketUrl":"{path}/gramlot/store"' in response.text
+                assert f'"websocketUrl":"{path if path == MOUNT else ""}/gramlot/store"' in response.text
             assert (await client.get(MOUNT + "/catalog.json")).json()["entries"] == entries
             for entry in entries:
                 path = MOUNT + "/" + entry["id"]
@@ -59,4 +59,5 @@ def test_kajenn_accepts_mobile_as_a_top_level_application(monkeypatch, tmp_path)
     monkeypatch.delenv("PGDATABASE", raising=False)
     server = kajenn.AsgiServer(config=kajenn_site())
     assert server.application_at("mobile-application").code == "mobile_application"
-    assert server.application_at("gallery").code == "gallery"
+    assert server.application_at("").code == "galleries"
+    assert server.application_at("gallery") is None

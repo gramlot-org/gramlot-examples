@@ -30,7 +30,7 @@ class GalleryPage(Page):
 
     The index selects ``data,gallery``. The first wrapper loads initial Data. The second
     prepares the surrounding controls and passes the example container to the next stage.
-    The application class of the gallery adds that mount: its name is the ``code`` of the application.
+    Each gallery folder owns a storage mount named after its section.
     The page above the lesson sends its settings: they arrive below ``_gramlot.settings`` in the Data of the
     lesson. The label position (``lbl_position``) is the default of the fields of the lesson. The touch mode
     (``touchMode``) goes to the browser method ``gramlot.gallery.setTouchMode`` (``gallery_page.js``).
@@ -44,14 +44,18 @@ class GalleryPage(Page):
     code_files = (("Python", ".py", "gramlot-py"), ("JavaScript", ".js", "gramlot-js"), ("Rust", ".rs", "gramlot-rs"),
                   ("Logic", "_aux.js", "javascript"), ("CSS", ".css", "css"))
 
+    @property
+    def lesson_gallery(self):
+        return self.application.lesson_gallery(Path(sys.modules[type(self).__module__].__file__).resolve())
+
     def lesson_path(self):
         """The extensionless path below the gallery mount."""
         page_file = Path(sys.modules[type(self).__module__].__file__).resolve()
-        return page_file.relative_to(self.application.gramlot_server.pages_dir.resolve()).with_suffix("").as_posix()
+        return page_file.relative_to(Path(self.lesson_gallery.pages_root)).with_suffix("").as_posix()
 
     def wrapper_data(self, root, next):
         lesson = self.lesson_path()
-        data = self.storage.node(f"{self.application.code}:{lesson}_data.tytx")
+        data = self.storage.node(f"{self.lesson_gallery.code}:{lesson}_data.tytx")
         if data.exists():
             for node in from_tytx(data.read_text()).nodes:
                 root.dataSetter(node.label, node.value)
@@ -68,13 +72,13 @@ class GalleryPage(Page):
 
     def example_pane(self, root, lesson):
         """Build the lesson frame without assigning a Data scope to the example."""
-        card = json.loads(self.storage.node(f"{self.application.code}:{lesson}.json").read_text())
+        card = json.loads(self.storage.node(f"{self.lesson_gallery.code}:{lesson}.json").read_text())
         texts = self.lesson_texts(lesson)
         helpers = []
         if "sourceFiles" in card:
             from gramlot_examples import resolve_source_files, source_root
 
-            directory = source_root(Path(self.application.pages_root).parent, [card])
+            directory = source_root(Path(self.lesson_gallery.pages_root).parent, [card])
             helpers = resolve_source_files(directory, card["sourceFiles"])
             for index, path in enumerate(helpers):
                 texts.set_item(f"helper_{index}", path.read_text())
@@ -101,7 +105,7 @@ class GalleryPage(Page):
             if name not in texts:
                 continue
             file = files.contentPane(title=caption, pageName=name, height="100%")
-            if name == "python" and self.application.remote_edit:
+            if name == "python" and self.lesson_gallery.remote_edit:
                 self.python_editor(file, lesson, language)
             else:
                 file.codeMirror(value=f"^.{name}", language=language, readonly=True, height="100%", box_height="100%")
@@ -117,11 +121,11 @@ class GalleryPage(Page):
     def introduction(self, root):
         """Markdown folders share the welcome page. The URL fragment selects an authored text."""
         texts = Bag()
-        pages = self.application.gramlot_server.pages_dir
+        pages = Path(self.lesson_gallery.pages_root)
         for path in sorted(pages.rglob(f"*/{INDEX}.md")):
             key = path.relative_to(pages).with_suffix("").as_posix()
-            text = self.storage.node(f"{self.application.code}:{key}.md").read_text()
-            texts.set_item(key, self.application.lesson_links(key, text))
+            text = self.storage.node(f"{self.lesson_gallery.code}:{key}.md").read_text()
+            texts.set_item(key, self.lesson_gallery.lesson_links(key, text))
         if not texts:
             return root
         root.dataSetter("_gramlot.gallery.overviews", texts)
@@ -159,7 +163,7 @@ class GalleryPage(Page):
         The application refuses the call when its ``remote_edit`` is false."""
         if lesson != self.lesson_path():
             raise ValueError("A lesson can only save its own file")
-        return self.application.lesson_save(lesson, content, revision)
+        return self.lesson_gallery.lesson_save(lesson, content, revision)
 
     def lesson_texts(self, lesson):
         """Return the texts of the files of ``lesson`` that exist, from the storage mount of the gallery.
@@ -169,13 +173,13 @@ class GalleryPage(Page):
         texts = Bag()
         files = (("explanation", ".md"), *((caption.lower(), suffix) for caption, suffix, _ in self.code_files))
         for name, suffix in files:
-            file = self.storage.node(f"{self.application.code}:{lesson}{suffix}")
+            file = self.storage.node(f"{self.lesson_gallery.code}:{lesson}{suffix}")
             if file.exists():
                 texts.set_item(name, file.read_text())
         if "explanation" in texts:
-            texts.set_item("explanation", self.application.lesson_links(lesson, texts["explanation"]))
-        if self.application.remote_edit:
+            texts.set_item("explanation", self.lesson_gallery.lesson_links(lesson, texts["explanation"]))
+        if self.lesson_gallery.remote_edit:
             texts.set_item("saved", texts["python"])
-            texts.set_item("revision", self.application.lesson_document(lesson)["revision"])
+            texts.set_item("revision", self.lesson_gallery.lesson_document(lesson)["revision"])
             texts.set_item("status", "")
         return texts

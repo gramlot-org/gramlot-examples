@@ -35,43 +35,8 @@ def gallery_application_class(adapter_class):
     return GalleryApplication
 
 
-class GalleryApplicationMixin:
-    """The gallery part of an application class: ``gallery_application_class`` puts it on an adapter class.
-
-    The application has a storage mount of its own. The name of the mount is the ``code`` of the application.
-    The folder of the mount is the pages folder of the application. The site declares the application and
-    nothing about its storage.
-
-    ``GalleryPage`` reads the card and the start data of a lesson from this mount.
-
-    The option ``remote_edit=True`` of the application in the site lets the lesson page save the Python file
-    of a lesson. It is an option of the site, not a preference of the browser. Use it only on a local
-    server: the saved file is Python code that the server runs. The default is ``False``.
-
-    The application knows the lessons of its pages folder. ``lesson_links`` changes the links of the text
-    ``foo.md`` of a lesson: a link to the text of another lesson becomes the address of that lesson.
-
-    Import the names from this module. The package ``gramlot_examples.gallery`` does not export them: a
-    lesson imports ``GalleryPage`` from the package and must not need gramlot-py-server.
-    """
-
-    def __init__(self, pages, *, remote_edit=False, **options):
-        # The server imports the page again at each request: a saved lesson runs at once.
-        if remote_edit:
-            options["reload"] = True
-        # The server gets the collections of the gallery with the collections of the site.
-        options["collections"] = [*gallery_collections(), *options.get("collections", ())]
-        super().__init__(pages, **options)
-        self.remote_edit = remote_edit
-
-    def add_storage_mount(self):
-        """Add the storage mount of the gallery: its name is the ``code``, its folder is the pages folder."""
-        self.storage.add_mount({"name": self.code, "protocol": "local", "base_path": self.pages_root})
-
-    @property
-    def pages_root(self):
-        """The pages folder of the gallery, as an absolute path."""
-        return str(self.gramlot_server.pages_dir.resolve())
+class LessonFiles:
+    """The files of one gallery, independent of the site's shared PageStore."""
 
     @property
     def lesson_files(self):
@@ -115,3 +80,55 @@ class GalleryApplicationMixin:
         ``revision`` is the revision that the browser read. The service refuses the text when the file on
         the disk has another revision, and when the text has a Python syntax error."""
         return self.lesson_files.document_save(self.pages_root, f"{lesson}.py", content, revision)["revision"]
+
+
+class GalleryApplicationMixin(LessonFiles):
+    """The gallery part of an application class: ``gallery_application_class`` puts it on an adapter class.
+
+    The application has a storage mount of its own. The name of the mount is the ``code`` of the application.
+    The folder of the mount is the pages folder of the application. The site declares the application and
+    nothing about its storage.
+
+    ``GalleryPage`` reads the card and the start data of a lesson from this mount.
+
+    The option ``remote_edit=True`` of the application in the site lets the lesson page save the Python file
+    of a lesson. It is an option of the site, not a preference of the browser. Use it only on a local
+    server: the saved file is Python code that the server runs. The default is ``False``.
+
+    The application knows the lessons of its pages folder. ``lesson_links`` changes the links of the text
+    ``foo.md`` of a lesson: a link to the text of another lesson becomes the address of that lesson.
+
+    Import the names from this module. The package ``gramlot_examples.gallery`` does not export them: a
+    lesson imports ``GalleryPage`` from the package and must not need gramlot-py-server.
+    """
+
+    def __init__(self, pages, *, remote_edit=False, **options):
+        # The server imports the page again at each request: a saved lesson runs at once.
+        if remote_edit:
+            options["reload"] = True
+        # The server gets the collections of the gallery with the collections of the site.
+        options["collections"] = [*gallery_collections(), *options.get("collections", ())]
+        super().__init__(pages, **options)
+        self.remote_edit = remote_edit
+
+    def add_storage_mount(self):
+        """Add the storage mount of the gallery: its name is the ``code``, its folder is the pages folder."""
+        self.storage.add_mount({"name": self.code, "protocol": "local", "base_path": self.pages_root})
+
+    @property
+    def pages_root(self):
+        """The pages folder of the gallery, as an absolute path."""
+        return str(self.gramlot_server.pages_dir.resolve())
+
+    def lesson_gallery(self, filename):
+        return self
+
+
+
+class LessonFolder(LessonFiles):
+    def __init__(self, application, code, pages):
+        self.storage = application.storage
+        self.remote_edit = application.remote_edit
+        self.code = code
+        self.pages_root = str(pages.resolve())
+        self.storage.add_mount({"name": code, "protocol": "local", "base_path": self.pages_root})

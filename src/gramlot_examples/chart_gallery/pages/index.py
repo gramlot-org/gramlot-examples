@@ -9,5 +9,5 @@ class Page(GalleryIndexPage):
 
     def main(self, root):
         if self.application is not None:
-            self.navigation = self.application.hosted_navigation
+            self.navigation = self.application.gallery_navigation["chart_gallery"]
         super().main(root)
