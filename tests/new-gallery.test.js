@@ -206,6 +206,7 @@ test('the index pages and the start page', async () => {
         .reduce((sum, family) => sum + family.examples.length, 0));
     const {Page: Start} = await moduleOf(join(EXAMPLES, 'start/index.js'));
     assert.ok(Start.prototype instanceof MultiFramePage);
+    assert.equal(Start.showTabs, false);
     const page = new Start(), builder = builderOf();
     page.main(builder.root);
     assert.deepEqual(page.frames.map(frame => [frame.caption, frame.url]), [
@@ -221,8 +222,11 @@ test('the index pages and the start page', async () => {
         const child = builder.source.getNodeByAttr('id', `multiframe-${code}-iframe`);
         assert.equal(child.getAttr('onStarted'), `this.SET('.ready.${code}', true)`);
     }
+    const position = builder.source.getNodeByAttr('id', 'multiframe-widget-position');
+    assert.equal(position.parentNode.attr.datapath, '_gramlot.settings');
+    assert.equal(position.attr.value, '^.lbl_position');
     const text = builder.toTytx();
-    assert.ok(text.includes('^_gramlot.settings.lbl_position') && text.includes('^_gramlot.settings.touchMode'));
+    assert.ok(text.includes('^.lbl_position') && text.includes('^_gramlot.settings.touchMode'));
 });
 
 test('the index page of a gallery shows its introduction while no lesson is open', async () => {
@@ -231,6 +235,12 @@ test('the index page of a gallery shows its introduction while no lesson is open
         const pages = join(EXAMPLES, folder, 'pages');
         const page = new (await moduleOf(join(pages, 'index.js'))).Page(), builder = builderOf();
         page.main(builder.root);
+        assert.equal(builder.source.getNodeByAttr('id', 'index-rail'), null);
+        assert.ok(builder.source.getNodeByAttr('id', 'index-navigation-search'));
+        assert.equal(page.top, undefined);
+        const drawer = builder.source.getNodeByAttr('nodeId', 'indexNavigation');
+        assert.equal(drawer.attr.drawer, '^.navigationDrawer');
+        assert.equal(drawer.attr.drawer_label, 'Navigation');
         const frame = nodes(builder.source).find(node => node.getAttr('id') === 'index-index');
         assert.ok(frame.nodeTag === 'iframe' && frame.getAttr('src') === '00-index?wrapper=data,gallery');
         assert.ok(frame.getAttr('title') === page.constructor.title && frame.getAttr('copy_paths') === '_gramlot.settings');
@@ -293,7 +303,7 @@ test('the site serves the start page, the galleries and the lessons', async t =>
     let page = await opened(site, '/tutorial_gallery/01-customer-directory/01-customer_name?wrapper=data,gallery');
     assert.ok((await call(site, 'tutorial_gallery', page, 'source', 'main', {})).includes('example-page stack'));
     assert.ok(page.text.includes('/tutorial_gallery/gramlot/requires/GalleryPage/gallery_page.js'));
-    assert.ok(page.text.includes('/tutorial_gallery/gramlot/requires/GalleryPage/gallery_page.css'));
+    assert.ok(!page.text.includes('/tutorial_gallery/gramlot/requires/GalleryPage/gallery_page.css'));
     assert.ok(!page.text.includes('_aux.js'));
     // A lesson with start data and a browser file: the data comes from the storage mount of the gallery.
     const gallery = site.applications.find(item => item.code === 'gallery');
@@ -439,8 +449,8 @@ for (const remoteEdit of [false, true]) {
     });
 }
 
-test('GalleryPage is a page class with the browser file and the style sheet of the galleries', () => {
-    assert.ok(GalleryPage.js_requires === 'gallery_page' && GalleryPage.css_requires === 'gallery_page');
+test('GalleryPage is a page class with browser logic and framework styles', () => {
+    assert.ok(GalleryPage.js_requires === 'gallery_page' && !GalleryPage.css_requires);
     assert.equal(GalleryPage.js_auto_requires, '{page}_aux');
     assert.equal(typeof GalleryPage.prototype.wrapperData, 'function');
     assert.equal(typeof GalleryPage.prototype.wrapperGallery, 'function');

@@ -5,7 +5,7 @@ class Page(GalleryPage):
     title = 'Advanced gallery'
 
     def main(self, root):
-        pane = root.main(padding="24px", class_="gallery-directory-page")
+        pane = root.main(class_="example-page stack")
         pane.h1(self.title)
         pane.p('Mix waves in Interactive signal laboratory. Open Signal remote control to change the instrument from another page and read back its peak.')
         pane.p('Start with Bidirectional Bag binding to keep two views in sync. Publish a customer request shows how to ask the server for a single result. The other PageStore lessons connect pages and frames.')

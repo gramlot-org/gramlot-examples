@@ -32,11 +32,12 @@ export const galleryLesson = Base => class extends Base {
         const card = this.lessonCard(lesson);
         const texts = this.lessonTexts(lesson, card);
         root.dataSetter({destination_path: '_gramlot.gallery', value: texts});
-        const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100%'});
-        const header = frame.contentPane({region: 'top', padding: '8px 16px', datapath: '_gramlot.gallery'}).header();
-        const heading = header.div({display: 'flex', align_items: 'center', gap: '8px'});
-        heading.h2(card.title, {margin: '0', font_size: '1.25rem'});
-        header.p('In this example: ' + card.description, {margin: '4px 0 0'});
+        const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100dvh'});
+        const header = frame.contentPane({region: 'top', padding: 'var(--gramlot-space-2) var(--gramlot-space-4)', datapath: '_gramlot.gallery'}).header();
+        header.dataFormula({result_path: '.embedded', formula: 'window.parent !== window', _init: true});
+        header.h2(card.title, {hidden: '^.embedded', margin: '0'});
+        const heading = header.div({display: 'flex', align_items: 'center', gap: 'var(--gramlot-space-2)'});
+        heading.p('In this example: ' + card.description, {margin: '0'});
         heading.button({icon: 'inspector', aria_label: 'Inspector', title: 'Inspector', action: INSPECT});
         const tabs = frame.contentPane({region: 'center'}).tabContainer(
             {tabMode: 'underline', height: '100%', selectedPage: '^_gramlot.gallery.panel'});
@@ -76,7 +77,7 @@ export const galleryLesson = Base => class extends Base {
     }
 
     galleryExplanation(pane) {
-        const text = pane.div({class: 'gallery-explanation'});
+        const text = pane.div({class: 'example-page'});
         pane.dataController({func: 'gramlot.gallery.showExplanation', text: '^.explanation', lesson: this.lessonPath(),
             target: text, _onBuilt: true});
     }

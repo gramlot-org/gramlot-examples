@@ -4,6 +4,27 @@ Gallery contributions follow the Gramlot authoring guide, **GC-095 §170**,
 in the core repository (`docs/public/095-writing-pages.md`). Review the
 surrounding layout, commands and bindings as well as the feature being taught.
 
+The hosted site uses the standard Gramlot application frame. Select a gallery
+on the single Phosphor toolbar. Use **Navigation** to open or close its
+searchable tree. On phones (short screen side below 600 CSS pixels) the
+drawer starts closed and closes when a lesson becomes active.
+**Settings → General → Tabs** shows the optional gallery tabs. They start
+hidden. Lesson tabs remain available. Inside the gallery the tab supplies
+the lesson title. Open the same lesson directly to see the title above its
+description. Both views keep Inspector, Example, Explanation and Code.
+Owner confirmation, 2026-12-14 (translated): “Yes, title only in the tab
+inside the gallery.”
+
+Open **Settings → Style** on the main toolbar. The gallery follows the
+system color scheme. Choose a named theme and adjust its available Ant
+palette, rounding, density, font size, toolbar labels and motion. Branded
+themes keep their colors. Reset restores the selected theme's defaults.
+Changes apply to open lessons and persist in this browser. In General,
+leave Touch mode on Automatic to follow the device or choose On or Off.
+**Widgets** controls label position and the surrounding box. The start
+page shares these choices with the gallery frames and their lessons.
+An explicit label position in a lesson takes precedence over the default.
+
 For using the gallery, start with the [learning path](https://gramlot-examples.readthedocs.io/en/latest/lessons/index.html).
 For API lookup, use the [widget reference](https://gramlot.readthedocs.io/en/latest/docs/public/345-widget-reference.html).
 This package guide also retains dated engineering and delivery records below;
@@ -22,6 +43,10 @@ Each gallery owns a single `catalog.json` beside its `pages` folder. Search
 and navigation omit unavailable database lessons. The Code panel shows the
 lesson and read-only supporting files. Editing is limited to the native page
 on a server started with `--remote-edit`.
+
+The hosted start page keeps each opened gallery in its own frame. **Examples** opens full-page applications. **Search all galleries** searches all five sections. The search field in a drawer filters its own tree. Open the site root to see the shared toolbar and Settings. Direct entries are `/tutorial_gallery/`, `/gallery/` (Base), `/chart_gallery/`, `/advanced_gallery/` and `/examples_gallery/`.
+
+In Code, the native server language opens first. Switch tabs to compare the available implementations. Python, JavaScript and Rust use the same ordered catalogues. In Advanced, Echo works without AI provider credentials; the provider-backed assistants require server configuration.
 
 With all three servers running, execute the following from the examples repository.
 Pass the Python, JavaScript and Rust origins in that order.

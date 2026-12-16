@@ -33,10 +33,9 @@ const REVERT = "this.SET('.javascript', saved); this.SET('.status', 'The last sa
  */
 export function galleryPageClass(Base) {
     class GalleryPage extends galleryLesson(Base) {
-        // The files `gallery_page.js` and `gallery_page.css`, beside this file.
+        // The browser logic in `gallery_page.js`, beside this file.
         static module_url = import.meta.url;
         static js_requires = 'gallery_page';
-        static css_requires = 'gallery_page';
 
         lessonPath() {
             const pageFile = realpathSync(fileURLToPath(this.constructor.module_url));

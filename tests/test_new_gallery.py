@@ -100,6 +100,7 @@ def test_the_index_pages_and_the_start_page():
     assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
     start = module_of(REPOSITORY / "src/gramlot_examples/start/index.py").Page
     assert issubclass(start, MultiFramePage)
+    assert start.show_tabs is False
     page = start()
     builder = GramlotBuilder(collections=GRAMMARS)
     page.main(builder.root)
@@ -115,8 +116,14 @@ def test_the_index_pages_and_the_start_page():
     for frame in page.frames:
         child = builder.source.get_node_by_attr("id", f"multiframe-{frame['code']}-iframe")
         assert child.attr["onStarted"] == f"this.SET('.ready.{frame['code']}', true)"
+    for name, binding in (("density", "^.density"), ("weight", "^.styling.weight"),
+                          ("iconWeight", "^.styling.iconWeight"), ("widget-position", "^.lbl_position")):
+        control = builder.source.get_node_by_attr("id", f"multiframe-{name}")
+        assert control.attr["value"] == binding
+    assert builder.source.get_node_by_attr("id", "multiframe-widget-position").parent_node.attr["datapath"] == "_gramlot.settings"
+    assert builder.source.get_node_by_attr("id", "gallery-label-position") is None
     text = builder.to_tytx()
-    assert "^_gramlot.settings.lbl_position" in text and "^_gramlot.settings.touchMode" in text
+    assert "^_gramlot.settings.touchMode" in text
 
 
 def test_the_index_page_of_a_gallery_shows_its_introduction_while_no_lesson_is_open():
@@ -125,6 +132,11 @@ def test_the_index_page_of_a_gallery_shows_its_introduction_while_no_lesson_is_o
         page = module_of(folder / "index.py").Page()
         builder = GramlotBuilder(collections=GRAMMARS)
         page.main(builder.root)
+        assert builder.source.get_node_by_attr("id", "index-rail") is None
+        assert builder.source.get_node_by_attr("id", "index-navigation-search") is not None
+        assert page.top is None
+        drawer = builder.source.get_node_by_attr("nodeId", "indexNavigation")
+        assert drawer.attr["drawer"] == "^.navigationDrawer" and drawer.attr["drawer_label"] == "Navigation"
         frame = builder.source.get_node_by_attr("id", "index-index")
         assert frame.node_tag == "iframe" and frame.attr["src"] == "00-index?wrapper=data,gallery"
         assert frame.attr["title"] == page.title and frame.attr["copy_paths"] == "_gramlot.settings"
@@ -219,7 +231,7 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         html, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name?wrapper=data,gallery")
         assert "example-page stack" in answer
         assert "/tutorial_gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html
-        assert "/tutorial_gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.css" in html
+        assert "/tutorial_gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.css" not in html
         assert "_aux.js" not in html
         # A lesson with start data and a browser file: the data comes from the storage mount of the gallery.
         html, answer, _ = await opened(client, "/gallery/03-controllers/01-logic/03-named_logic?wrapper=data,gallery")

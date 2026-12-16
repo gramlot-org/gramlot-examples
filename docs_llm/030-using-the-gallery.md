@@ -43,12 +43,12 @@ For the components and their attributes, read the
 **Search all galleries** matches titles and paths across the hosted section
 indexes, independently of local tree filters. On selection, activate the
 destination frame and send `galleryOpen` with `globalSearch=true` once ready.
-Clear only the destination filter, show its navigation and select the URL in
+Clear only the destination filter, open the drawer on desktop and select the URL in
 the tree. Preserve the original URL, including lesson middleware or an
 unwrapped Examples application.
 
-1. Select a gallery in the bar at the top, or with its icon on the left.
-2. Open a folder of the tree. Write a word in **Search** to find a lesson.
+1. Select a gallery on the left toolbar. Use **Navigation** to open or close its tree.
+2. Expand a folder or type in **Search**. On phones the tree starts closed and closes when a lesson opens.
 3. Select **Overview** in a folder to read the introduction of that folder.
 4. Select a lesson. The lesson opens in a tab. An open lesson keeps its values while you look at another tab.
 5. Use the example. The line above the example tells you what to try.
@@ -63,11 +63,13 @@ The gear button on the left opens **Settings**:
 
 | Setting | Effect |
 | --- | --- |
-| **Theme** | The look of the components. |
-| **Colors** | The palette of the theme. |
-| **Color mode** | System, light or dark. |
-| **Tabs** | Shows or hides the row of tabs of the open lessons. |
-| **Label position** | The position of the label of each field in the lessons. |
+| **Style → Base theme** | Choose a theme. The scheme follows the system. Reset restores the selected theme. |
+| **Style → Color variant** | Select an Ant palette for an unbranded theme. |
+| **Style → Rounding, Density, Font size** | Adjust the shape, spacing and type scale. |
+| **Style → Toolbar labels** | Choose Automatic, Beside, Below or Icons only. Commands without icons keep their labels. |
+| **Style → Animations and transitions** | Enable or disable motion. |
+| **Tabs** | Show or hide the gallery tabs. They start hidden. Open lessons keep their own tabs. |
+| **Widgets → Label position** | Set the default position of field labels in lessons. |
 | **Touch mode** | The touch mode of the lessons: automatic, on or off. |
 
 <a id="ge-030-015"></a>

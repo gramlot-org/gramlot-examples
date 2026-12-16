@@ -39,7 +39,6 @@ class GalleryPage(Page):
     # The file ``foo.js`` is the JavaScript version of the lesson: the browser file is ``foo_aux.js``.
     js_auto_requires = "{page}_aux"
     js_requires = "gallery_page"
-    css_requires = "gallery_page"
 
     # The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
     code_files = (("Python", ".py", "gramlot-py"), ("JavaScript", ".js", "gramlot-js"), ("Rust", ".rs", "gramlot-rs"),
@@ -80,11 +79,12 @@ class GalleryPage(Page):
             for index, path in enumerate(helpers):
                 texts.set_item(f"helper_{index}", path.read_text())
         root.dataSetter("_gramlot.gallery", texts)
-        frame = root.borderContainer(class_="gramlot-gallery-frame", height="100%")
-        header = frame.contentPane(region="top", padding="8px 16px", datapath="_gramlot.gallery").header()
-        heading = header.div(display="flex", align_items="center", gap="8px")
-        heading.h2(card["title"], margin="0", font_size="1.25rem")
-        header.p("In this example: " + card["description"], margin="4px 0 0")
+        frame = root.borderContainer(class_="gramlot-gallery-frame", height="100dvh")
+        header = frame.contentPane(region="top", padding="var(--gramlot-space-2) var(--gramlot-space-4)", datapath="_gramlot.gallery").header()
+        header.dataFormula(".embedded", "window.parent !== window", _init=True)
+        header.h2(card["title"], hidden="^.embedded", margin="0")
+        heading = header.div(display="flex", align_items="center", gap="var(--gramlot-space-2)")
+        heading.p("In this example: " + card["description"], margin="0")
         heading.button(icon="inspector", aria_label="Inspector", title="Inspector", action=INSPECT)
         tabs = frame.contentPane(region="center").tabContainer(
             tabMode="underline", height="100%", selectedPage="^_gramlot.gallery.panel")
@@ -132,7 +132,7 @@ class GalleryPage(Page):
         return welcome
 
     def gallery_explanation(self, pane):
-        text = pane.div(class_="gallery-explanation")
+        text = pane.div(class_="example-page")
         pane.dataController(func="gramlot.gallery.showExplanation", text="^.explanation", lesson=self.lesson_path(),
                             target=text, _onBuilt=True)
 
