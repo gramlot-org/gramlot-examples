@@ -57,6 +57,9 @@ export class Page extends GalleryStart {
             white_space:'nowrap', overflow:'hidden', text_overflow:'ellipsis'});
         header.span(version.split(' · ')[0], {title:Page.title, class:'gallery-branch', flex:1,
             min_width:0, font_weight:700, overflow_wrap:'anywhere'});
+        header.callbackSelect({id:'gallery-search', variant:'search', value:'^.searchChoice',
+            callback:'searchGalleries', placeholder:'Search all galleries', aria_label:'Search all galleries',
+            width:'var(--gallery-search-width, clamp(12rem, 32vw, 22rem))', style:'--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)'});
         this.galleryMenu(header.menu({id:'multiframe-menubar', presentation:'bar', labelPosition:'tooltip',
             icon_size:20, width:'max-content', flex:'0 0 auto', aria_label:this._texts().tools}));
         const captions = new Bag();
@@ -93,10 +96,6 @@ export class Page extends GalleryStart {
             this.openframe(sections, {caption:'Mobile application', icon:'home', url:'/mobile-application/'});
             this.searchTrees.push(null);
         }
-        const search = bar.menuline({group:true});
-        search.callbackSelect({id:'gallery-search', variant:'search', value:'^.searchChoice',
-            callback:'searchGalleries', placeholder:'Search all galleries', aria_label:'Search all galleries',
-            width:'clamp(8rem, 32vw, 22rem)', style:'--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)'});
         this.opensettings(bar);
     }
 

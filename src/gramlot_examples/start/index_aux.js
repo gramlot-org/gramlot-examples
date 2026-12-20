@@ -61,6 +61,10 @@ const headerStyles = `
     .gramlot-index-header .gallery-title { display: none; }
     .gramlot-index-header .gallery-branch { display: block; }
 }
+@media (max-width: 560px) {
+    .gramlot-index-header { flex-wrap: wrap; --gallery-search-width: 100%; }
+    .gramlot-index-header #gallery-search { order: 1; margin-block-end: 6px; }
+}
 .gramlot-index-header > img:first-child { max-block-size: 40px; }
 `;
 
