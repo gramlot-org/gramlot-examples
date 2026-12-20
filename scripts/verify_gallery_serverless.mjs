@@ -17,7 +17,7 @@ async function check(base, width) {
     const choose = name => width < 500 ? tab(name).tap() : tab(name).click();
     try {
         await open('00-html_svg/01-html_basics/02-data_bindings');
-        const title = page.getByRole('heading',{name:new URL(base).pathname.endsWith('/pages/')?'Data and bindings':'From page to data',exact:true});
+        const title = page.getByRole('heading',{name:'From page to data',exact:true});
         await title.waitFor();
         const field = page.locator('input').first();
         await field.fill('Keep this draft');
