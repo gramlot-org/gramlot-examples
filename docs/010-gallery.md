@@ -20,8 +20,8 @@ on the single Phosphor toolbar. Use **Navigation** to open or close its
 searchable tree. On phones (short screen side below 600 CSS pixels) the
 drawer starts closed and closes when a lesson becomes active.
 Open **Settings** to adjust **Gallery → Touch mode** or the home page's
-**Tabs**. The framework appends **Appearance** with **Theme**, **Style**
-and **Widgets**. Changes persist in this browser and reach open lessons.
+**Tabs**. Expand **Appearance** at the bottom of the tree to select **Theme**,
+**Style** or **Widgets**. Drag the divider to resize the tree. Changes persist in this browser and reach open lessons.
 Explicit widget options in a lesson take precedence over defaults.
 
 The lesson title and summary remain visible while you switch between

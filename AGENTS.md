@@ -23,7 +23,8 @@ examples. Use Italian for discussion and working reports with Giovanni.
 MultiFramePage. In settings(self, options) or settings(options), declare
 only the application's sections. Never call the parent settings hook or
 register Appearance. The framework appends the common sections, then one
-Appearance with Theme, Style and Widgets. Use OptionsPane directly for
+Appearance branch with Theme, Style and Widgets as child sections.
+Keep the shared navigation background and resizable divider. Use OptionsPane directly for
 independent editors outside app settings. Place Settings immediately before
 the right panel opener when present. Keep application preferences, storage
 and credentials separate. Always use thin sliders.

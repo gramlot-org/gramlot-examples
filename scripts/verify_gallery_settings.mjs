@@ -1,5 +1,6 @@
 // Exercise the actual gear on each host. Pass Python and JS origins, in order.
 import assert from 'node:assert/strict';
+import {checkAppearance} from './check_settings_tree.mjs';
 import {chromium} from 'playwright';
 import {join} from 'node:path';
 
@@ -15,27 +16,18 @@ async function check(page,lang,entry,scope,save = true) {
         const gear = scope.getByRole('button',{name:'Settings',exact:true});
         await gear.click();
         const nav = scope.getByRole('navigation',{name:'Settings',exact:true});
-        const appearance = nav.getByRole('treeitem',{name:'Appearance',exact:true});
-        await appearance.waitFor();
-        const labels = await nav.getByRole('treeitem').allTextContents();
-        assert.deepEqual(labels.map(t=>t.trim()),entry==='home' ? ['Gallery','Tabs','Appearance'] : ['Gallery','Appearance']);
+        await nav.getByText('Appearance',{exact:true}).waitFor();
+        const labels = await nav.locator('[role=treeitem]').evaluateAll(nodes =>
+            nodes.map(node=>node.dataset.path).filter(path=>!path.includes('.')));
+        assert.deepEqual(labels.map(t=>t.trim()),entry==='home' ? ['gallery','tabs','appearance'] : ['gallery','appearance']);
         const touch = scope.locator('#gallery-touch-mode input');
         const original = await touch.inputValue();
         const desired = original==='Off'?'Automatic':'Off';
         await touch.fill(desired);
         await scope.getByRole('option',{name:desired,exact:true}).click();
         await scope.locator('#gallery-touch-mode').waitFor();
-        await appearance.click();
-        const region = scope.getByRole('region',{name:'Appearance',exact:true});
-        await region.waitFor();
-        const tabs = await region.getByRole('tab').allTextContents();
-        assert.deepEqual(tabs.map(t=>t.trim()),['Theme','Style','Widgets']);
-        for (const name of ['Style','Widgets','Theme']) {
-            const tab = region.getByRole('tab',{name,exact:true});
-            await tab.click();
-            assert.equal(await tab.getAttribute('aria-selected'),'true');
-        }
-        console.log(lang,entry,labels.join('|'),tabs.join('|'));
+        const children = await checkAppearance(page,scope,nav);
+        console.log(lang,entry,labels.join('|'),children.join('|'));
         if (save && process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,lang+'-'+entry+'.png'),animations:'disabled'});
         await nav.getByRole('treeitem',{name:'Gallery',exact:true}).click();
         await scope.locator('#gallery-touch-mode').waitFor();

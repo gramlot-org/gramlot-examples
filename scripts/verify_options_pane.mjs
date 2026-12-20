@@ -1,9 +1,10 @@
 // Pass the origins of the Python and JavaScript gallery sites.
 import assert from 'node:assert/strict';
+import {checkAppearance} from './check_settings_tree.mjs';
 import {chromium, webkit} from 'playwright';
 
 const origins = process.argv.slice(2);
-assert.equal(origins.length, 2, 'Pass Python and JavaScript gallery origins');
+assert.ok(origins.length === 1 || origins.length === 2, 'Pass one or both gallery origins');
 for (const engine of process.env.CHROME ? [chromium] : [chromium, webkit]) {
     const browser = await engine.launch({executablePath:process.env.CHROME});
     try {
@@ -36,10 +37,8 @@ for (const engine of process.env.CHROME ? [chromium] : [chromium, webkit]) {
             await field('LLM').fill('Demo');
             await nav.getByText('Repository', {exact:true}).click();
             await field('Repository').fill('release');
-            await nav.getByText('Appearance', {exact:true}).click();
-            assert.deepEqual((await region('Appearance').getByRole('tab').allTextContents()).map(s=>s.trim()),
-                ['Theme','Style','Widgets']);
-            const scheme = region('Appearance').locator('#index-theme');
+            await checkAppearance(page,lesson,nav);
+            const scheme = region('Theme').locator('#index-theme');
             for (const mode of ['Light', 'Dark']) {
                 await scheme.locator('input').fill(mode);
                 await scheme.getByRole('option', {name:mode, exact:true}).click();
@@ -47,7 +46,7 @@ for (const engine of process.env.CHROME ? [chromium] : [chromium, webkit]) {
             }
             await page.setViewportSize({width:390, height:850});
             const deadline = Date.now() + 5000;
-            while ((await nav.boundingBox()).y >= (await region('Appearance').boundingBox()).y) {
+            while ((await nav.boundingBox()).y >= (await region('Theme').boundingBox()).y) {
                 assert.ok(Date.now() < deadline, 'Navigation must move above the editor');
                 await page.waitForTimeout(50);
             }

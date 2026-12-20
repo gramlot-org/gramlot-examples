@@ -7,8 +7,9 @@ explanation and its source. This manual does not repeat them.
 
 Open **Settings** from the top toolbar or below the navigation tree of an
 individual gallery. **Gallery** contains application preferences. The home
-page also offers **Tabs**. The final **Appearance** section contains
-**Theme**, **Style** and **Widgets**.
+page also offers **Tabs**. Drag the divider to resize the navigation tree.
+Expand **Appearance**, the last branch, and choose **Theme**, **Style**
+or **Widgets** directly in the tree.
 
 In **Advanced → Workspace settings → OptionsPane**, compare the settings
 provided by IndexPage with the independent panel under **Details**. The
