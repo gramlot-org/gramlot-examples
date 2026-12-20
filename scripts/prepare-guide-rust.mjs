@@ -5,7 +5,7 @@ import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {collections} from '../src/gramlot_examples/gallery/collections.js';
 import {offlineLesson, directory} from '../src/gramlot_examples/gallery/serverless.js';
-import {guide, lessons} from '../src/gramlot_examples/gallery/guide.js';
+import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.js';
 
 const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
 const out = resolve(process.argv[2]);
@@ -15,11 +15,6 @@ for (const {name, buildId} of collections) {
         join(out, 'shell/gramlot/collections', name, buildId.replace(/^sha256:/, ''), 'assets'),
         {recursive:true});
 }
-function redirect(folder, path) {
-    mkdirSync(folder, {recursive:true});
-    writeFileSync(join(folder,'index.html'), '<meta http-equiv="refresh" content="0;url='+path+'">');
-}
-redirect(join(out,'shell'), '/gallery/');
 const profiles = {};
 const routes = [];
 const quote = JSON.stringify;
@@ -32,12 +27,14 @@ for (const section of catalog) {
 }
 const version = join(root,'gallery/dist/revision.json');
 catalog[0].revision = existsSync(version) ? JSON.parse(readFileSync(version)).label : 'unversioned';
+const icon = new URL(import.meta.resolve('@gramlot/gramlot/assets/branding/svg/gramlot-mark-primary.svg'));
+catalog[0].logo = 'data:image/svg+xml;base64,' + readFileSync(icon).toString('base64');
 const paths = new Set();
 
 function register(key, path, title, source) {
     const [mount, ...local] = path.split('/');
     const base = join(root, mount === 'gallery' ? '' : mount, 'pages', ...local);
-    const url = '/' + mount + '/pages/' + local.join('/');
+    const url = '/' + mount + '/' + local.join('/');
     if (paths.has(url)) throw Error('Duplicate lesson ' + url);
     paths.add(url);
     const card = JSON.parse(readFileSync(base+'.json', 'utf8'));
@@ -77,12 +74,21 @@ function register(key, path, title, source) {
     return {key,title:card.title,description:card.description,url,requiresDb,offline};
 }
 const sources = [];
+const appAssets = {
+    css:['/themes/gramlot-index/theme.css','/gallery/gallery.css','/gallery/tree-inset.css'],
+    js:[{url:'/gallery/gallery_index_page.js',group:null}], resources:{}
+};
+const runtime = fileURLToPath(new URL('../src/server/', import.meta.resolve('@gramlot/gramlot/runtime')));
+profiles['/'] = {
+    css:['/gallery/multi_frame_page.css', ...appAssets.css],
+    js:['/gallery/multi_frame_page.js','/start/index_aux.js'].map(url=>({url,group:null})),
+    resources:Object.fromEntries(['css','js'].map(ext=>['/gallery/multi_frame_page.'+ext,join(runtime,'multi_frame_page.'+ext)]))
+};
 for (const section of catalog) {
     const home = '/'+section.mount+'/';
+    profiles[home] = appAssets;
     routes.push('guide_page!('+quote(home)+', '+quote(section.title)+')');
     for (const group of section.groups) {
-        const groupPath = home+'guide/'+group.key;
-        routes.push('guide_page!('+quote(groupPath)+', '+quote(group.title)+')');
         for (const page of group.pages) {
             page.variants = page.variants.map(key => {
                 const {path,title} = lessons.get(key);
@@ -90,11 +96,20 @@ for (const section of catalog) {
             });
         }
     }
+    // Reuse the hosted tree and filter the same lessons as the Rust runtime.
+    const available = section.groups.flatMap(group => group.pages.flatMap(page => page.variants));
+    function tree(withDatabase) {
+        const ids = new Set(available.filter(v=>withDatabase || !v.requiresDb).map(v=>v.key));
+        const excluded = new Set([...lessons.values()].filter(v=>!ids.has(v.key)).map(v=>v.path));
+        return navigation(section.mount,excluded).toTytx('json');
+    }
+    section.navigation = tree(true);
+    if (available.some(v=>v.requiresDb)) section.localNavigation = tree(false);
 }
 register('nested-branch','advanced_gallery/90-page_store/04_nested_branch','Nested customer branch');
 routes.push('guide_page!("/", "Gramlot Gallery · Rust")');
 for (const code of ['gallery','chart_gallery','tutorial_gallery','advanced_gallery','asqueel_gallery']) {
-    redirect(join(out,'shell',code,'catalogue'), '/'+(code==='tutorial_gallery'?'gallery':code)+'/');
+
     copyFileSync(join(root,code==='gallery'?'':code,'catalog.json'),join(out,code==='gallery'?'catalog.json':code+'-catalog.json'));
 }
 writeFileSync(join(out,'routes.rs'),`{
