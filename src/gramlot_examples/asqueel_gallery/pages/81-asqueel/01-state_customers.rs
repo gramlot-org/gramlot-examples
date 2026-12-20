@@ -2,9 +2,9 @@ use gramlot_rust_server::{
     kw,
     recipe::{El, Pane},
 };
-#[path = "../../database.rs"]
+#[path = "../../../base/database.rs"]
 mod database;
-#[path = "../../db_select.rs"]
+#[path = "../../../base/db_select.rs"]
 mod db_select;
 pub use db_select::ENDPOINTS;
 

@@ -72,7 +72,7 @@ is not configured. The local sandbox backend is not reused. Shortcut entry also
 requires a top-level app integration and is omitted. The module index omits unavailable entries and their page routes return 404.
 
 The ordinary Universal Link target remains
-`https://gallery-py.gramlot.dev/pages/01-inputs/04-colorpicker` (Choose and bind a color).
+`https://gallery-py.gramlot.dev/gallery/01-inputs/04-colorpicker?wrapper=data,gallery` (Choose and bind a color).
 The server route and local page can be checked independently from Apple's link
 association and native delivery.
 
@@ -98,8 +98,7 @@ package metadata versions are unchanged, and no registry publication occurred.
 The prior Python container remains available for rollback. The Node gallery and
 existing downloadable archive are unchanged.
 
-Open [the gallery](https://gallery-py.gramlot.dev/) or
-[the sample IDE](https://gallery-py.gramlot.dev/pages/07-tools/index).
+Open [Base](https://gallery-py.gramlot.dev/gallery/) or the [Live Source playground](https://gallery-py.gramlot.dev/gallery/07-tools/01-live_source?wrapper=data,gallery). The original demonstration IDE is described below for historical context.
 The IDE's configured directory is a disposable copy of synthetic documents,
 not a Mac path or the server's application directory. Browser drafts can change;
 save/create are denied by the server while Remote Edit is disabled.

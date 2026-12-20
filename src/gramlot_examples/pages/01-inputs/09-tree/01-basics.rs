@@ -16,7 +16,7 @@ pub fn main() -> Vec<El> {
         });
         main_content.tree(kw! {
             storepath: ".nodes", hideValues: "^.hideValues", labelAttribute: "caption",
-            selectedPath: "^.selection", id: "example-tree", class: "example-bag-tree",
+            selectedPath: "^.selection", id: "example-tree", class: "example-bag-tree tree-inset",
         });
         main_content.code(kw! { lbl: "Selected path", id: "tree-selected-path" }).set_text("^.selection");
         let mut actions = main_content.menu(kw! { presentation: "bar", aria_label: "Document actions" });
@@ -100,7 +100,7 @@ pub fn main() -> Vec<El> {
         let mut main_content = tabs.contentPane(kw! {title: "Checkboxes", pageName: "checks", datapath: "checks", padding: "12px", class: "example-page stack"});
         main_content.tree(kw! {
             storepath: ".nodes", checkedPaths: "^.checked", checkChildren: true,
-            labelAttribute: "caption", hideValues: true, id: "checkbox-tree",
+            labelAttribute: "caption", hideValues: true, id: "checkbox-tree", class: "tree-inset",
         });
         main_content
             .button(kw! { action: "this.SET('.checked', '')" })

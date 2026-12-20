@@ -1,5 +1,5 @@
 use gramlot_rust_server::{kw,recipe::{el,El,Pane,AttrValue}};
-#[path="../../cached_selection.rs"] mod cached_selection;
+#[path="../../../base/cached_selection.rs"] mod cached_selection;
 pub use cached_selection::PAGE_STORE;
 pub fn main()->Vec<El> {
     let mut root=Vec::new();

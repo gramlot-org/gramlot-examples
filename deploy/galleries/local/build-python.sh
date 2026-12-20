@@ -15,6 +15,8 @@ else
     set --
 fi
 if [ "${GALLERY_PUSH:-0}" = 1 ]; then output=--push; else output=--load; fi
-docker buildx build "$@" "$output" --tag "${GALLERY_PYTHON_IMAGE:-gramlot-gallery-python:local}" \
+downloads=${GALLERY_SERVERLESS_DIR:-"$examples/build/serverless"}
+mkdir -p "$downloads"
+docker buildx build "$@" "$output" --build-context "gallery_downloads=$downloads" --tag "${GALLERY_PYTHON_IMAGE:-gramlot-gallery-python:local}" \
     --build-context "gramlot_core=$core" --build-context "gramlot_examples=$examples" \
     --build-context "gramlot_adapter=$GRAMLOT_PY_SERVER" --file "$here/Dockerfile.python" "$deploy"

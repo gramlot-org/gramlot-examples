@@ -49,6 +49,8 @@ def main():
     for p, links in parsed.items():
         for href in links.links:
             url = urlsplit(href)
+            if url.hostname in ("gallery-py.gramlot.dev", "gallery-js.gramlot.dev"):
+                assert "pages" not in unquote(url.path).split("/"), f'Package path in gallery URL: {p}: {href}'
             if url.scheme or url.netloc:
                 continue
             target = (p.parent / unquote(url.path)).resolve() if url.path else p

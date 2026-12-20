@@ -18,7 +18,7 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
         const note = frame.locator('#handles-note input');
         await note.fill('Kept across views'); await note.press('Tab');
         const identity = await page.locator('#frame-l04').evaluateHandle(el => ({frame: el, document: el.contentDocument}));
-        await preview.getByRole('tab', {name: 'Explanation', exact: true}).click();
+        await preview.getByRole('tab', {name: 'Description', exact: true}).click();
         await page.locator('#readme-l04').getByRole('heading', {name: 'Try it', exact: true}).waitFor();
         assert.equal(await page.locator('#frame-l04').isVisible(), false);
         await preview.getByRole('tab', {name: 'Example', exact: true}).click();
@@ -60,7 +60,7 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
             await page.locator('#index-themeName').selectOption(theme);
             await page.locator('#index-theme').selectOption('dark');
             await page.locator('.drawer[aria-label="Close bottom region"]').click();
-            await preview.getByRole('tab', {name: 'Explanation', exact: true}).click();
+            await preview.getByRole('tab', {name: 'Description', exact: true}).click();
             await page.screenshot({path: `/tmp/gallery-${theme}-${name}.png`});
             await preview.getByRole('tab', {name: 'Example', exact: true}).click();
             await page.locator('.drawer[aria-label="Open bottom region"]').click();
@@ -78,7 +78,7 @@ for (const [name, engine] of Object.entries({chromium, webkit})) {
         await page.locator('#gallery-view-inspector').click();
         await page.locator('#gallery-inspector-panel').waitFor({state: 'visible'});
         await page.locator('#gallery-view-example').click();
-        await preview.getByRole('tab', {name: 'Explanation', exact: true}).click();
+        await preview.getByRole('tab', {name: 'Description', exact: true}).click();
         await page.locator('#readme-l04').getByRole('heading', {name: 'Try it', exact: true}).waitFor();
         await page.screenshot({path: `/tmp/gallery-phone-${name}.png`});
         await preview.getByRole('tab', {name: 'Example', exact: true}).click();

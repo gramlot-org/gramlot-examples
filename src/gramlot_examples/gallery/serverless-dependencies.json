@@ -1,0 +1,5 @@
+{
+  "w26": ["gallery/tree-inset.css"],
+  "chart-types-09": ["chart_gallery/chart_branch_editor.js", "chart_gallery/chart_branch_editor.py", "chart_gallery/chart_branch_editor.rs"],
+  "chart-types-10": ["chart_gallery/chart_branch_editor.js", "chart_gallery/chart_branch_editor.py", "chart_gallery/chart_branch_editor.rs"]
+}

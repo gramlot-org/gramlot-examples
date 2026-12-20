@@ -18,6 +18,22 @@
     ],
     "groups": [
       {
+        "id": "settings",
+        "title": "Organize settings",
+        "features": [
+          {
+            "id": "options_pane",
+            "label": "Group settings",
+            "title": "Group settings",
+            "description": "Compare a custom OptionsPane with the inherited Appearance section in SettingsPane.",
+            "examples": [
+              "options-pane"
+            ],
+            "status": "Exercise"
+          }
+        ]
+      },
+      {
         "id": "shared_sessions",
         "title": "Share state between views",
         "features": [

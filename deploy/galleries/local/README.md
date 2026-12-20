@@ -54,9 +54,17 @@ On Node, the lesson's **Code → JavaScript** tab is read-only. Node's separate 
 
 The Rust Code tab displays the sources compiled into the gallery image. To try a change locally, edit the lesson in a working copy and run the Rust server's `run-gallery` launcher with `GRAMLOT_EXAMPLES` pointing to that copy and `GRAMLOT_JS` pointing to the matching core JavaScript directory. The launcher prepares the catalog, invokes Cargo and starts the new binary. Stop and rerun it after the next source change. For Docker, rerun `rust-build.py` and recreate the Rust service with `docker compose up -d rust`. The running Rust gallery has no source-save endpoint or live compiler.
 
-### Manual GitHub Actions check
+### GitHub Actions and offline files
 
-The **Test gallery images** workflow builds all three images on one Linux runner and runs `test-images.sh` against disposable PostgreSQL data. It needs anonymously readable source repositories. Configure the Actions repository variables `GALLERY_RUST_REPO`, `GALLERY_ASQUEEL_RS_REPO` and `GALLERY_BAG_RS_REPO` with their respective GitHub owner/repository names. Choose the examples revision when dispatching the workflow. Optional repository variables select candidate refs for the other checkouts: `GALLERY_CORE_REF`, `GALLERY_JS_REF`, `GALLERY_PY_REF`, `GALLERY_RUST_REF`, `GALLERY_ASQUEEL_JS_REF`, `GALLERY_ASQUEEL_RS_REF`, `GALLERY_BAG_RS_REF` and `GALLERY_TOOLBOX_REF`. Each defaults to that repository's HEAD. The selected Asqueel JS revision must export `./adapters/postgres`, and the toolbox revision must contain its Rust crate. Changes confined to a local working tree need a readable candidate revision before the hosted runner can test them.
+The workflow runs on pushes to `develop` and on manual dispatch. For a
+`develop` build it selects `develop` of the core and all three servers,
+logs each resolved commit and checks offline downloads before building the
+images. To reproduce it locally, run `npm run build`, `npm run build:serverless`
+and `npm run test:serverless` from the Examples root first. An empty download
+directory produces images without the Serverless tabs.
+
+
+The **Test gallery images** workflow builds all three images on one Linux runner and runs `test-images.sh` against disposable PostgreSQL data. It needs anonymously readable source repositories. Configure the Actions repository variables `GALLERY_ASQUEEL_RS_REPO` and `GALLERY_BAG_RS_REPO` with their respective GitHub owner/repository names. Choose the examples revision when dispatching the workflow. Optional repository variables select candidate refs for the other checkouts: `GALLERY_CORE_REF`, `GALLERY_JS_REF`, `GALLERY_PY_REF`, `GALLERY_RUST_REF`, `GALLERY_ASQUEEL_JS_REF`, `GALLERY_ASQUEEL_RS_REF`, `GALLERY_BAG_RS_REF` and `GALLERY_TOOLBOX_REF`. Each defaults to that repository's HEAD. The selected Asqueel JS revision must export `./adapters/postgres`, and the toolbox revision must contain its Rust crate. Changes confined to a local working tree need a readable candidate revision before the hosted runner can test them.
 
 ## Public gallery preview coverage
 

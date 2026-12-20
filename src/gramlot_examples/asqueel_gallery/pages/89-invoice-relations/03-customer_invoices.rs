@@ -3,13 +3,13 @@ use gramlot_rust_server::{
     bag::DataValue,
     kw,
     recipe::{El, Pane},
-    tree_store::{branch, tree_store},
+    tree_store::tree_store,
     Endpoint, PageState,
 };
 use postgres::Transaction;
 use serde_json::Value;
 
-#[path = "../../database.rs"]
+#[path = "../../../base/database.rs"]
 mod database;
 
 pub fn main() -> Vec<El> {
@@ -24,12 +24,38 @@ pub fn main() -> Vec<El> {
     root
 }
 
-fn item(label: String, caption: Option<String>, kind: &str, value: BagValue) -> BagNode {
-    let mut node = BagNode::new(label, value);
+fn item(label: String, caption: Option<String>, kind: &str) -> BagNode {
+    let mut node = BagNode::new(label, BagValue::default());
     if let Some(caption) = caption {
         node.attrs.insert("caption".into(), caption.into());
     }
     node.attrs.insert("node_kind".into(), kind.into());
+    let (source, target, order) = match kind {
+        "customer" => (
+            "invc.customer.id",
+            "invc.invoice.customer_id",
+            "$date,$inv_number,$id",
+        ),
+        "invoice" => ("invc.invoice.id", "invc.invoice_row.invoice_id", "$id"),
+        "line" => ("invc.invoice_row.product_id", "invc.product.id", ""),
+        _ => return node,
+    };
+    node.attrs.insert("_from_fld".into(), source.into());
+    node.attrs.insert("_target_fld".into(), target.into());
+    if kind == "line" {
+        node.attrs.insert("mode".into(), "O".into());
+        node.attrs
+            .insert("_resolver_name".into(), "relOneResolver".into());
+        node.attrs
+            .insert("_auto_relation_value".into(), "product_id".into());
+    } else {
+        node.attrs.insert("mode".into(), "M".into());
+        node.attrs
+            .insert("_resolver_name".into(), "relManyResolver".into());
+        node.attrs
+            .insert("_relation_value".into(), node.label[2..].to_string().into());
+        node.attrs.insert("_many_order_by".into(), order.into());
+    }
     node
 }
 
@@ -37,9 +63,11 @@ fn records(tx: &mut Transaction, ids: &[&str]) -> database::ResultOf<Bag> {
     let mut nodes = Bag::new();
     match ids {
         [] => {
-            let customers = database::table("invc.customer")?
+            let customers = database::table("invc.invoice")?
                 .query(kw! {
-                    columns:"$id,$account_name",order_by:"$account_name,$id",limit:25
+                    columns:"$customer_id AS id,@customer_id.account_name AS account_name",
+                    group_by:"$customer_id,@customer_id.account_name",
+                    order_by:"@customer_id.account_name,$customer_id",limit:25
                 })?
                 .fetch(tx)?;
             for row in customers {
@@ -48,7 +76,6 @@ fn records(tx: &mut Transaction, ids: &[&str]) -> database::ResultOf<Bag> {
                     format!("c_{id}"),
                     row.try_get("account_name")?,
                     "customer",
-                    branch(),
                 ));
             }
         }
@@ -63,13 +90,12 @@ fn records(tx: &mut Transaction, ids: &[&str]) -> database::ResultOf<Bag> {
                     format!("i_{id}"),
                     invoice.try_get("inv_number")?,
                     "invoice",
-                    branch(),
                 ));
             }
         }
         [customer, invoice] => {
             let lines=database::table("invc.invoice_row")?.query(kw! {
-                columns:"$id,$quantity",where:"$invoice_id=:invoice AND @invoice_id.customer_id=:customer",
+                columns:"$id,$quantity,$product_id",where:"$invoice_id=:invoice AND @invoice_id.customer_id=:customer",
                 sqlparams:kw! {customer:*customer,invoice:*invoice},order_by:"$id"
             })?.fetch(tx)?;
             for (index, row) in lines.into_iter().enumerate() {
@@ -79,7 +105,11 @@ fn records(tx: &mut Transaction, ids: &[&str]) -> database::ResultOf<Bag> {
                 if let Some(q) = quantity {
                     caption.push_str(&format!(" · Quantity {q}"));
                 }
-                nodes.append_node(item(format!("r_{id}"), Some(caption), "line", branch()));
+                let mut line = item(format!("r_{id}"), Some(caption), "line");
+                if let Some(product_id) = row.try_get::<_, Option<&str>>("product_id")? {
+                    line.attrs.insert("product_id".into(), product_id.into());
+                }
+                nodes.append_node(line);
             }
         }
         [customer, invoice, line] => {
@@ -102,12 +132,7 @@ fn records(tx: &mut Transaction, ids: &[&str]) -> database::ResultOf<Bag> {
                     } else {
                         parts.join(" · ")
                     };
-                    nodes.append_node(item(
-                        format!("p_{id}"),
-                        Some(caption),
-                        "product",
-                        BagValue::default(),
-                    ));
+                    nodes.append_node(item(format!("p_{id}"), Some(caption), "product"));
                 }
             }
         }
@@ -135,6 +160,17 @@ fn invoice_tree(_: &PageState, request: &Value) -> Result<DataValue, String> {
         }
     }
     let result = database::read_only(|tx| records(tx, &ids)).map_err(|e| e.to_string())?;
+    if ids.len() == 3 {
+        if let Some(key) = request["attributes"]["_relation_value"].as_str() {
+            if result
+                .nodes()
+                .first()
+                .is_some_and(|node| node.label[2..] != *key)
+            {
+                return DataValue::try_from(Bag::new());
+            }
+        }
+    }
     DataValue::try_from(result)
 }
 

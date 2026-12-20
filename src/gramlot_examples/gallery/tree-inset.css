@@ -1,0 +1,23 @@
+/* Tree Inset: opt in on the tree host. Keep checks and keyboard focus independent. */
+/* Let widget overrides from the Theme Editor take precedence. */
+:where(gramlot-tree.tree-inset) {
+    --gramlot-tree-selected-background: light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 35%));
+    --gramlot-tree-selected-color: var(--gramlot-ink);
+}
+gramlot-tree.tree-inset::part(selected-row) {
+    --gramlot-sys-typescale-label-large-weight: 400;
+    border-radius: 6px;
+    position: relative;
+}
+/* Keep the border out of the row's layout, including wrapped labels. */
+gramlot-tree.tree-inset::part(selected-row)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: var(--gramlot-tree-inset-width, 1px) inset light-dark(#eee, rgb(85 85 85 / 24%));
+    border-radius: inherit;
+}
+@media (forced-colors: active) {
+    gramlot-tree.tree-inset::part(selected-row)::after { content: none; }
+}

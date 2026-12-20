@@ -18,4 +18,6 @@ done
 cp "$here/Dockerfile.node" "$context/Dockerfile"
 cp "$deploy/verify-node-database.mjs" "$context/"
 if [ "${GALLERY_PUSH:-0}" = 1 ]; then output=--push; else output=--load; fi
-docker buildx build "$output" --tag "${GALLERY_NODE_IMAGE:-gramlot-gallery-node:local}" "$context"
+downloads=${GALLERY_SERVERLESS_DIR:-"$examples/build/serverless"}
+mkdir -p "$downloads"
+docker buildx build "$output" --build-context "gallery_downloads=$downloads" --tag "${GALLERY_NODE_IMAGE:-gramlot-gallery-node:local}" "$context"

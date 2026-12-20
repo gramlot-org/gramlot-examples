@@ -14,14 +14,47 @@ npm install @gramlot/gramlot-examples
 
 ## The gallery
 
-The gallery is a site with four galleries: Tutorial, Base, Chart and Advanced. Each
+Open the site root for the complete gallery, including the toolbar. The title
+shows the Examples branch and commit recorded at build time. A working tree
+with pending changes is marked `local changes`. On narrow screens the toolbar
+keeps the branch visible. An unstamped archive displays `unversioned`.
+
+Under **Code → Serverless**, copy or download the lesson's initial Source
+(`.grmlt`) or download a standalone HTML file. The HTML includes the runtime
+and client dependencies. Live data and edits from the current session are not
+exported. Lessons requiring endpoints, another page or shared services do not
+offer this download.
+
+### Preparing a release candidate
+
+Use `develop` of this repository with `develop` of Gramlot and its Python,
+JavaScript and Rust servers. Record the five commit IDs for the release.
+Build from a clean checkout and promote the tested images unchanged.
+Run these commands after installing the matching runtime and browser tools.
+
+```sh
+npm run build
+npm run build:serverless
+npm run test:serverless
+```
+
+Generate files before starting the hosts or building images. The default
+directory is `build/serverless`. Set `GALLERY_SERVERLESS_DIR` to use a shared
+artifact directory. The offline files are separate from npm and wheel packages.
+The reviewed fingerprints in `gallery/serverless.json` cover per-lesson source
+and declared companions. When adding a variant, review its dependencies, then
+update its fingerprint or document the external requirement in
+`scripts/check-serverless.mjs`. Rebuild and test offline after runtime changes.
+
+Start with **Base**. The gallery also includes Chart, Advanced and Examples. Database and Asqueel appear on supported servers. Each
 lesson shows an example that runs, its explanation and the available source code.
 
 In Chart, open **Comparing series** for four uPlot lessons. In Advanced, open
 **Real-time** to mix waves in **Interactive signal laboratory** or try
 **Signal remote control**. These six lessons include Python and JavaScript.
 
-- Public gallery: [gallery-py.gramlot.dev](https://gallery-py.gramlot.dev/).
+- Public Base galleries: [Python](https://gallery-py.gramlot.dev/gallery/) and [JavaScript](https://gallery-js.gramlot.dev/gallery/).
+- Link to a lesson using its public mount and lesson path, for example [Grid editing](https://gallery-py.gramlot.dev/gallery/05-grid/13_editing?wrapper=data,gallery). The wrappers load initial data and the lesson panels. Standalone applications use their own URLs without wrappers. Keep old links in `src/gramlot_examples/lesson-aliases.json`.
 - Guide: [Using the gallery](docs/030-using-the-gallery.md) (GE-030).
 
 ## Run the gallery locally
@@ -85,10 +118,13 @@ Each gallery has its pages folder in the package:
 
 | Gallery | Folder |
 | --- | --- |
-| Tutorial | `src/gramlot_examples/tutorial_gallery/pages/` |
+| Tutorial (legacy links) | `src/gramlot_examples/tutorial_gallery/pages/` |
 | Base | `src/gramlot_examples/pages/` |
 | Chart | `src/gramlot_examples/chart_gallery/pages/` |
 | Advanced | `src/gramlot_examples/advanced_gallery/pages/` |
+| Examples | `src/gramlot_examples/examples_gallery/pages/` |
+| Database | `src/gramlot_examples/database_gallery/pages/` |
+| Asqueel | `src/gramlot_examples/asqueel_gallery/pages/` |
 
 A lesson `foo` has these files in its folder:
 

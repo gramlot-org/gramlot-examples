@@ -1,0 +1,13 @@
+{
+  "key": "flex-wrap",
+  "title": "Flexbox sizing and wrapping",
+  "description": "Narrow the window. Each item starts at 12 rem, grows to fill the row and wraps when space runs out.",
+  "tags": [
+    "layout",
+    "flex-wrap"
+  ],
+  "order": 103,
+  "catalogued": false,
+  "navigation": false,
+  "presentation": "content"
+}

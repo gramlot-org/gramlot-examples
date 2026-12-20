@@ -4,7 +4,7 @@ export class Page extends GalleryPage {
     static title = 'Advanced gallery';
 
     main(root) {
-        const pane = root.main({padding:'24px', class:'gallery-directory-page'});
+        const pane = root.main({class:'example-page stack'});
         pane.h1(this.constructor.title);
         pane.p('Open OptionsPane to edit a sample repository profile, browse nested settings and keep a draft while switching sections.');
         pane.p('Mix waves in Interactive signal laboratory. Open Signal remote control to change the instrument from another page and read back its peak.');

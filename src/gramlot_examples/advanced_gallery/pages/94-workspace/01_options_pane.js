@@ -7,7 +7,6 @@ export class Page extends galleryPageClass(IndexPage) {
     left = undefined;
 
     commandBar(frame) {
-        frame.setAttr({style:'--gramlot-comp-settings-width: 46rem'});
         for (const [destination_path, value] of Object.entries({
             '.details':false, '.name':'Alex', '.branch':'main', '.server':'git.example.org'
         })) {
@@ -38,13 +37,14 @@ export class Page extends galleryPageClass(IndexPage) {
 
     right(pane) {
         pane.setAttr({width:'14rem', hidden:'^.details:=!{}', padding:'1rem'});
-        const fields = pane.formlet({columns:1});
-        fields.div('^.server', {lbl:'Server'});
-        fields.div('^.proxy', {lbl:'Proxy host'});
+        const details = new OptionsPane(pane, {datapath:'connectionPreview', title:'Connection details'});
+        const fields = details.section('connection','Connection').formlet({columns:1});
+        fields.div('^index.server', {lbl:'Server'});
+        fields.div('^index.proxy', {lbl:'Proxy host'});
+        details.section('branch','Branch').div('^index.branch', {lbl:'Default branch'});
     }
 
-    settings(pane) {
-        const options = new OptionsPane(pane, {datapath:Page.datapath, title:'Settings'});
+    settings(options) {
         options.section('general', 'General').formlet().textbox({
             lbl:'Display name', value:'^.name', live:true});
         options.section('connections', 'Connections').formlet().textbox({
@@ -52,7 +52,6 @@ export class Page extends galleryPageClass(IndexPage) {
         options.section('connections.proxy', 'Proxy').formlet().textbox({
             lbl:'Proxy host', value:'^.proxy', live:true});
         options.section('llm', 'LLM').formlet().textbox({lbl:'Model', value:'^.model', live:true});
-        super.settings(options.section('appearance', 'Appearance'));
         options.section('repository', 'Repository').formlet().textbox({
             lbl:'Default branch', value:'^.branch', live:true});
     }

@@ -1,3 +1,4 @@
+import {gallerySettings} from './settings.js';
 import {collections} from './collections.js';
 /** Node integration: provide original example text to the browser-safe gallery UI. */
 import {readFileSync} from 'node:fs';
@@ -9,6 +10,10 @@ import {IndexPage} from '@gramlot/gramlot/page';
 
 /** An environment subclass sets `catalogs`, the pairs `[catalog.json, pages folder]` of `buildGallery`. */
 export class Page extends IndexPage {
+    settings(options) {
+        return gallerySettings(options);
+    }
+
     static title = 'Gramlot examples';
     static installable = true;
     static appIcon = '/assets/branding/app-icon.png';

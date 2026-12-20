@@ -30,7 +30,7 @@ class GalleryPage(Page):
 
     The index selects ``data,gallery``. The first wrapper loads initial Data. The second
     prepares the surrounding controls and passes the example container to the next stage.
-    The application class of the gallery adds that mount: its name is the ``code`` of the application.
+    Each gallery folder owns a storage mount named after its section.
     The page above the lesson sends its settings: they arrive below ``_gramlot.settings`` in the Data of the
     lesson. The label position (``lbl_position``) is the default of the fields of the lesson. The touch mode
     (``touchMode``) goes to the browser method ``gramlot.gallery.setTouchMode`` (``gallery_page.js``).
@@ -39,20 +39,25 @@ class GalleryPage(Page):
     # The file ``foo.js`` is the JavaScript version of the lesson: the browser file is ``foo_aux.js``.
     js_auto_requires = "{page}_aux"
     js_requires = "gallery_page"
-    css_requires = "gallery_page"
+    css_requires = "tree-inset"
 
     # The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
     code_files = (("Python", ".py", "gramlot-py"), ("JavaScript", ".js", "gramlot-js"), ("Rust", ".rs", "gramlot-rs"),
-                  ("Logic", "_aux.js", "javascript"), ("CSS", ".css", "css"))
+                  ("Logic", "_aux.js", "javascript"), ("CSS", ".css", "css"),
+                  ("Data", "_data.tytx", "text"))
+
+    @property
+    def lesson_gallery(self):
+        return self.application.lesson_gallery(Path(sys.modules[type(self).__module__].__file__).resolve())
 
     def lesson_path(self):
         """The extensionless path below the gallery mount."""
         page_file = Path(sys.modules[type(self).__module__].__file__).resolve()
-        return page_file.relative_to(self.application.gramlot_server.pages_dir.resolve()).with_suffix("").as_posix()
+        return page_file.relative_to(Path(self.lesson_gallery.pages_root)).with_suffix("").as_posix()
 
     def wrapper_data(self, root, next):
         lesson = self.lesson_path()
-        data = self.storage.node(f"{self.application.code}:{lesson}_data.tytx")
+        data = self.storage.node(f"{self.lesson_gallery.code}:{lesson}_data.tytx")
         if data.exists():
             for node in from_tytx(data.read_text()).nodes:
                 root.dataSetter(node.label, node.value)
@@ -69,29 +74,37 @@ class GalleryPage(Page):
 
     def example_pane(self, root, lesson):
         """Build the lesson frame without assigning a Data scope to the example."""
-        card = json.loads(self.storage.node(f"{self.application.code}:{lesson}.json").read_text())
+        card = json.loads(self.storage.node(f"{self.lesson_gallery.code}:{lesson}.json").read_text())
         texts = self.lesson_texts(lesson)
+        # Keep the demo mounted while the selected pane changes.
+        texts.set_item("panel", "example")
+        summary = card["description"]
+        body = (texts["explanation"] or "").strip()
+        body = body.removeprefix("# " + card["title"] + "\n").strip()
+        for prefix in ("**Try this:** ", ""):
+            if body.startswith(prefix + summary):
+                body = body[len(prefix + summary):].strip()
+        texts.set_item("explanation", body or "Open Code to compare the source with the result in Example.")
         helpers = []
         if "sourceFiles" in card:
             from gramlot_examples import resolve_source_files, source_root
 
-            directory = source_root(Path(self.application.pages_root).parent, [card])
+            directory = source_root(Path(self.lesson_gallery.pages_root).parent, [card])
             helpers = resolve_source_files(directory, card["sourceFiles"])
             for index, path in enumerate(helpers):
                 texts.set_item(f"helper_{index}", path.read_text())
         root.dataSetter("_gramlot.gallery", texts)
-        frame = root.borderContainer(class_="gramlot-gallery-frame", height="100%")
-        header = frame.contentPane(region="top", padding="8px 16px", datapath="_gramlot.gallery").header()
-        heading = header.div(display="flex", align_items="center", gap="8px")
-        heading.h2(card["title"], margin="0", font_size="1.25rem")
-        header.p("In this example: " + card["description"], margin="4px 0 0")
+        frame = root.borderContainer(class_="gramlot-gallery-frame", height="100dvh")
+        header = frame.contentPane(region="top", padding="var(--gramlot-space-2) var(--gramlot-space-4)", datapath="_gramlot.gallery").header()
+        header.h2(card["title"], margin="0", font_size="1.15rem")
+        heading = header.div(display="flex", align_items="center", gap="var(--gramlot-space-2)")
+        heading.p(summary, margin="0")
         heading.button(icon="inspector", aria_label="Inspector", title="Inspector", action=INSPECT)
         tabs = frame.contentPane(region="center").tabContainer(
             tabMode="underline", height="100%", selectedPage="^_gramlot.gallery.panel")
         example = tabs.contentPane(title="Example", pageName="example", height="100%", overflow="auto",
                                    detachable=True)
-        if "explanation" in texts:
-            self.gallery_explanation(tabs.contentPane(title="Explanation", pageName="explanation", height="100%",
+        self.gallery_explanation(tabs.contentPane(title="Description", pageName="explanation", height="100%",
                                               datapath="_gramlot.gallery", overflow="auto", detachable=True))
         code = tabs.contentPane(title="Code", pageName="code", height="100%", detachable=True,
                                 datapath="_gramlot.gallery")
@@ -101,10 +114,25 @@ class GalleryPage(Page):
             if name not in texts:
                 continue
             file = files.contentPane(title=caption, pageName=name, height="100%")
-            if name == "python" and self.application.remote_edit:
+            if name == "python" and self.lesson_gallery.remote_edit:
                 self.python_editor(file, lesson, language)
             else:
                 file.codeMirror(value=f"^.{name}", language=language, readonly=True, height="100%", box_height="100%")
+
+        if not self.lesson_gallery.remote_edit:
+            from .serverless import downloads
+            offline = downloads(f"{self.lesson_gallery.code}/{lesson}")[0].get(f"{self.lesson_gallery.code}/{lesson}")
+            if offline:
+                stem, source = offline
+                pane = files.contentPane(title="Serverless", pageName="serverless", overflow="auto",
+                                         padding="12px", height="100%")
+                pane.a(id="gallery-offline-file", href=f"/serverless/{stem}.html",
+                       download=card["key"] + ".html", hidden=True)
+                pane.button("Download serverless example", margin_right="0.5rem",
+                            action="document.getElementById('gallery-offline-file').click()")
+                pane.a("Download .grmlt", href=f"/serverless/{stem}.grmlt", download=card["key"] + ".grmlt")
+                pane.p("Open the HTML file offline. The .grmlt file contains editable Source for Gramlot.")
+                pane.pre(source, white_space="pre-wrap", overflow_wrap="anywhere", user_select="text")
 
         for index, path in enumerate(helpers):
             language = next(lang for _, suffix, lang in self.code_files if suffix == path.suffix)
@@ -117,11 +145,11 @@ class GalleryPage(Page):
     def introduction(self, root):
         """Markdown folders share the welcome page. The URL fragment selects an authored text."""
         texts = Bag()
-        pages = self.application.gramlot_server.pages_dir
+        pages = Path(self.lesson_gallery.pages_root)
         for path in sorted(pages.rglob(f"*/{INDEX}.md")):
             key = path.relative_to(pages).with_suffix("").as_posix()
-            text = self.storage.node(f"{self.application.code}:{key}.md").read_text()
-            texts.set_item(key, self.application.lesson_links(key, text))
+            text = self.storage.node(f"{self.lesson_gallery.code}:{key}.md").read_text()
+            texts.set_item(key, self.lesson_gallery.lesson_links(key, text))
         if not texts:
             return root
         root.dataSetter("_gramlot.gallery.overviews", texts)
@@ -132,7 +160,7 @@ class GalleryPage(Page):
         return welcome
 
     def gallery_explanation(self, pane):
-        text = pane.div(class_="gallery-explanation")
+        text = pane.div(class_="example-page")
         pane.dataController(func="gramlot.gallery.showExplanation", text="^.explanation", lesson=self.lesson_path(),
                             target=text, _onBuilt=True)
 
@@ -159,7 +187,7 @@ class GalleryPage(Page):
         The application refuses the call when its ``remote_edit`` is false."""
         if lesson != self.lesson_path():
             raise ValueError("A lesson can only save its own file")
-        return self.application.lesson_save(lesson, content, revision)
+        return self.lesson_gallery.lesson_save(lesson, content, revision)
 
     def lesson_texts(self, lesson):
         """Return the texts of the files of ``lesson`` that exist, from the storage mount of the gallery.
@@ -169,13 +197,13 @@ class GalleryPage(Page):
         texts = Bag()
         files = (("explanation", ".md"), *((caption.lower(), suffix) for caption, suffix, _ in self.code_files))
         for name, suffix in files:
-            file = self.storage.node(f"{self.application.code}:{lesson}{suffix}")
+            file = self.storage.node(f"{self.lesson_gallery.code}:{lesson}{suffix}")
             if file.exists():
                 texts.set_item(name, file.read_text())
         if "explanation" in texts:
-            texts.set_item("explanation", self.application.lesson_links(lesson, texts["explanation"]))
-        if self.application.remote_edit:
+            texts.set_item("explanation", self.lesson_gallery.lesson_links(lesson, texts["explanation"]))
+        if self.lesson_gallery.remote_edit:
             texts.set_item("saved", texts["python"])
-            texts.set_item("revision", self.application.lesson_document(lesson)["revision"])
+            texts.set_item("revision", self.lesson_gallery.lesson_document(lesson)["revision"])
             texts.set_item("status", "")
         return texts

@@ -1,13 +1,14 @@
-from pathlib import Path
-
-from gramlot_examples.gallery import GalleryIndexPage, catalog_navigation
+from gramlot_examples.gallery import GalleryIndexPage
+from gramlot_examples.gallery.guide import navigation as guide_navigation
 
 
 class Page(GalleryIndexPage):
-    title = "Chart"
-    navigation = catalog_navigation(Path(__file__).resolve().parents[1] / "catalog.json")
+    title = "Charts"
+    index_url = None
+    navigation_selection = "overview"
+    navigation = guide_navigation("chart_gallery")
 
     def main(self, root):
-        if self.application is not None:
-            self.navigation = self.application.hosted_navigation
+        hosted = getattr(self.application, "gallery_navigation", {})
+        self.navigation = hosted.get("chart_gallery", type(self).navigation)
         super().main(root)

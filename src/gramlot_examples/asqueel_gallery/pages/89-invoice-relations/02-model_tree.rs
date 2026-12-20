@@ -8,7 +8,7 @@ use gramlot_rust_server::{
 };
 use serde_json::Value;
 
-#[path = "../../database.rs"]
+#[path = "../../../base/database.rs"]
 mod database;
 
 const TABLE: &str = "invc.customer";

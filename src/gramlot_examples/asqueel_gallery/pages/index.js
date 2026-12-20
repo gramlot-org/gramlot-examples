@@ -1,12 +1,13 @@
-import {fileURLToPath} from 'node:url';
-
-import {GalleryIndexPage, catalogNavigation} from '@gramlot/gramlot-examples/gallery';
+import {GalleryIndexPage} from '@gramlot/gramlot-examples/gallery';
+import {navigation} from '../../gallery/guide.js';
 
 export class Page extends GalleryIndexPage {
     static title = 'Asqueel';
-    static navigation = catalogNavigation(fileURLToPath(new URL('../catalog.json', import.meta.url)));
+    static indexUrl = null;
+    static navigationSelection = 'overview';
+    static navigation = navigation('asqueel_gallery');
 
     get navigation() {
-        return this.application ? this.application.hostedNavigation : super.navigation;
+        return this.application?.galleryNavigation?.get('asqueel_gallery') ?? super.navigation;
     }
 }

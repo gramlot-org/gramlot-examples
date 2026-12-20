@@ -81,6 +81,16 @@ def record_tree_snapshot(read):
     """Compare the same complete branch and require the customer to own its invoice."""
     def level(path, kind):
         bag = read('invoice_tree', path=path)
+        expected = {'customer': 'relManyResolver', 'invoice': 'relManyResolver',
+                    'line': 'relOneResolver', 'product': None}
+        for node in bag.nodes:
+            attrs = node.attr
+            if attrs.get('_resolver_name') != expected[kind]:
+                raise ValueError(f'wrong resolver for {kind}')
+            if kind in ('customer', 'invoice') and attrs['_relation_value'] != node.label[2:]:
+                raise ValueError('wrong parent key')
+            if kind == 'line' and attrs.get('_auto_relation_value') != 'product_id':
+                raise ValueError('missing product key binding')
         rows = [dict(key=node.label, caption=node.attr['caption'], kind=node.attr['node_kind'])
                 for node in bag.nodes]
         if not rows or any(row['kind'] != kind for row in rows):
@@ -96,6 +106,8 @@ def record_tree_snapshot(read):
     lines = level(invoice, 'line')
     line = invoice + '.' + lines[0]['key']
     products = level(line, 'product')
+    if len(read('invoice_tree', path=line, attributes={'_relation_value': 'wrong-key'})):
+        raise ValueError('invoice line accepted a different product')
     if len(products) != 1:
         raise ValueError('expected a single related product')
     foreign = '.'.join([customers[1]['key'], invoices[0]['key'], lines[0]['key']])

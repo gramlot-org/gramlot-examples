@@ -1,0 +1,1064 @@
+[
+  {
+    "mount": "gallery",
+    "title": "Base",
+    "intro": "Build interfaces and connect them to data. Lessons marked Server require a running service.",
+    "groups": [
+      {
+        "key": "html",
+        "title": "HTML and SVG",
+        "intro": "Start with a simple page. Add labels and boxes, arrange controls with Flexbox and create collapsible sections.",
+        "pages": [
+          {
+            "title": "A first page with text and lists",
+            "variants": [
+              "e01"
+            ]
+          },
+          {
+            "title": "Styling elements with attributes and classes",
+            "variants": [
+              "e03"
+            ]
+          },
+          {
+            "title": "Labels with lbl",
+            "variants": [
+              "e06"
+            ]
+          },
+          {
+            "title": "Sizing and spacing with box",
+            "variants": [
+              "boxes"
+            ]
+          },
+          {
+            "title": "Labels and fields in the same box",
+            "variants": [
+              "labels-box"
+            ]
+          },
+          {
+            "title": "Flexbox rows, columns and alignment",
+            "variants": [
+              "flex-axis"
+            ]
+          },
+          {
+            "title": "Flexbox sizing and wrapping",
+            "variants": [
+              "flex-wrap"
+            ]
+          },
+          {
+            "title": "Collapsible sections with details and summary",
+            "variants": [
+              "e07"
+            ]
+          },
+          {
+            "title": "SVG shapes and coordinates",
+            "variants": [
+              "e08"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "binding",
+        "title": "Data binding",
+        "intro": "Edit a field and follow its value in Data. Compare how paths locate values and how pointers read them.",
+        "pages": [
+          {
+            "title": "From page to data",
+            "variants": [
+              "fundamentals-bindings"
+            ]
+          },
+          {
+            "title": "Pointers with ^ and =",
+            "variants": [
+              "b01"
+            ]
+          },
+          {
+            "title": "Absolute paths, relative paths and datapath",
+            "variants": [
+              "b02"
+            ]
+          },
+          {
+            "title": "Initial values and draft data",
+            "variants": [
+              "b03",
+              "b12"
+            ]
+          },
+          {
+            "title": "Fields that share a value",
+            "variants": [
+              "b04",
+              "b05",
+              "b09"
+            ]
+          },
+          {
+            "title": "Styles, visibility and attributes",
+            "variants": [
+              "b06",
+              "c16"
+            ]
+          },
+          {
+            "title": "Data-driven SVG",
+            "variants": [
+              "b07",
+              "b10"
+            ]
+          },
+          {
+            "title": "Batch updates with freeze",
+            "variants": [
+              "b08"
+            ]
+          },
+          {
+            "title": "Saving and loading form data from a file",
+            "variants": [
+              "c17"
+            ]
+          },
+          {
+            "title": "A complete page",
+            "variants": [
+              "b11"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "inputs",
+        "title": "Inputs and buttons",
+        "intro": "Choose a control that fits the value. Start with text and compare the variants.",
+        "pages": [
+          {
+            "title": "Text, passwords and multiline input",
+            "variants": [
+              "w01",
+              "w05",
+              "w04"
+            ]
+          },
+          {
+            "title": "Yes or no and single-choice fields",
+            "variants": [
+              "w02",
+              "w03"
+            ]
+          },
+          {
+            "title": "Numbers and counters",
+            "variants": [
+              "w10",
+              "multi-value-editor"
+            ]
+          },
+          {
+            "title": "Sliders, knobs and star ratings",
+            "variants": [
+              "w08",
+              "rotary-knob",
+              "star-rating"
+            ]
+          },
+          {
+            "title": "Dates, times and calendars",
+            "variants": [
+              "w11",
+              "w12",
+              "w17"
+            ]
+          },
+          {
+            "title": "Lists, suggestions and free text",
+            "variants": [
+              "w13",
+              "w14",
+              "w15"
+            ]
+          },
+          {
+            "title": "Color picker and preview",
+            "variants": [
+              "w07",
+              "color_maker"
+            ]
+          },
+          {
+            "title": "Buttons and delayed actions",
+            "variants": [
+              "w22",
+              "c21"
+            ]
+          },
+          {
+            "title": "Multiple selections with checkBoxText",
+            "variants": [
+              "w16"
+            ],
+            "server": true
+          },
+          {
+            "title": "Hierarchical choices",
+            "variants": [
+              "checkbox-tree"
+            ],
+            "server": true
+          }
+        ]
+      },
+      {
+        "key": "logic",
+        "title": "Actions and formulas",
+        "intro": "Try a formula and then a button. Compare automatic updates with actions you trigger yourself.",
+        "pages": [
+          {
+            "title": "Formulas and expressions",
+            "variants": [
+              "c01",
+              "c04",
+              "c22"
+            ]
+          },
+          {
+            "title": "Controllers and buttons",
+            "variants": [
+              "c02",
+              "c06"
+            ]
+          },
+          {
+            "title": "Events and node methods",
+            "variants": [
+              "c07",
+              "c05"
+            ]
+          },
+          {
+            "title": "Confirmations and recipients",
+            "variants": [
+              "c20"
+            ]
+          },
+          {
+            "title": "Publishing and receiving messages",
+            "variants": [
+              "c18"
+            ]
+          },
+          {
+            "title": "Organizing page logic",
+            "variants": [
+              "c03",
+              "c15"
+            ]
+          },
+          {
+            "title": "Calculating a quote",
+            "variants": [
+              "c23"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "commands",
+        "title": "Menus, toolbars and slots",
+        "intro": "Use declarative slots to organize commands in menus and toolbars. Then place them in page regions.",
+        "pages": [
+          {
+            "title": "Menus, toolbars and declarative slots",
+            "variants": [
+              "menu-02",
+              "menu-03",
+              "toolbar-icon-catalogue"
+            ]
+          },
+          {
+            "title": "Commands in page regions",
+            "variants": [
+              "menu-05"
+            ]
+          },
+          {
+            "title": "Menus with resolvers and nested Bags",
+            "variants": [
+              "menu-06"
+            ],
+            "server": true
+          },
+          {
+            "title": "Document workspace",
+            "variants": [
+              "menu-01"
+            ],
+            "server": true
+          }
+        ]
+      },
+      {
+        "key": "layout",
+        "title": "Layouts and windows",
+        "intro": "Arrange page regions, resize panels and try different kinds of windows.",
+        "pages": [
+          {
+            "title": "Regions, splitters and borders",
+            "variants": [
+              "l01",
+              "l03",
+              "l04"
+            ]
+          },
+          {
+            "title": "Nested layouts",
+            "variants": [
+              "l02",
+              "l05"
+            ]
+          },
+          {
+            "title": "Region events",
+            "variants": [
+              "l06"
+            ]
+          },
+          {
+            "title": "Tabs and stacked views",
+            "variants": [
+              "l07",
+              "l08"
+            ]
+          },
+          {
+            "title": "Modal and floating windows",
+            "variants": [
+              "dialog_window",
+              "floating_window",
+              "menu-09"
+            ]
+          },
+          {
+            "title": "Workspaces with trays",
+            "variants": [
+              "tray-workspace",
+              "gallery-tray"
+            ]
+          },
+          {
+            "title": "Pan, rotate and zoom",
+            "variants": [
+              "transform-pane"
+            ]
+          },
+          {
+            "title": "Themes, desktop and touch",
+            "variants": [
+              "l09",
+              "menu-11"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "rpc",
+        "title": "RPC calls",
+        "intro": "Define an endpoint. Compare a call that runs automatically with one triggered by a click.",
+        "pages": [
+          {
+            "title": "Defining and calling an endpoint",
+            "variants": [
+              "c09"
+            ],
+            "server": true
+          },
+          {
+            "title": "Recalculating when a value changes",
+            "variants": [
+              "c10"
+            ],
+            "server": true
+          },
+          {
+            "title": "Calling the server from a button",
+            "variants": [
+              "c11"
+            ],
+            "server": true
+          },
+          {
+            "title": "Connecting a local page to the server",
+            "variants": [
+              "c08"
+            ],
+            "server": true
+          }
+        ]
+      },
+      {
+        "key": "editors",
+        "title": "Editors",
+        "intro": "Choose an editor for your content and compare editing modes.",
+        "pages": [
+          {
+            "title": "Editing in a window",
+            "variants": [
+              "menu-10",
+              "menu-14"
+            ]
+          },
+          {
+            "title": "CodeMirror settings and code editing",
+            "variants": [
+              "code_mirror",
+              "code_mirror_options"
+            ]
+          },
+          {
+            "title": "HTML and Markdown text",
+            "variants": [
+              "html_editor",
+              "markdown_editor"
+            ]
+          },
+          {
+            "title": "Typst documents and PDFs",
+            "variants": [
+              "typst_editor"
+            ]
+          },
+          {
+            "title": "Image annotations",
+            "variants": [
+              "drawing-annotations"
+            ]
+          },
+          {
+            "title": "QR codes and barcodes",
+            "variants": [
+              "qr-barcodes"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "trees",
+        "title": "Trees",
+        "intro": "Explore a hierarchical Bag. Expand a branch, select a node and compare its path with the paths of checked nodes.",
+        "pages": [
+          {
+            "title": "Navigation, icons, drag and drop, and checkboxes",
+            "variants": [
+              "w26"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "grid",
+        "title": "Grids",
+        "intro": "Display a Bag in rows and columns. Explore the row structure, then try sorting, filtering and formulas. To chart the rows, open Charts → Time series → From grid to snapshots.",
+        "pages": [
+          {
+            "title": "Rows with values or attributes",
+            "variants": [
+              "grid-01",
+              "grid-02"
+            ]
+          },
+          {
+            "title": "Columns, row heights and sorting",
+            "variants": [
+              "grid-03",
+              "grid-04"
+            ]
+          },
+          {
+            "title": "Single selection, multiple selection and sets",
+            "variants": [
+              "grid-selection",
+              "grid-check-sets",
+              "grid-primary-supplier"
+            ]
+          },
+          {
+            "title": "Search and filters",
+            "variants": [
+              "grid-07",
+              "grid-column-filters"
+            ]
+          },
+          {
+            "title": "Adding, duplicating and removing rows",
+            "variants": [
+              "grid-row-tools"
+            ]
+          },
+          {
+            "title": "Formulas, running totals and totals",
+            "variants": [
+              "grid-row-formulas",
+              "grid-numbering",
+              "grid-footer-totals"
+            ]
+          },
+          {
+            "title": "Two views of the same data",
+            "variants": [
+              "grid-05"
+            ]
+          },
+          {
+            "title": "Scrolling in a page or window",
+            "variants": [
+              "grid-08",
+              "grid-09"
+            ]
+          },
+          {
+            "title": "FrameGrid and tools",
+            "variants": [
+              "menu-15",
+              "grid-toolbar-tools"
+            ]
+          },
+          {
+            "title": "Editable grids and draft validation",
+            "variants": [
+              "grid-10"
+            ],
+            "server": true
+          }
+        ]
+      },
+      {
+        "key": "remote",
+        "title": "Remote Source and Data",
+        "intro": "Compare loading part of the interface with fetching the data it displays.",
+        "pages": [
+          {
+            "title": "Loading a Source fragment",
+            "variants": [
+              "c12"
+            ],
+            "server": true
+          },
+          {
+            "title": "Reusing a cached fragment",
+            "variants": [
+              "c13"
+            ],
+            "server": true
+          },
+          {
+            "title": "Loading data with dataRemote",
+            "variants": [
+              "c14"
+            ],
+            "server": true
+          }
+        ]
+      },
+      {
+        "key": "forms",
+        "title": "Forms and validation",
+        "intro": "Arrange fields, set constraints and correct an invalid value. Then try server validation and inspect the form state.",
+        "pages": [
+          {
+            "title": "Arranging fields with formlet and groupBox",
+            "variants": [
+              "w19",
+              "w20"
+            ]
+          },
+          {
+            "title": "Local validation",
+            "variants": [
+              "w18"
+            ]
+          },
+          {
+            "title": "Server validation rules",
+            "variants": [
+              "w25"
+            ],
+            "server": true
+          },
+          {
+            "title": "Form state",
+            "variants": [
+              "form-state"
+            ],
+            "server": true
+          }
+        ]
+      },
+      {
+        "key": "files",
+        "title": "Files and attachments",
+        "intro": "Upload a file, follow the queue and manage attachments and images.",
+        "pages": [
+          {
+            "title": "Upload queue and metadata",
+            "variants": [
+              "upload_queue"
+            ],
+            "server": true
+          },
+          {
+            "title": "Managing attachments",
+            "variants": [
+              "attachment_manager"
+            ],
+            "server": true
+          },
+          {
+            "title": "Editing and uploading images",
+            "variants": [
+              "editable_image"
+            ],
+            "server": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mount": "database_gallery",
+    "title": "Database",
+    "intro": "Use the common database API with any compatible implementation.",
+    "groups": [
+      {
+        "key": "selection",
+        "title": "Data selection",
+        "intro": "Filter customers by state and compare single and multiple selection.",
+        "pages": [
+          {
+            "title": "Linked state and customer selectors",
+            "variants": [
+              "base-asqueel-01"
+            ]
+          },
+          {
+            "title": "Selecting multiple customers",
+            "variants": [
+              "base-asqueel-04"
+            ]
+          },
+          {
+            "title": "Filtering customers by state",
+            "variants": [
+              "base-asqueel-05"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "records",
+        "title": "Grids and records",
+        "intro": "Go from query results to an individual customer record.",
+        "pages": [
+          {
+            "title": "Displaying query results in a grid",
+            "variants": [
+              "base-asqueel-03"
+            ]
+          },
+          {
+            "title": "Loading a customer record",
+            "variants": [
+              "base-asqueel-06"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mount": "chart_gallery",
+    "title": "Charts",
+    "intro": "Choose a chart that fits your data. Each variant includes a working example and its source code.",
+    "groups": [
+      {
+        "key": "compare",
+        "title": "Comparisons and distributions",
+        "intro": "Choose how to compare your values.",
+        "pages": [
+          {
+            "title": "Bars, lines and areas",
+            "variants": [
+              "chart-bars",
+              "chart-trends"
+            ],
+            "hint": "Compare categories or follow a trend."
+          },
+          {
+            "title": "Proportions and gauges",
+            "variants": [
+              "chart-shares",
+              "chart-types-01"
+            ],
+            "hint": "Show parts of a whole or compare a value with a threshold."
+          },
+          {
+            "title": "Scatter plots and heatmaps",
+            "variants": [
+              "chart-points",
+              "chart-types-05"
+            ],
+            "hint": "Compare individual points with cell values at the same coordinates."
+          },
+          {
+            "title": "Profiles across multiple axes",
+            "variants": [
+              "chart-types-03",
+              "chart-types-04"
+            ],
+            "hint": "Compare several attributes of one observation."
+          },
+          {
+            "title": "Ranges and distributions",
+            "variants": [
+              "chart-types-08",
+              "chart-types-07"
+            ],
+            "hint": "Compare the five values in a box plot with the four prices in a candlestick."
+          }
+        ]
+      },
+      {
+        "key": "space",
+        "title": "Flows, hierarchies and space",
+        "intro": "Choose a chart that reflects the structure of the data.",
+        "pages": [
+          {
+            "title": "Stages and flows",
+            "variants": [
+              "chart-types-02",
+              "chart-types-06"
+            ],
+            "hint": "Track quantities through stages or between connected nodes."
+          },
+          {
+            "title": "Budget hierarchies",
+            "variants": [
+              "chart-types-09",
+              "chart-types-10"
+            ],
+            "hint": "Edit the same branch and compare rectangles with rings."
+          },
+          {
+            "title": "Geographic maps",
+            "variants": [
+              "chart-territories"
+            ],
+            "hint": "Match records to GeoJSON geometries."
+          },
+          {
+            "title": "3D charts",
+            "variants": [
+              "chart-bars-3d",
+              "chart-surface"
+            ],
+            "hint": "Compare discrete categories and numeric coordinates in three dimensions."
+          }
+        ]
+      },
+      {
+        "key": "time",
+        "title": "Time series",
+        "intro": "Compare measurements over time, precomputed frames and incoming samples.",
+        "pages": [
+          {
+            "title": "Uncertainty and missing data",
+            "variants": [
+              "chart-confidence-bands",
+              "chart-missing-data"
+            ],
+            "hint": "Show an estimated range or a missing measurement."
+          },
+          {
+            "title": "Series with different timestamps",
+            "variants": [
+              "chart-synchronized",
+              "chart-independent"
+            ],
+            "hint": "Use a shared cursor to compare series sampled at different times."
+          },
+          {
+            "title": "From grid to snapshots",
+            "variants": [
+              "grid-charts",
+              "chart-reports-07"
+            ],
+            "hint": "Browse preloaded data and play a sequence of monthly snapshots."
+          },
+          {
+            "title": "Live signals",
+            "variants": [
+              "chart-reports-04"
+            ],
+            "hint": "Change the refresh rate and pause the signal."
+          }
+        ]
+      },
+      {
+        "key": "reports",
+        "title": "Reports and troubleshooting",
+        "intro": "Build a report from sample data and learn how to diagnose errors.",
+        "pages": [
+          {
+            "title": "Sales by region and period",
+            "variants": [
+              "chart-reports-01",
+              "chart-reports-03",
+              "chart-reports-02"
+            ],
+            "hint": "Explore the map, zoom in on a state and compare periods. Requires a server and database."
+          },
+          {
+            "title": "One report with two row formats",
+            "variants": [
+              "chart-reports-05",
+              "chart-reports-06"
+            ],
+            "hint": "Compare the attributes and values settings for rowMode in the same report."
+          },
+          {
+            "title": "Troubleshooting an empty chart",
+            "variants": [
+              "chart-types-11"
+            ],
+            "hint": "Remove a required column, read the message and restore the column."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mount": "advanced_gallery",
+    "title": "Advanced",
+    "intro": "Share state, connect pages and integrate services.",
+    "groups": [
+      {
+        "key": "workspace-settings",
+        "title": "Workspace settings",
+        "intro": "Organize an application's settings and keep unfinished edits while moving between sections.",
+        "pages": [
+          {
+            "title": "OptionsPane",
+            "variants": [
+              "options-pane"
+            ],
+            "runtimes": ["py", "js"]
+          }
+        ]
+      },
+      {
+        "key": "state",
+        "title": "PageStore and messaging",
+        "intro": "Share state across pages and frames. These examples require WebSocket support.",
+        "pages": [
+          {
+            "title": "Two-way binding with a Bag",
+            "variants": [
+              "pagestore-01"
+            ]
+          },
+          {
+            "title": "Publishing a customer request",
+            "variants": [
+              "pagestore-02"
+            ]
+          },
+          {
+            "title": "Publishing from a family of pages",
+            "variants": [
+              "pagestore-03"
+            ]
+          },
+          {
+            "title": "Sending a message to another page",
+            "variants": [
+              "pagestore-04"
+            ]
+          },
+          {
+            "title": "Exchanging messages between frames",
+            "variants": [
+              "c19"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "chat",
+        "title": "Chat and assistants",
+        "intro": "Start with local chat. Configure a provider for the AI lessons.",
+        "pages": [
+          {
+            "title": "Echo and interactive replies",
+            "variants": [
+              "chat-01"
+            ]
+          },
+          {
+            "title": "AI chat with images",
+            "variants": [
+              "ai-01"
+            ]
+          },
+          {
+            "title": "Visual editor with an assistant",
+            "variants": [
+              "ai-02"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "signals",
+        "title": "Monitoring and signals",
+        "intro": "Watch a signal and control it from a second page.",
+        "pages": [
+          {
+            "title": "System monitor",
+            "variants": [
+              "system-monitor-01"
+            ]
+          },
+          {
+            "title": "Signal lab",
+            "variants": [
+              "signal-lab"
+            ]
+          },
+          {
+            "title": "Remote signal control",
+            "variants": [
+              "signal-console"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mount": "examples_gallery",
+    "title": "Examples",
+    "intro": "Build a customer directory or try the experiments in the lab.",
+    "groups": [
+      {
+        "key": "directory",
+        "title": "Customer directory",
+        "intro": "Build a directory in four steps, from a greeting to a searchable customer list.",
+        "pages": [
+          {
+            "title": "Updating a greeting with a name",
+            "variants": [
+              "tutorial-01"
+            ]
+          },
+          {
+            "title": "Reusing an address form",
+            "variants": [
+              "tutorial-02"
+            ]
+          },
+          {
+            "title": "Keeping the summary in view",
+            "variants": [
+              "tutorial-03"
+            ]
+          },
+          {
+            "title": "Browsing the directory",
+            "variants": [
+              "tutorial-04"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "lab",
+        "title": "Lab",
+        "intro": "Explore audio and algorithms. The microphone requires your permission.",
+        "pages": [
+          {
+            "title": "Microphone analysis",
+            "variants": [
+              "system-monitor-02"
+            ]
+          },
+          {
+            "title": "Synthesizer",
+            "variants": [
+              "realtime-03"
+            ]
+          },
+          {
+            "title": "Sieve of Eratosthenes",
+            "variants": [
+              "sieve"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "mount": "asqueel_gallery",
+    "title": "Asqueel",
+    "intro": "Extend the Database examples with features specific to Asqueel.",
+    "groups": [
+      {
+        "key": "relations",
+        "title": "Relationships and model",
+        "intro": "Follow paths between customers, invoices and products.",
+        "pages": [
+          {
+            "title": "Following relationships with @ paths",
+            "variants": [
+              "asqueel-relations-01"
+            ]
+          },
+          {
+            "title": "Exploring the Asqueel model",
+            "variants": [
+              "asqueel-relations-02"
+            ]
+          },
+          {
+            "title": "Navigating customers and invoices with a resolver and @ paths",
+            "variants": [
+              "asqueel-relations-03"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "cache",
+        "title": "Cached selections",
+        "intro": "Explore a materialized selection one window of rows at a time.",
+        "pages": [
+          {
+            "title": "Scrolling through invoice rows with cachedFetch",
+            "variants": [
+              "asqueel-only-01"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

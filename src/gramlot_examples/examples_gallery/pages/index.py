@@ -1,24 +1,14 @@
-"""Full-page applications use the original page URL without lesson middleware."""
-import json
-from pathlib import Path
-
-from genro_bag import Bag
 from gramlot_examples.gallery import GalleryIndexPage
-
-
-def navigation():
-    catalog = Path(__file__).resolve().parents[1] / "catalog.json"
-    tree = Bag()
-    for family in json.loads(catalog.read_text())["families"]:
-        branch = Bag()
-        for example in family["examples"]:
-            branch.set_item(example["key"], None, title=example["title"], url=example["url"])
-        tree.set_item(family["key"], branch, title=family["title"])
-    return tree
+from gramlot_examples.gallery.guide import navigation as guide_navigation
 
 
 class Page(GalleryIndexPage):
     title = "Examples"
     index_url = None
-    navigation = navigation()
-    navigation_selection = "tools.visual_source"
+    navigation_selection = "overview"
+    navigation = guide_navigation("examples_gallery")
+
+    def main(self, root):
+        hosted = getattr(self.application, "gallery_navigation", {})
+        self.navigation = hosted.get("examples_gallery", type(self).navigation)
+        super().main(root)

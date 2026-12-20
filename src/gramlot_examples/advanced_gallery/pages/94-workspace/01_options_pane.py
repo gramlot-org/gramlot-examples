@@ -9,7 +9,6 @@ class Page(GalleryPage, IndexPage):
     left = None
 
     def command_bar(self, frame):
-        frame.set_attr({"style": "--gramlot-comp-settings-width: 46rem"})
         for path, value in {".details": False, ".name": "Alex", ".branch": "main",
                             ".server": "git.example.org"}.items():
             frame.dataSetter(path, value, datapath=self.datapath)
@@ -34,12 +33,13 @@ class Page(GalleryPage, IndexPage):
 
     def right(self, pane):
         pane.set_attr(dict(width="14rem", hidden="^.details:=!{}", padding="1rem"))
-        fields = pane.formlet(columns=1)
-        fields.div("^.server", lbl="Server")
-        fields.div("^.proxy", lbl="Proxy host")
+        details = OptionsPane(pane, datapath="connectionPreview", title="Connection details")
+        fields = details.section("connection", "Connection").formlet(columns=1)
+        fields.div("^index.server", lbl="Server")
+        fields.div("^index.proxy", lbl="Proxy host")
+        details.section("branch", "Branch").div("^index.branch", lbl="Default branch")
 
-    def settings(self, pane):
-        options = OptionsPane(pane, datapath=self.datapath, title="Settings")
+    def settings(self, options):
         options.section("general", "General").formlet().textbox(
             lbl="Display name", value="^.name", live=True)
         options.section("connections", "Connections").formlet().textbox(
@@ -47,6 +47,5 @@ class Page(GalleryPage, IndexPage):
         options.section("connections.proxy", "Proxy").formlet().textbox(
             lbl="Proxy host", value="^.proxy", live=True)
         options.section("llm", "LLM").formlet().textbox(lbl="Model", value="^.model", live=True)
-        super().settings(options.section("appearance", "Appearance"))
         options.section("repository", "Repository").formlet().textbox(
             lbl="Default branch", value="^.branch", live=True)

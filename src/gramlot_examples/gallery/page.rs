@@ -7,6 +7,13 @@ const UPLOADS:&[gramlot_rust_server::upload::Upload]=&[];
 const ENDPOINTS: &[Endpoint] = &[];
 const SOURCES: &[Source] = &[];
 
+macro_rules! guide_page {
+    ($url:literal, $title:literal) => {
+        (Page { path:$url, title:$title.into(), data:None, sources:&[], endpoints:&[], uploads:&[],
+                main: || guide::index(INDEX, $url) }, None)
+    };
+}
+
 macro_rules! lesson {
     ($url:literal, $title:literal, $file:literal, $data:expr, $wrap:literal) => {{
         mod example {
@@ -22,7 +29,7 @@ macro_rules! lesson {
             uploads: UPLOADS,
             main: || {
                 let children = main();
-                let mut nodes = if $wrap {
+                let nodes = if $wrap {
                     let mut roots = Vec::new();
                     let mut content = roots.main(kw! { class: "example-page stack" });
                     for child in children {
@@ -32,8 +39,7 @@ macro_rules! lesson {
                 } else {
                     children
                 };
-                nodes.script(kw! { src: "/gallery/dist/frame.js" });
-                nodes
+                guide::lesson(INDEX, $url, $data, nodes, files($url))
             },
         }, PAGE_STORE)
     }};

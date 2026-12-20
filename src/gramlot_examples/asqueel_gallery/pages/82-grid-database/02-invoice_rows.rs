@@ -10,7 +10,7 @@ use gramlot_rust_server::{
 use rust_decimal::Decimal;
 use serde_json::Value as Json;
 
-#[path = "../../database.rs"]
+#[path = "../../../base/database.rs"]
 mod database;
 
 const ROW_LIMITS: [usize; 9] = [100, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];

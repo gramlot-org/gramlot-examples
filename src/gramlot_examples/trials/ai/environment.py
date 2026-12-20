@@ -15,6 +15,7 @@ import os
 from importlib import import_module
 
 NOT_CONFIGURED = 'AI examples are not configured on this server.'
+AUTH_FAILED = 'The AI provider could not authenticate this server. Contact the server administrator.'
 MODELS = 'GRAMLOT_AI_MODELS'
 MAX_MESSAGES = 'GRAMLOT_AI_MAX_MESSAGES'
 MAX_IMAGES = 'GRAMLOT_AI_MAX_IMAGES'

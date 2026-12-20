@@ -2,6 +2,6 @@
   "key": "options-pane",
   "title": "OptionsPane",
   "description": "Open Settings, edit a repository profile and switch between sections without losing a draft.",
-  "tags": ["settings", "tree", "stackContainer", "preferences"],
+  "tags": ["SettingsPane", "settings", "tree", "stackContainer", "preferences"],
   "order": 0
 }

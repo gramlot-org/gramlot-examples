@@ -4,7 +4,7 @@ from pathlib import Path
 from dataclasses import dataclass
 import base64
 import json
-from gramlot_examples.trials.ai.environment import MODELS, allowed_models, provider_sdk, require
+from gramlot_examples.trials.ai.environment import AUTH_FAILED, MODELS, Unavailable, allowed_models, provider_sdk, require
 
 EFFORTS = ('low', 'medium', 'high', 'xhigh', 'max')
 
@@ -108,7 +108,10 @@ def get_provider():
     """Use only the server process environment; never send credentials to Source."""
     require('ANTHROPIC_API_KEY')
     anthropic = provider_sdk('anthropic')
-    return AnthropicChat(anthropic.Anthropic(timeout=60, max_retries=0), allowed=allowed_models())
+    try:
+        return AnthropicChat(anthropic.Anthropic(timeout=60, max_retries=0), allowed=allowed_models())
+    except anthropic.AuthenticationError:
+        raise Unavailable(AUTH_FAILED) from None
 
 
 def user_content(text, attachments):

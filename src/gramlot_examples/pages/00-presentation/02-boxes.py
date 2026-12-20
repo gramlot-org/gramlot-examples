@@ -9,8 +9,8 @@ class Page(GalleryPage):
         form.radioButtonText(lbl="Padding", value="^.padding", cols=2,
                              values="4px:Compact,16px:Roomy")
         form.radioButtonText(lbl="Surface", value="^.surface", cols=2,
-                             values="var(--gramlot-surface-subtle):Subtle,var(--gramlot-selected):Selected")
+                             values="whitesmoke:White smoke,lightblue:Light blue")
         summary = form.div(lbl="Dispatch note", box_width="^.width", box_max_width="100%",
-                           box_padding="^.padding", box_background="^.surface")
+                           box_padding="^.padding", box_background="^.surface", color="black")
         summary.p("Delivery instructions")
         summary.p("Leave the parcel at the service desk beside the main entrance.")

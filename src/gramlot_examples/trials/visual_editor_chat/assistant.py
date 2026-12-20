@@ -10,7 +10,7 @@ from uuid import uuid4
 from genro_bag import Bag
 from genro_tytx import from_tytx
 from gramlot import ChatPageStore
-from gramlot_examples.trials.ai.environment import MODELS, SessionUsage, Unavailable, allowed_models, provider_sdk, require
+from gramlot_examples.trials.ai.environment import AUTH_FAILED, MODELS, SessionUsage, Unavailable, allowed_models, provider_sdk, require
 from .documentation import DocumentationIndex
 
 _TOOLS = json.loads(Path(__file__).with_suffix(".tools.json").read_text(encoding="utf-8"))
@@ -135,9 +135,12 @@ def get_assistant():
     # The core manuals come from GRAMLOT_DOCS_ROOT; the examples documents from this package.
     require('ANTHROPIC_API_KEY','GRAMLOT_DOCS_ROOT')
     anthropic = provider_sdk('anthropic')
-    return SourceAssistant(anthropic.Anthropic(timeout=60,max_retries=0),
-        DocumentationIndex(Path(os.environ['GRAMLOT_DOCS_ROOT']),Path(__file__).resolve().parents[2]),
-        allowed=allowed_models())
+    try:
+        return SourceAssistant(anthropic.Anthropic(timeout=60,max_retries=0),
+            DocumentationIndex(Path(os.environ['GRAMLOT_DOCS_ROOT']),Path(__file__).resolve().parents[2]),
+            allowed=allowed_models())
+    except anthropic.AuthenticationError:
+        raise Unavailable(AUTH_FAILED) from None
 
 class SourceAssistantStore(ChatPageStore):
     def __init__(self):

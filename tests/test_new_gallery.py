@@ -23,7 +23,7 @@ GRAMMARS = [grammar_document(item.verify()[item.grammar]) for item in standard_c
 RPC_HEADERS = {"content-type": "application/json"}
 # The galleries of the site: the code of the application, its folder in the package and the title of its index page.
 GALLERIES = {"tutorial_gallery": ("tutorial_gallery", "Tutorial"), "gallery": ("", "Base"),
-             "chart_gallery": ("chart_gallery", "Chart"), "asqueel_gallery": ("asqueel_gallery", "Asqueel"), "advanced_gallery": ("advanced_gallery", "Advanced"),
+             "chart_gallery": ("chart_gallery", "Charts"), "asqueel_gallery": ("asqueel_gallery", "Asqueel"), "advanced_gallery": ("advanced_gallery", "Advanced"),
              "documentation_gallery": ("documentation_gallery", "Documentation")}
 
 
@@ -92,31 +92,51 @@ def test_the_index_pages_and_the_start_page():
         page_class = module_of(EXAMPLES / folder / "pages/index.py").Page
         assert issubclass(page_class, GalleryIndexPage) and issubclass(page_class, IndexPage)
         assert page_class.title == title
-    # Each gallery shows all its catalogue. The entry ``Overview`` of a branch is not a lesson.
+    # Count teaching pages independently of variants. The entry ``Overview`` of a branch is not a lesson.
     lessons = lambda branch: sum(lessons(node.value) if isinstance(node.value, Bag) else node.attr["title"] != "Overview"
                                  for node in branch.nodes)
     shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
-    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 26, 11, 4]
-    assert shown("pages") == sum(len(family["examples"]) for family in json.loads((EXAMPLES / "catalog.json").read_text())["families"])
+    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 16, 12, 4]
+    assert shown("pages") == 79
     start = module_of(REPOSITORY / "src/gramlot_examples/start/index.py").Page
     assert issubclass(start, MultiFramePage)
+    assert start.show_tabs is False
     page = start()
     builder = GramlotBuilder(collections=GRAMMARS)
     page.main(builder.root)
     assert [(frame["caption"], frame["url"]) for frame in page.frames] == [
-        ("Tutorial", "/tutorial_gallery/"), ("Base", "/gallery/"), ("Chart", "/chart_gallery/"),
+        ("Base", "/gallery/"), ("Charts", "/chart_gallery/"),
         ("Advanced", "/advanced_gallery/"), ("Examples", "/examples_gallery/")]
+    slider = builder.source.get_node_by_attr("id", "gallery-softness")
+    assert slider.attr["value"] == "^.softness" and slider.attr["live"]
+    assert slider.attr["thin"] and slider.attr["lbl"] == "Background"
+    assert slider.parent_node.value.nodes[0].attr["id"] == "gallery-touch-mode"
+    assert slider.parent_node.value.nodes[1] is slider
+    assert slider.parent_node.value.nodes[2].attr["id"] == "gallery-tree-inset"
+    assert builder.source.get_node_by_attr("id", "multiframe-theme") is not None
+    assert start.title.startswith("Gramlot Gallery · Python · ")
+    assert builder.source.get_node_by_attr("title", start.title).value == start.title
     search = builder.source.get_node_by_attr("id", "gallery-search")
     choices = search.attr["values"].split(search.attr["separator"])
     assert {choice.split("|")[0] for choice in choices} == {frame["code"] for frame in page.frames}
     assert len({choice.split(":")[0] for choice in choices}) == len(choices)
-    assert "frame_4|/gallery/07-tools/02-visual_source:Visual editor  ·  Examples › Tools" in choices
-    assert any("Hello, Gramlot!  ·  Base › HTML and SVG basics › HTML basics" in choice for choice in choices)
+    assert not any("02-visual_source" in choice for choice in choices)
+    assert any("e01 · A first page with text and lists · Base › HTML and SVG" in choice for choice in choices)
     for frame in page.frames:
         child = builder.source.get_node_by_attr("id", f"multiframe-{frame['code']}-iframe")
         assert child.attr["onStarted"] == f"this.SET('.ready.{frame['code']}', true)"
+    density = builder.source.get_node_by_attr("id", "multiframe-density")
+    if "point" in density.attr:
+        assert density.attr["point"] == "^.spacing"
+        for name in ("fontSize", "iconSize"):
+            assert builder.source.get_node_by_attr("id", f"multiframe-{name}").attr["value"] == f"^.{name}"
+    else:
+        assert density.attr["value"] == "^.density" and density.attr["thin"]
+    assert builder.source.get_node_by_attr("id", "multiframe-widget-position").attr["value"] == "^.lbl_position"
+    assert builder.source.get_node_by_attr("id", "multiframe-widget-position").parent_node.attr["datapath"] == "_gramlot.settings"
+    assert builder.source.get_node_by_attr("id", "gallery-label-position") is None
     text = builder.to_tytx()
-    assert "^_gramlot.settings.lbl_position" in text and "^_gramlot.settings.touchMode" in text
+    assert "^_gramlot.settings.touchMode" in text
 
 
 def test_the_index_page_of_a_gallery_shows_its_introduction_while_no_lesson_is_open():
@@ -125,6 +145,15 @@ def test_the_index_page_of_a_gallery_shows_its_introduction_while_no_lesson_is_o
         page = module_of(folder / "index.py").Page()
         builder = GramlotBuilder(collections=GRAMMARS)
         page.main(builder.root)
+        assert builder.source.get_node_by_attr("id", "index-rail") is None
+        assert builder.source.get_node_by_attr("id", "index-navigation-search") is not None
+        assert page.top is None
+        drawer = builder.source.get_node_by_attr("nodeId", "indexNavigation")
+        assert drawer.attr["drawer"] == "^.navigationDrawer" and drawer.attr["drawer_label"] == "Navigation"
+        if page.navigation_selection == "overview":
+            assert page.navigation.get_node("overview").attr["intro"]
+            assert "gramlot.gallery_index.mountGuide" in builder.to_tytx()
+            continue
         frame = builder.source.get_node_by_attr("id", "index-index")
         assert frame.node_tag == "iframe" and frame.attr["src"] == "00-index?wrapper=data,gallery"
         assert frame.attr["title"] == page.title and frame.attr["copy_paths"] == "_gramlot.settings"
@@ -159,8 +188,8 @@ async def opened(client, url):
     document = await client.get(url)
     assert document.status_code == 200, url
     page_id = re.search(r'"pageId":"([^"]+)"', document.text).group(1)
-    mount = "/" + url.strip("/").split("/")[0] if url.strip("/") else ""
-    response = await client.post(f"{mount}/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
+    config = json.loads(re.search(r"new PageBootstrap\((.+?)\)\.run\(", document.text, re.S)[1])["config"]
+    response = await client.post(config["rpcUrl"], headers=RPC_HEADERS, content=to_tytx(
         {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "main", "params": params}))
     # Only the envelope line reports an error: a lesson can have an attribute value "error".
     assert response.status_code == 200 and "error" not in read_answer(response.text)[0], response.text
@@ -204,22 +233,24 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         assert "/tutorial_gallery/" in answer and "/gallery/" in answer
         html, answer, _ = await opened(client, "/examples_gallery/")
         assert "/examples_gallery/index_aux.js" in html
-        assert "/gallery/07-tools/02-visual_source" in answer and "wrapper=" not in answer
+        assert "02-visual_source" not in answer and "/tutorial_gallery/01-customer-directory/" in answer
         for gallery in (f"/{code}/" for code in GALLERIES):
             html, answer, _ = await opened(client, gallery)
             assert f"{gallery}index_aux.js" in html
-            assert f"{gallery}gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.js" in html
-            # While no lesson is open, the center shows the introduction of the gallery: the page ``00-index``.
-            assert re.search(r'src\W+00-index\b', answer) and "index-index" in answer
+            assert "/gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.js" in html
+            if gallery in ("/tutorial_gallery/", "/documentation_gallery/"):
+                assert "index-index" in answer and "00-index" in answer
+            else:
+                assert "gramlot.gallery_index.mountGuide" in answer
             html, _, _ = await opened(client, f"{gallery}00-index?wrapper=data,gallery")
             # The introduction is a ``GalleryPage``: ``00-index.js`` is its JavaScript version, not its browser file.
-            assert f"{gallery}gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html
+            assert "/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html
             assert "00-index.js" not in html
         # A lesson with the presentation ``content``: GalleryPage gives it the container.
         html, answer, _ = await opened(client, "/tutorial_gallery/01-customer-directory/01-customer_name?wrapper=data,gallery")
         assert "example-page stack" in answer
-        assert "/tutorial_gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html
-        assert "/tutorial_gallery/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.css" in html
+        assert "/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html
+        assert "/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.css" not in html
         assert "_aux.js" not in html
         # A lesson with start data and a browser file: the data comes from the storage mount of the gallery.
         html, answer, _ = await opened(client, "/gallery/03-controllers/01-logic/03-named_logic?wrapper=data,gallery")
@@ -229,7 +260,7 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         assert "gramlot.addProxy('logic'" in browser_file.text
         # A lesson that calls the server.
         html, answer, page_id = await opened(client, "/gallery/04-rpc/01-server_calls/01-endpoint")
-        response = await client.post("/gallery/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
+        response = await client.post("/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
             {"id": uuid4().hex, "pageId": page_id, "contentType": "data", "name": "with_vat",
              "params": {"price": 12.5, "rate": 22}}))
         assert read_answer(response.text)[0]["value"] == 15.25
@@ -280,7 +311,7 @@ async def test_the_site_opens_each_lesson_that_is_a_gallery_page():
                 assert (await client.get(f"/{gallery}/{lesson}")).status_code == 404
                 continue
             html, answer, _ = await opened(client, f"/{gallery}/{lesson}?wrapper=data,gallery")
-            assert f"/{gallery}/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
+            assert "/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
             assert "_gramlot.gallery" in answer and "gramlot.dev.openInspector()" in answer, lesson
             assert "Example" in answer and "Code" in answer, lesson
             # The start data of the lesson come from the storage mount of the gallery.
@@ -289,8 +320,8 @@ async def test_the_site_opens_each_lesson_that_is_a_gallery_page():
 
 
 async def lesson_source(client, gallery, path):
-    """Follow the selected URL, as the local index does, and read the destination Source."""
-    navigation = module_of(EXAMPLES / GALLERIES[gallery][0] / "pages/index.py").Page.navigation
+    """Exercise the original deep links after regrouping."""
+    navigation = catalog_navigation(EXAMPLES / GALLERIES[gallery][0] / "catalog.json")
     url = navigation.get_node(path).attr["url"]
     _, answer, _ = await opened(client, f"/{gallery}/{url}")
     return answer
@@ -298,7 +329,7 @@ async def lesson_source(client, gallery, path):
 
 def pane_titles(answer):
     """The titles of the panes of the answer, in the order of the Source."""
-    return re.findall(r'title\W+(Example|Explanation|Code|Python|JavaScript|Rust|Logic|CSS)\b', answer)
+    return re.findall(r'title\W+(Example|Description|Code|Python|JavaScript|Rust|Logic|CSS|Data)\b', answer)
 
 
 def test_gallery_index_has_no_lesson_endpoint():
@@ -343,21 +374,21 @@ async def test_lesson_wrapper_shows_example_explanation_and_code():
         # A lesson with a browser file: the lesson owns the texts.
         answer = await lesson_source(client, "gallery", "controllers.controllers_01_logic.c03")
         assert "_gramlot.gallery" in answer and "index.lessons" not in answer
-        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
+        assert pane_titles(answer) == ["Example", "Description", "Code", "Python", "JavaScript", "Rust", "Logic", "Data"]
         assert "cart" in answer and "iframe" not in answer
         # The tab starts with the title and the description of the card of the lesson.
         card = json.loads((EXAMPLES / "pages/03-controllers/01-logic/03-named_logic.json").read_text())
-        assert card["title"] in answer and "In this example: " + card["description"] in answer
+        assert card["title"] in answer and card["description"] in answer
         # The symbol beside the title opens the inspector on the same page.
         assert "gramlot.dev.openInspector()" in answer and "Inspector" in answer
         assert re.search(r'selectedPage\W+\^_gramlot\.gallery\.panel', answer)
         # The browser method of the gallery writes the explanation. A link to a lesson has the address of the lesson.
-        assert "gramlot.gallery.showExplanation" in answer and "# Organize behavior in a Logic class" in answer
+        assert "gramlot.gallery.showExplanation" in answer and "Organize behavior in a Logic class" in answer
         assert "[c01 · Formula](03-controllers/01-logic/01-formula?wrapper=data,gallery " in answer and "01-formula.md" not in answer
-        assert answer.count("gramlot-code-mirror") == 4 and "gramlot-py" in answer and "gramlot-rs" in answer
+        assert answer.count("gramlot-code-mirror") == 5 and "gramlot-py" in answer and "gramlot-rs" in answer
         assert "class Page(GalleryPage)" in answer and "gramlot.addProxy(" in answer
         # The application knows the lessons: it gives the address of a lesson to each link to the text of a lesson.
-        links = server.applications["gallery"].lesson_links
+        links = server.applications["galleries"].sections["gallery"].lesson_links
         lesson = "03-controllers/01-logic/03-named_logic"
         assert links(lesson, "[a](01-formula.md) [b](02-controller.md#part)") == (
             "[a](03-controllers/01-logic/01-formula?wrapper=data,gallery \"gallery\") [b](03-controllers/01-logic/02-controller?wrapper=data,gallery \"gallery\")")
@@ -374,14 +405,14 @@ async def test_lesson_wrapper_shows_example_explanation_and_code():
         # A folder with no ``00-index.py`` shows the text of ``00-index.md``, with the address of each lesson.
         answer = await lesson_source(client, "gallery", "controllers.controllers_overview")
         assert pane_titles(answer) == [] and "iframe" not in answer and "_gramlot.gallery.overviews" in answer
-        assert "gramlot.gallery.showExplanation" in answer and "# Logic, actions and events" in answer
+        assert "gramlot.gallery.showExplanation" in answer and "Logic, actions and events" in answer
         # A lesson with a style sheet has the CSS file too.
         answer = await lesson_source(client, "gallery", "components.w26")
-        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic", "CSS"]
+        assert pane_titles(answer) == ["Example", "Description", "Code", "Python", "JavaScript", "Rust", "Logic", "CSS", "Data"]
         # A lesson with no browser file and no style sheet, in the other gallery.
         _, _, page_id = await opened(client, "/tutorial_gallery/")
         answer = await lesson_source(client, "tutorial_gallery", "tutorial-customers.tutorial-01")
-        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust"]
+        assert pane_titles(answer) == ["Example", "Description", "Code", "Python", "JavaScript", "Rust"]
         assert "_gramlot.gallery" in answer
 
 
@@ -530,7 +561,7 @@ def test_every_application_has_the_websocket_channel_on_the_servers_that_have_it
         # Owner decision, 2026-12-11: no rule for each gallery. Only Kajenn and uvicorn have the channel.
         expected = [application["code"] for application in applications] if server in ("kajenn", "uvicorn") else []
         assert with_channel == expected, server
-        assert server not in ("kajenn", "uvicorn") or "start" in with_channel
+        assert server not in ("kajenn", "uvicorn") or "galleries" in with_channel
 
 
 @pytest.mark.asyncio
@@ -540,10 +571,11 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
     site = module_of(REPOSITORY / "src/gramlot_examples/site.py")
     async with site_on(server, site.applications(server)) as (client, applications):
         # Each gallery has its own storage mount; the start page has none.
-        assert sorted(applications) == sorted([*GALLERIES, "examples_gallery", "start"])
+        assert list(applications) == ["galleries"]
+        app = applications["galleries"]
+        assert app.mount_path == "" and not app.storage.has_mount("start")
         for code in GALLERIES:
-            assert applications[code].storage.has_mount(code) and applications[code].mount_path == f"/{code}"
-        assert not applications["start"].storage.has_mount("start") and applications["start"].mount_path == ""
+            assert app.storage.has_mount(code)
         html, answer, _ = await opened(client, "/")
         assert "/gramlot/requires/gramlot.page.multi_frame_page/multi_frame_page.js" in html
         assert "/tutorial_gallery/" in answer and "/gallery/" in answer
@@ -556,29 +588,28 @@ async def test_the_site_of_the_trial_works_on_each_server_with_no_kajenn(server)
         assert "dataSetter" in answer and "price" in answer
         # A lesson that calls the server.
         _, _, page_id = await opened(client, "/gallery/04-rpc/01-server_calls/01-endpoint")
-        response = await client.post("/gallery/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
+        response = await client.post("/gramlot/rpc", headers=RPC_HEADERS, content=to_tytx(
             {"id": uuid4().hex, "pageId": page_id, "contentType": "data", "name": "with_vat",
              "params": {"price": 12.5, "rate": 22}}))
         assert read_answer(response.text)[0]["value"] == 15.25
         # The index page of a gallery: the lesson, its explanation with the address of each lesson, its code.
         html, answer, page_id = await opened(client, "/gallery/")
-        assert "/gallery/gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.js" in html
-        # While no lesson is open, the center shows the introduction of the gallery: the page ``00-index``.
-        assert re.search(r'src\W+00-index\b', answer) and "index-index" in answer
+        assert "/gramlot/requires/gramlot_examples.gallery.gallery_index_page/gallery_index_page.js" in html
+        assert "gramlot.gallery_index.mountGuide" in answer and "overview" in answer
         await opened(client, "/gallery/00-index?wrapper=data,gallery")
         answer = await lesson_source(client, "gallery", "controllers.controllers_01_logic.c03")
-        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust", "Logic"]
-        assert "# Organize behavior in a Logic class" in answer and "class Page(GalleryPage)" in answer
+        assert pane_titles(answer) == ["Example", "Description", "Code", "Python", "JavaScript", "Rust", "Logic", "Data"]
+        assert "Organize behavior in a Logic class" in answer and "class Page(GalleryPage)" in answer
         assert "[c01 · Formula](03-controllers/01-logic/01-formula?wrapper=data,gallery " in answer and "01-formula.md" not in answer
         # The introduction of a folder: the page ``00-index.py`` in a frame, or the text of ``00-index.md``.
         answer = await lesson_source(client, "gallery", "controllers.controllers_01_logic.controllers_01_logic_overview")
         assert pane_titles(answer) == [] and "Start with derived values" in answer and "iframe" not in answer
         answer = await lesson_source(client, "gallery", "controllers.controllers_overview")
-        assert pane_titles(answer) == [] and "iframe" not in answer and "# Logic, actions and events" in answer
+        assert pane_titles(answer) == [] and "iframe" not in answer and "Logic, actions and events" in answer
         # The other gallery of the site.
         _, _, page_id = await opened(client, "/tutorial_gallery/")
         answer = await lesson_source(client, "tutorial_gallery", "tutorial-customers.tutorial-01")
-        assert pane_titles(answer) == ["Example", "Explanation", "Code", "Python", "JavaScript", "Rust"]
+        assert pane_titles(answer) == ["Example", "Description", "Code", "Python", "JavaScript", "Rust"]
 
 
 @pytest.mark.asyncio
@@ -606,7 +637,7 @@ async def test_the_site_opens_each_gallery_page_on_each_server_with_no_kajenn(se
                 assert (await client.get(f"/{gallery}/{lesson}")).status_code == 404
                 continue
             html, answer, _ = await opened(client, f"/{gallery}/{lesson}?wrapper=data,gallery")
-            assert f"/{gallery}/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
+            assert "/gramlot/requires/gramlot_examples.gallery.gallery_page/gallery_page.js" in html, lesson
             assert "_gramlot.gallery" in answer and "gramlot.dev.openInspector()" in answer, lesson
             assert "Example" in answer and "Code" in answer, lesson
             # The start data of the lesson come from the storage mount of the gallery.
@@ -658,7 +689,7 @@ async def test_invoice_gallery_uses_page_requirements_and_shows_all_sources():
     mounts = applications("uvicorn")
     geo = {"type": "FeatureCollection", "features": []}
     for mount in mounts:
-        if mount["code"] not in ("chart_gallery", "asqueel_gallery"):
+        if mount["code"] != "galleries":
             continue
 
         class InvoiceApplication(mount["app_class"]):

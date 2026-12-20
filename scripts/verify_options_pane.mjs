@@ -4,19 +4,16 @@ import {chromium, webkit} from 'playwright';
 
 const origins = process.argv.slice(2);
 assert.equal(origins.length, 2, 'Pass Python and JavaScript gallery origins');
-for (const engine of [chromium, webkit]) {
-    const browser = await engine.launch();
+for (const engine of process.env.CHROME ? [chromium] : [chromium, webkit]) {
+    const browser = await engine.launch({executablePath:process.env.CHROME});
     try {
         for (const origin of origins) {
-            const page = await browser.newPage({viewport:{width:1280, height:850}, colorScheme:'light'});
+            const page = await browser.newPage({ignoreHTTPSErrors:true, viewport:{width:1280, height:850}, colorScheme:'light'});
             page.setDefaultTimeout(10000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            await page.goto(new URL('/', origin).href);
-            await page.getByRole('button', {name:'Advanced', exact:true}).click();
-            const gallery = page.frameLocator('iframe[src*="advanced_gallery"]');
-            await gallery.getByRole('treeitem', {name:'OptionsPane'}).click();
-            const lesson = gallery.frameLocator('iframe[src*="01_options_pane"]');
+            await page.goto(new URL('/advanced_gallery/94-workspace/01_options_pane?wrapper=data,gallery', origin).href);
+            const lesson = page;
             const gear = lesson.getByRole('button', {name:'Settings', exact:true});
             const details = lesson.getByRole('button', {name:'Details', exact:true});
             assert.ok((await gear.boundingBox()).x < (await details.boundingBox()).x);
@@ -40,13 +37,15 @@ for (const engine of [chromium, webkit]) {
             await nav.getByText('Repository', {exact:true}).click();
             await field('Repository').fill('release');
             await nav.getByText('Appearance', {exact:true}).click();
+            assert.deepEqual((await region('Appearance').getByRole('tab').allTextContents()).map(s=>s.trim()),
+                ['Theme','Style','Widgets']);
             const scheme = region('Appearance').locator('#index-theme');
             for (const mode of ['Light', 'Dark']) {
                 await scheme.locator('input').fill(mode);
                 await scheme.getByRole('option', {name:mode, exact:true}).click();
                 await lesson.locator('html[data-theme="' + mode.toLowerCase() + '"]').waitFor();
             }
-            await page.setViewportSize({width:580, height:850});
+            await page.setViewportSize({width:390, height:850});
             const deadline = Date.now() + 5000;
             while ((await nav.boundingBox()).y >= (await region('Appearance').boundingBox()).y) {
                 assert.ok(Date.now() < deadline, 'Navigation must move above the editor');
@@ -56,8 +55,12 @@ for (const engine of [chromium, webkit]) {
             await gear.click();
             await details.click();
             await lesson.getByRole('group',{name:'Proxy host'}).getByText('proxy.example.org', {exact:true}).waitFor();
+            const preview = lesson.getByRole('navigation',{name:'Connection details'});
+            assert.deepEqual((await preview.getByRole('treeitem').allTextContents()).map(s=>s.trim()),['Connection','Branch']);
+            await preview.getByText('Branch',{exact:true}).click();
+            await region('Branch').getByText('release',{exact:true}).waitFor();
             await lesson.getByText('Morgan', {exact:true}).waitFor();
-            await lesson.getByRole('tab', {name:'Explanation'}).click();
+            await lesson.getByRole('tab', {name:'Description'}).click();
             await lesson.getByText('How selection works', {exact:true}).waitFor();
             await lesson.getByRole('tab', {name:'Code', exact:true}).click();
             for (const language of ['Python', 'JavaScript', 'Logic']) {
