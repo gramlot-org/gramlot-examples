@@ -77,8 +77,9 @@ The gear button opens **Settings**:
 
 | Setting | Effect |
 | --- | --- |
-| **Theme → Base theme** | Choose a theme. Light and dark mode follow the system. **Reset style** restores the selected theme's defaults. |
-| **Style → Color variant** | Select an Ant palette for an unbranded theme. |
+| **Theme → Scheme** | Choose the light or dark scheme. |
+| **Style → Base theme** | Choose a theme. **Reset style** restores the selected theme's defaults. |
+| **Style → Color variant** | Choose a palette when the theme allows it. |
 | **Style → Spacing** | Drag the dot left or right for horizontal spacing and up or down for vertical spacing. The center uses the theme defaults. |
 | **Style → Rounding, Font size** | Adjust corner rounding and text size. |
 | **Style → Toolbar labels** | Choose Automatic, Beside, Below or Icons only. Commands without icons keep their labels. |
