@@ -11,7 +11,7 @@ those records describe their stated revision, not current API guarantees.
 
 
 The workspace opens **Tutorial** at `/tutorial_gallery/`. **Base** is the
-component reference at `/gallery/`. **Advanced** covers PageStore, chat and AI
+component reference at `/gallery/`. **Advanced** covers OptionsPane, PageStore, chat and AI
 integrations at `/advanced_gallery/`. **Chart** at `/chart_gallery/` includes six
 report lessons. The nine invoice lessons belong to **Asqueel** at
 `/asqueel_gallery/`. See [Database lessons](015-database-galleries.md) for
@@ -22,6 +22,12 @@ Each gallery owns a single `catalog.json` beside its `pages` folder. Search
 and navigation omit unavailable database lessons. The Code panel shows the
 lesson and read-only supporting files. Editing is limited to the native page
 on a server started with `--remote-edit`.
+
+To check the OptionsPane lesson with Chromium and WebKit, pass the Python and JavaScript gallery origins.
+
+```sh
+node scripts/verify_options_pane.mjs http://localhost:8093 http://localhost:8094
+```
 
 With all three servers running, execute the following from the examples repository.
 Pass the Python, JavaScript and Rust origins in that order.

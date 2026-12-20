@@ -22,7 +22,7 @@ The local gallery bar offers these sections.
 | **Base** | The reference of the components: fields, bindings, logic, server calls, containers, grids, menus and editors. |
 | **Chart** | Simple charts, 3D charts, maps, chart types, six reports and four uPlot lessons in Comparing series. |
 | **Asqueel** | Nine [database lessons](015-database-galleries.md) on selectors, grids, customer records and invoice relations. This section appears when the server supports them. |
-| **Advanced** | Real-time pages including Interactive signal laboratory and Signal remote control, PageStore and WebSocket, chat and AI assistants. |
+| **Advanced** | OptionsPane for workspace settings, real-time pages including Interactive signal laboratory and Signal remote control, PageStore and WebSocket, chat and AI assistants. |
 | **Examples** | Full-page applications. Open **Tools → Visual editor** to build a page and save its Source. |
 
 In **Examples**, choose an application in the tree. It fills the page without
@@ -32,7 +32,7 @@ A lesson has these parts:
 
 - **Example:** the page that runs.
 - **Explanation:** what to try, what changes and why.
-- **Code:** the available sources for the lesson. Comparing series and the signal lessons include Python and JavaScript.
+- **Code:** the available sources for the lesson. OptionsPane, Comparing series and the signal lessons include Python and JavaScript.
 
 For the components and their attributes, read the
 [core manual](https://gramlot.readthedocs.io/en/latest/).
