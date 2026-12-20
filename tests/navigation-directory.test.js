@@ -221,7 +221,7 @@ test('Asqueel owns the nine database routes and Advanced has no duplicate', () =
     const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
     const catalogs = [[join(root, 'asqueel_gallery/catalog.json'), join(root, 'asqueel_gallery/pages')]];
     const advanced = buildGallery({catalogs: [[join(root, 'advanced_gallery/catalog.json'), join(root, 'advanced_gallery/pages')]]});
-    assert.equal(advanced.families.flatMap(family => family.examples).length, 10);
+    assert.equal(advanced.families.flatMap(family => family.examples).length, 11);
     const {families, routes} = buildGallery({catalogs});
     const keys = families.flatMap(family => family.examples.map(lesson => lesson.key));
     assert.equal(keys.length, 9);

@@ -201,7 +201,7 @@ test('the index pages and the start page', async () => {
     const shown = async folder => lessons((await moduleOf(join(EXAMPLES, folder, 'index.js'))).Page.navigation);
     const counts = [];
     for (const folder of ['tutorial_gallery', 'chart_gallery', 'advanced_gallery', 'documentation_gallery']) counts.push(await shown(`${folder}/pages`));
-    assert.deepEqual(counts, [4, 26, 10, 4]);
+    assert.deepEqual(counts, [4, 26, 11, 4]);
     assert.equal(await shown('pages'), JSON.parse(readFileSync(join(EXAMPLES, 'catalog.json'), 'utf8')).families
         .reduce((sum, family) => sum + family.examples.length, 0));
     const {Page: Start} = await moduleOf(join(EXAMPLES, 'start/index.js'));
