@@ -2,8 +2,8 @@ import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 import mygramlot from '../../gallery/dist/menu-trial/descriptor.js';
 // The presentation settings of a page, as the Settings of a FramePage show them: label and values of each choice.
 const SETTINGS = {
-    themeName: ["Theme", "base:Base,mimi:Mimi,joanna:Joanna"],
-    appearance: ["Appearance", "base:Filled,tonal:Tonal,outlined:Outlined,elevated:Elevated"],
+    themeName: ["Base theme", "^.style.names", "^.style.name"],
+    appearance: ["Appearance", "base:Filled,tonal:Tonal,outlined:Outlined,elevated:Elevated", "^.appearance"],
 };
 const LESSONS = [["Theme profiles", "11_theme_profiles"], ["Appearances", "12_appearances"], ["Spacing density", "13_density"]];
 
@@ -31,8 +31,8 @@ export class PreviewPage extends GalleryPage {
             look.horizontalSlider({id: "look-density", lbl: "Spacing", value: "^.density", min: -4, max: 4, step: 1,
                 live: true, width: "16rem"});
         } else {
-            const [label, values] = SETTINGS[this.constructor.setting];
-            look.filteringSelect({id: ("look-" + this.constructor.setting), lbl: label, value: ("^." + this.constructor.setting), values: values,
+            const [label, values, value] = SETTINGS[this.constructor.setting];
+            look.filteringSelect({id: ("look-" + this.constructor.setting), lbl: label, value, values,
                 validate_notnull: true});
         }
         page.dataController({func: "mountLook", _onStart: true});

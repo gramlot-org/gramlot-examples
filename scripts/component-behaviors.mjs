@@ -160,7 +160,7 @@ export const componentBehaviors = {
     },
     async w19(page) {
         await edit(page, '#first-name input', 'Grace');
-        assert.equal(await data(page, 'customer.name'), 'Grace');
+        await page.waitForFunction(() => window.gramlot.data.getItem('customer.name') === 'Grace');
         await page.getByText('Options · change the behavior', {exact:true}).click();
         await page.locator('#columns .toggle').click();
         await page.getByRole('option', {name: 'One', exact: true}).click();

@@ -44,9 +44,9 @@ JavaScript handlers; it does not provide a secret store or database connection.
 ## Use the gallery
 
 Choose a lesson in the navigation tree. **Example** shows the running page;
-**Explanation** describes what to try. **Code** shows the authoring source. Drag its tab label out of the strip to read the source in a floating window.
-In **Settings**, choose Theme, Appearance, Palette and Scheme independently. Base,
-Mimi and Joanna have different spacing; color changes do not discard Data.
+**Description** describes what to try. **Code** shows the authoring source. Drag its tab label out of the strip to read the source in a floating window.
+In **Settings → Appearance → Style**, compare Standard, Blueprint and Pillow.
+Changing the base theme preserves the data you entered.
 
 Closing a region or changing tabs preserves the controls according to the owning
 container's contract. Application Save/Cancel semantics remain application logic.
