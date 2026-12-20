@@ -12,11 +12,15 @@ try {
         await page.goto(process.argv[2]);
         const input = page.locator('.gramlot-index-header gramlot-callback-select input:visible');
         const options = page.getByRole('option');
-        await page.frameLocator('iframe[title="Base"]').getByRole('searchbox',{includeHidden:true}).waitFor({state:'attached'});
+        await page.frameLocator('iframe[title="Base"]').locator('.gramlot-index-search-field').waitFor({state:'attached'});
         await input.click();
         assert.equal(await page.getByRole('dialog').count(),0);
         const box = await input.boundingBox();
         assert.ok(box.width > 165 && box.x >= 0 && box.x + box.width <= width);
+        if (width < 500) {
+            const menu = await page.locator('#multiframe-menubar').boundingBox();
+            assert.ok(menu.y + menu.height <= box.y && box.width > width * 0.6);
+        }
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
         await input.fill('02-editing/01-native_editing');
         await options.filter({hasText:'b04'}).first().waitFor();
