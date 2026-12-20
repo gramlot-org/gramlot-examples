@@ -41,6 +41,10 @@ The local gallery bar offers these sections.
 In **Examples**, choose an application in the tree. It fills the page without
 the Example, Description and Code panels.
 
+The header follows the selected variant. **Direct link** opens that variant
+in a new tab. **Download HTML** saves an offline example when available.
+The editable .grmlt source remains under **Code → Serverless**.
+
 A lesson has these parts:
 
 - **Example:** the page that runs.

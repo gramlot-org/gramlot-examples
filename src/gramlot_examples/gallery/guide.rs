@@ -188,9 +188,21 @@ pub fn lesson(
             }
         }
     }
-    body.h2(kw! {margin:"0 1rem",font_size:"1.15rem"})
-        .set_text(heading);
-    body.p(kw! {margin:"4px 1rem 8px"}).set_text(summary);
+    let mut header = body.header(kw! {class:"gallery-lesson-header",display:"flex",flex_wrap:"wrap",align_items:"center",
+        gap:"0.65rem 1rem",padding:"0.8rem 1rem",background:"var(--gramlot-surface-subtle)",border_bottom:"1px solid var(--gramlot-border)"});
+    let mut text = header.div(kw! {flex:"1 1 27rem",min_width:0,overflow_wrap:"anywhere"});
+    text.h2(kw! {margin:"0 0 0.3rem",font_size:"1.15rem",line_height:"1.3"}).set_text(heading);
+    text.p(kw! {margin:"0",line_height:"1.45",max_width:"85ch"}).set_text(summary);
+    let mut actions = header.div(kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
+        flex_wrap:"wrap",gap:"0.45rem 0.85rem",padding:"0.35rem 0.65rem",background:"var(--gramlot-color-bg-container)",
+        border:"1px solid var(--gramlot-border)",border_radius:"0.5rem",font_size:"0.9rem"});
+    actions.a(kw! {href:path,target:"_blank",rel:"noopener"}).set_text("Direct link");
+    if let Some(data) = offline {
+        let file = format!("{}.html", data["stem"].as_str().unwrap());
+        let url = format!("/serverless/{file}");
+        actions.a(kw! {href:url.as_str(),download:file.as_str(),title:"Download the serverless example for offline use"})
+            .set_text("Download HTML");
+    }
     let mut tabs = body.tabContainer(kw! {tabMode:"underline",flex:1,min_height:0});
     let mut example =
         tabs.contentPane(kw! {title:"Example",pageName:"example",overflow:"auto",height:"100%"});

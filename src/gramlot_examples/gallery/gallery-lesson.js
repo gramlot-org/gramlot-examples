@@ -1,6 +1,6 @@
 /** The same middleware builds a lesson on the host and in an exported Worker. */
 import {Bag} from '@gramlot/gramlot/page';
-import {INDEX} from './lesson-url.js';
+import {INDEX, lessonUrl} from './lesson-url.js';
 
 const INSPECT = "this.SET('.panel', 'example'); gramlot.dev.openInspector()";
 
@@ -42,11 +42,21 @@ export const galleryLesson = Base => class extends Base {
         texts.setItem('explanation', body || 'Open Code to compare the source with the result in Example.');
         root.dataSetter({destination_path: '_gramlot.gallery', value: texts});
         const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100dvh'});
-        const header = frame.contentPane({region: 'top', padding: 'var(--gramlot-space-2) var(--gramlot-space-4)', datapath: '_gramlot.gallery'}).header();
-        header.h2(card.title, {margin: '0', font_size: '1.15rem'});
-        const heading = header.div({display: 'flex', align_items: 'center', gap: 'var(--gramlot-space-2)'});
-        heading.p(card.description, {margin: '0'});
-        heading.button({icon: 'inspector', aria_label: 'Inspector', title: 'Inspector', action: INSPECT});
+        const header = frame.contentPane({region:'top', datapath:'_gramlot.gallery'}).header({
+            class:'gallery-lesson-header', display:'flex', flex_wrap:'wrap', align_items:'center',
+            gap:'0.65rem 1rem', padding:'0.8rem 1rem', background:'var(--gramlot-surface-subtle)',
+            border_bottom:'1px solid var(--gramlot-border)'});
+        const heading = header.div({flex:'1 1 27rem', min_width:0, overflow_wrap:'anywhere'});
+        heading.h2(card.title, {margin:'0 0 0.3rem', font_size:'1.15rem', line_height:'1.3'});
+        heading.p(card.description, {margin:'0', line_height:'1.45', max_width:'85ch'});
+        const actions = header.div({class:'gallery-lesson-actions', display:'flex', align_items:'center',
+            flex_wrap:'wrap', gap:'0.45rem 0.85rem', padding:'0.35rem 0.65rem',
+            background:'var(--gramlot-color-bg-container)', border:'1px solid var(--gramlot-border)',
+            border_radius:'0.5rem', font_size:'0.9rem'});
+        if (this.lessonGallery) {
+            const direct = lessonUrl('/' + this.lessonGallery.code + '/' + lesson);
+            actions.a('Direct link', {href:direct, target:'_blank', rel:'noopener'});
+        }
         const tabs = frame.contentPane({region: 'center'}).tabContainer(
             {tabMode: 'underline', height: '100%', selectedPage: '^_gramlot.gallery.panel'});
         const example = tabs.contentPane({title: 'Example', pageName: 'example', height: '100%', overflow: 'auto',
@@ -68,6 +78,8 @@ export const galleryLesson = Base => class extends Base {
             const pane = files.contentPane({title:'Serverless', pageName:'serverless', overflow:'auto',
                 padding:'12px', height:'100%'});
             const base = '/serverless/' + offline.stem;
+            actions.a('Download HTML', {href:base+'.html', download:card.key+'.html',
+                title:'Download the serverless example for offline use'});
             pane.a({id:'gallery-offline-file', href:base+'.html', download:card.key+'.html', hidden:true});
             pane.button('Download serverless example', {margin_right:'0.5rem',
                 action:"document.getElementById('gallery-offline-file').click()"});
@@ -80,6 +92,7 @@ export const galleryLesson = Base => class extends Base {
             const file = files.contentPane({title: attr.title, pageName: label, height: '100%'});
             file.codeMirror({value: `^.${label}`, language: attr.language, readonly: true, height: '100%', box_height: '100%'});
         }
+        actions.button({icon:'inspector', aria_label:'Inspector', title:'Inspector', action:INSPECT});
         return card.presentation === 'content' ? example.main({class: 'example-page stack'}) : example;
     }
 

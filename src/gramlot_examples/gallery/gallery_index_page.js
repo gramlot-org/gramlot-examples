@@ -40,13 +40,15 @@ function createEntry(node, entry) {
     const current = node.GET(state);
     if (!items.some(v => v.url === current)) node.SET(state, items[0].url);
     const body = pane.div({display:'flex', flex_direction:'column', height:'100%', min_height:0});
-    const tools = body.div({class:'gallery-variant-bar', display:'flex', align_items:'center', flex_wrap:'wrap', gap:'0.6rem', padding:'0.4rem 0.8rem'});
-    if (items.length > 1) {
-        tools.filteringSelect({lbl:'Variant', value:'^'+state, validate_notnull:true, width:'min(60vw,24rem)',
-            separator:'\n', values:items.map(v => v.url+':'+v.title).join('\n')});
+    if (items.length > 1 || entry.node.attr.server) {
+        const tools = body.div({class:'gallery-variant-bar', display:'flex', align_items:'center',
+            flex_wrap:'wrap', gap:'0.6rem', padding:'0.7rem 1rem 0', background:'var(--gramlot-surface-subtle)'});
+        if (items.length > 1) {
+            tools.filteringSelect({lbl:'Variant', lbl_position:'L', value:'^'+state, validate_notnull:true,
+                width:'min(60vw,24rem)', separator:'\n', values:items.map(v => v.url+':'+v.title).join('\n')});
+        }
+        if (entry.node.attr.server) tools.strong('Server');
     }
-    if (entry.node.attr.server) tools.strong('Server');
-    tools.a('Direct link', {href:'^'+state, target:'_blank', rel:'noopener'});
     body.iframe({src:'^'+state, title:entry.node.attr.title, copy_paths:'_gramlot.settings',
         width:'100%', height:'100%', border:0, min_height:0, flex:1});
 }
