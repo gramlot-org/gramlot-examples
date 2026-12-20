@@ -155,14 +155,10 @@ gramlot.addProxy('logic', {
         rows.sort((a, b) => a.rank - b.rank);
         return {rows:rows.slice(0, 40), identifier:'id', caption:'name'};
     },
-    focusSearch(node, {field}) {
-        this.page.dom.getDomNode(field).focus();
-    },
     openSearchResult(node, {choice, frame, ready, target}) {
         if (!choice) return;
         const [destination, url] = choice.split('|');
         if (destination !== frame) return;
-        node.SET('.searchOpen', false);
         node.SET('.active', frame);
         if (!ready) return;
         this.page.publish({topic:'galleryOpen', iframe:target}, {url, globalSearch:true});

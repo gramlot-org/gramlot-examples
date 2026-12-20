@@ -93,8 +93,10 @@ export class Page extends GalleryStart {
             this.openframe(sections, {caption:'Mobile application', icon:'home', url:'/mobile-application/'});
             this.searchTrees.push(null);
         }
-        bar.menuline({id:'gallery-search-button', caption:'Search all galleries', icon:'search',
-            action:"this.SET('.searchOpen', true)"});
+        const search = bar.menuline({group:true});
+        search.callbackSelect({id:'gallery-search', variant:'search', value:'^.searchChoice',
+            callback:'searchGalleries', placeholder:'Search all galleries', aria_label:'Search all galleries',
+            width:'clamp(8rem, 32vw, 22rem)', style:'--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)'});
         this.opensettings(bar);
     }
 
@@ -115,11 +117,5 @@ export class Page extends GalleryStart {
         }
         if (!count) return;
         pane.dataSetter({destination_path:'.searchIndex', value:choices});
-        const dialog = pane.dialog({nodeId:'gallerySearch', title:'Search all galleries', open:'^.searchOpen',
-            width:'min(calc(var(--gramlot-search-width) + 26px), 92vw)', height:'110px'});
-        const field = dialog.frame.center.formlet({columns:1, padding:'12px'}).callbackSelect({
-            id:'gallery-search', variant:'search', value:'^.searchChoice', callback:'searchGalleries',
-            placeholder:'Search by title or path', aria_label:'Search by title or path'});
-        pane.dataController({func:'focusSearch', subscribe_gallerySearch_opened:true, field});
     }
 }

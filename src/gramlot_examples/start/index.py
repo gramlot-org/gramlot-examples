@@ -90,8 +90,11 @@ class Page(MultiFramePage):
         if self.application is not None and self.application.show_mobile:
             self.openframe(sections, caption="Mobile application", icon="home", url="/mobile-application/")
             self.search_trees.append(None)
-        bar.menuline(id="gallery-search-button", caption="Search all galleries", icon="search",
-                     action="this.SET('.searchOpen', true)")
+        search = bar.menuline(group=True)
+        search.callbackSelect(id="gallery-search", variant="search", value="^.searchChoice",
+                              callback="searchGalleries", placeholder="Search all galleries",
+                              aria_label="Search all galleries", width="clamp(8rem, 32vw, 22rem)",
+                              style="--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)")
         self.opensettings(bar)
 
     def center(self, pane):
@@ -108,12 +111,6 @@ class Page(MultiFramePage):
             pane.dataController(func="openSearchResult", choice="^.searchChoice", frame=code,
                                 ready=f"^.ready.{code}", target=child)
         pane.dataSetter(".searchIndex", choices)
-        dialog = pane.dialog(nodeId="gallerySearch", title="Search all galleries", open="^.searchOpen",
-                             width="min(calc(var(--gramlot-search-width) + 26px), 92vw)", height="110px")
-        field = dialog.frame.center.formlet(columns=1, padding="12px").callbackSelect(
-            id="gallery-search", variant="search", value="^.searchChoice", callback="searchGalleries",
-            placeholder="Search by title or path", aria_label="Search by title or path")
-        pane.dataController(func="focusSearch", subscribe_gallerySearch_opened=True, field=field)
 
     def settings(self, options):
         gallery, fields = gallery_settings(options)
