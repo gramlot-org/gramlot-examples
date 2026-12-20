@@ -66,6 +66,22 @@
             "rectangle"
           ],
           "folder": "03-svg/01-svg_shapes"
+        },
+        {
+          "key": "canvas-svg",
+          "title": "Move nodes and branches with canvasSvg",
+          "description": "Drag B alone, then Shift-drag B to move C with it. On touch, hold B for half a second before dragging the branch.",
+          "tags": [
+            "svg",
+            "canvasSvg",
+            "movable",
+            "moveParent",
+            "grid",
+            "snap",
+            "zoom",
+            "pan"
+          ],
+          "folder": "03-svg/03-canvas_svg"
         }
       ]
     },

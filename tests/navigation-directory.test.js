@@ -77,8 +77,8 @@ test('numbered siblings mix directories and pages, hide indexes and use Markdown
         assert.ok(node.attr.markdown.startsWith('# ' + node.attr.title));
     }
     const branch = navigationDirectory('00-html_svg');
-    // 03-svg holds one lesson: the tree shows the lesson, not a folder around it.
-    assert.deepEqual(branch.getNodes().map(n => n.label), ['01-html_basics', 'e08']);
+    // Both SVG lessons share a folder in the directory tree.
+    assert.deepEqual(branch.getNodes().map(n => n.label), ['01-html_basics', '03-svg']);
     assert.equal(branch.getNode('07-markdown_index'), null);
 });
 

@@ -5,7 +5,7 @@ import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.
 
 test('each lesson has one location, a working source per language and an Overview per group', () => {
     const keys = new Set();
-    assert.deepEqual(guide.map(s => s.groups.flatMap(g => g.pages).length), [79,5,16,12,7,4]);
+    assert.deepEqual(guide.map(s => s.groups.flatMap(g => g.pages).length), [80,5,16,12,7,4]);
     for (const section of guide) {
         const tree = navigation(section.mount);
         assert.equal(tree.getNodes()[0].label,'overview');
@@ -27,7 +27,7 @@ test('each lesson has one location, a working source per language and an Overvie
             }
         }
     }
-    assert.equal(keys.size,182);
+    assert.equal(keys.size,183);
     assert.ok(keys.has('w19'));
 });
 

@@ -203,7 +203,7 @@ test('the index pages and the start page', async () => {
     const counts = [];
     for (const folder of ['tutorial_gallery', 'chart_gallery', 'advanced_gallery', 'documentation_gallery']) counts.push(await shown(`${folder}/pages`));
     assert.deepEqual(counts, [4, 16, 12, 4]);
-    assert.equal(await shown('pages'), 79);
+    assert.equal(await shown('pages'), 80);
     const {Page: Start} = await moduleOf(join(EXAMPLES, 'start/index.js'));
     assert.ok(Start.prototype instanceof MultiFramePage);
     assert.equal(Start.showTabs, false);

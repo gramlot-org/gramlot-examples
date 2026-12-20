@@ -97,7 +97,7 @@ def test_the_index_pages_and_the_start_page():
                                  for node in branch.nodes)
     shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
     assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 16, 12, 4]
-    assert shown("pages") == 79
+    assert shown("pages") == 80
     start = module_of(REPOSITORY / "src/gramlot_examples/start/index.py").Page
     assert issubclass(start, MultiFramePage)
     assert start.show_tabs is False

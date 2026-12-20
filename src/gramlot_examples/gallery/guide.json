@@ -62,6 +62,10 @@
             "variants": [
               "e08"
             ]
+          },
+          {
+            "title": "Move nodes and branches with canvasSvg",
+            "variants": ["canvas-svg"]
           }
         ]
       },

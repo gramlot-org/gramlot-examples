@@ -21,7 +21,7 @@ class TestGuide(unittest.TestCase):
                         self.assertNotIn(key, seen)
                         seen.add(key)
                         self.assertEqual(variant["url"], "/" + LESSONS[key]["path"] + "?wrapper=data,gallery")
-        self.assertEqual(len(seen), 182)
+        self.assertEqual(len(seen), 183)
 
     def test_unavailable(self):
         paths = {v["path"] for v in LESSONS.values()}

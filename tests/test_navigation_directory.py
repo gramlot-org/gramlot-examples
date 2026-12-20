@@ -85,8 +85,8 @@ class NavigationDirectoryTests(unittest.TestCase):
             assert attrs["url"] == f"pages/{attrs['directory']}/00-index"
             assert attrs["markdown"].startswith("# " + attrs["title"])
         branch = navigation_directory("00-html_svg")
-        # 03-svg holds one lesson: the tree shows the lesson, not a folder around it.
-        assert [n.label for n in branch.nodes] == ["01-html_basics", "e08"]
+        # Both SVG lessons share a folder in the directory tree.
+        assert [n.label for n in branch.nodes] == ["01-html_basics", "03-svg"]
         assert branch.get_node("07-markdown_index") is None
 
 

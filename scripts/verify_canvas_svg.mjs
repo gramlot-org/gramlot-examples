@@ -1,0 +1,58 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+
+const browser = await chromium.launch({executablePath:process.env.CHROME});
+try {
+    const page = await browser.newPage({offline:true,viewport:{width:640,height:430}});
+    page.setDefaultTimeout(4000);
+    const errors = [];
+    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    await page.goto(pathToFileURL(process.argv[2]).href);
+    const svg = page.locator('gramlot-canvas-svg > svg');
+    const circles = svg.locator('circle');
+    const tools = page.locator('gramlot-canvas-svg gramlot-menu-line');
+    const grid = () => svg.evaluate(el => getComputedStyle(el.assignedSlot.parentElement).backgroundImage);
+    const drag = async (target,dx,dy) => {
+        const {x,y,width,height} = await target.boundingBox();
+        await page.mouse.move(x+width/2,y+height/2);
+        await page.mouse.down();
+        await page.mouse.move(x+width/2+dx,y+height/2+dy,{steps:6});
+        await page.mouse.up();
+    };
+    await circles.nth(2).waitFor();
+    if (process.env.PREVIEW) await page.screenshot({path:process.env.PREVIEW+'/canvas-start.png'});
+    const line = svg.locator('line');
+    const path = svg.locator('path');
+    const end = () => line.getAttribute('x2');
+    const curve = () => path.getAttribute('d');
+    const initial = await curve();
+    await tools.first().click();
+    assert.match(await grid(),/linear-gradient/);
+    await drag(circles.nth(1),37,24);
+    assert.equal(await end(),'297');
+    assert.deepEqual((await curve()).match(/[\d.]+/g).map(Number),[297,104,427,104,390,200,510,200]);
+    await tools.nth(1).click();
+    await tools.first().click();
+    assert.equal(await grid(),'none');
+    await page.keyboard.down('Shift');
+    await drag(circles.nth(1),26,14);
+    await page.keyboard.up('Shift');
+    assert.equal(await end(),'320');
+    assert.deepEqual((await curve()).match(/[\d.]+/g).map(Number),[320,120,450,120,413,216,533,216]);
+    if (process.env.PREVIEW) await page.screenshot({path:process.env.PREVIEW+'/canvas-moved.png'});
+    await tools.nth(4).click();
+    assert.equal(await svg.evaluate(el=>el.style.zoom),'1.25');
+    const scroll = () => svg.evaluate(el => el.assignedSlot.parentElement.scrollLeft);
+    const before = await scroll();
+    await drag(svg,before > 0 ? 24 : -24,0);
+    assert.notEqual(await scroll(),before);
+    await tools.nth(5).click();
+    assert.equal(await end(),'260');
+    assert.equal(await curve(),initial);
+    assert.equal(await svg.evaluate(el=>el.style.zoom),'1.25');
+    await tools.nth(3).click();
+    assert.equal(await svg.evaluate(el=>el.style.zoom),'1');
+    assert.deepEqual(errors,[]);
+    console.log('Offline canvasSvg passed');
+} finally { await browser.close(); }
