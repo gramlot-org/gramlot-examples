@@ -294,7 +294,7 @@ Object.assign(LOGIC, {
         const before = await measure();
         await page.getByText('Roomy', {exact:true}).click();
         await page.getByText('Wide', {exact:true}).click();
-        await page.getByText('Selected', {exact:true}).click();
+        await page.getByText('Light blue', {exact:true}).click();
         const after = await measure();
         assert.equal(after.padding, '16px');
         assert.notEqual(after.width, before.width);
