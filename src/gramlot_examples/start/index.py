@@ -26,10 +26,10 @@ def search_choices(branch, frame, path):
             yield from search_choices(item.value, frame, [*path, item.attr["title"]])
         else:
             for variant in json.loads(item.attr.get("variants", "[]")):
-                yield f"{frame}|{variant['url']}:{variant['title']} · {variant['key']} · {item.attr['title']} · {' › '.join(path)}"
+                yield f"{frame}|{variant['url']}", f"{variant['title']} · {variant['key']} · {item.attr['title']} · {' › '.join(path)}"
             if "variants" in item.attr:
                 continue
-            yield f"{frame}|{item.attr['url']}:{item.attr['title']}  ·  {' › '.join(path)}"
+            yield f"{frame}|{item.attr['url']}", f"{item.attr['title']}  ·  {' › '.join(path)}"
 
 
 _revision = files("gramlot_examples").joinpath("gallery/dist/revision.json")
@@ -96,20 +96,22 @@ class Page(MultiFramePage):
 
     def center(self, pane):
         super().center(pane)
-        choices = []
+        choices = Bag()
         for record, tree in zip(self.frames, self.search_trees, strict=True):
             if tree is None:
                 continue
             code = record["code"]
-            choices.extend(search_choices(tree, code, [record["caption"]]))
+            for key, label in search_choices(tree, code, [record["caption"]]):
+                choices.set_item(f"r{len(choices)}", label, key=key)
             child = pane.value.get_node_by_attr("id", f"{self.shell_id}-{code}-iframe")
             child.set_attr({"onStarted": f"this.SET('.ready.{code}', true)"})
             pane.dataController(func="openSearchResult", choice="^.searchChoice", frame=code,
                                 ready=f"^.ready.{code}", target=child)
+        pane.dataSetter(".searchIndex", choices)
         dialog = pane.dialog(nodeId="gallerySearch", title="Search all galleries", open="^.searchOpen",
                              width="min(calc(var(--gramlot-search-width) + 26px), 92vw)", height="110px")
-        field = dialog.frame.center.formlet(columns=1, padding="12px").filteringSelect(
-            id="gallery-search", variant="search", value="^.searchChoice", values="\n".join(choices), separator="\n",
+        field = dialog.frame.center.formlet(columns=1, padding="12px").callbackSelect(
+            id="gallery-search", variant="search", value="^.searchChoice", callback="searchGalleries",
             placeholder="Search by title or path", aria_label="Search by title or path")
         pane.dataController(func="focusSearch", subscribe_gallerySearch_opened=True, field=field)
 

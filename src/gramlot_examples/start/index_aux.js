@@ -132,6 +132,29 @@ gramlot.addProxy('logic', {
         catch { /* The preference still works for the current page. */ }
         updateSurfaces(document, this.syncSoftness);
     },
+    searchGalleries(node, {_querystring = '', _id}) {
+        const query = (_querystring ?? '').trim().toLowerCase();
+        const words = query.split(/\s+/);
+        const rows = [];
+        for (const item of node.GET('.searchIndex').getNodes()) {
+            const id = item.attr.key;
+            const name = item.getValue();
+            if (_id != null) {
+                if (id === _id) {
+                    rows.push({id, name});
+                    break;
+                }
+                continue;
+            }
+            const title = name.toLowerCase();
+            const text = title + ' ' + id.slice(id.indexOf('|') + 1).split('?')[0].toLowerCase();
+            if (!words.every(word => text.includes(word))) continue;
+            const rank = title.split(' · ')[1] === query ? 0 : title.startsWith(query) ? 1 : 2;
+            rows.push({id, name, rank});
+        }
+        rows.sort((a, b) => a.rank - b.rank);
+        return {rows:rows.slice(0, 40), identifier:'id', caption:'name'};
+    },
     focusSearch(node, {field}) {
         this.page.dom.getDomNode(field).focus();
     },

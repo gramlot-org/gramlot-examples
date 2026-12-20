@@ -19,9 +19,9 @@ function* searchChoices(branch, frame, path) {
         if (item.value instanceof Bag) yield* searchChoices(item.value, frame, [...path, item.attr.title]);
         else if (item.attr.variants) {
             for (const v of JSON.parse(item.attr.variants)) {
-                yield `${frame}|${v.url}:${v.title} · ${v.key} · ${item.attr.title} · ${path.join(' › ')}`;
+                yield [`${frame}|${v.url}`, `${v.title} · ${v.key} · ${item.attr.title} · ${path.join(' › ')}`];
             }
-        } else yield `${frame}|${item.attr.url}:${item.attr.title}  ·  ${path.join(' › ')}`;
+        } else yield [`${frame}|${item.attr.url}`, `${item.attr.title}  ·  ${path.join(' › ')}`];
     }
 }
 
@@ -100,21 +100,25 @@ export class Page extends GalleryStart {
 
     center(pane) {
         super.center(pane);
-        const choices = [];
+        const choices = new Bag();
+        let count = 0;
         for (const [i, {code, caption}] of this.frames.entries()) {
             const tree = this.searchTrees[i];
             if (!tree) continue;
-            choices.push(...searchChoices(tree, code, [caption]));
+            for (const [key, label] of searchChoices(tree, code, [caption])) {
+                choices.setItem(`r${count++}`, label, {key});
+            }
             const child = pane.value.getNodeByAttr('id', `${this.constructor.shellId}-${code}-iframe`);
             child.setAttr({onStarted:`this.SET('.ready.${code}', true)`});
             pane.dataController({func:'openSearchResult', choice:'^.searchChoice', frame:code,
                 ready:`^.ready.${code}`, target:child});
         }
-        if (!choices.length) return;
+        if (!count) return;
+        pane.dataSetter({destination_path:'.searchIndex', value:choices});
         const dialog = pane.dialog({nodeId:'gallerySearch', title:'Search all galleries', open:'^.searchOpen',
             width:'min(calc(var(--gramlot-search-width) + 26px), 92vw)', height:'110px'});
-        const field = dialog.frame.center.formlet({columns:1, padding:'12px'}).filteringSelect({
-            id:'gallery-search', variant:'search', value:'^.searchChoice', values:choices.join('\n'), separator:'\n',
+        const field = dialog.frame.center.formlet({columns:1, padding:'12px'}).callbackSelect({
+            id:'gallery-search', variant:'search', value:'^.searchChoice', callback:'searchGalleries',
             placeholder:'Search by title or path', aria_label:'Search by title or path'});
         pane.dataController({func:'focusSearch', subscribe_gallerySearch_opened:true, field});
     }

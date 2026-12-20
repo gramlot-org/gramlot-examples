@@ -1,0 +1,38 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {join} from 'node:path';
+
+const browser = await chromium.launch({executablePath:process.env.CHROME});
+try {
+    for (const width of [1260,390]) {
+        const page = await browser.newPage({viewport:{width,height:830},hasTouch:width===390});
+        page.setDefaultTimeout(7500);
+        const errors = [];
+        page.on('pageerror', e => { errors.push(e.message); console.log(e.message); });
+        await page.goto(process.argv[2]);
+        const button = page.locator('#gallery-search-button');
+        const input = page.locator('gramlot-callback-select input:visible');
+        const options = page.getByRole('option');
+        await button.click();
+        await input.fill('02-editing/01-native_editing');
+        await options.filter({hasText:'b04'}).first().waitFor();
+        await input.fill('choices b05');
+        const match = options.filter({hasText:'Booleans and single choices'});
+        await match.waitFor();
+        assert.equal(await options.filter({hasText:'b04'}).count(),0);
+        if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'search-'+width+'.png')});
+        if (width === 390) await match.tap();
+        else await input.press('Enter');
+        await input.waitFor({state:'hidden'});
+        const base = page.frameLocator('iframe[title="Base"]');
+        await base.frameLocator('iframe[title="Booleans and single choices"]:visible').getByRole('toolbar',{name:'Lesson'}).waitFor();
+        await button.click();
+        await input.fill('Charts');
+        await options.filter({hasText:'Charts'}).first().waitFor();
+        await options.filter({hasText:'Charts'}).first().click();
+        await page.locator('iframe[title="Charts"]:visible').waitFor();
+        assert.deepEqual(errors,[]);
+        console.log(width,'passed');
+        await page.close();
+    }
+} finally { await browser.close(); }

@@ -222,11 +222,15 @@ test('the index pages and the start page', async () => {
     assert.ok(Start.title.startsWith('Gramlot Gallery · JavaScript · '));
     assert.equal(builder.source.getNodeByAttr('title', Start.title).getValue(), Start.title);
     const search = builder.source.getNodeByAttr('id', 'gallery-search');
-    const choices = search.getAttr('values').split(search.getAttr('separator'));
-    assert.deepEqual(new Set(choices.map(choice => choice.split('|')[0])), new Set(page.frames.map(frame => frame.code)));
-    assert.equal(new Set(choices.map(choice => choice.split(':')[0])).size, choices.length);
-    assert.ok(!choices.some(choice => choice.includes('02-visual_source')));
-    assert.ok(choices.some(choice => choice.includes('e01 · A first page with text and lists · Base › HTML and SVG')));
+    assert.ok(search.label.startsWith('callbackSelect'));
+    assert.equal(search.getAttr('callback'), 'searchGalleries');
+    assert.ok(!('values' in search.attr));
+    const rows = builder.source.getNodeByAttr('destination_path', '.searchIndex').attr.value.getNodes();
+    const keys = rows.map(row => row.attr.key);
+    assert.deepEqual(new Set(keys.map(key => key.split('|')[0])), new Set(page.frames.map(frame => frame.code)));
+    assert.equal(new Set(keys).size, keys.length);
+    assert.ok(!keys.some(key => key.includes('02-visual_source')));
+    assert.ok(rows.some(row => row.value.includes('e01 · A first page with text and lists · Base › HTML and SVG')));
     for (const {code} of page.frames) {
         const child = builder.source.getNodeByAttr('id', `multiframe-${code}-iframe`);
         assert.equal(child.getAttr('onStarted'), `this.SET('.ready.${code}', true)`);

@@ -117,11 +117,14 @@ def test_the_index_pages_and_the_start_page():
     assert start.title.startswith("Gramlot Gallery · Python · ")
     assert builder.source.get_node_by_attr("title", start.title).value == start.title
     search = builder.source.get_node_by_attr("id", "gallery-search")
-    choices = search.attr["values"].split(search.attr["separator"])
-    assert {choice.split("|")[0] for choice in choices} == {frame["code"] for frame in page.frames}
-    assert len({choice.split(":")[0] for choice in choices}) == len(choices)
-    assert not any("02-visual_source" in choice for choice in choices)
-    assert any("e01 · A first page with text and lists · Base › HTML and SVG" in choice for choice in choices)
+    assert search.label.startswith("callbackSelect") and search.attr["callback"] == "searchGalleries"
+    assert "values" not in search.attr
+    rows = builder.source.get_node_by_attr("destination_path", ".searchIndex").attr["value"].nodes
+    keys = [row.attr["key"] for row in rows]
+    assert {key.split("|")[0] for key in keys} == {frame["code"] for frame in page.frames}
+    assert len(set(keys)) == len(keys)
+    assert not any("02-visual_source" in key for key in keys)
+    assert any("e01 · A first page with text and lists · Base › HTML and SVG" in row.value for row in rows)
     for frame in page.frames:
         child = builder.source.get_node_by_attr("id", f"multiframe-{frame['code']}-iframe")
         assert child.attr["onStarted"] == f"this.SET('.ready.{frame['code']}', true)"
