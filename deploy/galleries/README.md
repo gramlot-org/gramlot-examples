@@ -1,5 +1,16 @@
 # Automatic hosted galleries
 
+Python and Node serve the hosted galleries as **one application** at the site root.
+The gallery names in URLs select page folders. Each folder keeps its own storage
+mount and catalogue. All galleries use `/gramlot/rpc` and share the primary
+page's `/gramlot/store` WebSocket on hosts supporting PageStore. The optional
+Capacitor application has its own mount.
+
+This restores the hosting decision of 2026-12-10 (gramlot-examples #60 and #61)
+and the primary connection decision of 2026-12-11. Run
+`node scripts/verify_gallery_single_application.mjs <python-origin> <node-origin>`
+to check the connection count and the server calculation from the start page.
+
 Python and Node run the installed `gramlot-gallery` command. Each gallery owns its pages folder.
 With `PGDATABASE` configured, open database lessons in Asqueel and sales reports in Chart.
 Only lessons supported by the host are offered. The optional Capacitor module uses

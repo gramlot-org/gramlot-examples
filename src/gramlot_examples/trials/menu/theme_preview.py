@@ -6,8 +6,8 @@ from gramlot_examples.gallery import GalleryPage
 
 # The presentation settings of a page, as the Settings of a FramePage show them: label and values of each choice.
 SETTINGS = {
-    "themeName": ("Theme", "base:Base,mimi:Mimi,joanna:Joanna"),
-    "appearance": ("Appearance", "base:Filled,tonal:Tonal,outlined:Outlined,elevated:Elevated"),
+    "themeName": ("Base theme", "^.style.names", "^.style.name"),
+    "appearance": ("Appearance", "base:Filled,tonal:Tonal,outlined:Outlined,elevated:Elevated", "^.appearance"),
 }
 LESSONS = (("Theme profiles", "11_theme_profiles"), ("Appearances", "12_appearances"), ("Spacing density", "13_density"))
 
@@ -34,8 +34,8 @@ class PreviewPage(GalleryPage):
             look.horizontalSlider(id="look-density", lbl="Spacing", value="^.density", min=-4, max=4, step=1,
                                   live=True, width="16rem")
         else:
-            label, values = SETTINGS[self.setting]
-            look.filteringSelect(id="look-" + self.setting, lbl=label, value="^.%s" % self.setting, values=values,
+            label, values, value = SETTINGS[self.setting]
+            look.filteringSelect(id="look-" + self.setting, lbl=label, value=value, values=values,
                                  validate_notnull=True)
         page.dataController(func="mountLook", _onStart=True)
         page.p("The setting changes this page. In the gallery it also changes the gallery Settings. Save is local only.", class_="muted")

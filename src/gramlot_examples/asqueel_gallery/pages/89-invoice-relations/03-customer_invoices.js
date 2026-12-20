@@ -1,6 +1,6 @@
 import {galleryPageClass} from '@gramlot/gramlot-examples/gallery';
 import {AsqueelPage} from '@gramlot/gramlot-js-server/db/asqueel';
-import {Bag, treeStore, TreeStoreResolver} from '@gramlot/gramlot/page';
+import {Bag, treeStore} from '@gramlot/gramlot/page';
 
 export class Page extends galleryPageClass(AsqueelPage) {
     main(root) {
@@ -9,7 +9,7 @@ export class Page extends galleryPageClass(AsqueelPage) {
             treeAttributes: {id: 'customer-invoices-tree', labelAttribute: 'caption'}});
     }
 
-    async invoice_tree({path = ''}) {
+    async invoice_tree({path = '', attributes}) {
         const levels = path ? path.split('.') : [];
         const prefixes = ['c_', 'i_', 'r_'];
         if (levels.length > prefixes.length ||
@@ -19,12 +19,16 @@ export class Page extends galleryPageClass(AsqueelPage) {
         const db = this.db;
         const nodes = new Bag();
         if (!levels.length) {
-            const customers = await db.table('invc.customer').query({
-                columns: '$id,$account_name', order_by: '$account_name,$id', limit: 25,
+            const customers = await db.table('invc.invoice').query({
+                columns: '$customer_id AS id,@customer_id.account_name AS account_name', distinct: true,
+                order_by: '@customer_id.account_name,$customer_id', limit: 25,
             }).fetch();
             for (const customer of customers) {
-                nodes.setItem('c_' + customer.id, new TreeStoreResolver(), {
+                nodes.setItem('c_' + customer.id, null, {
                     caption: customer.account_name, node_kind: 'customer',
+                    mode: 'M', _resolver_name: 'relManyResolver',
+                    _from_fld: 'invc.customer.id', _target_fld: 'invc.invoice.customer_id',
+                    _relation_value: customer.id, _many_order_by: '$date,$inv_number,$id',
                 });
             }
             return nodes;
@@ -37,8 +41,11 @@ export class Page extends galleryPageClass(AsqueelPage) {
                 order_by: '$date,$inv_number,$id',
             }).fetch();
             for (const invoice of invoices) {
-                nodes.setItem('i_' + invoice.id, new TreeStoreResolver(), {
+                nodes.setItem('i_' + invoice.id, null, {
                     caption: invoice.inv_number, node_kind: 'invoice',
+                    mode: 'M', _resolver_name: 'relManyResolver',
+                    _from_fld: 'invc.invoice.id', _target_fld: 'invc.invoice_row.invoice_id',
+                    _relation_value: invoice.id, _many_order_by: '$id',
                 });
             }
             return nodes;
@@ -48,12 +55,15 @@ export class Page extends galleryPageClass(AsqueelPage) {
         const belongsToInvoice = '$invoice_id=:invoice AND @invoice_id.customer_id=:customer';
         const ancestry = {customer, invoice: levels[1].slice(2)};
         if (levels.length === 2) {
-            const rows = await lines.query({columns: '$id,$quantity', where: belongsToInvoice,
+            const rows = await lines.query({columns: '$id,$quantity,$product_id', where: belongsToInvoice,
                 order_by: '$id', sqlparams: ancestry}).fetch();
             for (const [index, row] of rows.entries()) {
                 const label = 'Line ' + (index + 1);
-                nodes.setItem('r_' + row.id, new TreeStoreResolver(), {
+                nodes.setItem('r_' + row.id, null, {
                     caption: row.quantity == null ? label : label + ' · Quantity ' + row.quantity, node_kind: 'line',
+                    product_id: row.product_id, mode: 'O', _resolver_name: 'relOneResolver',
+                    _from_fld: 'invc.invoice_row.product_id', _target_fld: 'invc.product.id',
+                    _auto_relation_value: 'product_id',
                 });
             }
             return nodes;
@@ -64,6 +74,7 @@ export class Page extends galleryPageClass(AsqueelPage) {
             where: belongsToInvoice + ' AND $id=:line', sqlparams: {...ancestry, line: levels[2].slice(2)},
         }).fetchRecord(true);
         if (product?.product_id) {
+            if (attributes?._relation_value !== undefined && attributes._relation_value !== product.product_id) return nodes;
             nodes.setItem('p_' + product.product_id, null, {
                 caption: [product.code, product.description].filter(Boolean).join(' · ') || product.product_id, node_kind: 'product',
             });

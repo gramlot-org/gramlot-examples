@@ -1,13 +1,13 @@
 /** The same middleware builds a lesson on the host and in an exported Worker. */
 import {Bag} from '@gramlot/gramlot/page';
-import {INDEX} from './lesson-url.js';
+import {INDEX, lessonUrl} from './lesson-url.js';
 
 const INSPECT = "this.SET('.panel', 'example'); gramlot.dev.openInspector()";
 
 export const galleryLesson = Base => class extends Base {
     // The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
     static codeFiles = [['Python', '.py', 'gramlot-py'], ['JavaScript', '.js', 'gramlot-js'], ['Rust', '.rs', 'gramlot-rs'],
-        ['Logic', '_aux.js', 'javascript'], ['CSS', '.css', 'css']];
+        ['Logic', '_aux.js', 'javascript'], ['CSS', '.css', 'css'], ['Data', '_data.tytx', 'text']];
 
     wrapperData(root, next) {
         const text = this.lessonData(this.lessonPath());
@@ -31,21 +31,40 @@ export const galleryLesson = Base => class extends Base {
     examplePane(root, lesson) {
         const card = this.lessonCard(lesson);
         const texts = this.lessonTexts(lesson, card);
+        texts.setItem('panel', 'example');
+        const title = '# ' + card.title + '\n';
+        let body = (texts.getItem('explanation') || '').trim();
+        if (body.startsWith(title)) body = body.slice(title.length).trim();
+        for (const prefix of ['**Try this:** ', '']) {
+            const intro = prefix + card.description;
+            if (body.startsWith(intro)) body = body.slice(intro.length).trim();
+        }
+        texts.setItem('explanation', body || 'Open Code to compare the source with the result in Example.');
+        const direct = this.lessonGallery && lessonUrl('/' + this.lessonGallery.code + '/' + lesson);
+        const lessonTitle = this.application?.galleryTitles?.get(direct);
         root.dataSetter({destination_path: '_gramlot.gallery', value: texts});
-        const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100%'});
-        const header = frame.contentPane({region: 'top', padding: '8px 16px', datapath: '_gramlot.gallery'}).header();
-        const heading = header.div({display: 'flex', align_items: 'center', gap: '8px'});
-        heading.h2(card.title, {margin: '0', font_size: '1.25rem'});
-        header.p('In this example: ' + card.description, {margin: '4px 0 0'});
-        heading.button({icon: 'inspector', aria_label: 'Inspector', title: 'Inspector', action: INSPECT});
+        const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100dvh'});
+        const header = frame.contentPane({region:'top', datapath:'_gramlot.gallery'}).header({
+            class:'gallery-lesson-header', border_bottom:'1px solid var(--gramlot-border)'});
+        const bar = header.div({role:'toolbar', aria_label:'Lesson', display:'flex', align_items:'center',
+            flex_wrap:'wrap', gap:'0.35rem 0.75rem', padding:'6px 0.75rem'});
+        bar.h2(lessonTitle ?? card.title, {title:card.title, margin:'0', font_size:'1.08rem', line_height:'1.3', overflow_wrap:'anywhere'});
+        const actions = bar.div({class:'gallery-lesson-actions', display:'flex', align_items:'center',
+            gap:'0.25rem', margin_left:'auto', style:'--gramlot-button-padding:4px'});
+        header.p(card.description, {margin:'0', padding:'0.5rem 0.75rem', line_height:'1.45',
+            background:'var(--gramlot-surface-subtle)', border_top:'1px solid var(--gramlot-border)'});
+        if (direct) {
+            actions.a({id:'gallery-direct-link', href:direct, target:'_blank', rel:'noopener', hidden:true});
+            actions.button({aria_label:'Direct link', icon:'link', title:'Open this variant in a new tab',
+                action:"document.getElementById('gallery-direct-link').click()"});
+        }
+        actions.button({icon:'cursor', aria_label:'Inspector', title:'Open Inspector', action:INSPECT});
         const tabs = frame.contentPane({region: 'center'}).tabContainer(
             {tabMode: 'underline', height: '100%', selectedPage: '^_gramlot.gallery.panel'});
         const example = tabs.contentPane({title: 'Example', pageName: 'example', height: '100%', overflow: 'auto',
             detachable: true});
-        if (texts.getNode('explanation') !== null) {
-            this.galleryExplanation(tabs.contentPane({title: 'Explanation', pageName: 'explanation', height: '100%',
+        this.galleryExplanation(tabs.contentPane({title: 'Description', pageName: 'explanation', height: '100%',
                 datapath: '_gramlot.gallery', overflow: 'auto', detachable: true}));
-        }
         const code = tabs.contentPane({title: 'Code', pageName: 'code', height: '100%', detachable: true,
             datapath: '_gramlot.gallery'});
         const files = code.tabContainer({tabMode: 'underline', height: '100%'});
@@ -55,6 +74,20 @@ export const galleryLesson = Base => class extends Base {
             const file = files.contentPane({title: caption, pageName: name, height: '100%'});
             if (name === 'javascript' && this.remoteEdit) this.javascriptEditor(file, lesson, language);
             else file.codeMirror({value: `^.${name}`, language, readonly: true, height: '100%', box_height: '100%'});
+        }
+        const offline = this.offlineLesson?.(lesson);
+        if (offline) {
+            const pane = files.contentPane({title:'Serverless', pageName:'serverless', overflow:'auto',
+                padding:'12px', height:'100%'});
+            const base = '/serverless/' + offline.stem;
+            actions.a({id:'gallery-offline-file', href:base+'.html', download:card.key+'.html', hidden:true});
+            const download = "document.getElementById('gallery-offline-file').click()";
+            actions.button({aria_label:'Download HTML', icon:'download', action:download,
+                title:'Download the serverless example for offline use'});
+            pane.button('Download serverless example', {margin_right:'0.5rem', action:download});
+            pane.a('Download .grmlt', {href:base+'.grmlt', download:card.key+'.grmlt'});
+            pane.p('Open the HTML file offline. The .grmlt file contains editable Source for Gramlot.');
+            pane.pre(offline.text, {white_space:'pre-wrap', overflow_wrap:'anywhere', user_select:'text'});
         }
         for (const {label, attr} of texts.getNodes()) {
             if (!label.startsWith('helper_')) continue;
@@ -76,7 +109,7 @@ export const galleryLesson = Base => class extends Base {
     }
 
     galleryExplanation(pane) {
-        const text = pane.div({class: 'gallery-explanation'});
+        const text = pane.div({class: 'example-page'});
         pane.dataController({func: 'gramlot.gallery.showExplanation', text: '^.explanation', lesson: this.lessonPath(),
             target: text, _onBuilt: true});
     }

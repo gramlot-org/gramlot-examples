@@ -1,0 +1,13 @@
+{
+  "key": "flex-axis",
+  "title": "Flexbox rows, columns and alignment",
+  "description": "Switch between a row and a column. The items stay centered along the cross axis.",
+  "tags": [
+    "layout",
+    "flex-axis"
+  ],
+  "order": 102,
+  "catalogued": false,
+  "navigation": false,
+  "presentation": "content"
+}

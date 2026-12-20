@@ -77,8 +77,8 @@ test('numbered siblings mix directories and pages, hide indexes and use Markdown
         assert.ok(node.attr.markdown.startsWith('# ' + node.attr.title));
     }
     const branch = navigationDirectory('00-html_svg');
-    // 03-svg holds one lesson: the tree shows the lesson, not a folder around it.
-    assert.deepEqual(branch.getNodes().map(n => n.label), ['01-html_basics', 'e08']);
+    // Both SVG lessons share a folder in the directory tree.
+    assert.deepEqual(branch.getNodes().map(n => n.label), ['01-html_basics', '03-svg']);
     assert.equal(branch.getNode('07-markdown_index'), null);
 });
 
@@ -221,7 +221,7 @@ test('Asqueel owns the nine database routes and Advanced has no duplicate', () =
     const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
     const catalogs = [[join(root, 'asqueel_gallery/catalog.json'), join(root, 'asqueel_gallery/pages')]];
     const advanced = buildGallery({catalogs: [[join(root, 'advanced_gallery/catalog.json'), join(root, 'advanced_gallery/pages')]]});
-    assert.equal(advanced.families.flatMap(family => family.examples).length, 10);
+    assert.equal(advanced.families.flatMap(family => family.examples).length, 11);
     const {families, routes} = buildGallery({catalogs});
     const keys = families.flatMap(family => family.examples.map(lesson => lesson.key));
     assert.equal(keys.length, 9);

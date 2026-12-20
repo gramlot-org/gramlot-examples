@@ -201,6 +201,27 @@
           "folder": "signal_console"
         }
       ]
+    },
+    {
+      "key": "workspace-settings",
+      "title": "Workspace settings",
+      "group": "composition-reuse",
+      "folder": "94-workspace",
+      "examples": [
+        {
+          "key": "options-pane",
+          "title": "OptionsPane",
+          "description": "Open Settings, edit a repository profile and switch between sections without losing a draft.",
+          "tags": [
+            "SettingsPane",
+            "settings",
+            "tree",
+            "stackContainer",
+            "preferences"
+          ],
+          "folder": "01_options_pane"
+        }
+      ]
     }
   ]
 }

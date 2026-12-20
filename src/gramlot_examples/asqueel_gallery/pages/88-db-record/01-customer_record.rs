@@ -7,9 +7,9 @@ use gramlot_rust_server::{
 };
 use serde_json::Value;
 
-#[path = "../../database.rs"]
+#[path = "../../../base/database.rs"]
 mod database;
-#[path = "../../db_select.rs"]
+#[path = "../../../base/db_select.rs"]
 mod db_select;
 
 pub fn main() -> Vec<El> {

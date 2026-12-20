@@ -27,7 +27,7 @@ async function checkGallery(page, origin, gallery, lessons) {
         }
         await example.getByRole('tab', {name:'Code', exact:true}).click();
         await example.locator('gramlot-code-mirror:visible .cm-content').first().waitFor();
-        const tabs = ['Example', 'Explanation', 'Code', 'Python', 'JavaScript'];
+        const tabs = ['Example', 'Description', 'Code', 'Python', 'JavaScript'];
         if (lesson.key === 'signal-lab') tabs.push('Logic', 'CSS');
         assert.deepEqual(await example.getByRole('tab', {includeHidden:true}).allTextContents(), tabs, lesson.key);
         await example.getByRole('tab', {name:'Example', exact:true}).click();

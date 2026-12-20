@@ -14,7 +14,7 @@ class Page(GalleryPage):
     def navigation(self, main_content):
         main_content.checkbox(value="^.hideValues", lbl="Hide scalar values", id="tree-hide-values", default=False)
         main_content.tree(storepath=".nodes", hideValues="^.hideValues", labelAttribute="caption", selectedPath="^.selection",
-                  id="example-tree", class_="example-bag-tree")
+                  id="example-tree", class_="example-bag-tree tree-inset")
         main_content.code("^.selection", lbl="Selected path", id="tree-selected-path")
         actions = main_content.menu(presentation="bar", aria_label="Document actions")
         actions.menuline(caption="Select notes", id="tree-select-notes", action="this.SET('.selection', 'documents.notes')")
@@ -53,7 +53,7 @@ class Page(GalleryPage):
 
     def checks(self, main_content):
         main_content.tree(storepath=".nodes", checkedPaths="^.checked", checkChildren=True,
-                  labelAttribute="caption", hideValues=True, id="checkbox-tree")
+                  labelAttribute="caption", hideValues=True, id="checkbox-tree", class_="tree-inset")
         main_content.button("Clear checks", action="this.SET('.checked', '')")
         main_content.code("^.checked", lbl="Checked paths", id="checked-paths")
 

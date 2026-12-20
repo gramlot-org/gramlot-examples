@@ -5,6 +5,20 @@ from gramlot import GramlotBuilder
 from gramlot_examples.trials.visual_editor_chat import assistant as module
 from chat_server import ChatServer, settle
 
+@pytest.fixture(autouse=True)
+def fake_sdk(monkeypatch):
+    # The in-memory provider never contacts Anthropic. Only the exception type is needed.
+    class SDK:
+        class APIError(Exception):
+            pass
+
+    def load(name):
+        assert name == "anthropic"
+        return SDK
+
+    monkeypatch.setattr(module, "provider_sdk", load)
+
+
 class Provider:
     models={'test':'Test'}
     def __init__(self): self.calls=[]

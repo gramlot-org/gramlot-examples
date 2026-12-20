@@ -85,7 +85,7 @@ export const workspaceBehaviors = {
     dialog_window: page => windowExample(page,'gramlot-dialog','Open dialog'),
     floating_window: page => windowExample(page,'gramlot-floating-pane','Open floating'),
     'menu-10': editor, 'menu-14': editor,
-    'menu-11': page => look(page, 'themeName', ['base', 'mimi', 'joanna'], ['--md-sys-color-primary']),
+    'menu-11': page => look(page, 'style.name', ['Standard', 'Blueprint', 'Pillow'], ['--gramlot-field-height']),
     'menu-12': async page => {
         await look(page, 'appearance', ['base', 'tonal', 'outlined', 'elevated'], ['--gramlot-button-background', '--gramlot-button-border']);
         await theme(page);

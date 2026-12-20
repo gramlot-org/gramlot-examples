@@ -1,0 +1,13 @@
+{
+  "key": "labels-box",
+  "title": "Labels and fields in the same box",
+  "description": "Type a name and watch the preview update. The field and preview use the same label position.",
+  "tags": [
+    "layout",
+    "labels-box"
+  ],
+  "order": 101,
+  "catalogued": false,
+  "navigation": false,
+  "presentation": "content"
+}

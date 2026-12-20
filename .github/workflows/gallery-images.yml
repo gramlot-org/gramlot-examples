@@ -2,6 +2,8 @@ name: Test gallery images
 
 on:
   workflow_dispatch:
+  push:
+    branches: [develop]
 
 permissions:
   contents: read
@@ -25,13 +27,12 @@ jobs:
           path: gramlot/gramlot-examples
           persist-credentials: false
 
-      # Three Rust checkouts currently have no Git remote. Repository administrators
-      # must provide their readable owner/repository names before running this job.
+      # These public Rust sources can be overridden for a candidate build.
       - name: Check out the candidate source repositories
         env:
-          RUST_REPO: ${{ vars.GALLERY_RUST_REPO }}
-          ASQUEEL_RS_REPO: ${{ vars.GALLERY_ASQUEEL_RS_REPO }}
-          BAG_RS_REPO: ${{ vars.GALLERY_BAG_RS_REPO }}
+          RUST_REPO: ${{ vars.GALLERY_RUST_REPO || 'gramlot-org/gramlot-rust-server' }}
+          ASQUEEL_RS_REPO: ${{ vars.GALLERY_ASQUEEL_RS_REPO || 'asqueel-org/asqueel-rs' }}
+          BAG_RS_REPO: ${{ vars.GALLERY_BAG_RS_REPO || 'genro-org/genro-bag-rs' }}
           CORE_REF: ${{ vars.GALLERY_CORE_REF }}
           JS_REF: ${{ vars.GALLERY_JS_REF }}
           PY_REF: ${{ vars.GALLERY_PY_REF }}
@@ -53,6 +54,9 @@ jobs:
             printf '%s %s\n' "$repo" "$(git -C "$dest" rev-parse HEAD)"
           }
           modules=genro_ng/meta-genro-modules/sub-projects
+          if [[ "$GITHUB_REF" = refs/heads/develop ]]; then
+            CORE_REF=develop JS_REF=develop PY_REF=develop RUST_REF=develop
+          fi
           source_checkout gramlot-org/gramlot "$CORE_REF" gramlot/gramlot
           source_checkout gramlot-org/gramlot-js-server "$JS_REF" gramlot/gramlot-js-server
           source_checkout gramlot-org/gramlot-py-server "$PY_REF" gramlot/gramlot-py-server
@@ -83,6 +87,12 @@ jobs:
           npx --no-install playwright install --with-deps chromium
           # Tree RPC results carry the candidate Gramlot resolver class.
           python -m pip install "$GRAMLOT_JS/.."
+
+      - name: Verify the offline lessons against the selected runtime
+        run: |
+          npm run build
+          npm run build:serverless
+          npm run test:serverless
 
       - name: Build the Linux images
         run: |

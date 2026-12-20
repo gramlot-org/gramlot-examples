@@ -5,33 +5,50 @@ Document ID: **GE-030**.
 This manual is a guide to the gallery. The gallery shows each lesson with its
 explanation and its source. This manual does not repeat them.
 
+Open **Settings** from the top toolbar or below the navigation tree of an
+individual gallery. **Gallery** contains application preferences. The home
+page also offers **Tabs**. Drag the divider to resize the navigation tree.
+Expand **Appearance**, the last branch, and choose **Theme**, **Style**
+or **Widgets** directly in the tree.
+
+In **Advanced → Workspace settings → OptionsPane**, compare the settings
+provided by IndexPage with the independent panel under **Details**. The
+framework supplies a SettingsPane to the page's settings method. Declare only
+application sections there. The standalone OptionsPane in Details has its
+own selection and shows only the sections declared by the example.
+
 <a id="ge-030-005"></a>
 The hosted Catalog shares its icon selection and per-theme presets across Gallery mounts. Set `GRAMLOT_SITE_ICON_DIRECTORY` to choose their private storage directory. The default is `$XDG_STATE_HOME/gramlot/newgallery/icons`, with `~/.local/state` as the default state directory. Saving requires the site’s `admin` permission.
 
 ## 005 · Overview
 
 The gallery is a site. Each lesson of the gallery is one Gramlot page that runs in
-your browser. The public gallery is at
-[gallery-py.gramlot.dev](https://gallery-py.gramlot.dev/).
+your browser. Open Base in [Python](https://gallery-py.gramlot.dev/gallery/) or [JavaScript](https://gallery-js.gramlot.dev/gallery/).
+
+For direct links, use the public mount followed by the lesson path. Leave out the package directory `pages`. Add `?wrapper=data,gallery` to load sample data and show the lesson tabs, as in [Grid editing](https://gallery-js.gramlot.dev/gallery/05-grid/13_editing?wrapper=data,gallery).
 
 The local gallery bar offers these sections.
 
 | Gallery | Contents |
 | --- | --- |
-| **Tutorial** | Four short steps build a customer directory. Start here. |
+| **Database** | Explore the common database contract on supported servers. |
 | **Base** | The reference of the components: fields, bindings, logic, server calls, containers, grids, menus and editors. |
-| **Chart** | Simple charts, 3D charts, maps, chart types, six reports and four uPlot lessons in Comparing series. |
+| **Charts** | Simple charts, 3D charts, maps, chart types, six reports and four uPlot lessons in Comparing series. |
 | **Asqueel** | Nine [database lessons](015-database-galleries.md) on selectors, grids, customer records and invoice relations. This section appears when the server supports them. |
-| **Advanced** | Real-time pages including Interactive signal laboratory and Signal remote control, PageStore and WebSocket, chat and AI assistants. |
-| **Examples** | Full-page applications. Open **Tools → Visual editor** to build a page and save its Source. |
+| **Advanced** | OptionsPane for workspace settings, real-time pages including Interactive signal laboratory and Signal remote control, PageStore and WebSocket, chat and AI assistants. |
+| **Examples** | Full-page applications. For authoring tools, use Gramlot Studio. |
 
 In **Examples**, choose an application in the tree. It fills the page without
-the Example, Explanation and Code panels. The Visual editor opens first.
+the Example, Description and Code panels.
+
+The header follows the selected variant. **Direct link** opens that variant
+in a new tab. **Download HTML** saves an offline example when available.
+The editable .grmlt source remains under **Code → Serverless**.
 
 A lesson has these parts:
 
 - **Example:** the page that runs.
-- **Explanation:** what to try, what changes and why.
+- **Description:** what to try, what changes and why.
 - **Code:** the available sources for the lesson. Comparing series and the signal lessons include Python and JavaScript.
 
 For the components and their attributes, read the
@@ -43,32 +60,37 @@ For the components and their attributes, read the
 **Search all galleries** matches titles and paths across the hosted section
 indexes, independently of local tree filters. On selection, activate the
 destination frame and send `galleryOpen` with `globalSearch=true` once ready.
-Clear only the destination filter, show its navigation and select the URL in
+Clear only the destination filter, open the drawer on desktop and select the URL in
 the tree. Preserve the original URL, including lesson middleware or an
 unwrapped Examples application.
 
-1. Select a gallery in the bar at the top, or with its icon on the left.
-2. Open a folder of the tree. Write a word in **Search** to find a lesson.
+1. Select a gallery from the top menu. Use **Navigation** to open or close its tree.
+2. Expand a folder or type in **Search**. On phones the tree starts closed and closes when a lesson opens.
 3. Select **Overview** in a folder to read the introduction of that folder.
 4. Select a lesson. The lesson opens in a tab. An open lesson keeps its values while you look at another tab.
 5. Use the example. The line above the example tells you what to try.
-6. Select **Explanation** to read how the example works.
+6. Select **Description** to read how the example works.
 7. Select **Code** to read the source. Select **Python**, **JavaScript** or **Rust**. A lesson with a browser file or a style sheet also has **Logic** and **CSS**.
 
-The round button beside the title of a lesson opens the **Gramlot inspector**.
+The button beside the lesson description opens the **Gramlot inspector**.
 The inspector shows the **Data**, the **Source** and the **Styles** of the lesson.
 Change a value in the example and look at **Data**: the same value changes there.
 
-The gear button on the left opens **Settings**:
+The gear button opens **Settings**:
 
 | Setting | Effect |
 | --- | --- |
-| **Theme** | The look of the components. |
-| **Colors** | The palette of the theme. |
-| **Color mode** | System, light or dark. |
-| **Tabs** | Shows or hides the row of tabs of the open lessons. |
-| **Label position** | The position of the label of each field in the lessons. |
-| **Touch mode** | The touch mode of the lessons: automatic, on or off. |
+| **Theme → Scheme** | Choose the light or dark scheme. |
+| **Style → Base theme** | Choose a theme. **Reset style** restores the selected theme's defaults. |
+| **Style → Color variant** | Choose a palette when the theme allows it. |
+| **Style → Spacing** | Drag the dot left or right for horizontal spacing and up or down for vertical spacing. The center uses the theme defaults. |
+| **Style → Rounding, Font size** | Adjust corner rounding and text size. |
+| **Style → Toolbar labels** | Choose Automatic, Beside, Below or Icons only. Commands without icons keep their labels. |
+| **Style → Animations** | Enable or disable motion. |
+| **Tabs** | Show or hide the gallery tabs. They start hidden. Open lessons keep their own tabs. |
+| **Widgets → Label position** | Set the default position of field labels in lessons. |
+| **Widgets → Variant** | Preview a card or use the theme defaults. Customize text color, background, border, rounding and shadow. **Reset widgets** restores the widget defaults. |
+| **Gallery → Touch mode** | The touch mode of the lessons: automatic, on or off. |
 
 <a id="ge-030-015"></a>
 ## 015 · Install and run the gallery locally
@@ -163,13 +185,13 @@ The Examples index reads `examples_gallery/catalog.json`. The catalog generator
 routes Base pages with `presentation: "tool"` to this index and records their
 original URLs. The managed iframe uses the URL as `src` and omits `src_wrapper`.
 
-The lesson index and links in Explanation use the framework's iframe query builder
+The lesson index and links in Description use the framework's iframe query builder
 to set `wrapper=data,gallery`. It replaces any existing wrapper, preserves
 other query parameters and keeps the fragment last. The comma stays literal
 because the index compares lesson URLs as strings. The lesson URL controls
 how `GalleryPage` builds its Source.
 
-Explanation uses the core Markdown renderer and HTML sanitizer. The gallery
+Description uses the core Markdown renderer and HTML sanitizer. The gallery
 handles links to other lessons after sanitization.
 
 | Query | Result |
@@ -188,11 +210,11 @@ copies its wrapper selection.
 
 The gallery frame fills the document's available height. Its sizing rules
 apply only when the frame is a direct child of the page root. Example and
-Explanation scroll in their panes. Code gives both the editor and its outer
+Description scroll in their panes. Code gives both the editor and its outer
 Labelbox the height of the file pane, including in remote editing mode.
 Plain and data-only URLs keep the lesson's own document layout.
 
-Explanation displays sanitized Markdown when available. Code lists the files
+Description displays sanitized Markdown when available. Code lists the files
 that exist. With remote editing enabled, saving reloads the lesson page and
 resets its local state. The server checks the file revision and the lesson path.
 A folder with a Markdown-only overview opens the gallery welcome page with a

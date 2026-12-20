@@ -26,8 +26,8 @@ pub fn main() -> Vec<El> {
         datapath: "look", columns: 1, lbl_position: "L", id: "look-settings",
     });
     look.filteringSelect(kw! {
-        id: "look-themeName", lbl: "Theme", value: "^.themeName",
-        values: "base:Base,mimi:Mimi,joanna:Joanna", validate_notnull: true,
+        id: "look-themeName", lbl: "Base theme", value: "^.style.name",
+        values: "^.style.names", validate_notnull: true,
     });
     page_main.dataController(kw! { func: "mountLook", _onStart: true });
     page_main.p(kw! { class: "muted" }).set_text("The setting changes this page. In the gallery it also changes the gallery Settings. Save is local only.");

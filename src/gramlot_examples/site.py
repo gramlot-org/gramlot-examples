@@ -1,9 +1,4 @@
-"""The site of the new galleries, on each server of gramlot-py-server.
-
-The site has one application for each gallery of ``GALLERIES`` and one for the start page. The start page is
-at the site root. Each gallery has its name in the URL and serves its pages folder of the package
-``gramlot_examples``. The application class of a gallery adds its
-own storage mount. The mounts share the site icon settings directory outside the package.
+"""One hosted gallery application. The start page and every gallery share the root protocol routes.
 
 The command ``gramlot-gallery`` of the package starts the site. The default server is Kajenn::
 
@@ -17,18 +12,22 @@ With ``--remote-edit`` the Code panel of a lesson saves the Python file of the l
 import argparse
 import importlib
 import json
+from dataclasses import replace
 import os
 from importlib.resources import files
 from pathlib import Path
 
+from gramlot.server import GramlotFileServer
 from gramlot_examples.mobile import mobile_application
-from gramlot_examples.gallery import catalog_navigation
-from gramlot_examples.gallery.gallery_application import gallery_application_class
+from gramlot_examples.gallery.guide import GUIDE, navigation as guide_navigation
+from gramlot_examples.gallery.gallery_application import LessonFolder, gallery_application_class
 
 EXAMPLES = Path(str(files("gramlot_examples")))
+ALIAS_DEFAULTS = (EXAMPLES / "gallery" / "alias-defaults.js").read_text(encoding="utf-8")
+LESSON_ALIASES = json.loads((EXAMPLES / "lesson-aliases.json").read_text(encoding="utf-8"))
 START = EXAMPLES / "start"
-# The galleries of the site: the code of the application and its pages folder in the package.
-GALLERIES = {"tutorial_gallery": "tutorial_gallery/pages", "gallery": "pages", "chart_gallery": "chart_gallery/pages",
+# The galleries of the site: the public folder name and its pages folder in the package.
+GALLERIES = {"database_gallery": "database_gallery/pages", "tutorial_gallery": "tutorial_gallery/pages", "gallery": "pages", "chart_gallery": "chart_gallery/pages",
              "asqueel_gallery": "asqueel_gallery/pages", "advanced_gallery": "advanced_gallery/pages", "examples_gallery": "examples_gallery/pages",
              "documentation_gallery": "documentation_gallery/pages"}
 # The servers of gramlot-py-server that have the WebSocket channel of a PageStore. On them every
@@ -41,36 +40,79 @@ ADAPTERS = {"kajenn": "Application", "uvicorn": "Application", "django": "Pages"
 
 
 def applications(server, remote_edit=False):
-    """Return the applications of the site on ``server``.
-
-    Each item has the keys of an application of a Kajenn site recipe. ``create_site`` and ``serve_site``
-    of the modules ``uvicorn``, ``django``, ``flask`` and ``fastapi`` take the same list. A gallery has no
-    ``mount``: its mount is its ``code``. ``remote_edit=True`` lets the index page of a gallery save the
-    Python file of a lesson: use it only on a local server.
-
-    Every application has ``websocket=True`` on a server of ``WEBSOCKET_SERVERS``. On the other servers
-    the lessons with a PageStore do not work: those servers have no WebSocket channel. Flask and Django
-    refuse to open a lesson whose PageStore has ``on_startup``.
-    """
+    """Each section owns its files. The application owns the page IDs, RPC and channel."""
     adapter = getattr(importlib.import_module(f"gramlot_py_server.{server}"), ADAPTERS[server])
     gallery = gallery_application_class(adapter)
     mobile = mobile_application(server)
     navigation = {}
     invoices = server == "kajenn" and os.environ.get("PGDATABASE")
 
-    class CatalogGallery(gallery):
-        def add_storage_mount(self):
-            super().add_storage_mount()
-            host = self.gramlot_server
-            catalog = host.pages_dir.parent / "catalog.json"
-            families = json.loads(catalog.read_text())["families"]
-            lessons = [f"{family['folder']}/{example['folder']}"
-                       for family in families for example in family["examples"]]
-            available = [path for path in lessons if host.supports_page(host.resolve_page(path))]
-            self.hosted_navigation = catalog_navigation(catalog, available)
-            navigation[self.code] = self.hosted_navigation
+    class GalleryServer(adapter.server_class):
+        # Only the published page folders participate in lookup. The package itself is private.
+        def __init__(self, *args, **kwargs):
+            self.folders = {code: GramlotFileServer(EXAMPLES / folder) for code, folder in GALLERIES.items()}
+            super().__init__(*args, **kwargs)
 
-    class InvoiceGallery(CatalogGallery):
+        async def open_page(self, path, *, owner=None, prefix=""):
+            target = LESSON_ALIASES.get(path.strip("/"))
+            if not target:
+                return await super().open_page(path, owner=owner, prefix=prefix)
+            page = await super().open_page("/" + target, owner=owner, prefix=prefix)
+            if target == "gallery/07-tools/02-visual_source":
+                return page
+            script = f'<script nonce="{page.nonce}">{ALIAS_DEFAULTS}</script>'
+            return replace(page, html=page.html.replace("</head>", script + "</head>", 1))
+
+        def locate_page(self, path):
+            route = path.strip("/")
+            code, _, local = LESSON_ALIASES.get(route, route).partition("/")
+            if code in self.folders:
+                return self.folders[code].locate_page(local)
+            return super().locate_page(path)
+
+        def iter_page_classes(self):
+            yield from super().iter_page_classes()
+            for folder in self.folders.values():
+                yield from folder.iter_page_classes()
+
+        def companion_file(self, path):
+            code, _, local = path.lstrip("/").partition("/")
+            if code in self.folders:
+                return self.folders[code].companion_file("/" + local)
+            return super().companion_file(path)
+
+        def url(self, filename):
+            for code, folder in self.folders.items():
+                if Path(filename).is_relative_to(folder.pages_dir):
+                    return "/" + code + folder.url(filename)
+            return super().url(filename)
+
+    class Galleries(gallery):
+        server_class = GalleryServer
+        gallery_navigation = navigation
+        show_mobile = mobile is not None
+
+        def lesson_gallery(self, filename):
+            return next(folder for folder in self.sections.values() if filename.is_relative_to(folder.pages_root))
+
+        def add_storage_mount(self):
+            self.sections = {code: LessonFolder(self, code, EXAMPLES / folder)
+                             for code, folder in GALLERIES.items()}
+            host = self.gramlot_server
+            unavailable = set()
+            for code in ("chart_gallery", "asqueel_gallery"):
+                catalog = (EXAMPLES / GALLERIES[code]).parent / "catalog.json"
+                families = json.loads(catalog.read_text())["families"]
+                lessons = [f"{family['folder']}/{example['folder']}"
+                           for family in families for example in family["examples"]]
+                unavailable.update(f"{code}/{path}" for path in lessons
+                                   if not host.supports_page(host.resolve_page(f"{code}/{path}")))
+            self.gallery_titles = {}
+            for section in GUIDE:
+                code = section["mount"]
+                navigation[code] = guide_navigation(code, unavailable, self.gallery_titles)
+
+    class InvoiceGallery(Galleries):
         async def on_startup(self):
             from gramlot_py_server.gallery.base.service import InvoiceServices
 
@@ -82,19 +124,10 @@ def applications(server, remote_edit=False):
             self.invoices.close()
             await super().on_remove()
 
-    class Start(adapter):
-        gallery_navigation = navigation
-        show_mobile = mobile is not None
-
-    mounts = []
-    for code, folder in GALLERIES.items():
-        app = gallery
-        if code in ("asqueel_gallery", "chart_gallery"):
-            app = InvoiceGallery if invoices else CatalogGallery
-        mounts.append(dict(code=code, pages=EXAMPLES / folder, app_class=app, remote_edit=remote_edit))
+    mounts = [dict(code="galleries", mount="", pages=START, app_class=InvoiceGallery if invoices else Galleries,
+                   remote_edit=remote_edit)]
     if mobile is not None:
         mounts.append(mobile)
-    mounts.append(dict(code="start", mount="", pages=START, app_class=Start))
     if server in WEBSOCKET_SERVERS:
         for mount in mounts:
             mount["websocket"] = True

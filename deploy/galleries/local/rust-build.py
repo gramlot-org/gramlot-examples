@@ -29,6 +29,13 @@ def prepare_context(context, examples, js, server, asqueel=None):
     modules = Path("genro_ng/meta-genro-modules/sub-projects")
     asqueel_path = Path("asqueel/asqueel-rs")
     copy_tree(asqueel or workspace / asqueel_path, root / asqueel_path)
+    # The 0.6 Rust server and the DB adapter must share the same Bag type.
+    manifest = rust_dest / "gallery/Cargo.toml"
+    adapter = root / asqueel_path / "Cargo.toml"
+    if 'genro-bag = "0.2"' in manifest.read_text() and 'genro-bag = "0.1"' in adapter.read_text():
+        adapter.write_text(adapter.read_text().replace('genro-bag = "0.1"', 'genro-bag = "0.2"'))
+        manifest.write_text(manifest.read_text().replace(
+            'asqueel = "0.10"', 'asqueel = { path = "../../../asqueel/asqueel-rs" }'))
     for path in (modules / "genro-toolbox/rs", modules / "genro-toolbox/src/genro_toolbox/dates/locales"):
         copy_tree(workspace / path, root / path)
 
@@ -59,7 +66,7 @@ def prepare_context(context, examples, js, server, asqueel=None):
 
     prepared = context / "prepared"
     prepared.mkdir()
-    subprocess.run(["node", server / "gallery/prepare-shell.mjs", examples, prepared / "shell"], check=True)
+    subprocess.run(["node", examples / "scripts/prepare-guide-rust.mjs", prepared], check=True)
     subprocess.run(["node", server / "prepare.mjs", js, prepared, examples], check=True)
     build_inputs = root / "prepared"
     build_inputs.mkdir()

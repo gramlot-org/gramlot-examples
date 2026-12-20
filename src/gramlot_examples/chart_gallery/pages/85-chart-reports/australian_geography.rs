@@ -1,6 +1,6 @@
 use gramlot_rust_server::{kw,recipe::{El,Pane},Endpoint,PageState,bag::DataValue};
 use serde_json::{json,Value};
-#[path="../../report_data.rs"] mod provider;
+#[path="../../../base/report_data.rs"] mod provider;
 pub fn main()->Vec<El>{
     let mut page=Vec::new();let mut pane=page.main(kw!{max_width:"1400px",margin:"16px auto",padding:"16px"});
     pane.h1(kw!{}).set_text("Australian sales · States and suburbs");

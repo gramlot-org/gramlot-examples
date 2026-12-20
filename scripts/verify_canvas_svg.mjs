@@ -1,0 +1,82 @@
+import {chromium, webkit} from 'playwright';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+
+const engine = process.argv[3] === 'webkit' ? webkit : chromium;
+const browser = await engine.launch(engine === chromium ? {executablePath:process.env.CHROME} : {});
+try {
+    const page = await browser.newPage({offline:true,viewport:{width:640,height:430}});
+    page.setDefaultTimeout(4000);
+    const errors = [];
+    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    await page.goto(pathToFileURL(process.argv[2]).href);
+    const svg = page.locator('gramlot-canvas-svg > svg');
+    const circles = svg.locator('circle');
+    const tools = page.locator('gramlot-canvas-svg gramlot-menu-line');
+    const action = name => page.locator('gramlot-canvas-svg').getByRole('button',{name,exact:true});
+    const history = async (undo,redo) => {
+        for (const [name,visible] of [['Undo',undo],['Redo',redo]]) {
+            await action(name).waitFor({state:visible?'visible':'hidden'});
+        }
+    };
+    const grid = () => svg.evaluate(el => getComputedStyle(el.assignedSlot.parentElement).backgroundImage);
+    const drag = async (target,dx,dy) => {
+        const {x,y,width,height} = await target.boundingBox();
+        await page.mouse.move(x+width/2,y+height/2);
+        await page.mouse.down();
+        await page.mouse.move(x+width/2+dx,y+height/2+dy,{steps:6});
+        await page.mouse.up();
+    };
+    await circles.nth(2).waitFor();
+    if (process.env.PREVIEW) await page.screenshot({path:process.env.PREVIEW+'/canvas-start.png'});
+    const line = svg.locator('line');
+    const path = svg.locator('path');
+    const end = () => line.getAttribute('x2');
+    const curve = () => path.getAttribute('d');
+    const initial = await curve();
+    const slider = page.locator('gramlot-canvas-svg gramlot-horizontal-slider input');
+    assert.equal(await slider.inputValue(),'10');
+    await history(false,false);
+    await tools.first().locator('.icon').waitFor();
+    await action('Show grid').click();
+    assert.match(await grid(),/linear-gradient/);
+    await drag(circles.nth(1),37,24);
+    assert.equal(await end(),'297');
+    assert.deepEqual((await curve()).match(/[\d.]+/g).map(Number),[297,104,427,104,390,200,510,200]);
+    await history(true,false);
+    await action('Undo').click();
+    await history(false,true);
+    assert.equal(await curve(),initial);
+    await action('Redo').click();
+    await history(true,false);
+    assert.equal(await end(),'297');
+    for (let i=0;i<10;i++) await slider.press('ArrowRight');
+    assert.equal(await slider.inputValue(),'20');
+    assert.equal(await svg.evaluate(el => getComputedStyle(el.assignedSlot.parentElement).backgroundSize),'20px 20px');
+    if (process.env.PREVIEW) await page.screenshot({path:process.env.PREVIEW+'/canvas-grid.png'});
+    await action('Snap to grid').click();
+    await action('Show grid').click();
+    assert.equal(await grid(),'none');
+    await page.keyboard.down('Shift');
+    await drag(circles.nth(1),32,22);
+    await page.keyboard.up('Shift');
+    assert.equal(await end(),'320');
+    assert.deepEqual((await curve()).match(/[\d.]+/g).map(Number),[320,120,450,120,413,216,533,216]);
+    if (process.env.PREVIEW) await page.screenshot({path:process.env.PREVIEW+'/canvas-moved.png'});
+    await action('Zoom in').click();
+    assert.equal(await svg.evaluate(el=>el.style.zoom),'1.25');
+    const scroll = () => svg.evaluate(el => el.assignedSlot.parentElement.scrollLeft);
+    assert.ok(await svg.evaluate(el => el.getBoundingClientRect().width > el.assignedSlot.parentElement.clientWidth));
+    const before = await scroll();
+    await drag(svg,before > 0 ? 24 : -24,0);
+    assert.notEqual(await scroll(),before);
+    await action('Restore layout').click();
+    assert.equal(await slider.inputValue(),'20');
+    assert.equal(await end(),'260');
+    assert.equal(await curve(),initial);
+    assert.equal(await svg.evaluate(el=>el.style.zoom),'1.25');
+    await action('Zoom out').click();
+    assert.equal(await svg.evaluate(el=>el.style.zoom),'1');
+    assert.deepEqual(errors,[]);
+    console.log(engine.name(),'offline canvasSvg passed');
+} finally { await browser.close(); }

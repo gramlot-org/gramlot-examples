@@ -23,7 +23,7 @@ for(const engine of [chromium,webkit]) {
   if(mobile)await page.locator('#gallery-view-code').click();else await page.locator('#index-code-toggle').click();
   await page.locator('#code-w01 .code-line').first().waitFor();
   if(mobile)await page.locator('#gallery-view-example').click();
-  await page.locator('#preview-w01').getByRole('tab',{name:'Explanation',exact:true}).click();await page.locator('#readme-w01 h1').waitFor();
+  await page.locator('#preview-w01').getByRole('tab',{name:'Description',exact:true}).click();await page.locator('#readme-w01 h1').waitFor();
   await page.locator('#preview-w01').getByRole('tab',{name:'Example',exact:true}).click();
   if(mobile)await page.locator('#gallery-mobile-menu').click();
   await (await galleryRow(page, 'w02')).click();await page.frameLocator('#frame-w02').locator('body').waitFor();

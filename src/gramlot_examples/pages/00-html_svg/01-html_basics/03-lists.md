@@ -28,8 +28,8 @@ On the section, `padding` provides inner spacing, `border_radius` rounds the
 corners and `background` gives the group a visible surface. On the heading,
 `color` changes only the title. Gramlot translates these attributes into CSS.
 
-The `var(...)` values use the current theme's colors, so the example works in
-light and dark mode. Change a style value and reload to compare the result.
+Try changing the heading color from `steelblue` to `seagreen`. Reload and
+check that the list keeps its own text color.
 
 ## Compare the example and code side by side
 

@@ -1,0 +1,7 @@
+{
+  "key": "workspace-settings",
+  "title": "Workspace settings",
+  "order": 4,
+  "catalog": "catalog.json",
+  "group": "composition-reuse"
+}

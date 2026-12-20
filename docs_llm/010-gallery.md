@@ -1,27 +1,60 @@
 # The gallery package
 
+Python and Node serve the hosted galleries as **one application** at the site root.
+The gallery names in URLs select page folders. Each folder keeps its own storage
+mount and catalogue. All galleries use `/gramlot/rpc` and share the primary
+page's `/gramlot/store` WebSocket on hosts supporting PageStore. The optional
+Capacitor application has its own mount.
+
+This restores the hosting decision of 2026-12-10 (gramlot-examples #60 and #61)
+and the primary connection decision of 2026-12-11. Run
+`node scripts/verify_gallery_single_application.mjs <python-origin> <node-origin>`
+to check the connection count and the server calculation from the start page.
+
 Gallery contributions follow the Gramlot authoring guide, **GC-095 §170**,
 in the core repository (`docs/public/095-writing-pages.md`). Review the
 surrounding layout, commands and bindings as well as the feature being taught.
 
-For using the gallery, start with the [learning path](https://gramlot-examples.readthedocs.io/en/latest/lessons/index.html).
+The hosted site uses the standard Gramlot application frame. Select a gallery
+on the single Phosphor toolbar. Use **Navigation** to open or close its
+searchable tree. On phones (short screen side below 600 CSS pixels) the
+drawer starts closed and closes when a lesson becomes active.
+Open **Settings** to adjust **Gallery → Touch mode** or the home page's
+**Tabs**. Expand **Appearance** at the bottom of the tree to select **Theme**,
+**Style** or **Widgets**. Drag the divider to resize the tree. Changes persist in this browser and reach open lessons.
+Explicit widget options in a lesson take precedence over defaults.
+
+The lesson title and summary remain visible while you switch between
+**Example**, **Description** and **Code**. The example retains its state.
+
 For API lookup, use the [widget reference](https://gramlot.readthedocs.io/en/latest/docs/public/345-widget-reference.html).
 This package guide also retains dated engineering and delivery records below;
 those records describe their stated revision, not current API guarantees.
 
 
-The workspace opens **Tutorial** at `/tutorial_gallery/`. **Base** is the
-component reference at `/gallery/`. **Advanced** covers PageStore, chat and AI
-integrations at `/advanced_gallery/`. **Chart** at `/chart_gallery/` includes six
-report lessons. The nine invoice lessons belong to **Asqueel** at
-`/asqueel_gallery/`. See [Database lessons](015-database-galleries.md) for
-database configuration and [Using the gallery](030-using-the-gallery.md) for
-the learning sequence.
+Open the root URL for the shared toolbar and **Base**. Direct entries
+include Base at `/gallery/`, Charts at `/chart_gallery/`, Advanced at
+`/advanced_gallery/` and full applications at `/examples_gallery/`.
+See [Database lessons](015-database-galleries.md) for Database and Asqueel
+availability and [Using the gallery](030-using-the-gallery.md) for navigation.
 
 Each gallery owns a single `catalog.json` beside its `pages` folder. Search
 and navigation omit unavailable database lessons. The Code panel shows the
 lesson and read-only supporting files. Editing is limited to the native page
 on a server started with `--remote-edit`.
+
+To check the OptionsPane lesson with Chromium and WebKit, pass the Python and JavaScript gallery origins.
+
+```sh
+node scripts/verify_options_pane.mjs http://localhost:8093 http://localhost:8094
+```
+
+**Search all galleries** searches the available sections. The search
+field in a drawer filters its own tree. Try **OptionsPane** in Advanced.
+
+In Code, the native server language opens first. Available sources depend
+on the variant. **Serverless** offers a readable .grmlt file and a standalone
+HTML download for verified offline examples.
 
 With all three servers running, execute the following from the examples repository.
 Pass the Python, JavaScript and Rust origins in that order.

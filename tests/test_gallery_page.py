@@ -98,17 +98,20 @@ class GalleryPageTests(unittest.TestCase):
 
         nodes = list(walk(builder.source))
         controls = {node.attr["id"]: node for node in nodes if node.attr.get("id")}
-        appearance = controls["index-appearance"]
-        color = controls["index-theme"]
-        # Core 0.6.0 FramePage.settings writes the theme before its appearance (variant).
-        self.assertLess(nodes.index(color), nodes.index(appearance))
+        scheme = controls["index-theme"]
+        base = controls["index-baseTheme"]
+        palette = controls["index-palette"]
+        self.assertLess(nodes.index(scheme), nodes.index(base))
+        self.assertLess(nodes.index(base), nodes.index(palette))
         self.assertEqual(controls["gallery-settings"].attr["datapath"], "galleryIndex")
-        self.assertEqual(appearance.attr["value"], "^.appearance")
-        self.assertEqual(color.attr["value"], "^.theme")
-        # The variants of the selected theme come from the Data (core 0.6.0 FramePage.settings).
-        self.assertEqual(appearance.attr["values"], "^.themeVariants")
+        self.assertEqual(scheme.attr["value"], "^.theme")
+        self.assertEqual(base.attr["value"], "^.name")
+        self.assertEqual(base.attr["values"], "^.names")
+        self.assertEqual(palette.attr["value"], "^.palette")
+        self.assertIn("default:", palette.attr["values"])
+        self.assertEqual(palette.attr["hidden"], "^.locked.palette")
         self.assertEqual(controls["gallery-settings"].node_tag, "floatingPane")
-        self.assertEqual(appearance.parent_node.node_tag, "formlet")
+        self.assertEqual(palette.parent_node.node_tag, "formlet")
         self.assertEqual(controls["index-sidebar"].attr["drawer_display"], "none")
         self.assertEqual(controls["gallery-settings"].attr["open"], "^.settingsOpen")
         self.assertEqual(controls["gallery-toolbar-position"].attr["value"], "^galleryIndex.toolbarPosition")

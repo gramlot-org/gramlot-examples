@@ -294,7 +294,7 @@ Object.assign(LOGIC, {
         const before = await measure();
         await page.getByText('Roomy', {exact:true}).click();
         await page.getByText('Wide', {exact:true}).click();
-        await page.getByText('Selected', {exact:true}).click();
+        await page.getByText('Light blue', {exact:true}).click();
         const after = await measure();
         assert.equal(after.padding, '16px');
         assert.notEqual(after.width, before.width);
@@ -329,6 +329,19 @@ Object.assign(LOGIC, {
         assert.equal(await page.locator('svg > g > path').count(), 2);
         assert.equal(await page.locator('svg > g > line').count(), 3);
         assert.equal(await page.locator('svg > g > circle[r="22"]').count(), 9);
+    },
+    async 'canvas-svg'(page) {
+        const canvas = page.locator('gramlot-canvas-svg');
+        const svg = canvas.locator(':scope > svg');
+        await svg.waitFor();
+        assert.equal(await svg.locator('circle').count(), 3);
+        const tool = name => canvas.getByRole('button', {name, exact:true});
+        assert.equal(await tool('Undo').isVisible(), false);
+        assert.equal(await tool('Redo').isVisible(), false);
+        await tool('Zoom in').click();
+        assert.equal(await svg.evaluate(el => el.style.zoom), '1.25');
+        await tool('Zoom out').click();
+        assert.equal(await svg.evaluate(el => el.style.zoom), '1');
     },
     async e10(page) {
         assert.equal(await page.locator('.icon-cards article').count(), 3);
@@ -676,7 +689,7 @@ async function check(browser, base, family, example) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const bases = process.argv.slice(2);
     if (bases.length !== 2) throw new Error('Pass the Python and the JavaScript base URL');
-    const browser = await chromium.launch({headless: true});
+    const browser = await chromium.launch({headless: true, executablePath: process.env.CHROMIUM});
     try {
         for (const [language, base] of [['Python', bases[0]], ['JavaScript', bases[1]]]) {
             let count = 0;

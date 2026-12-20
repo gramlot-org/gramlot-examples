@@ -31,7 +31,7 @@ test('every catalogued lesson has adjacent metadata and a Markdown lesson', () =
         }
     }
     assert.ok(count > 0);
-    assert.deepEqual(read(join(root, "catalog.json")).families[0].examples.map(e=>e.key), ["e01","fundamentals-bindings","e03","e08"]);
+    assert.deepEqual(read(join(root, "catalog.json")).families[0].examples.map(e=>e.key), ["e01","fundamentals-bindings","e03","e08","canvas-svg"]);
 });
 
 test('catalogue generation uses lesson files, detects drift and requires a lesson', async t => {

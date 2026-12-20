@@ -12,6 +12,8 @@ RUN python -m pip wheel --no-deps -w /wheels /build/core /build/examples /build/
 
 FROM python:3.12-slim
 WORKDIR /app
+ENV GALLERY_SERVERLESS_DIR=/app/serverless
+COPY --from=gallery_downloads / /app/serverless/
 RUN --mount=type=bind,from=packages,source=/wheels,target=/wheels \
     python -m pip install --no-cache-dir /wheels/*.whl 'gramlot-py-server[kajenn,kajenn-asqueel,uvicorn,gallery,system-monitor]' \
         'gramlot-examples[asqueel,chat,system-monitor]' 'asqueel[postgresql,migration]' 'asqueel-migration[postgresql,validation]' \

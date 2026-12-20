@@ -11,10 +11,10 @@ pub fn main() -> Vec<El> {
     form.radioButtonText(kw! { lbl: "Padding", value: "^.padding", cols: 2,
     values: "4px:Compact,16px:Roomy" });
     form.radioButtonText(kw! { lbl: "Surface", value: "^.surface", cols: 2,
-    values: "var(--gramlot-surface-subtle):Subtle,var(--gramlot-selected):Selected" });
+    values: "whitesmoke:White smoke,lightblue:Light blue" });
     let mut summary = form.div(
         kw! { lbl: "Dispatch note", box_width: "^.width", box_max_width: "100%",
-        box_padding: "^.padding", box_background: "^.surface" },
+        box_padding: "^.padding", box_background: "^.surface", color: "black" },
     );
     summary.p(kw! {}).set_text("Delivery instructions");
     summary

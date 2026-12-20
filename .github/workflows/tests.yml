@@ -140,6 +140,7 @@ jobs:
           for port in 8091 8092; do
             for attempt in $(seq 1 60); do curl -fs -o /dev/null "http://127.0.0.1:$port/gallery/00-html_svg/01-html_basics/01-hello_world?wrapper=data" && break; sleep 1; done
           done
+          node scripts/verify_gallery_routes.mjs http://127.0.0.1:8091/gallery http://127.0.0.1:8092/gallery
           node scripts/verify_pages_browser.mjs http://127.0.0.1:8091/gallery http://127.0.0.1:8092/gallery
           node scripts/verify_e10_e13_browser.mjs http://127.0.0.1:8091/gallery/00-html_svg http://127.0.0.1:8092/gallery/00-html_svg
       - name: Server logs

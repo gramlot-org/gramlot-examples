@@ -121,7 +121,7 @@ async function playground(browser, base) {
     await page.close();
 }
 
-const browser = await chromium.launch({headless: true});
+const browser = await chromium.launch({headless: true, executablePath: process.env.CHROMIUM});
 try {
     for (const base of bases) {
         await cards(browser, base);

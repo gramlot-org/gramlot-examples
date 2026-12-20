@@ -2,10 +2,7 @@
 /**
  * The site of the new galleries, on each host of gramlot-js-server. The Python counterpart is site.py.
  *
- * The site has one application for each gallery of `GALLERIES` and one for the start page. The start page is
- * at the site root. Each gallery has its name in the URL and serves its pages folder of the package
- * `@gramlot/gramlot-examples`. The application class of a gallery adds its own storage mount. The mounts
- * share the site icon settings directory outside the package.
+ * The start page and every gallery share one application at the site root.
  *
  * The command `gramlot-gallery` of the package starts the site. The default host is Node.js:
  *
@@ -20,79 +17,123 @@ import {realpathSync} from 'node:fs';
 import {parseArgs} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {homedir} from 'node:os';
-import {join} from 'node:path';
+import {join, sep} from 'node:path';
 
 import {readFile} from 'node:fs/promises';
-import {catalogNavigation} from './gallery/catalog-navigation.js';
+import {guide, navigation as guideNavigation} from './gallery/guide.js';
 import {mobileApplication} from './mobile.js';
-import {galleryApplicationClass} from './gallery/gallery-application.js';
+import {GramlotFileServer} from '@gramlot/gramlot/server';
+import {collections} from './gallery/collections.js';
+import {LessonFolder, galleryApplicationClass} from './gallery/gallery-application.js';
 
 const EXAMPLES = fileURLToPath(new URL('.', import.meta.url));
 const START = join(EXAMPLES, 'start');
-// The galleries of the site: the code of the application and its pages folder in the package.
-export const GALLERIES = {tutorial_gallery: 'tutorial_gallery/pages', gallery: 'pages', chart_gallery: 'chart_gallery/pages',
+const aliasDefaults = await readFile(join(EXAMPLES, 'gallery/alias-defaults.js'), 'utf8');
+const lessonAliases = new Map(Object.entries(JSON.parse(await readFile(join(EXAMPLES, 'lesson-aliases.json'), 'utf8'))));
+// The galleries of the site: the public folder name and its pages folder in the package.
+export const GALLERIES = {database_gallery:'database_gallery/pages', tutorial_gallery: 'tutorial_gallery/pages', gallery: 'pages', chart_gallery: 'chart_gallery/pages',
     asqueel_gallery: 'asqueel_gallery/pages', advanced_gallery: 'advanced_gallery/pages', examples_gallery: 'examples_gallery/pages',
     documentation_gallery: 'documentation_gallery/pages'};
 // The hosts of gramlot-js-server: the name of the module and the name of its adapter class.
 export const ADAPTERS = {node: 'Application', bun: 'Application'};
 
-/**
- * Return the applications of the site on `server`.
- *
- * Each item has the keys of a declaration of `siteApplications`. `createSite` and `startSite` of the
- * modules `node` and `bun` take the same list. A gallery has no `mount`: its mount is its `code`.
- * `remoteEdit` true lets the index page of a gallery save the JavaScript file of a lesson: use it only
- * on a local server.
- *
- * The hosts of gramlot-js-server have no WebSocket channel: the lessons with a PageStore do not start.
- */
+/** The additional file roots have no applications, channels or registered pages. */
+class GalleryServer extends GramlotFileServer {
+    folders = new Map(Object.entries(GALLERIES).map(([code, folder]) =>
+        [code, new GramlotFileServer(join(EXAMPLES, folder))]));
+
+    async openPage(path, options) {
+        const target = lessonAliases.get(path.replace(/^\/+|\/+$/g, ''));
+        if (!target) return super.openPage(path, options);
+        const page = await super.openPage('/' + target, options);
+        if (target === 'gallery/07-tools/02-visual_source') return page;
+        const script = `<script nonce="${page.nonce}">${aliasDefaults}</script>`;
+        return {...page, html:page.html.replace('</head>', () => script + '</head>')};
+    }
+
+    async locatePage(path) {
+        const route = path.replace(/^\/+|\/+$/g, '');
+        const [code, ...local] = (lessonAliases.get(route) ?? route).split('/');
+        if (this.folders.has(code)) return this.folders.get(code).locatePage(local.join('/'));
+        return super.locatePage(path);
+    }
+
+    async *iterPageClasses() {
+        yield* super.iterPageClasses();
+        for (const folder of this.folders.values()) yield* folder.iterPageClasses();
+    }
+
+    async companionFile(path) {
+        const [code, ...local] = path.replace(/^\/+/, '').split('/');
+        if (this.folders.has(code)) return this.folders.get(code).companionFile('/' + local.join('/'));
+        return super.companionFile(path);
+    }
+
+    async url(filename) {
+        for (const [code, folder] of this.folders) {
+            if (filename.startsWith(folder.pagesDir + sep)) return '/' + code + await folder.url(filename);
+        }
+        return super.url(filename);
+    }
+}
+
 export async function applications(server, remoteEdit = false) {
     const adapter = (await import(`@gramlot/gramlot-js-server/${server}`))[ADAPTERS[server]];
     const gallery = galleryApplicationClass(adapter);
     const mobile = mobileApplication(server);
     const navigation = new Map();
+    const byUrl = new Map();
     const db = process.env.PGDATABASE
         ? await (await import('@gramlot/gramlot-js-server/gallery/base/asqueel')).openInvoiceDatabase() : null;
 
-    class CatalogGallery extends gallery {
+    class Galleries extends gallery {
+        galleryNavigation = navigation;
+        galleryTitles = byUrl;
+        showMobile = mobile !== null;
+
+        addStorageMount() {
+            this.sections = Object.entries(GALLERIES).map(([code, folder]) =>
+                new LessonFolder(this, code, join(EXAMPLES, folder)));
+        }
+
+        lessonGallery(filename) {
+            return this.sections.find(section => filename.startsWith(section.pagesRoot + sep));
+        }
+
         async initialize() {
             await super.initialize();
             if (db) this.invoices = await import('./base/report_data.js');
-            const catalog = join(this.pagesRoot, '..', 'catalog.json');
-            const {families} = JSON.parse(await readFile(catalog, 'utf8'));
-            const lessons = [];
-            for (const family of families) {
-                for (const example of family.examples) {
-                    const path = family.folder + '/' + example.folder;
-                    if (this.gramlotServer.supportsPage(await this.gramlotServer.resolvePage(path))) lessons.push(path);
+            const unavailable = new Set();
+            for (const code of ['chart_gallery', 'asqueel_gallery']) {
+                const catalog = join(EXAMPLES, GALLERIES[code], '..', 'catalog.json');
+                const {families} = JSON.parse(await readFile(catalog, 'utf8'));
+                for (const family of families) {
+                    for (const example of family.examples) {
+                        const path = family.folder + '/' + example.folder;
+                        const page = await this.gramlotServer.resolvePage(code + '/' + path);
+                        if (!this.gramlotServer.supportsPage(page)) unavailable.add(code + "/" + path);
+                    }
                 }
             }
-            this.hostedNavigation = catalogNavigation(catalog, lessons);
-            navigation.set(this.code, this.hostedNavigation);
+            for (const {mount:code} of guide) {
+                navigation.set(code, guideNavigation(code, unavailable, byUrl));
+            }
             return this;
         }
 
         async shutdown() {
             await super.shutdown();
-            if (db && this.code === 'asqueel_gallery') await db.close();
+            if (db) await db.close();
         }
     }
 
-    class Start extends adapter {
-        galleryNavigation = navigation;
-        showMobile = mobile !== null;
-    }
-
-    const galleries = Object.entries(GALLERIES).map(([code, folder]) => {
-        const catalog = ['asqueel_gallery', 'chart_gallery'].includes(code);
-        return {code, pages: join(EXAMPLES, folder), appClass: catalog ? CatalogGallery : gallery, remoteEdit,
-            ...(catalog && db ? {db} : {})};
-    });
-    if (mobile) galleries.push(mobile);
     const directory = process.env.GRAMLOT_SITE_ICON_DIRECTORY ?? join(process.env.XDG_STATE_HOME ??
         join(homedir(), '.local', 'state'), 'gramlot', 'newgallery', 'icons');
-    return [...galleries, {code:'start', mount:'', pages:START, appClass:Start}]
-        .map(mount => ({...mount,siteIconDirectory:directory}));
+    const mounts = [{code: 'galleries', mount: '', pages: START, appClass: Galleries, remoteEdit,
+        server: new GalleryServer(START, {collections, reload: remoteEdit, siteIconDirectory: directory}),
+        ...(db ? {db} : {})}];
+    if (mobile) mounts.push(mobile);
+    return mounts;
 }
 
 export async function main() {

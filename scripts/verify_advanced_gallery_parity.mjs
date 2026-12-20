@@ -19,7 +19,7 @@ async function expectedLessons(gallery, count) {
 
 const catalogues = {
     tutorial_gallery: await expectedLessons('tutorial_gallery', 4),
-    advanced_gallery: await expectedLessons('advanced_gallery', 10),
+    advanced_gallery: await expectedLessons('advanced_gallery', 11),
 };
 const displayedOrder = new Map();
 const browser = await chromium.launch({executablePath: process.env.CHROME});
@@ -48,8 +48,9 @@ try {
                     }
                     await preview.getByRole('tab', {name: 'Code', exact: true}).click();
                     const code = preview.locator('#code-tabs-single');
-                    await code.getByRole('tab', {name: pythonOnly ? 'Python' : language, selected: true, exact: true, includeHidden:true}).waitFor({state:'attached'});
-                    assert.deepEqual(await code.getByRole('tablist', {includeHidden:true}).first().getByRole('tab', {includeHidden:true}).allTextContents(), pythonOnly ? ['Python'] : languages, language + ' / ' + key);
+                    const tabs = key === 'options-pane' ? ['Python', 'JavaScript', 'Logic'] : pythonOnly ? ['Python'] : languages;
+                    await code.getByRole('tab', {name: tabs.includes(language) ? language : 'Python', selected: true, exact: true, includeHidden:true}).waitFor({state:'attached'});
+                    assert.deepEqual(await code.getByRole('tablist', {includeHidden:true}).first().getByRole('tab', {includeHidden:true}).allTextContents(), tabs, language + ' / ' + key);
                     const editor = code.locator('#code-' + key + (sourceOnly ? '' : ' .cm-content'));
                     await editor.waitFor();
                     const text = (await editor.textContent()).trim();

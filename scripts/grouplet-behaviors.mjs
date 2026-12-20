@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 const edit = async (page, id, value) => {
     await page.locator(`#${id} input`).fill(value);
-    await page.locator(`#${id} input`).press('Tab');
+    await page.locator(`#${id} input`).blur();
 };
 export const groupletBehaviors = {
     async g04(page) {
         await page.locator('#order-shipping-city input').waitFor();
         await edit(page, 'order-customer-name', 'North Engineering Ltd');
-        assert.equal(await page.locator('#customer-card .card-title').first().textContent(), 'North Engineering Ltd');
+        await page.locator('#customer-card .card-title').first().filter({hasText: /^North Engineering Ltd$/}).waitFor();
         await edit(page, 'order-shipping-city', 'Bath');
         await edit(page, 'order-delivery-instructions', 'Use gate C after 10:00.');
         assert.equal(await page.locator('#order-billing-city input').inputValue(), 'London');

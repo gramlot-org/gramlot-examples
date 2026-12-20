@@ -23,7 +23,7 @@ for (const engine of [chromium, webkit]) {
   assert.equal(await page.evaluate(()=>document.querySelector('#frame-w01')===testFrame && gramlot.src.renderer.elements.get(testFrame).node===testSource),true);
   assert.equal(await frame.locator('#customer input').inputValue(),'Retained draft');
   assert.equal(calls.filter(s=>s.includes('lesson')&&s.includes('w01')).length,firstCalls);
-  await page.locator('#preview-w01').getByRole('tab',{name:'Explanation',exact:true}).click();await page.locator('#readme-w01 h1').waitFor();
+  await page.locator('#preview-w01').getByRole('tab',{name:'Description',exact:true}).click();await page.locator('#readme-w01 h1').waitFor();
   await page.locator('#preview-w01').getByRole('tab',{name:'Example',exact:true}).click();
   assert.equal(await page.locator('#code-w01').count(),1);
   await page.locator('#gallery-inspector').click();await page.locator('gramlot-tools-inspector gramlot-poc-palette').waitFor();

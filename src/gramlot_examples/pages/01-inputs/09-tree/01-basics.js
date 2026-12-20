@@ -13,7 +13,7 @@ export class Page extends GalleryPage {
 
     navigation(main_content) {
         main_content.checkbox({default: false, value: '^.hideValues', lbl: 'Hide scalar values', id: 'tree-hide-values'});
-        main_content.tree({storepath: '.nodes', hideValues: '^.hideValues', labelAttribute: 'caption', selectedPath: '^.selection', id: 'example-tree', class: 'example-bag-tree'});
+        main_content.tree({storepath: '.nodes', hideValues: '^.hideValues', labelAttribute: 'caption', selectedPath: '^.selection', id: 'example-tree', class: 'example-bag-tree tree-inset'});
         main_content.code('^.selection', {lbl: 'Selected path', id: 'tree-selected-path'});
         const actions = main_content.menu({presentation: "bar", aria_label: "Document actions"});
         actions.menuline({caption: 'Select notes', id: 'tree-select-notes', action: "this.SET('.selection', 'documents.notes')"});
@@ -52,7 +52,7 @@ export class Page extends GalleryPage {
 
     checks(main_content) {
         main_content.tree({storepath: '.nodes', checkedPaths: '^.checked', checkChildren: true,
-            labelAttribute: 'caption', hideValues: true, id: 'checkbox-tree'});
+            labelAttribute: 'caption', hideValues: true, id: 'checkbox-tree', class: 'tree-inset'});
         main_content.button('Clear checks', {action: "this.SET('.checked', '')"});
         main_content.code('^.checked', {lbl: "Checked paths", id: 'checked-paths'});
     }

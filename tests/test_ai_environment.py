@@ -102,3 +102,30 @@ def test_provider_dependency_failure_is_not_hidden(monkeypatch):
     monkeypatch.setattr(environment, 'import_module', broken_import)
     with pytest.raises(ModuleNotFoundError, match='missing dependency'):
         environment.provider_sdk('anthropic')
+
+
+def test_rejected_model_discovery_is_safe_for_both_lessons(monkeypatch, tmp_path):
+    import sys
+    from types import SimpleNamespace
+    from gramlot_examples.trials.chat.anthropic_chat import get_provider
+    from gramlot_examples.trials.visual_editor_chat import assistant
+
+    class AuthenticationError(Exception):
+        pass
+
+    def reject(**kwargs):
+        raise AuthenticationError('private diagnostic')
+
+    sdk = SimpleNamespace(AuthenticationError=AuthenticationError,
+                          Anthropic=lambda **kwargs: SimpleNamespace(models=SimpleNamespace(list=reject)))
+    monkeypatch.setitem(sys.modules, 'anthropic', sdk)
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-only')
+    monkeypatch.setenv('GRAMLOT_DOCS_ROOT', str(tmp_path))
+    monkeypatch.setattr(assistant, 'DocumentationIndex', lambda *args: None)
+    for factory in (get_provider, assistant.get_assistant):
+        factory.cache_clear()
+        with pytest.raises(Unavailable) as error:
+            factory()
+        assert str(error.value) == environment.AUTH_FAILED
+        assert error.value.__suppress_context__
+        assert factory.cache_info().currsize == 0

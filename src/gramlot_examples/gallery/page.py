@@ -7,6 +7,7 @@ from genro_bag import Bag
 from gramlot_examples import available_filters, build_gallery, navigation_directory, resolve_source_files
 from gramlot_examples.gallery.guided_demo import guided_demo
 from gramlot_examples.gallery.features import feature_index
+from gramlot_examples.gallery.settings import gallery_settings
 from gramlot_examples.gallery.modules import module_bag, registered_modules
 
 
@@ -121,16 +122,16 @@ class Page(IndexPage):
         welcome.img(src=self.logo_url, alt="Gramlot", class_="gallery-welcome-logo")
         welcome.h1("Base component reference")
         welcome.p("Look up the control or layout you need. To build your first customer page step by step, choose Tutorial in the sidebar.")
-        welcome.p("Open Navigation to search. In each lesson, try the Example, read the Explanation or compare the available implementations in Code.")
+        welcome.p("Open Navigation to search. In each lesson, try the Example, read the Description or compare the available implementations in Code.")
         if self.remote_edit:
             welcome.p("Remote editing is enabled. In Code, edit the Python source and save to try the updated example.")
 
     def group_panel(self, pane, group):
         pane.div((group["path"] / "README.md").read_text(), id=f"readme-{group['key']}")
 
-    def settings(self, pane):
-        settings = pane.div(class_="gallery-settings-content")
-        fields = super().settings(settings)
+    def settings(self, options):
+        gallery, fields = gallery_settings(options)
+        settings = gallery.div(class_="gallery-settings-content")
         fields.filteringSelect(validate_notnull=True, lbl="Toolbar", id="gallery-toolbar-position",
                                value="^galleryIndex.toolbarPosition", default="auto",
                                values="auto:Automatic,left:Left,bottom:Bottom")
@@ -249,7 +250,7 @@ class Page(IndexPage):
         panel = parent.div(class_="gallery-panel-layout")
         header = panel.header(class_="gallery-explanation")
         header.h2(example["title"])
-        header.p("In this example: " + example.get("description", ""))
+        header.p(example.get("description", ""))
         preview = panel.tabContainer(class_="gallery-preview", id=f"preview-{key}",
                                      tabMode="underline", height="100%", min_height=0,
                                      selectedPage=f"^galleryIndex.lessonViews.{key}",
@@ -261,7 +262,7 @@ class Page(IndexPage):
             stage = layout.contentPane(region="center", overflow="hidden")
             guided_demo(layout)
         stage.iframe(title=f"{example['title']} preview", name=f"example-{key}", id=f"frame-{key}")
-        explanation = preview.contentPane(title="Explanation", pageName="explanation", detachable=True,
+        explanation = preview.contentPane(title="Description", pageName="explanation", detachable=True,
                                           class_="gallery-lesson", overflow="auto", id=f"description-{key}")
         explanation.p("Loading explanation…", role="status")
         code = preview.contentPane(title="Code", pageName="code", detachable=True,

@@ -60,7 +60,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.evaluate(() => document.querySelector("#frame-l04").contentWindow.gramlot.data.setItem("workspace.drawerFilters", "close"));
     await click("play");
     assert.equal(await read("drawerFilters"), "close");
-    await page.locator("#preview-l04").getByRole("tab", { name: "Explanation", exact: true }).click();
+    await page.locator("#preview-l04").getByRole("tab", { name: "Description", exact: true }).click();
     assert.equal(await get("status"), "paused");
     await page.locator("#preview-l04").getByRole("tab", { name: "Example", exact: true }).click();
     await click("stop");

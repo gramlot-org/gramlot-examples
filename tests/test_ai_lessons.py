@@ -279,3 +279,29 @@ def test_no_key_in_source_data_or_html(environment, name):
             assert 'sk-ant' not in text and 'sk-openai' not in text
     finally:
         chat.close()
+
+
+@pytest.mark.parametrize('lesson', ['01-chat', '02-visual_editor'])
+def test_authentication_failure_during_startup_shows_safe_notice(environment, lesson):
+    import httpx
+    from gramlot_examples.trials.ai.environment import AUTH_FAILED
+
+    class Rejected(Anthropic):
+        def __init__(self, **options):
+            super().__init__(**options)
+            self.models.list = self.reject
+
+        def reject(self, **kwargs):
+            response = httpx.Response(401, request=httpx.Request('GET', 'https://example.invalid/models'))
+            raise anthropic.AuthenticationError('private diagnostic', response=response, body=None)
+
+    configured(environment)
+    environment.setattr(anthropic, 'Anthropic', Rejected)
+    module = load(lesson)
+    chat = chat_of(module)
+    try:
+        source = page_source(module)
+        assert AUTH_FAILED in source
+        assert 'private diagnostic' not in source and ANTHROPIC_SECRET not in source
+    finally:
+        chat.close()

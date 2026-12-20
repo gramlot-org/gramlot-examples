@@ -7,7 +7,7 @@ export class Page extends GalleryPage {
     static galleryTarget = 'gallery';
 
     main(root) {
-        const pane = root.main({padding:'24px', class:'gallery-directory-page'});
+        const pane = root.main({class:'example-page stack'});
         pane.h1(this.constructor.title);
         pane.p('Open Comparing series to link two cursors, draw confidence bands, compare independent samples or explore gaps in a series.');
         pane.p('Choose a chart by the question you want to answer. For a share of a total, open Pie and donut. For a relationship between two numeric measurements, open Scatter points.');

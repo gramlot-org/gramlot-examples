@@ -1087,3 +1087,14 @@ suite passed 440 of 442. The setter policy check still flags the microphone
 lesson (system-monitor-02). The Source parity check still finds a Python and
 JavaScript difference in visual_source. Both lessons are outside the 34.
 The gallery documentation build checked 144 lessons and all local links.
+
+
+<a id="ge-015-180"></a>
+
+## 180 · Hosted gallery navigation and Settings, 2026-12-14
+
+The owner confirmed one toolbar with a collapsible tree (“Sì, una barra e albero richiudibile”) and a closed drawer on phones (“Sì, chiuso sui telefoni”). The site root uses MultiFramePage. Each gallery uses the native IndexPage drawer without a second toolbar or a gallery title above its content. Gallery tabs start hidden. The lesson views remain available.
+
+Run `node scripts/verify_gallery_multiframe_browser.mjs SITE_ROOT SCREENSHOT_DIRECTORY` with Playwright, Chromium and WebKit installed. The test visits Base, switches gallery tabs on and off, checks General, Styling and Widgets, opens a short lesson through the filtered tree and selects its three views. It checks overflow across the frame boundaries at 1280 × 844 and 390 × 844. WebKit on macOS needs a simulated phone screen as well as a mobile viewport.
+
+Both browsers passed in Light and Dark against the local FastAPI preview. The preview combined the Ant palette generation with the shared frame settings and their matching Base stylesheet. Omitting the section heading rules from that stylesheet placed labels in the value column and caused horizontal scrolling in Styling. Keep those rules in Gramlot. The gallery has no local stylesheet for the dialog. The test covers generated palettes, not the separate Theme Designer database. Visual acceptance is pending.

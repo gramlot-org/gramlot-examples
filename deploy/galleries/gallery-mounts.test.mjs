@@ -15,7 +15,7 @@ test('device pages are optional and have their own mount and resources', async t
     });
     delete process.env.PGDATABASE;
     delete process.env.GRAMLOT_GALLERY_SHARED;
-    assert.deepEqual((await applications('node')).map(item => item.code), [...Object.keys(GALLERIES), 'start']);
+    assert.deepEqual((await applications('node')).map(item => item.code), ['galleries']);
     process.env.GRAMLOT_GALLERY_SHARED = fileURLToPath(new URL('.', import.meta.url));
     const {entries} = JSON.parse(await readFile(new URL('public-module/mobile_application/catalog.json', import.meta.url)));
     const site = await createSite(await applications('node'));

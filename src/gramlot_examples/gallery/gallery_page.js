@@ -9,7 +9,8 @@ import {renderMarkdownHtml} from '@gramlot/gramlot';
 gramlot.addProxy('gallery', {
     /** The setting `touchMode` changed: set the touch mode of the page to `auto`, `on` or `off`. */
     setTouchMode(node, {mode}) {
-        gramlot.dom.setTouchMode(mode);
+        // Standalone lessons have no parent settings during initialization.
+        if (mode != null) gramlot.dom.setTouchMode(mode);
     },
 
     overview(node, {texts}) {
