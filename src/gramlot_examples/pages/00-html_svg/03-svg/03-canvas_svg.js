@@ -3,7 +3,7 @@ import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 export class Page extends GalleryPage {
     main(root) {
         const canvas = root.canvasSvg({height:'350px', width:'100%'});
-        const svg = canvas.svg({movable:true, width:600, height:280, style:'max-inline-size:none', viewBox:'0 0 600 280'});
+        const svg = canvas.svg({movable:true, width:600, height:280, viewBox:'0 0 600 280'});
         svg.line({moveFrom:'A', moveTo:'B', x1:90, y1:80, x2:260, y2:80,
             stroke:'slategray', stroke_width:2});
         svg.path({moveFrom:'B', moveTo:'C', d:'M260 80 C390 80 390 200 510 200',

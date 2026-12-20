@@ -4,7 +4,7 @@ from gramlot_examples.gallery import GalleryPage
 class Page(GalleryPage):
     def main(self, root):
         canvas = root.canvasSvg(height="350px", width="100%")
-        svg = canvas.svg(movable=True, width=600, height=280, style="max-inline-size:none", viewBox="0 0 600 280")
+        svg = canvas.svg(movable=True, width=600, height=280, viewBox="0 0 600 280")
         svg.line(moveFrom="A", moveTo="B", x1=90, y1=80, x2=260, y2=80,
                  stroke="slategray", stroke_width=2)
         svg.path(moveFrom="B", moveTo="C", d="M260 80 C390 80 390 200 510 200",

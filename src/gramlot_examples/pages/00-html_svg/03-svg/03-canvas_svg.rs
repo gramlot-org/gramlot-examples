@@ -7,7 +7,7 @@ pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut canvas = page.canvasSvg(kw! {height:"350px", width:"100%"});
     let mut svg = canvas.svg(kw! {
-        movable:true, width:600, height:280, style:"max-inline-size:none", viewBox:"0 0 600 280"
+        movable:true, width:600, height:280, viewBox:"0 0 600 280"
     });
     svg.line(kw! {
         moveFrom:"A", moveTo:"B", x1:90, y1:80, x2:260, y2:80, stroke:"slategray", stroke_width:2
