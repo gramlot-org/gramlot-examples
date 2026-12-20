@@ -42,6 +42,11 @@ try {
         const box = await actions.boundingBox();
         assert.ok(box.x>=0 && box.x+box.width<=width);
         if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'header-'+width+'.png'),animations:'disabled'});
+        const inspector = actions.getByRole('button',{name:'Inspector',exact:true});
+        await inspector.locator('img').waitFor();
+        await inspector.click();
+        await lesson.locator('gramlot-tools-inspector').getByText('Gramlot inspector',{exact:true}).waitFor();
+        assert.equal(await lesson.getByRole('tab',{name:'Example',exact:true}).getAttribute('aria-selected'),'true');
         if (!mobile) {
             const variant = base.locator('.gallery-variant-bar input');
             await variant.fill('Booleans');

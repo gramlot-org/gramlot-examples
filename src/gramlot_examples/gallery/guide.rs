@@ -203,6 +203,8 @@ pub fn lesson(
         actions.a(kw! {href:url.as_str(),download:file.as_str(),title:"Download the serverless example for offline use"})
             .set_text("Download HTML");
     }
+    actions.button(kw! {icon:"cursor",aria_label:"Inspector",title:"Open Inspector",action:"gramlot.dev.openInspector()"})
+        .set_text("Inspector");
     let mut tabs = body.tabContainer(kw! {tabMode:"underline",flex:1,min_height:0});
     let mut example =
         tabs.contentPane(kw! {title:"Example",pageName:"example",overflow:"auto",height:"100%"});

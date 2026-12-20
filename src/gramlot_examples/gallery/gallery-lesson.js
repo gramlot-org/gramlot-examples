@@ -92,7 +92,7 @@ export const galleryLesson = Base => class extends Base {
             const file = files.contentPane({title: attr.title, pageName: label, height: '100%'});
             file.codeMirror({value: `^.${label}`, language: attr.language, readonly: true, height: '100%', box_height: '100%'});
         }
-        actions.button({icon:'inspector', aria_label:'Inspector', title:'Inspector', action:INSPECT});
+        actions.button('Inspector', {icon:'cursor', aria_label:'Inspector', title:'Open Inspector', action:INSPECT});
         return card.presentation === 'content' ? example.main({class: 'example-page stack'}) : example;
     }
 

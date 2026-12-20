@@ -144,7 +144,7 @@ class GalleryPage(Page):
                 pane.p("Open the HTML file offline. The .grmlt file contains editable Source for Gramlot.")
                 pane.pre(source, white_space="pre-wrap", overflow_wrap="anywhere", user_select="text")
 
-        actions.button(icon="inspector", aria_label="Inspector", title="Inspector", action=INSPECT)
+        actions.button("Inspector", icon="cursor", aria_label="Inspector", title="Open Inspector", action=INSPECT)
         for index, path in enumerate(helpers):
             language = next(lang for _, suffix, lang in self.code_files if suffix == path.suffix)
             file = files.contentPane(title=path.name, pageName=f"helper_{index}", height="100%")
