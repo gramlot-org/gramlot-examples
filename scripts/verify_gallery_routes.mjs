@@ -13,14 +13,16 @@ async function check(base, touch) {
         await page.goto(base + '/');
         await select(page, 'button', 'HTML and SVG');
         await select(page, 'button', 'Labels with lbl');
-        const lesson = page.frameLocator('iframe[title="Labels with lbl"]');
+        const lesson = page.frameLocator('iframe[title="Labels"]:visible');
         const input = lesson.locator('input[type="text"]:visible').first();
         await input.fill('Alice');
         await select(lesson, 'tab', 'Code');
         await lesson.locator('.cm-content:visible').filter({hasText:'First name'}).first().waitFor();
         await select(lesson, 'tab', 'Example');
         assert.equal(await input.inputValue(), 'Alice');
-        await select(page, 'tab', 'Overview');
+        if (touch) await select(page, 'button', 'Open left region');
+        const overview = page.getByRole('treeitem', {name:'Overview', exact:true}).first();
+        await overview[touch ? 'tap' : 'click']();
         await page.getByRole('button', {name:'HTML and SVG', exact:true}).waitFor();
         if (!touch) {
             await page.goto(base + '/pages/05-grid/13_editing?ref=audit#grid');

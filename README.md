@@ -46,7 +46,13 @@ and declared companions. When adding a variant, review its dependencies, then
 update its fingerprint or document the external requirement in
 `scripts/check-serverless.mjs`. Rebuild and test offline after runtime changes.
 
-Start with **Base**. The gallery also includes Chart, Advanced and Examples. Database and Asqueel appear on supported servers. Each
+The complete offline gallery ZIP has its own build. Use the matching
+`@gramlot/gramlot-serverless` CLI and the packed Examples tarball in a clean
+installation. Run `gramlot-serverless gallery <output>`, then open the extracted
+`index.html` without a network connection. Check navigation, settings, code
+and worker-backed lessons before promoting the ZIP alongside the images.
+
+Start with **Base**. The gallery also includes Charts, Advanced and Examples. Database and Asqueel appear on supported servers. Each
 lesson shows an example that runs, its explanation and the available source code.
 
 In Chart, open **Comparing series** for four uPlot lessons. In Advanced, open
