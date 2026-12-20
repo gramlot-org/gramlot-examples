@@ -103,11 +103,14 @@ class GalleryPage(Page):
         heading.h2(card["title"], margin="0 0 0.3rem", font_size="1.15rem", line_height="1.3")
         heading.p(summary, margin="0", line_height="1.45", max_width="85ch")
         actions = header.div(class_="gallery-lesson-actions", display="flex", align_items="center",
-                             flex_wrap="wrap", gap="0.45rem 0.85rem", padding="0.35rem 0.65rem",
+                             flex_wrap="wrap", gap="0.25rem", padding="0.25rem",
+                             style="--gramlot-button-padding:2px 4px;--gramlot-button-gap:0.2em",
                              background="var(--gramlot-color-bg-container)", border="1px solid var(--gramlot-border)",
                              border_radius="0.5rem", font_size="0.9rem")
         direct = lesson_url(f"/{self.lesson_gallery.code}/{lesson}")
-        actions.a("Direct link", href=direct, target="_blank", rel="noopener")
+        actions.a(id="gallery-direct-link", href=direct, target="_blank", rel="noopener", hidden=True)
+        actions.button("Direct link", icon="link", title="Open this variant in a new tab",
+                       action="document.getElementById('gallery-direct-link').click()")
         tabs = frame.contentPane(region="center").tabContainer(
             tabMode="underline", height="100%", selectedPage="^_gramlot.gallery.panel")
         example = tabs.contentPane(title="Example", pageName="example", height="100%", overflow="auto",
@@ -134,12 +137,12 @@ class GalleryPage(Page):
                 stem, source = offline
                 pane = files.contentPane(title="Serverless", pageName="serverless", overflow="auto",
                                          padding="12px", height="100%")
-                actions.a("Download HTML", href=f"/serverless/{stem}.html", download=card["key"] + ".html",
-                          title="Download the serverless example for offline use")
-                pane.a(id="gallery-offline-file", href=f"/serverless/{stem}.html",
-                       download=card["key"] + ".html", hidden=True)
-                pane.button("Download serverless example", margin_right="0.5rem",
-                            action="document.getElementById('gallery-offline-file').click()")
+                actions.a(id="gallery-offline-file", href=f"/serverless/{stem}.html",
+                          download=card["key"] + ".html", hidden=True)
+                download = "document.getElementById('gallery-offline-file').click()"
+                actions.button("Download HTML", icon="download", action=download,
+                               title="Download the serverless example for offline use")
+                pane.button("Download serverless example", margin_right="0.5rem", action=download)
                 pane.a("Download .grmlt", href=f"/serverless/{stem}.grmlt", download=card["key"] + ".grmlt")
                 pane.p("Open the HTML file offline. The .grmlt file contains editable Source for Gramlot.")
                 pane.pre(source, white_space="pre-wrap", overflow_wrap="anywhere", user_select="text")

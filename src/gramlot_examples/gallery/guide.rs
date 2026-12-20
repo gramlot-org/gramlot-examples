@@ -194,13 +194,18 @@ pub fn lesson(
     text.h2(kw! {margin:"0 0 0.3rem",font_size:"1.15rem",line_height:"1.3"}).set_text(heading);
     text.p(kw! {margin:"0",line_height:"1.45",max_width:"85ch"}).set_text(summary);
     let mut actions = header.div(kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
-        flex_wrap:"wrap",gap:"0.45rem 0.85rem",padding:"0.35rem 0.65rem",background:"var(--gramlot-color-bg-container)",
+        flex_wrap:"wrap",gap:"0.25rem",padding:"0.25rem",
+        style:"--gramlot-button-padding:2px 4px;--gramlot-button-gap:0.2em",background:"var(--gramlot-color-bg-container)",
         border:"1px solid var(--gramlot-border)",border_radius:"0.5rem",font_size:"0.9rem"});
-    actions.a(kw! {href:path,target:"_blank",rel:"noopener"}).set_text("Direct link");
+    actions.a(kw! {id:"gallery-direct-link",href:path,target:"_blank",rel:"noopener",hidden:true});
+    actions.button(kw! {icon:"link",title:"Open this variant in a new tab",action:"document.getElementById('gallery-direct-link').click()"})
+        .set_text("Direct link");
     if let Some(data) = offline {
         let file = format!("{}.html", data["stem"].as_str().unwrap());
         let url = format!("/serverless/{file}");
-        actions.a(kw! {href:url.as_str(),download:file.as_str(),title:"Download the serverless example for offline use"})
+        actions.a(kw! {id:"gallery-offline-file",href:url.as_str(),download:file.as_str(),hidden:true});
+        actions.button(kw! {icon:"download",title:"Download the serverless example for offline use",
+            action:"document.getElementById('gallery-offline-file').click()"})
             .set_text("Download HTML");
     }
     actions.button(kw! {icon:"cursor",aria_label:"Inspector",title:"Open Inspector",action:"gramlot.dev.openInspector()"})
@@ -255,9 +260,6 @@ pub fn lesson(
     if let Some(data) = offline {
         let stem = data["stem"].as_str().unwrap();
         let mut pane = sources.contentPane(kw! {title:"Serverless",pageName:"serverless",overflow:"auto",padding:"12px",height:"100%"});
-        let file = format!("{stem}.html");
-        let url = format!("/serverless/{file}");
-        pane.a(kw! {id:"gallery-offline-file",href:url.as_str(),download:file.as_str(),hidden:true});
         pane.button(kw! {margin_right:"0.5rem",action:"document.getElementById('gallery-offline-file').click()"})
             .set_text("Download serverless example");
         let source = format!("{stem}.grmlt");
