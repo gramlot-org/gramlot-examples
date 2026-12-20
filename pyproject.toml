@@ -4,23 +4,23 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gramlot-examples"
-version = "0.6.2"
+version = "0.6.3"
 description = "Gramlot example pages, the gallery page and its catalogue."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
-dependencies = ["gramlot"]
+dependencies = ["gramlot>=0.6.3"]
 
 [project.optional-dependencies]
 test = ["pytest>=8", "pytest-asyncio>=0.24", "psutil>=7"]
 system-monitor = ["psutil>=7"]
 chat = ["anthropic>=2.0.0", "openai"]
-kajenn = ["gramlot-py-server[kajenn]"]
-asqueel = ["gramlot-py-server[kajenn,kajenn-asqueel]", "asqueel[postgresql]"]
-uvicorn = ["gramlot-py-server[uvicorn]"]
-django = ["gramlot-py-server[django]"]
-flask = ["gramlot-py-server[flask]"]
-fastapi = ["gramlot-py-server[fastapi,uvicorn]"]
+kajenn = ["gramlot-py-server[kajenn]>=0.6.3"]
+asqueel = ["gramlot-py-server[kajenn,kajenn-asqueel]>=0.6.3", "asqueel[postgresql]"]
+uvicorn = ["gramlot-py-server[uvicorn]>=0.6.3"]
+django = ["gramlot-py-server[django]>=0.6.3"]
+flask = ["gramlot-py-server[flask]>=0.6.3"]
+fastapi = ["gramlot-py-server[fastapi,uvicorn]>=0.6.3"]
 
 [project.scripts]
 gramlot-gallery = "gramlot_examples.site:main"

@@ -7,6 +7,14 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+## [0.6.3] — 2026-12-20
+
+### Added
+
+- Explore canvasSvg with draggable branches, snap, zoom and undo history.
+- Try OptionsPane and SettingsPane in the Advanced gallery.
+- Search across galleries from the main toolbar and download standalone HTML for eligible variants.
+
 ## [0.6.2] — 2026-12-15
 
 ### Added
@@ -134,7 +142,8 @@ MAJOR.MINOR version of the core.
 
 - The Python server filter of the gallery. No lesson requires the Python server now.
 
-[Unreleased]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/gramlot-org/gramlot-examples/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/gramlot-org/gramlot-examples/compare/v0.5.1...v0.6.0
