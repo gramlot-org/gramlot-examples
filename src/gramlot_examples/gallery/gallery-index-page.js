@@ -18,6 +18,11 @@ export class GalleryIndexPage extends IndexPage {
             checked:'^.settingsOpen', action:'gramlot_index.indexToggleSettings'});
     }
 
+    center(pane) {
+        if (this.constructor.navigationSelection !== 'overview') return super.center(pane);
+        pane.stackContainer({node_label:'tabs', height:'100%', selectedPage:'^.active'});
+    }
+
     settings(options) {
         return gallerySettings(options);
     }

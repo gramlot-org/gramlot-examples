@@ -23,7 +23,7 @@ try {
             await base.getByRole('searchbox').fill(title);
             await base.getByText(title,{exact:true}).click();
         }
-        const lesson = mobile?page:base.frameLocator('iframe[title="'+title+'"]');
+        const lesson = mobile?page:base.frameLocator('iframe[title="Edit shared Data with native fields"]');
         const actions = lesson.locator('.gallery-lesson-actions');
         const link = actions.getByRole('button',{name:'Direct link'});
         const html = actions.getByRole('button',{name:'Download HTML'});
@@ -60,12 +60,37 @@ try {
         await lesson.locator('gramlot-tools-inspector').getByText('Gramlot inspector',{exact:true}).waitFor();
         assert.equal(await lesson.getByRole('tab',{name:'Example',exact:true}).getAttribute('aria-selected'),'true');
         if (!mobile) {
-            const variant = base.locator('.gallery-variant-bar input');
-            await variant.fill('Booleans');
-            await base.getByRole('option',{name:'Booleans and single choices'}).click();
-            await lesson.getByRole('heading',{name:'Booleans and single choices'}).waitFor();
-            assert.equal(await actions.locator('#gallery-direct-link').getAttribute('href'),direct('02-checkbox_radio'));
-            assert.equal(await actions.locator('#gallery-offline-file').getAttribute('download'),'b05.html');
+            const switchTo = async name => {
+                await base.getByRole('tab',{name,exact:true}).click();
+                const frame = base.frameLocator('iframe[title="'+name+'"]:visible');
+                await frame.getByRole('heading',{name,exact:true}).first().waitFor();
+                return frame;
+            };
+            const next = await switchTo('Booleans and single choices');
+            assert.equal(await next.locator('#gallery-direct-link').getAttribute('href'),direct('02-checkbox_radio'));
+            assert.equal(await next.locator('#gallery-offline-file').getAttribute('download'),'b05.html');
+            await switchTo('Edit shared Data with native fields');
+            const selectLesson = async name => {
+                await base.getByRole('searchbox').fill(name);
+                await base.getByText(name,{exact:true}).first().click();
+                assert.equal(await base.getByRole('link',{name:'Direct link'}).count(),0);
+            };
+            await selectLesson('Pointers with ^ and =');
+            const single = base.frameLocator('iframe[title="Binding paths"]:visible');
+            await single.getByRole('heading',{name:'Binding paths',exact:true}).waitFor();
+            assert.equal(await base.getByRole('tab').count(),0);
+            assert.equal(await single.locator('.gallery-lesson-actions button').count(),3);
+            if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'single.png')});
+            await selectLesson('Initial values and draft data');
+            await base.getByRole('tab',{name:'Defaults and setters'}).waitFor();
+            assert.equal(await base.getByRole('tab').count(),2);
+            const customer = base.frameLocator('iframe[title="Defaults and setters"]:visible').getByRole('textbox',{name:'Customer'});
+            await customer.fill('Ada Lovelace');
+            await customer.blur();
+            await switchTo('Load and replay Data');
+            await switchTo('Defaults and setters');
+            assert.equal(await customer.inputValue(),'Ada Lovelace');
+            if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'variants.png')});
         }
         await page.goto(new URL('/gallery/04-rpc/01-server_calls/02-call_on_change?wrapper=data,gallery',origin).href);
         const rpc = page.locator('.gallery-lesson-actions');

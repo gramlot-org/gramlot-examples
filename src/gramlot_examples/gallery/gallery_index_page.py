@@ -21,6 +21,12 @@ class GalleryIndexPage(IndexPage):
         tools.menuline(id="index-settings-button", caption="Settings", icon="settings",
                        checked="^.settingsOpen", action="gramlot_index.indexToggleSettings")
 
+    def center(self, pane):
+        if self.navigation_selection != "overview":
+            return super().center(pane)
+        # Keep IndexPage's pane address and selection, with the tree as sole navigator.
+        pane.stackContainer(node_label="tabs", height="100%", selectedPage="^.active")
+
     def settings(self, options):
         _, fields = gallery_settings(options)
         return fields

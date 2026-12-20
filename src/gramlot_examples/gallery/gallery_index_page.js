@@ -30,8 +30,7 @@ function overview(pane, entry, navigation) {
     }
 }
 
-// One tab owns a variant selection. The iframe always loads the original hosted
-// URL so its Source, explanation, editor and page identity stay together.
+// Keep each variant's live example and code together when switching tabs.
 function createEntry(node, entry) {
     const pane = node.parentNode.builder.wrapSource(entry.pane);
     if (entry.node.attr.intro) return overview(pane, entry, node.GET('.navigation'));
@@ -39,18 +38,13 @@ function createEntry(node, entry) {
     const state = 'index.variants.' + entry.path;
     const current = node.GET(state);
     if (!items.some(v => v.url === current)) node.SET(state, items[0].url);
-    const body = pane.div({display:'flex', flex_direction:'column', height:'100%', min_height:0});
-    if (items.length > 1 || entry.node.attr.server) {
-        const tools = body.div({class:'gallery-variant-bar', display:'flex', align_items:'center',
-            flex_wrap:'wrap', gap:'0.6rem', padding:'0.7rem 1rem 0', background:'var(--gramlot-surface-subtle)'});
-        if (items.length > 1) {
-            tools.filteringSelect({lbl:'Variant', lbl_position:'L', value:'^'+state, validate_notnull:true,
-                width:'min(60vw,24rem)', separator:'\n', values:items.map(v => v.url+':'+v.title).join('\n')});
-        }
-        if (entry.node.attr.server) tools.strong('Server');
+    const tabs = items.length > 1 && pane.tabContainer({
+        class:'gallery-variant-tabs', tabMode:'underline', selectedPage:'^'+state, height:'100%'});
+    for (const item of items) {
+        const panel = tabs ? tabs.contentPane({title:item.title, pageName:item.url, height:'100%'}) : pane;
+        panel.iframe({src:item.url, title:item.title, copy_paths:'_gramlot.settings',
+            width:'100%', height:'100%', border:0, display:'block', loading:'lazy'});
     }
-    body.iframe({src:'^'+state, title:entry.node.attr.title, copy_paths:'_gramlot.settings',
-        width:'100%', height:'100%', border:0, min_height:0, flex:1});
 }
 
 gramlot.addProxy('gallery_index', {
