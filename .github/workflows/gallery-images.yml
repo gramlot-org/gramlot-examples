@@ -27,13 +27,12 @@ jobs:
           path: gramlot/gramlot-examples
           persist-credentials: false
 
-      # For the remaining Rust dependencies, repository administrators
-      # must provide their readable owner/repository names before running this job.
+      # These public Rust sources can be overridden for a candidate build.
       - name: Check out the candidate source repositories
         env:
           RUST_REPO: ${{ vars.GALLERY_RUST_REPO || 'gramlot-org/gramlot-rust-server' }}
-          ASQUEEL_RS_REPO: ${{ vars.GALLERY_ASQUEEL_RS_REPO }}
-          BAG_RS_REPO: ${{ vars.GALLERY_BAG_RS_REPO }}
+          ASQUEEL_RS_REPO: ${{ vars.GALLERY_ASQUEEL_RS_REPO || 'asqueel-org/asqueel-rs' }}
+          BAG_RS_REPO: ${{ vars.GALLERY_BAG_RS_REPO || 'genro-org/genro-bag-rs' }}
           CORE_REF: ${{ vars.GALLERY_CORE_REF }}
           JS_REF: ${{ vars.GALLERY_JS_REF }}
           PY_REF: ${{ vars.GALLERY_PY_REF }}
