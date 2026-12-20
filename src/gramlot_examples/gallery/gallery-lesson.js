@@ -40,26 +40,25 @@ export const galleryLesson = Base => class extends Base {
             if (body.startsWith(intro)) body = body.slice(intro.length).trim();
         }
         texts.setItem('explanation', body || 'Open Code to compare the source with the result in Example.');
+        const direct = this.lessonGallery && lessonUrl('/' + this.lessonGallery.code + '/' + lesson);
+        const lessonTitle = this.application?.galleryTitles?.get(direct);
         root.dataSetter({destination_path: '_gramlot.gallery', value: texts});
         const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100dvh'});
         const header = frame.contentPane({region:'top', datapath:'_gramlot.gallery'}).header({
-            class:'gallery-lesson-header', display:'flex', flex_wrap:'wrap', align_items:'center',
-            gap:'0.65rem 1rem', padding:'0.8rem 1rem', background:'var(--gramlot-surface-subtle)',
-            border_bottom:'1px solid var(--gramlot-border)'});
-        const heading = header.div({flex:'1 1 27rem', min_width:0, overflow_wrap:'anywhere'});
-        heading.h2(card.title, {margin:'0 0 0.3rem', font_size:'1.15rem', line_height:'1.3'});
-        heading.p(card.description, {margin:'0', line_height:'1.45', max_width:'85ch'});
-        const actions = header.div({class:'gallery-lesson-actions', display:'flex', align_items:'center',
-            flex_wrap:'wrap', gap:'0.25rem', padding:'0.25rem',
-            style:'--gramlot-button-padding:2px 4px;--gramlot-button-gap:0.2em',
-            background:'var(--gramlot-color-bg-container)', border:'1px solid var(--gramlot-border)',
-            border_radius:'0.5rem', font_size:'0.9rem'});
-        if (this.lessonGallery) {
-            const direct = lessonUrl('/' + this.lessonGallery.code + '/' + lesson);
+            class:'gallery-lesson-header', border_bottom:'1px solid var(--gramlot-border)'});
+        const bar = header.div({role:'toolbar', aria_label:'Lesson', display:'flex', align_items:'center',
+            flex_wrap:'wrap', gap:'0.35rem 0.75rem', padding:'6px 0.75rem'});
+        bar.h2(lessonTitle ?? card.title, {title:card.title, margin:'0', font_size:'1.08rem', line_height:'1.3', overflow_wrap:'anywhere'});
+        const actions = bar.div({class:'gallery-lesson-actions', display:'flex', align_items:'center',
+            gap:'0.25rem', margin_left:'auto', style:'--gramlot-button-padding:4px'});
+        header.p(card.description, {margin:'0', padding:'0.5rem 0.75rem', line_height:'1.45',
+            background:'var(--gramlot-surface-subtle)', border_top:'1px solid var(--gramlot-border)'});
+        if (direct) {
             actions.a({id:'gallery-direct-link', href:direct, target:'_blank', rel:'noopener', hidden:true});
-            actions.button('Direct link', {icon:'link', title:'Open this variant in a new tab',
+            actions.button({aria_label:'Direct link', icon:'link', title:'Open this variant in a new tab',
                 action:"document.getElementById('gallery-direct-link').click()"});
         }
+        actions.button({icon:'cursor', aria_label:'Inspector', title:'Open Inspector', action:INSPECT});
         const tabs = frame.contentPane({region: 'center'}).tabContainer(
             {tabMode: 'underline', height: '100%', selectedPage: '^_gramlot.gallery.panel'});
         const example = tabs.contentPane({title: 'Example', pageName: 'example', height: '100%', overflow: 'auto',
@@ -83,7 +82,7 @@ export const galleryLesson = Base => class extends Base {
             const base = '/serverless/' + offline.stem;
             actions.a({id:'gallery-offline-file', href:base+'.html', download:card.key+'.html', hidden:true});
             const download = "document.getElementById('gallery-offline-file').click()";
-            actions.button('Download HTML', {icon:'download', action:download,
+            actions.button({aria_label:'Download HTML', icon:'download', action:download,
                 title:'Download the serverless example for offline use'});
             pane.button('Download serverless example', {margin_right:'0.5rem', action:download});
             pane.a('Download .grmlt', {href:base+'.grmlt', download:card.key+'.grmlt'});
@@ -95,7 +94,6 @@ export const galleryLesson = Base => class extends Base {
             const file = files.contentPane({title: attr.title, pageName: label, height: '100%'});
             file.codeMirror({value: `^.${label}`, language: attr.language, readonly: true, height: '100%', box_height: '100%'});
         }
-        actions.button('Inspector', {icon:'cursor', aria_label:'Inspector', title:'Open Inspector', action:INSPECT});
         return card.presentation === 'content' ? example.main({class: 'example-page stack'}) : example;
     }
 

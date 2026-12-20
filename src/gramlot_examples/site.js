@@ -20,7 +20,7 @@ import {homedir} from 'node:os';
 import {join, sep} from 'node:path';
 
 import {readFile} from 'node:fs/promises';
-import {navigation as guideNavigation} from './gallery/guide.js';
+import {guide, navigation as guideNavigation} from './gallery/guide.js';
 import {mobileApplication} from './mobile.js';
 import {GramlotFileServer} from '@gramlot/gramlot/server';
 import {collections} from './gallery/collections.js';
@@ -82,11 +82,13 @@ export async function applications(server, remoteEdit = false) {
     const gallery = galleryApplicationClass(adapter);
     const mobile = mobileApplication(server);
     const navigation = new Map();
+    const byUrl = new Map();
     const db = process.env.PGDATABASE
         ? await (await import('@gramlot/gramlot-js-server/gallery/base/asqueel')).openInvoiceDatabase() : null;
 
     class Galleries extends gallery {
         galleryNavigation = navigation;
+        galleryTitles = byUrl;
         showMobile = mobile !== null;
 
         addStorageMount() {
@@ -113,8 +115,8 @@ export async function applications(server, remoteEdit = false) {
                     }
                 }
             }
-            for (const code of ['chart_gallery', 'database_gallery', 'asqueel_gallery']) {
-                navigation.set(code, guideNavigation(code, unavailable));
+            for (const {mount:code} of guide) {
+                navigation.set(code, guideNavigation(code, unavailable, byUrl));
             }
             return this;
         }

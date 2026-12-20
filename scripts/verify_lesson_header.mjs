@@ -31,6 +31,18 @@ try {
         const buttons = actions.getByRole('button');
         await link.waitFor();
         assert.equal(await buttons.count(),3);
+        assert.deepEqual(await buttons.allTextContents(),['','','']);
+        const bar = lesson.getByRole('toolbar',{name:'Lesson'});
+        assert.deepEqual(await buttons.evaluateAll(nodes => nodes.map(n=>n.getAttribute('aria-label'))),
+            ['Direct link','Inspector','Download HTML']);
+        assert.equal(await bar.getByRole('combobox').count(),0);
+        const heading = await bar.getByRole('heading',{name:title}).boundingBox();
+        const strip = await lesson.locator('.gallery-lesson-header > p').boundingBox();
+        assert.ok(strip.y >= heading.y + heading.height);
+        if (!mobile) {
+            const search = await base.getByRole('searchbox').boundingBox();
+            assert.ok(Math.abs(search.y + search.height/2 - heading.y - heading.height/2) < 6);
+        }
         for (const button of await buttons.all()) await button.locator('.icon').waitFor();
         const heights = await buttons.evaluateAll(nodes => nodes.map(n=>n.getBoundingClientRect().height));
         assert.equal(new Set(heights).size,1);
@@ -38,7 +50,7 @@ try {
         await link.click();
         const directPage = await opened;
         await directPage.waitForURL(new URL(first,origin).href);
-        await directPage.getByRole('heading',{name:'Edit shared Data with native fields'}).waitFor();
+        await directPage.getByRole('heading',{name:title}).waitFor();
         await directPage.close();
         const pending = page.waitForEvent('download');
         await html.click();
@@ -63,7 +75,7 @@ try {
             const switchTo = async name => {
                 await base.getByRole('tab',{name,exact:true}).click();
                 const frame = base.frameLocator('iframe[title="'+name+'"]:visible');
-                await frame.getByRole('heading',{name,exact:true}).first().waitFor();
+                await frame.getByRole('toolbar',{name:'Lesson'}).waitFor();
                 return frame;
             };
             const next = await switchTo('Booleans and single choices');
@@ -77,7 +89,7 @@ try {
             };
             await selectLesson('Pointers with ^ and =');
             const single = base.frameLocator('iframe[title="Binding paths"]:visible');
-            await single.getByRole('heading',{name:'Binding paths',exact:true}).waitFor();
+            await single.getByRole('heading',{name:'Pointers with ^ and =',exact:true}).waitFor();
             assert.equal(await base.getByRole('tab').count(),0);
             assert.equal(await single.locator('.gallery-lesson-actions button').count(),3);
             if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'single.png')});

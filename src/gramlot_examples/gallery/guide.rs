@@ -155,6 +155,7 @@ pub fn lesson(
     }
     let mut body = page.div(kw! {display:"flex",flex_direction:"column",height:"100dvh"});
     let mut heading = "";
+    let mut variant_title = "";
     let mut summary = "";
     let mut offline = None;
     for section in sections(index) {
@@ -162,7 +163,8 @@ pub fn lesson(
             for entry in items(group, "pages") {
                 let variants = items(entry, "variants");
                 if let Some(active) = variants.iter().find(|v| v["url"] == path) {
-                    heading = title(active);
+                    heading = title(entry);
+                    variant_title = title(active);
                     offline = active["offline"].as_object();
                     summary = active["description"].as_str().unwrap_or_default();
                     let mut bar = body.div(
@@ -178,9 +180,6 @@ pub fn lesson(
                             group["key"].as_str().unwrap()
                         ),
                     );
-                    if title(entry) != heading && variants.len() > 1 {
-                        bar.strong(kw! {}).set_text(title(entry));
-                    }
                     if variants.len() > 1 {
                         links(&mut body, variants);
                     }
@@ -188,28 +187,25 @@ pub fn lesson(
             }
         }
     }
-    let mut header = body.header(kw! {class:"gallery-lesson-header",display:"flex",flex_wrap:"wrap",align_items:"center",
-        gap:"0.65rem 1rem",padding:"0.8rem 1rem",background:"var(--gramlot-surface-subtle)",border_bottom:"1px solid var(--gramlot-border)"});
-    let mut text = header.div(kw! {flex:"1 1 27rem",min_width:0,overflow_wrap:"anywhere"});
-    text.h2(kw! {margin:"0 0 0.3rem",font_size:"1.15rem",line_height:"1.3"}).set_text(heading);
-    text.p(kw! {margin:"0",line_height:"1.45",max_width:"85ch"}).set_text(summary);
-    let mut actions = header.div(kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
-        flex_wrap:"wrap",gap:"0.25rem",padding:"0.25rem",
-        style:"--gramlot-button-padding:2px 4px;--gramlot-button-gap:0.2em",background:"var(--gramlot-color-bg-container)",
-        border:"1px solid var(--gramlot-border)",border_radius:"0.5rem",font_size:"0.9rem"});
+    let mut header = body.header(kw! {class:"gallery-lesson-header",border_bottom:"1px solid var(--gramlot-border)"});
+    let mut bar = header.div(kw! {role:"toolbar",aria_label:"Lesson",display:"flex",align_items:"center",
+        flex_wrap:"wrap",gap:"0.35rem 0.75rem",padding:"6px 0.75rem"});
+    bar.h2(kw! {title:variant_title,margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(heading);
+    let mut actions = bar.div(kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
+        gap:"0.25rem",margin_left:"auto",style:"--gramlot-button-padding:4px"});
     actions.a(kw! {id:"gallery-direct-link",href:path,target:"_blank",rel:"noopener",hidden:true});
-    actions.button(kw! {icon:"link",title:"Open this variant in a new tab",action:"document.getElementById('gallery-direct-link').click()"})
-        .set_text("Direct link");
+    actions.button(kw! {icon:"link",aria_label:"Direct link",title:"Open this variant in a new tab",
+        action:"document.getElementById('gallery-direct-link').click()"});
+    actions.button(kw! {icon:"cursor",aria_label:"Inspector",title:"Open Inspector",action:"gramlot.dev.openInspector()"});
     if let Some(data) = offline {
         let file = format!("{}.html", data["stem"].as_str().unwrap());
         let url = format!("/serverless/{file}");
         actions.a(kw! {id:"gallery-offline-file",href:url.as_str(),download:file.as_str(),hidden:true});
-        actions.button(kw! {icon:"download",title:"Download the serverless example for offline use",
-            action:"document.getElementById('gallery-offline-file').click()"})
-            .set_text("Download HTML");
+        actions.button(kw! {icon:"download",aria_label:"Download HTML",title:"Download the serverless example for offline use",
+            action:"document.getElementById('gallery-offline-file').click()"});
     }
-    actions.button(kw! {icon:"cursor",aria_label:"Inspector",title:"Open Inspector",action:"gramlot.dev.openInspector()"})
-        .set_text("Inspector");
+    header.p(kw! {margin:"0",padding:"0.5rem 0.75rem",line_height:"1.45",background:"var(--gramlot-surface-subtle)",
+        border_top:"1px solid var(--gramlot-border)"}).set_text(summary);
     let mut tabs = body.tabContainer(kw! {tabMode:"underline",flex:1,min_height:0});
     let mut example =
         tabs.contentPane(kw! {title:"Example",pageName:"example",overflow:"auto",height:"100%"});

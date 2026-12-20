@@ -19,7 +19,7 @@ from pathlib import Path
 
 from gramlot.server import GramlotFileServer
 from gramlot_examples.mobile import mobile_application
-from gramlot_examples.gallery.guide import navigation as guide_navigation
+from gramlot_examples.gallery.guide import GUIDE, navigation as guide_navigation
 from gramlot_examples.gallery.gallery_application import LessonFolder, gallery_application_class
 
 EXAMPLES = Path(str(files("gramlot_examples")))
@@ -107,8 +107,10 @@ def applications(server, remote_edit=False):
                            for family in families for example in family["examples"]]
                 unavailable.update(f"{code}/{path}" for path in lessons
                                    if not host.supports_page(host.resolve_page(f"{code}/{path}")))
-            for code in ("chart_gallery", "database_gallery", "asqueel_gallery"):
-                navigation[code] = guide_navigation(code, unavailable)
+            self.gallery_titles = {}
+            for section in GUIDE:
+                code = section["mount"]
+                navigation[code] = guide_navigation(code, unavailable, self.gallery_titles)
 
     class InvoiceGallery(Galleries):
         async def on_startup(self):

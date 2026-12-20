@@ -93,24 +93,23 @@ class GalleryPage(Page):
             helpers = resolve_source_files(directory, card["sourceFiles"])
             for index, path in enumerate(helpers):
                 texts.set_item(f"helper_{index}", path.read_text())
+        direct = lesson_url(f"/{self.lesson_gallery.code}/{lesson}")
+        title = getattr(self.application, "gallery_titles", {}).get(direct, card["title"])
         root.dataSetter("_gramlot.gallery", texts)
         frame = root.borderContainer(class_="gramlot-gallery-frame", height="100dvh")
         header = frame.contentPane(region="top", datapath="_gramlot.gallery").header(
-            class_="gallery-lesson-header", display="flex", flex_wrap="wrap", align_items="center",
-            gap="0.65rem 1rem", padding="0.8rem 1rem", background="var(--gramlot-surface-subtle)",
-            border_bottom="1px solid var(--gramlot-border)")
-        heading = header.div(flex="1 1 27rem", min_width=0, overflow_wrap="anywhere")
-        heading.h2(card["title"], margin="0 0 0.3rem", font_size="1.15rem", line_height="1.3")
-        heading.p(summary, margin="0", line_height="1.45", max_width="85ch")
-        actions = header.div(class_="gallery-lesson-actions", display="flex", align_items="center",
-                             flex_wrap="wrap", gap="0.25rem", padding="0.25rem",
-                             style="--gramlot-button-padding:2px 4px;--gramlot-button-gap:0.2em",
-                             background="var(--gramlot-color-bg-container)", border="1px solid var(--gramlot-border)",
-                             border_radius="0.5rem", font_size="0.9rem")
-        direct = lesson_url(f"/{self.lesson_gallery.code}/{lesson}")
+            class_="gallery-lesson-header", border_bottom="1px solid var(--gramlot-border)")
+        bar = header.div(role="toolbar", aria_label="Lesson", display="flex", align_items="center",
+                         flex_wrap="wrap", gap="0.35rem 0.75rem", padding="6px 0.75rem")
+        bar.h2(title, title=card["title"], margin="0", font_size="1.08rem", line_height="1.3", overflow_wrap="anywhere")
+        actions = bar.div(class_="gallery-lesson-actions", display="flex", align_items="center",
+                          gap="0.25rem", margin_left="auto", style="--gramlot-button-padding:4px")
+        header.p(summary, margin="0", padding="0.5rem 0.75rem", line_height="1.45",
+                 background="var(--gramlot-surface-subtle)", border_top="1px solid var(--gramlot-border)")
         actions.a(id="gallery-direct-link", href=direct, target="_blank", rel="noopener", hidden=True)
-        actions.button("Direct link", icon="link", title="Open this variant in a new tab",
+        actions.button(aria_label="Direct link", icon="link", title="Open this variant in a new tab",
                        action="document.getElementById('gallery-direct-link').click()")
+        actions.button(icon="cursor", aria_label="Inspector", title="Open Inspector", action=INSPECT)
         tabs = frame.contentPane(region="center").tabContainer(
             tabMode="underline", height="100%", selectedPage="^_gramlot.gallery.panel")
         example = tabs.contentPane(title="Example", pageName="example", height="100%", overflow="auto",
@@ -140,14 +139,13 @@ class GalleryPage(Page):
                 actions.a(id="gallery-offline-file", href=f"/serverless/{stem}.html",
                           download=card["key"] + ".html", hidden=True)
                 download = "document.getElementById('gallery-offline-file').click()"
-                actions.button("Download HTML", icon="download", action=download,
+                actions.button(aria_label="Download HTML", icon="download", action=download,
                                title="Download the serverless example for offline use")
                 pane.button("Download serverless example", margin_right="0.5rem", action=download)
                 pane.a("Download .grmlt", href=f"/serverless/{stem}.grmlt", download=card["key"] + ".grmlt")
                 pane.p("Open the HTML file offline. The .grmlt file contains editable Source for Gramlot.")
                 pane.pre(source, white_space="pre-wrap", overflow_wrap="anywhere", user_select="text")
 
-        actions.button("Inspector", icon="cursor", aria_label="Inspector", title="Open Inspector", action=INSPECT)
         for index, path in enumerate(helpers):
             language = next(lang for _, suffix, lang in self.code_files if suffix == path.suffix)
             file = files.contentPane(title=path.name, pageName=f"helper_{index}", height="100%")

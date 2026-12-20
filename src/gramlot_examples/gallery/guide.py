@@ -27,7 +27,7 @@ def lesson_index():
 LESSONS = lesson_index()
 
 
-def navigation(mount, unavailable=()):
+def navigation(mount, unavailable=(), titles=None):
     section = next(x for x in GUIDE if x["mount"] == mount)
     tree = Bag()
     tree.set_item("overview", None, title="Overview", url=f"#{mount}",
@@ -40,6 +40,9 @@ def navigation(mount, unavailable=()):
             variants = [dict(key=k, title=LESSONS[k]["title"], url=lesson_url("/" + LESSONS[k]["path"]))
                         for k in page["variants"] if LESSONS[k]["path"] not in unavailable]
             if variants:
+                if titles is not None:
+                    for variant in variants:
+                        titles[variant["url"]] = page["title"]
                 branch.set_item(variants[0]["key"], None, title=page["title"], url=variants[0]["url"],
                                 variants=json.dumps(variants, ensure_ascii=False), hint=page.get("hint", ""),
                                 server=page.get("server", False))

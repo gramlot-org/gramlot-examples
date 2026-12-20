@@ -18,7 +18,7 @@ for (const path of read('gallery/introductions.json')) {
     lessons.set(key, {key, title, path: 'gallery/' + path});
 }
 
-export function navigation(mount, unavailable = new Set()) {
+export function navigation(mount, unavailable = new Set(), byUrl) {
     const section = guide.find(x => x.mount === mount);
     const tree = new Bag();
     tree.setItem('overview', null, {title:'Overview', url:'#'+mount, intro:section.intro, heading:section.title});
@@ -29,6 +29,7 @@ export function navigation(mount, unavailable = new Set()) {
         for (const page of group.pages) {
             const variants = page.variants.map(k => lessons.get(k)).filter(v => !unavailable.has(v.path))
                 .map(({key, title, path}) => ({key, title, url:lessonUrl('/' + path)}));
+            for (const variant of variants) byUrl?.set(variant.url, page.title);
             if (variants.length) branch.setItem(variants[0].key, null, {
                 title:page.title, url:variants[0].url, variants:JSON.stringify(variants),
                 hint:page.hint ?? '', server:page.server ?? false,
