@@ -114,8 +114,8 @@ def test_the_index_pages_and_the_start_page():
     assert slider.parent_node.value.nodes[1] is slider
     assert slider.parent_node.value.nodes[2].attr["id"] == "gallery-tree-inset"
     assert builder.source.get_node_by_attr("id", "multiframe-theme") is not None
-    assert start.title.startswith("Gramlot Gallery · Python · ")
-    assert builder.source.get_node_by_attr("title", start.title).value == start.title
+    assert start.title == "Gallery Python"
+    assert builder.source.get_node_by_attr("id", "gallery-title").value == "Gallery Python –"
     search = builder.source.get_node_by_attr("id", "gallery-search")
     assert search.label.startswith("callbackSelect") and search.attr["callback"] == "searchGalleries"
     assert "values" not in search.attr

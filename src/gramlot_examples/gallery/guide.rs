@@ -54,8 +54,6 @@ fn settings(parent: &mut Child<'_>) {
 
 fn home(index: &'static str) -> Vec<El> {
     let catalog = sections(index);
-    let version = catalog[0]["revision"].as_str().unwrap_or("unversioned");
-    let heading = format!("Gramlot Gallery · Rust · {version}");
     let urls: Vec<_> = catalog
         .iter()
         .map(|s| format!("/{}/", s["mount"].as_str().unwrap()))
@@ -79,17 +77,25 @@ fn home(index: &'static str) -> Vec<El> {
         let mut header=top.header(kw!{datapath:"multiframe",display:"flex",align_items:"center",gap:"6px",
             padding:"1px 10px",min_width:0,class:"gramlot-index-header"});
         header.img(kw!{src:catalog[0]["logo"].as_str().unwrap(),alt:"",width:"40px",height:"40px",flex_shrink:0});
-        header.span(kw!{title:heading.as_str(),class:"gallery-title",flex:1,min_width:0,font_weight:700,
-            white_space:"nowrap",overflow:"hidden",text_overflow:"ellipsis"}).set_text(heading.as_str());
-        header.span(kw!{title:heading.as_str(),class:"gallery-branch",flex:1,min_width:0,font_weight:700})
-            .set_text(version.split(" · ").next().unwrap());
+        header.span(kw!{id:"gallery-title",class:"gallery-title",font_weight:700,white_space:"nowrap"}).set_text("Gallery Rust –");
+        let mut menu=header.menu(kw!{id:"multiframe-menubar",presentation:"bar",flex:"1 1 0",
+            min_width:0,aria_label:"Gallery"});
+        let mut selector=menu.menuline(kw!{id:"gallery-sections",caption:"^.activeCaption"});
+        let mut choices=selector.menu(kw!{});
+        for (i, frame) in frames.iter().enumerate() {
+            let code = format!("frame_{i}");
+            choices.menuline(kw!{id:format!("multiframe-{code}"),caption:frame.caption,icon:frame.icon,
+                checked:format!("^.selected.{code}"),action:"gramlot.frameManager.open",
+                parameters:serde_json::json!({"frame":code})});
+        }
         header.callbackSelect(kw!{id:"gallery-search",variant:"search",value:"^.searchChoice",callback:"searchGalleries",
             placeholder:"Search all galleries",aria_label:"Search all galleries",
             width:"var(--gallery-search-width, clamp(12rem, 32vw, 22rem))",
             style:"--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)"});
-        let mut menu=header.menu(kw!{id:"multiframe-menubar",presentation:"bar",labelPosition:"tooltip",
-            icon_size:20,width:"max-content",flex:"0 0 auto",aria_label:"Tools"});
-        MultiFramePage::menu(&mut menu,&frames);
+        let mut tools=header.menu(kw!{presentation:"bar",labelPosition:"tooltip",
+            icon_size:20,flex:"0 0 3rem",aria_label:"Tools"});
+        tools.menuline(kw!{id:"multiframe-settings-button",caption:"Settings",icon:"settings",
+            checked:"^.settingsOpen",action:"gramlot.frameManager.toggleSettings"});
     },|pane,targets|{
         let mut choices=Vec::new();
         for (i,section) in catalog.iter().enumerate(){

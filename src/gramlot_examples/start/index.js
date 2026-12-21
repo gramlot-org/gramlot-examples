@@ -1,5 +1,5 @@
 import {gallerySettings} from '../gallery/settings.js';
-import {existsSync, readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {Bag} from '@gramlot/gramlot/page';
 import {GalleryStart} from '../gallery/gallery-start.js';
 import {Page as Database} from '../database_gallery/pages/index.js';
@@ -25,11 +25,8 @@ function* searchChoices(branch, frame, path) {
     }
 }
 
-const revision = new URL('../gallery/dist/revision.json', import.meta.url);
-const version = existsSync(revision) ? JSON.parse(readFileSync(revision)).label : 'unversioned';
-
 export class Page extends GalleryStart {
-    static title = 'Gramlot Gallery · JavaScript · ' + version;
+    static title = 'Gallery JavaScript';
     static galleries = [
         {index: Base, caption: 'Base', icon: 'home', url: '/gallery/'},
         {index: Chart, caption: 'Charts', icon: 'chart', url: '/chart_gallery/'},
@@ -53,15 +50,14 @@ export class Page extends GalleryStart {
         const header = frame.top.header({datapath:this.constructor.datapath, display:'flex', align_items:'center',
             gap:'6px', padding:'1px 10px', min_width:0, class:'gramlot-index-header'});
         header.img({src:logo, alt:'', width:'40px', height:'40px', max_block_size:'40px', flex_shrink:0});
-        header.span(Page.title, {title:Page.title, class:'gallery-title', flex:1, min_width:0, font_weight:700,
-            white_space:'nowrap', overflow:'hidden', text_overflow:'ellipsis'});
-        header.span(version.split(' · ')[0], {title:Page.title, class:'gallery-branch', flex:1,
-            min_width:0, font_weight:700, overflow_wrap:'anywhere'});
+        header.span(Page.title + ' –', {id:'gallery-title', class:'gallery-title', font_weight:700, white_space:'nowrap'});
+        this.galleryMenu(header.menu({id:'multiframe-menubar', presentation:'bar', flex:'1 1 0',
+            min_width:0, aria_label:'Gallery'}));
         header.callbackSelect({id:'gallery-search', variant:'search', value:'^.searchChoice',
             callback:'searchGalleries', placeholder:'Search all galleries', aria_label:'Search all galleries',
             width:'var(--gallery-search-width, clamp(12rem, 32vw, 22rem))', style:'--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)'});
-        this.galleryMenu(header.menu({id:'multiframe-menubar', presentation:'bar', labelPosition:'tooltip',
-            icon_size:20, width:'max-content', flex:'0 0 auto', aria_label:this._texts().tools}));
+        this.opensettings(header.menu({presentation:'bar', labelPosition:'tooltip', icon_size:20,
+            flex:'0 0 3rem', aria_label:this._texts().tools}));
         const captions = new Bag();
         for (const {code, caption} of this.frames) captions.setItem(code, caption);
         header.dataSetter({destination_path:'.captions', value:captions});
@@ -96,7 +92,6 @@ export class Page extends GalleryStart {
             this.openframe(sections, {caption:'Mobile application', icon:'home', url:'/mobile-application/'});
             this.searchTrees.push(null);
         }
-        this.opensettings(bar);
     }
 
     center(pane) {

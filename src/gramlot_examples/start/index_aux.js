@@ -56,16 +56,20 @@ try {
 } catch { /* Storage is optional. */ }
 
 const headerStyles = `
-.gramlot-index-header .gallery-branch { display: none; }
+.gramlot-index-header #gallery-sections { font-weight: 700; }
+.gramlot-index-header > .gallery-title { margin-inline-end: -6px; }
+.gramlot-index-header > .gramlot-labelbox:has(#gallery-search) { flex-shrink: 0; }
 @media (max-width: 700px) {
-    .gramlot-index-header .gallery-title { display: none; }
-    .gramlot-index-header .gallery-branch { display: block; }
-}
-@media (max-width: 560px) {
     .gramlot-index-header { flex-wrap: wrap; --gallery-search-width: 100%; }
     .gramlot-index-header > .gramlot-labelbox:has(#gallery-search) { order: 1; flex: 0 0 100%; margin-block-end: 6px; }
 }
-.gramlot-index-header > img:first-child { max-block-size: 40px; }
+@media (max-width: 410px) {
+    .gramlot-index-header > img:first-child { display: none; }
+}
+@media (max-width: 360px) {
+    .gramlot-index-header { padding-inline: 4px !important; }
+    .gramlot-index-header > .gallery-title { font-size: .9em; }
+}
 `;
 
 function soften(doc) {

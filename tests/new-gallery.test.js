@@ -219,8 +219,8 @@ test('the index pages and the start page', async () => {
     assert.deepEqual(slider.parentNode.value.getNodes().slice(0, 3).map(n => n.attr.id),
         ['gallery-touch-mode', 'gallery-softness', 'gallery-tree-inset']);
     assert.ok(builder.source.getNodeByAttr('id', 'multiframe-theme'));
-    assert.ok(Start.title.startsWith('Gramlot Gallery · JavaScript · '));
-    assert.equal(builder.source.getNodeByAttr('title', Start.title).getValue(), Start.title);
+    assert.equal(Start.title, 'Gallery JavaScript');
+    assert.equal(builder.source.getNodeByAttr('class', 'gallery-title').getValue(), 'Gallery JavaScript –');
     const search = builder.source.getNodeByAttr('id', 'gallery-search');
     assert.ok(search.label.startsWith('callbackSelect'));
     assert.equal(search.getAttr('callback'), 'searchGalleries');

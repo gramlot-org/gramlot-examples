@@ -32,13 +32,8 @@ def search_choices(branch, frame, path):
             yield f"{frame}|{item.attr['url']}", f"{item.attr['title']}  ·  {' › '.join(path)}"
 
 
-_revision = files("gramlot_examples").joinpath("gallery/dist/revision.json")
-_VERSION = json.loads(_revision.read_text())["label"] if _revision.is_file() else "unversioned"
-_TITLE = f"Gramlot Gallery · Python · {_VERSION}"
-
-
 class Page(MultiFramePage):
-    title = _TITLE
+    title = "Gallery Python"
     show_tabs = False
 
     js_auto_requires = "{page}_aux"
@@ -55,16 +50,15 @@ class Page(MultiFramePage):
                                   gap="6px", padding="1px 10px", min_width=0,
                                   class_="gramlot-index-header")
         header.img(src=LOGO, alt="", width="40px", height="40px", max_block_size="40px", flex_shrink=0)
-        header.span(_TITLE, title=_TITLE, class_="gallery-title", flex=1, min_width=0, font_weight=700,
-                    white_space="nowrap", overflow="hidden", text_overflow="ellipsis")
-        header.span(_VERSION.split(" · ")[0], title=_TITLE, class_="gallery-branch", flex=1,
-                    min_width=0, font_weight=700, overflow_wrap="anywhere")
+        header.span(self.title + " –", id="gallery-title", class_="gallery-title", font_weight=700, white_space="nowrap")
+        self.gallery_menu(header.menu(id="multiframe-menubar", presentation="bar", flex="1 1 0",
+                                      min_width=0, aria_label="Gallery"))
         header.callbackSelect(id="gallery-search", variant="search", value="^.searchChoice",
                               callback="searchGalleries", placeholder="Search all galleries",
                               aria_label="Search all galleries", width="var(--gallery-search-width, clamp(12rem, 32vw, 22rem))",
                               style="--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)")
-        self.gallery_menu(header.menu(id="multiframe-menubar", presentation="bar", labelPosition="tooltip",
-                                icon_size=20, width="max-content", flex="0 0 auto", aria_label=self._texts()["tools"]))
+        self.opensettings(header.menu(presentation="bar", labelPosition="tooltip", icon_size=20,
+                                      flex="0 0 3rem", aria_label=self._texts()["tools"]))
         captions = Bag()
         for record in self.frames:
             captions.set_item(record["code"], record["caption"])
@@ -94,7 +88,6 @@ class Page(MultiFramePage):
         if self.application is not None and self.application.show_mobile:
             self.openframe(sections, caption="Mobile application", icon="home", url="/mobile-application/")
             self.search_trees.append(None)
-        self.opensettings(bar)
 
     def center(self, pane):
         super().center(pane)

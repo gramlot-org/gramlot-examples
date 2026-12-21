@@ -114,7 +114,7 @@ for (const section of catalog) {
     if (available.some(v=>v.requiresDb)) section.localNavigation = tree(false);
 }
 register('nested-branch','advanced_gallery/90-page_store/04_nested_branch','Nested customer branch');
-routes.push('guide_page!("/", "Gramlot Gallery · Rust")');
+routes.push('guide_page!("/", "Gallery Rust")');
 for (const code of ['gallery','chart_gallery','tutorial_gallery','advanced_gallery','asqueel_gallery']) {
 
     copyFileSync(join(root,code==='gallery'?'':code,'catalog.json'),join(out,code==='gallery'?'catalog.json':code+'-catalog.json'));
