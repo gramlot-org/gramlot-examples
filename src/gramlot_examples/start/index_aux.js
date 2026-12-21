@@ -56,6 +56,9 @@ try {
 } catch { /* Storage is optional. */ }
 
 const headerStyles = `
+.gramlot-index-header > gramlot-menu:has(> #multiframe-settings-button) {
+    min-inline-size: calc(var(--gramlot-touch-target, 0px) + 4px);
+}
 .gramlot-index-header #gallery-sections { font-weight: 700; }
 .gramlot-index-header > .gallery-title { margin-inline-end: -6px; }
 .gramlot-index-header > .gramlot-labelbox:has(#gallery-search) { flex-shrink: 0; }
