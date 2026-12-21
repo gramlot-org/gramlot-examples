@@ -1,3 +1,4 @@
+import {lookup, openVariant} from './hosted-guide.mjs';
 // Verify the customer-to-invoice path through the hosted gallery and real database selector.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
@@ -11,12 +12,9 @@ try {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         try {
-            await page.goto(new URL('/asqueel_gallery/', origin).href);
-            const catalogue = page.frameLocator('#catalogue-asqueel_gallery');
-            const lesson = 'asqueel-relations-01';
-            await catalogue.getByRole('searchbox').fill('Follow invoice relations');
-            await catalogue.locator('[role=treeitem][data-path$="' + lesson + '"] > .row').click();
-            const example = catalogue.frameLocator('#frame-single');
+            const key = 'asqueel-relations-01';
+            await page.goto(new URL('/'+lookup(key).section.mount+'/', origin).href);
+            const example = await openVariant(page, key);
             const count = example.locator('#invoice-relations-count');
             await count.filter({hasText:/Invoice lines shown: 0$/}).waitFor();
             const customer = example.getByRole('combobox', {name:'Customer', exact:true});

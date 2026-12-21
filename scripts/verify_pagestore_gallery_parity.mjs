@@ -1,3 +1,4 @@
+import {openVariant, sourceText, tab, verifyCode} from './hosted-guide.mjs';
 /** Exercise each PageStore lesson through the real advanced gallery.
  * Example: node scripts/verify_pagestore_gallery_parity.mjs Python=http://localhost:8041 JavaScript=http://localhost:8058 Rust=http://localhost:8061
  */
@@ -22,7 +23,10 @@ async function text(frame, id, expected) {
 
 async function load(frame, key, name, id = key) {
     await frame.locator('#customer-key input').fill(key);
-    await frame.locator('#load-customer').click();
+    await frame.locator('#customer-key input').press('Tab');
+    const owner = await (await frame.locator('body').elementHandle()).ownerFrame();
+    await owner.waitForFunction(k => gramlot.data.getItem('view.requested_pkey') === k, key);
+    await frame.locator('#load-customer').click({delay:300});
     await text(frame, 'customer-name', name);
     await text(frame, 'loaded-key', id);
     // The previous successful request can still show "loaded" until this key arrives.
@@ -97,7 +101,8 @@ async function checkCrossPage(browser, context, cross) {
     async function publish(target, key, result) {
         await sender.locator('#target-page-id input').fill(target);
         await sender.locator('#customer-key input').fill(key);
-        await sender.locator('#load-on-recipient').click();
+        await sender.locator('#customer-key input').press('Tab');
+        await sender.locator('#load-on-recipient').click({delay:300});
         await sender.locator('#delivery-status').filter({hasText: result}).waitFor();
     }
     for (const [key, name] of [['1', 'Mario Rossi'], ['99', 'Mario Rossi']]) {
@@ -130,37 +135,18 @@ async function checkCrossPage(browser, context, cross) {
     return sender;
 }
 
-async function checkCode(catalogue, key, files, running) {
-    const preview = catalogue.locator('#preview-' + key);
-    await preview.getByRole('tab', {name: 'Code', exact: true}).click();
-    const code = preview.locator('#code-tabs-' + key);
-    await code.getByRole('tab', {name: running, exact: true, selected: true}).waitFor();
+async function checkCode(lesson, key, files, running) {
+    await verifyCode(lesson, running, key);
     for (const [language, extension] of Object.entries(extensions)) {
-        const languageTab = code.getByRole('tab', {name: language, exact: true});
-        assert.equal(await languageTab.count(), 1, running + ' is missing the ' + language + ' source for ' + key);
-        await languageTab.click();
-        for (const stem of files) {
+        for (const [i,stem] of files.entries()) {
             const name = stem + '.' + extension;
-            if (files.length > 1) {
-                const fileTab = code.getByRole('tab', {name, exact: true});
-                assert.equal(await fileTab.count(), 1, running + ' is missing ' + name + ' in ' + key);
-                await fileTab.click();
-            }
-            const expected = await readFile(new URL(name, sources), 'utf8');
-            const readable = language === running && stem === files[0]
-                ? code.locator('gramlot-code-mirror:visible') : code.locator('pre:visible code');
-            await readable.waitFor();
-            const actual = await readable.evaluate(async el => {
-                if (el.localName === 'gramlot-code-mirror') {
-                    await el.ready;
-                    return el.editor.view.state.doc.toString();
-                }
-                return el.textContent;
-            });
-            assert.equal(actual, expected, name + ' in ' + running);
+            const sourceTab = tab(lesson, i === 0 ? language : name);
+            assert.equal(await sourceTab.count(), 1, running + ' is missing ' + name + ' in ' + key);
+            await sourceTab.click();
+            assert.equal(await sourceText(lesson), await readFile(new URL(name, sources), 'utf8'), name+' in '+running);
         }
     }
-    await preview.getByRole('tab', {name: 'Example', exact: true}).click();
+    await tab(lesson,'Example').click();
 }
 
 async function verify(browser, running, url) {
@@ -178,15 +164,13 @@ async function verify(browser, running, url) {
     try {
         const page = await context.newPage();
         await page.goto(new URL('/advanced_gallery/', url).href);
-        const catalogue = page.frameLocator('#catalogue-advanced_gallery');
+        const catalogue = page;
         await catalogue.getByRole('searchbox').waitFor();
         const workspaceSockets = sockets.length;
         assert(workspaceSockets <= 1, 'the index can own one primary socket');
         for (const [key, title, files] of lessons) {
             const previous = sockets.length;
-            await catalogue.getByRole('searchbox').fill(title);
-            await catalogue.locator('#gallery-navigation-tree').getByText(title, {exact: true}).click();
-            const example = catalogue.frameLocator('#frame-' + key);
+            const example = await openVariant(catalogue, key);
             if (key === 'pagestore-01') await example.locator('#status').filter({hasText: /Ready|Calculated/}).waitFor();
             if (key === 'pagestore-02') await text(example, 'customer-status', 'unset');
             if (key === 'pagestore-03') await text(example.frameLocator('#direct-customer'), 'customer-status', 'unset');
@@ -208,7 +192,7 @@ async function verify(browser, running, url) {
             if (key === 'pagestore-03') popups.push(await checkFamily(context, example));
             if (key === 'pagestore-04') popups.push(await checkCrossPage(browser, context, example));
             try {
-                await checkCode(catalogue, key, files, running);
+                await checkCode(example, key, files, running);
             } catch (error) {
                 codeFailures.push(new Error(running + ' / ' + title + ' / Code', {cause: error}));
             }

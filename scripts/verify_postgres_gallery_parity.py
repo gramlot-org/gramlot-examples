@@ -200,7 +200,7 @@ def main():
     args = parser.parse_args()
     servers = [('Python', args.python_mount), ('Node', args.node_mount)]
     if args.rust_mount:
-        servers.append(('Rust', args.rust_mount.rstrip('/') + '/pages'))
+        servers.append(('Rust', args.rust_mount.rstrip('/')))
     ok = True
     for slug in ['81-asqueel/01-state_customers', '81-asqueel/02-checkbox_customers', '82-grid-database/02-invoice_rows',
                  '87-db-selection/01-customer_list', '88-db-record/01-customer_record',

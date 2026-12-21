@@ -1,3 +1,4 @@
+import {lookup, openVariant, switchSection, verifyCode} from './hosted-guide.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -23,28 +24,34 @@ async function verifyGaugesTheme(page, catalogue, example, language) {
         const style = getComputedStyle(element);
         return ['surface', 'border', 'field-height'].map(name => style.getPropertyValue('--gramlot-' + name).trim());
     };
-    async function select(fieldName, name) {
-        const control = catalogue.locator('#index-' + fieldName);
-        if (await control.locator('input').inputValue() === name) return;
-        await control.locator('.toggle').click();
-        await control.getByRole('option', {name, exact: true}).click();
-    }
     const frame = await field.ownerFrame();
-    await page.locator('#workspace-settings button').click();
-    await select('palette', 'Theme default');
-    await select('appearance', 'Base');
-    await select('theme', 'Light');
+    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    const nav = page.getByRole('navigation',{name:'Settings',exact:true});
+    const appearance = nav.locator('[data-path="appearance"]');
+    if (await appearance.getAttribute('aria-expanded') !== 'true') await appearance.press('ArrowRight');
+    async function select(section, label, name) {
+        await nav.getByRole('treeitem',{name:section,exact:true}).click();
+        const editor = page.getByRole('region',{name:section,exact:true});
+        const input = editor.getByRole('combobox',{name:label,exact:true});
+        if (await input.inputValue() === name) return;
+        await input.fill(name);
+        await page.getByRole('option',{name,exact:true}).click();
+    }
+    await select('Style','Base theme','Standard');
+    await select('Style','Color variant','Theme default');
+    await select('Theme','Scheme','Light');
     await frame.waitForFunction(() => document.documentElement.dataset.theme === 'light');
     const before = await field.evaluate(readField);
-    await select('appearance', 'Tonal');
-    await select('theme', 'Dark');
-    await frame.waitForFunction(() => document.documentElement.dataset.theme === 'dark'
-        && getComputedStyle(document.documentElement).getPropertyValue('--gramlot-surface').trim() === '#1c1c1e');
-    assert.deepEqual(await field.evaluate(readTheme), await catalogue.locator('#index-appearance').evaluate(readTheme));
+    await select('Style','Base theme','Soft');
+    await select('Theme','Scheme','Dark');
+    await frame.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    const themed = await field.evaluate(readTheme);
+    for (const view of [page,catalogue]) assert.deepEqual(await view.locator('html').evaluate(readTheme),themed);
     assert.notDeepEqual(await field.evaluate(readField), before);
     assert.equal(await field.inputValue(), 'Load {} %');
     assert(await example.locator('#mask input').evaluate((current, original) => current === original, field));
-    await page.locator('#workspace-settings button').click();
+    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    await nav.waitFor({state:'hidden'});
 
     // Check the files each document actually requested. Servers can prefix URLs with the gallery mount.
     for (const view of [page, catalogue, example]) {
@@ -82,12 +89,9 @@ try {
                 const errors = [];
                 page.on('pageerror', error => errors.push(error.message));
                 try {
-                    await page.goto(new URL('/chart_gallery/', origin).href);
-                    const catalogue = page.frameLocator('#catalogue-chart_gallery');
-                    const tree = catalogue.locator('#gallery-navigation-tree');
-                    await catalogue.getByRole('searchbox').fill(lesson.title);
-                    await tree.getByText(lesson.title, {exact: true}).click();
-                    const example = catalogue.frameLocator('#frame-single');
+                    await page.goto(new URL('/', origin).href);
+                    const catalogue = await switchSection(page,lookup(lesson.key).section.title);
+                    const example = await openVariant(catalogue, lesson.key);
                     if (family.key === 'chart-types') {
                         const tag = lesson.tags.find(tag => tag === 'gauge' || /^chart[A-Z]/.test(tag));
                         const widget = 'gramlot-' + tag.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
@@ -96,21 +100,13 @@ try {
                     } else {
                         await verifyChart(example, lesson.key);
                     }
-                    const preview = catalogue.locator('#preview-single');
-                    await preview.getByRole('tab', {name: 'Code', exact: true}).click();
-                    const code = preview.locator('#code-tabs-single');
-                    await code.getByRole('tab', {name: language, exact: true, selected: true}).waitFor();
-                    assert.deepEqual(await code.getByRole('tablist').first().getByRole('tab').allTextContents(), languages);
-                    const editor = code.locator('gramlot-code-mirror:visible .cm-content');
-                    await editor.waitFor();
-                    assert((await editor.textContent()).trim().length > 0);
+                    await verifyCode(example, language, lesson.key);
                     if (lesson === families[0].examples[0]) {
-                        const frame = await catalogue.locator('#frame-single').elementHandle();
-                        await page.locator('#workspace-gallery button').click();
-                        await page.frameLocator('#catalogue-gallery').locator('#gallery-navigation-tree').waitFor();
-                        await page.locator('#workspace-chart_gallery button').click();
-                        await code.getByRole('tab', {name: language, selected: true}).waitFor();
-                        assert(await frame.evaluate(node => node === node.ownerDocument.getElementById(node.id)));
+                        const frame = await example.locator('html').elementHandle();
+                        await switchSection(page,'Base');
+                        await switchSection(page,lookup(lesson.key).section.title);
+                        await example.getByRole('tab', {name: language, selected: true}).waitFor();
+                        assert(await example.locator('html').evaluate((node,original)=>node===original,frame));
                     }
                     assert.deepEqual(errors, []);
                     console.log(language, lesson.title);
