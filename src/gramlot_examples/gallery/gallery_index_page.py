@@ -32,7 +32,7 @@ class GalleryIndexPage(IndexPage):
         return fields
 
     def behavior(self, shell):
-        shell.value.get_node("frame.left.tree").set_attr(**{"class": "tree-inset"})
+        shell.value.get_node("frame.left.tree").set_attr(**{"class": "tree-inset", "searchAttributes": "tags"})
         if self.navigation_selection == "overview":
             shell.dataController(func="gramlot.gallery_index.mountGuide", _onStart=True)
         else:

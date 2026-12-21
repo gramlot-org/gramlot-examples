@@ -20,7 +20,13 @@ pub fn main()->Vec<El>{
     }
     pane.p(kw!{font_size:"12px"}).set_text("Unmatched localities remain in the table and totals; they are not assigned to a different area. Grey areas have no matched sales. Labels show values where space permits; hover for exact values and zoom to inspect dense urban areas. Chart settings also offers 3D bars on map with a configurable baseline. Search uses the same filter at both levels.");
     {let mut frame=pane.frameGrid(kw!{storepath:"sales.rows",rowMode:"attributes",searchOn:true,height:"180px",grid_id:"geography-grid"});let mut grid=frame.grid();grid.set_attrs(kw!{nodeId:"geographyGrid"});let mut cols=grid.r#struct(kw!{});
-        for(field,name,width,dtype)in[("territory","Territory / suburb","36%","T"),("revenue","Revenue","23%","N"),("invoices","Invoices","13%","L"),("customers","Customers","13%","L"),("matched","Mapped","15%","T")]{cols.column(kw!{field:field,name:name,width:width,dtype:dtype,format:if dtype=="N"{"0.00"}else{""}});}
+        for(field,name,width,dtype)in[("territory","Territory / suburb","36%","T"),("revenue","Revenue","23%","N"),("invoices","Invoices","13%","L"),("customers","Customers","13%","L"),("matched","Mapped","15%","T")] {
+            if dtype == "N" {
+                cols.column(kw!{field:field,name:name,width:width,dtype:dtype,format:"0.00"});
+            } else {
+                cols.column(kw!{field:field,name:name,width:width,dtype:dtype});
+            }
+        }
     }
     let mut config=json!({"chartType":"map","captionField":"code","mapLabelField":"territory","mapLabelMode":"nameValue","mapValueField":"revenue","geoJSON":provider::coded_geography().expect("Host must provide Australian boundaries"),"seriesOptions":{}});
     for(field,caption,color)in[("revenue","Revenue","#5470c6"),("invoices","Invoices","#ee6666"),("customers","Customers","#3ba272"),("per_customer","Revenue per customer","#9a60b4")]{config["seriesOptions"][field]=json!({"caption":caption,"selected":field=="revenue","color":color,"axis":"left"});}

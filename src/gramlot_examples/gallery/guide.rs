@@ -277,7 +277,8 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             "_data.tytx" => "Data",
             ".md" => continue,
             "_aux.js" => "Logic",
-            _ => "CSS",
+            ".css" => "CSS",
+            filename => filename,
         };
         sources
             .contentPane(kw! {title:label,pageName:label,overflow:"auto",height:"100%"})

@@ -14,6 +14,9 @@ class TestGuide(unittest.TestCase):
                 branch = tree[group["key"]]
                 self.assertEqual(branch.nodes[0].label, "overview")
                 for page, node in zip(group["pages"], branch.nodes[1:], strict=True):
+                    if node.label == "sieve":
+                        self.assertIn("crivello di Eratostene", node.attr["tags"])
+                        self.assertIn("prime sieve", node.attr["tags"])
                     variants = json.loads(node.attr["variants"])
                     self.assertEqual([v["key"] for v in variants], page["variants"])
                     for variant in variants:

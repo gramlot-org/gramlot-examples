@@ -40,7 +40,35 @@ async function verifySeries(page, key) {
     }
 }
 
+// Reports mount their chart panes open, without a grid's Chart button.
+const reportViews = new Map([
+    ['chart-reports-01', 2], ['chart-reports-02', 1], ['chart-reports-03', 1],
+    ['chart-reports-05', 2], ['chart-reports-06', 2], ['chart-reports-07', 1],
+]);
+
 export async function verifyChart(page, key) {
+    if (reportViews.has(key)) {
+        const views = page.locator('gramlot-chart-view');
+        const settings = page.getByRole('button', {name: 'Chart settings', exact: true});
+        const expected = reportViews.get(key);
+        for (let i = 0; i < expected; i++) {
+            await settings.nth(i).waitFor({timeout: 15000});
+            await views.nth(i).locator('svg, canvas').first().waitFor({timeout: 30000});
+        }
+        assert.equal(await views.count(), expected, key);
+        assert.equal(await settings.count(), expected, key);
+        assert.equal(await page.getByRole('button', {name: 'Dismiss notification'}).count(), 0, key);
+        if (expected === 2) {
+            const count = key === 'chart-reports-01' ? 8 : 2;
+            assert.equal(await page.locator('#loaded-period').innerText(), '2025 vs 2024', key);
+            assert.equal(await page.locator('#loaded-count').innerText(), 'Territories: ' + count, key);
+            const rows = await page.locator('html').evaluate(el =>
+                el.ownerDocument.defaultView.gramlot.data.getItem('report.rows').getNodes().length);
+            assert.equal(rows, count, key);
+            assert.equal(await page.locator('#report-error').innerText(), '', key);
+        }
+        return;
+    }
     if (seriesLessons.includes(key)) return verifySeries(page, key);
    if(key !== 'grid-charts')await page.getByRole('button',{name:'Chart',exact:true}).first().click();
    await page.getByRole('button',{name:'Chart settings',exact:true}).waitFor({timeout:15000});

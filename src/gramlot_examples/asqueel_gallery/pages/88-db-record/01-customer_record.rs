@@ -15,7 +15,7 @@ mod db_select;
 pub fn main() -> Vec<El> {
     let mut root = Vec::new();
     let mut pane = root.main(kw! {datapath:"customer", class:"example-page stack"});
-    pane.formlet(kw! {}).dbSelect(kw! {value:"^.id", dbtable:"customers", selectedCaption:".name", lbl:"Customer", placeholder:"Search customers", id:"record-customer"});
+    pane.formlet(kw! {}).dbSelect(kw! {value:"^.id", table: "invc.customer", caption_field: "account_name", selectedCaption:".name", lbl:"Customer", placeholder:"Search customers", id:"record-customer"});
     let mut load = pane.button(kw! {disabled:"^.id:=!{}"});
     load.set_text("Load customer");
     load.dataRpc(kw! {

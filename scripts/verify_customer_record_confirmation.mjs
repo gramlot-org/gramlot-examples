@@ -1,4 +1,5 @@
-// Exercise the selector and the confirmed record RPC through the Advanced catalogue.
+import {lookup, openVariant} from './hosted-guide.mjs';
+// Exercise the selector and the confirmed record RPC through the Database catalogue.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
@@ -19,11 +20,9 @@ try {
                     countRead(request.postData());
                 }
             });
-            await page.goto(new URL('/asqueel_gallery/', origin).href);
-            const catalogue = page.frameLocator('#catalogue-asqueel_gallery');
-            await catalogue.getByRole('searchbox').fill('Customer record');
-            await catalogue.locator('[role=treeitem][data-path$="base-asqueel-06"] > .row').click();
-            const example = catalogue.frameLocator('#frame-base-asqueel-06');
+            const key = 'base-asqueel-06';
+            await page.goto(new URL('/'+lookup(key).section.mount+'/', origin).href);
+            const example = await openVariant(page, key);
             const selector = example.getByRole('combobox', {name: 'Customer', exact: true});
             const load = example.getByRole('button', {name: 'Load customer'});
             await load.waitFor();

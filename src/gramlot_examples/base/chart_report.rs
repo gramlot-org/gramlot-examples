@@ -35,15 +35,32 @@ pub fn main(title: &str, row_mode: &str, geojson: Value) -> Vec<El> {
         let mut frame=pane.frameGrid(kw!{storepath:"report.rows",rowMode:row_mode,searchOn:true,height:"240px",grid_id:"report-grid"});
         let mut grid=frame.grid();grid.set_attrs(kw!{nodeId:"reportGrid"});let mut columns=grid.r#struct(kw!{});
         for (field,name,width,dtype) in [("territory","Territory","28%","T"),("code","Code","8%","T"),("revenue","Billed","20%","N"),("customers","Customers","12%","L"),("per_customer","Per customer","18%","N"),("change_pct","Annual change %","14%","N")] {
-            columns.column(kw!{field:field,name:name,width:width,dtype:dtype,format:if dtype=="N" {"0.00"} else {""}});
+            if dtype == "N" {
+                columns.column(kw!{field:field,name:name,width:width,dtype:dtype,format:"0.00"});
+            } else {
+                columns.column(kw!{field:field,name:name,width:width,dtype:dtype});
+            }
         }
     }
     for (key,kind,measure) in [("map","map","per_customer"),("bars","bar","revenue")] {
-        let mut config=json!({"chartType":kind,"captionField":if key=="map" {"territory"} else {"code"},"mapValueField":measure,"mapLabelField":"code","geoJSON":geojson,"seriesOptions":{}});
+        let mut options = Vec::new();
         for (field,caption,color) in [("revenue","Billed total","#5470c6"),("customers","Distinct customers","#3ba272"),("per_customer","Billed per customer","#9a60b4"),("change_pct","Annual change (%)","#ee6666")] {
-            config["seriesOptions"][field]=json!({"caption":caption,"selected":field==measure,"color":color,"axis":"left"});
+            options.push(BagNode::new(field, Bag::from([
+                BagNode::new("caption", json!(caption)), BagNode::new("selected", json!(field == measure)),
+                BagNode::new("color", json!(color)), BagNode::new("axis", json!("left")),
+            ])));
         }
-        pane.dataSetter(kw!{destination_path:format!("{key}.config"),value:config});
+        let mut config = vec![
+            BagNode::new("chartType", json!(kind)),
+            BagNode::new("captionField", json!(if key == "map" { "territory" } else { "code" })),
+            BagNode::new("mapValueField", json!(measure)),
+            BagNode::new("mapLabelField", json!("code")),
+            BagNode::new("seriesOptions", Bag::from_iter(options)),
+        ];
+        if key == "map" {
+            config.push(BagNode::new("geoJSON", geojson.clone()));
+        }
+        pane.dataSetter(kw!{destination_path:format!("{key}.config"),value:Bag::from_iter(config)});
     }
     {
         let mut charts=pane.div(kw!{display:"grid",grid_template_columns:"repeat(auto-fit,minmax(420px,1fr))",gap:"16px",margin_top:"18px"});

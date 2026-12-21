@@ -1,3 +1,4 @@
+import {openVariant} from './hosted-guide.mjs';
 // Exercise both native trees through the workspace and compare the branches users see.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
@@ -6,12 +7,6 @@ const origins = process.argv.slice(2);
 assert.ok(origins.length, 'Pass at least one gallery origin.');
 const top = tree => tree.locator('[role=tree] > ul > [role=treeitem][data-path]');
 const children = row => row.locator(':scope > [role=group] > [role=treeitem][data-path]');
-
-async function openTree(catalogue, key, title, id) {
-    await catalogue.getByRole('searchbox').fill(title);
-    await catalogue.locator('[role=treeitem][data-path$="' + key + '"] > .row').click();
-    return catalogue.frameLocator('#frame-single').locator('#' + id);
-}
 
 async function rowsAt(level) {
     await level.first().waitFor();
@@ -67,11 +62,10 @@ try {
         page.on('pageerror', error => errors.push(error.message));
         try {
             await page.goto(new URL('/asqueel_gallery/', origin).href);
-            const catalogue = page.frameLocator('#catalogue-asqueel_gallery');
-            const model = await openTree(catalogue, 'asqueel-relations-02', 'Explore the invoice model', 'invoice-model-tree');
+            const modelPage = await openVariant(page, 'asqueel-relations-02');
+            const model = modelPage.locator('#invoice-model-tree');
             const schema = await modelBranch(model);
-            const modelPage = catalogue.frameLocator('#frame-single');
-            const names = modelPage.getByText('Internal names', {exact:true});
+            const names = modelPage.getByRole('checkbox', {name:'Internal names', exact:true});
             await names.click();
             const customerName = model.locator('[data-path="account_name"] > .row');
             await customerName.getByText('account_name', {exact:true}).waitFor();
@@ -85,7 +79,8 @@ try {
             await model.getByTitle('Add favorite', {exact:true}).click();
             await model.getByRole('button', {name:'Expand Favorites'}).click();
             await model.locator('[data-favorite-path="account_name"]').waitFor();
-            const data = await openTree(catalogue, 'asqueel-relations-03', 'Browse customer invoices', 'customer-invoices-tree');
+            const dataPage = await openVariant(page, 'asqueel-relations-03');
+            const data = dataPage.locator('#customer-invoices-tree');
             const records = await recordBranch(data);
             assert.deepEqual(errors, []);
             if (reference) {

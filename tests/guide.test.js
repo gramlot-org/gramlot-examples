@@ -14,6 +14,10 @@ test('each lesson has one location, a working source per language and an Overvie
             assert.equal(nodes[0].label,'overview');
             assert.equal(nodes.length,group.pages.length+1);
             for (const [index,node] of nodes.slice(1).entries()) {
+                if (node.label === 'sieve') {
+                    assert.match(node.attr.tags, /crivello di Eratostene/);
+                    assert.match(node.attr.tags, /prime sieve/);
+                }
                 for (const {key,url} of JSON.parse(node.attr.variants)) {
                     assert.ok(!keys.has(key),key);
                     keys.add(key);

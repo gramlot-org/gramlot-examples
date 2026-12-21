@@ -28,7 +28,7 @@ export class GalleryIndexPage extends IndexPage {
     }
 
     behavior(shell) {
-        shell.value.getNode('frame.left.tree').setAttr({class:'tree-inset'});
+        shell.value.getNode('frame.left.tree').setAttr({class:'tree-inset', searchAttributes:'tags'});
         if (this.constructor.navigationSelection === 'overview') {
             shell.dataController({func:'gramlot.gallery_index.mountGuide', _onStart:true});
         } else super.behavior(shell);

@@ -1,8 +1,9 @@
 // The routes are generated from the same ordered guide used by the hosted indexes.
 // The Rust host consumes routes.rs, lesson-profiles.json and the static catalogs.
 import {mkdirSync, existsSync, readFileSync, writeFileSync, copyFileSync, cpSync} from 'node:fs';
-import {join, resolve} from 'node:path';
+import {basename, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {sourceRoot, resolveSourceFiles} from '../src/gramlot_examples/index.js';
 import {collections} from '../src/gramlot_examples/gallery/collections.js';
 import {offlineLesson, directory} from '../src/gramlot_examples/gallery/serverless.js';
 import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.js';
@@ -62,6 +63,12 @@ function register(key, path, title, source) {
     if (source) {
         const files = ['.rs','.py','.js','_aux.js','.css','_data.tytx','.md'].filter(s=>existsSync(base+s));
         const includes = files.map(s=>'('+quote(s)+', include_str!('+quote(base+s)+'))');
+        if (card.sourceFiles) {
+            const folder = sourceRoot(mount === 'gallery' ? root : join(root,mount), [card]);
+            for (const helper of resolveSourceFiles(folder, card.sourceFiles)) {
+                includes.push('('+quote(basename(helper))+', include_str!('+quote(helper)+'))');
+            }
+        }
         source.push(quote(url)+' => &['+includes.join(', ')+'],');
     }
     const requiresDb = /report_data\.rs/.test(readFileSync(base+'.rs', 'utf8')) && path.includes('/85-chart-reports/');

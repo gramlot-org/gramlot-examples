@@ -15,14 +15,14 @@ struct Selector {
 
 fn selector(name: &str) -> ResultOf<Selector> {
     Ok(match name {
-        "states" => Selector {
+        "invc.state" => Selector {
             table: table("invc.state")?,
             id: "code",
             caption: "name",
             order: "name",
             fields: &["code", "name"],
         },
-        "customers" => Selector {
+        "invc.customer" => Selector {
             table: table("invc.customer")?,
             id: "id",
             caption: "account_name",
@@ -36,10 +36,10 @@ fn selector(name: &str) -> ResultOf<Selector> {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Request {
-    dbtable: String,
-    #[serde(rename = "_id")]
+    table: String,
+    #[serde(rename = "select_id")]
     id: Option<String>,
-    #[serde(rename = "_querystring")]
+    #[serde(rename = "select_qs")]
     query: Option<String>,
     #[serde(rename = "caption_field")]
     caption: Option<String>,
@@ -73,7 +73,7 @@ fn add<'a>(fields: &mut Vec<&'a str>, name: &'a str) {
     }
 }
 fn expression(field: &str) -> String {
-    if field == "_state_name" {
+    if field == "_at_state_name" {
         "@state.name".into()
     } else {
         format!("${field}")
@@ -81,7 +81,7 @@ fn expression(field: &str) -> String {
 }
 fn header(field: &str) -> &str {
     match field {
-        "name" | "_state_name" => "State",
+        "name" | "_at_state_name" => "State",
         "account_name" => "Customer",
         _ => field,
     }
@@ -89,7 +89,7 @@ fn header(field: &str) -> &str {
 
 impl Request {
     fn select(&self, tx: &mut Transaction) -> ResultOf<Value> {
-        let service = selector(&self.dbtable)?;
+        let service = selector(&self.table)?;
         if self.id.is_some() == self.query.is_some() || self.id.as_deref() == Some("") {
             return Err("Supply an ID or search text".into());
         }
@@ -98,7 +98,7 @@ impl Request {
         }
         let conditioned = match self.condition.as_deref() {
             None if self.state.is_none() => false,
-            Some("$state=:state") if self.dbtable == "customers" => true,
+            Some("$state=:state") if self.table == "invc.customer" => true,
             _ => return Err("Unknown selection condition".into()),
         };
         let caption = self.caption.as_deref().unwrap_or(service.caption);
@@ -121,7 +121,7 @@ impl Request {
         }
         for name in names(self.aux_columns.as_deref().unwrap_or("")) {
             let field = match name.trim_start_matches('$') {
-                "@state.name" if self.dbtable == "customers" => "_state_name",
+                "@state.name" if self.table == "invc.customer" => "_at_state_name",
                 field if exposed(field) => field,
                 _ => return Err("Unknown auxiliary column".into()),
             };

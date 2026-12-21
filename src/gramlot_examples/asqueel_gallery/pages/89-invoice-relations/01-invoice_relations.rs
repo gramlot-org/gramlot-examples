@@ -19,7 +19,7 @@ pub fn main() -> Vec<El> {
         BagNode::new("count", Value::from(0)),
     ]);
     pane.dataSetter(kw! {destination_path:".selection", value:initial});
-    pane.formlet(kw! {}).dbSelect(kw! {value:"^.id", dbtable:"customers", lbl:"Customer", placeholder:"Search customers", id:"relations-customer"});
+    pane.formlet(kw! {}).dbSelect(kw! {value:"^.id", table: "invc.customer", caption_field: "account_name", lbl:"Customer", placeholder:"Search customers", id:"relations-customer"});
     pane.dataRpc(kw! {method:"load_invoice_relations", customer_id:"^.id", result_path:".selection", _init:true});
     let mut frame = pane.frameGrid(kw! {storepath:".selection.rows", rowMode:"attributes", height:"320px", grid_id:"invoice-relations-grid"});
     let mut grid = frame.grid();

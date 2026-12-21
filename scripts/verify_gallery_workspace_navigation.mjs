@@ -1,72 +1,61 @@
-// Exercise the switching path from the tutorial, including the retained catalogue and mobile rail.
+// Exercise the shared home on desktop and phone, including mounted frame retention.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {guide} from '../src/gramlot_examples/gallery/guide.js';
+import {languages,switchSection,verifyIndex,tab} from './hosted-guide.mjs';
 
-const browser = await chromium.launch({executablePath:process.env.CHROME});
-const commands = {tutorial_gallery:'Tutorial', gallery:'Base', chart_gallery:'Chart', advanced_gallery:'Advanced'};
 const origins = process.argv.slice(2);
-assert.ok(origins.length, 'Pass at least one gallery origin.');
+assert.equal(origins.length, languages.length);
+const browser = await chromium.launch({executablePath:process.env.CHROME});
 try {
-    for (const origin of origins) {
-        for (const viewport of [{width:1280,height:800}, {width:390,height:844}]) {
-            const page = await browser.newPage({viewport});
+    for (const [i,origin] of origins.entries()) {
+        for (const width of [1280,390]) {
+            const mobile = width === 390;
+            const page = await browser.newPage({viewport:{width,height:844},hasTouch:mobile,isMobile:mobile});
+            page.setDefaultTimeout(12000);
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
             try {
                 await page.goto(new URL('/', origin).href);
-                await page.locator('#catalogue-tutorial_gallery[src="/tutorial_gallery/catalogue"]').waitFor();
-                const galleryButtons = page.locator('#workspace-rail > [id]').filter({
-                    has: page.getByRole('button', {name:/^(Tutorial|Base|Chart|Advanced|Asqueel)$/}),
-                });
-                assert.deepEqual(await galleryButtons.evaluateAll(items => items.map(item => item.id)),
-                    Object.keys(commands).map(key => 'workspace-' + key));
-                const base = page.frameLocator('#catalogue-gallery');
-                const search = base.getByRole('searchbox');
-                for (const [key, title] of Object.entries(commands)) {
-                    const line = page.locator('#workspace-' + key);
-                    const caption = line.locator('button .menu-caption');
-                    const button = line.locator('button');
-                    await button.waitFor();
-                    assert.equal(await button.getAttribute('aria-label'), title);
-                    if (viewport.width > 600) {
-                        await caption.waitFor({state:'hidden'});
-                        const x = async id => {
-                            const box = await page.locator('#workspace-' + id + ' button').locator('img,svg').first().boundingBox();
-                            return box.x + box.width / 2;
-                        };
-                        assert.ok(Math.abs(await x(key) - await x('navigation')) < 1);
-                    } else {
-                        await caption.waitFor({state:'visible'});
-                        assert.equal(await caption.innerText(), title);
+                await page.locator('#gallery-sections').waitFor();
+                const frames = page.locator('iframe[id^="multiframe-frame_"]');
+                // The image stack mounts the separate Capacitor module on the Python and Node homes.
+                const expected = guide.map(section => section.title);
+                if (languages[i] === 'Python' || languages[i] === 'JavaScript') expected.push('Mobile application');
+                assert.deepEqual(await frames.evaluateAll(ns=>ns.map(n=>n.title)), expected,
+                    languages[i] + ' frame order at ' + width + 'px');
+                const menu = await page.locator('#gallery-sections').boundingBox();
+                const globalSearch = await page.locator('#gallery-search input').boundingBox();
+                assert.ok(globalSearch.x>=0 && globalSearch.x+globalSearch.width<=width);
+                if (mobile) assert.ok(globalSearch.y>=menu.y+menu.height);
+                else assert.ok(Math.abs(globalSearch.y+globalSearch.height/2-menu.y-menu.height/2)<6);
+                let original;
+                for (const section of guide) {
+                    const index = await switchSection(page,section.title);
+                    await page.locator('#gallery-sections').filter({hasText:section.title}).waitFor();
+                    const entries = await verifyIndex(index,section,languages[i]);
+                    await index.getByRole('heading',{name:section.title,exact:true}).waitFor();
+                    for (const group of new Set(entries.map(e=>e.group))) {
+                        await index.getByRole('button',{name:group.title,exact:true}).waitFor();
                     }
-                    await line.locator('button').click();
-                    const catalogue = page.frameLocator('#catalogue-' + key);
-                    const tree = catalogue.locator('#gallery-navigation-tree');
-                    await tree.locator('[role=treeitem]').first().waitFor({state:'attached'});
-                    if (key === 'advanced_gallery' || key === 'tutorial_gallery') {
-                        await catalogue.frameLocator('iframe[src*="pages/00-index"]').first()
-                            .getByRole('heading', {name:key === 'tutorial_gallery' ? 'Build a customer directory' : title + ' gallery', exact:true}).waitFor();
-                    }
-                    if (viewport.width > 600) {
-                        await tree.locator('[data-path="features"] > .row').click();
-                        const features = catalogue.locator('#gallery-features');
-                        await features.getByRole('heading', {name:title + ' features', exact:true}).waitFor();
-                        const links = features.locator('#feature-details .feature-links:visible').getByRole('button');
-                        assert.equal(await links.count(), key === 'tutorial_gallery' ? 4 : 3);
-                        await links.first().click();
-                        await catalogue.getByRole('tab', {name:'Example', exact:true}).first().waitFor();
-                    }
-                    if (key === 'gallery') {
-                        if (!await search.isVisible()) await page.locator('#workspace-navigation button').click();
-                        await search.fill('Hello');
+                    const {group,page:lesson,variants} = entries[0];
+                    const activate = async name=>index.getByRole('button',{name,exact:true})[mobile?'tap':'click']();
+                    await activate(group.title);
+                    await activate(lesson.title);
+                    await tab(index.frameLocator('iframe[title="'+variants[0].title+'"]:visible'),'Example').waitFor();
+                    if (section.mount==='gallery') {
+                        const search = index.getByRole('searchbox');
+                        if (!await search.isVisible()) await index.getByRole('button',{name:'Open left region'}).click();
+                        await search.fill('Labels');
+                        original = await search.elementHandle();
                     }
                 }
-                await page.locator('#workspace-gallery button').click();
-                assert.equal(await base.locator('input[type=search]').inputValue(), 'Hello');
-                console.log(origin, viewport.width, 'gallery labels, switching and retained search passed');
-            } finally {
-                await page.close();
-            }
+                const base = await switchSection(page,'Base');
+                assert.equal(await base.getByRole('searchbox').inputValue(),'Labels');
+                assert(await original.evaluate(n=>n.isConnected));
+                assert.deepEqual(errors,[]);
+                console.log(origin,width,'gallery order, overview links and retained search passed');
+            } finally {await page.close();}
         }
     }
-} finally {
-    await browser.close();
-}
+} finally {await browser.close();}

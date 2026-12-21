@@ -14,6 +14,32 @@ def copy_tree(source, target):
     )
 
 
+def stage_core(js, core):
+    copy_tree(js / "src", core / "js/src")
+    shutil.copy2(js / "package.json", core / "js/package.json")
+    # Node imports the icon and Phosphor metadata while exporting the Rust grammar.
+    theme = js / "themes/gramlot-index"
+    for path in (theme / "icons.json", *theme.glob("phosphor/*.json")):
+        dest = core / "js" / path.relative_to(js)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, dest)
+    packages = ["@genrojs/builders", "@genrojs/bag", "@genrojs/tytx"]
+    installed = set()
+    while packages:
+        name = packages.pop()
+        if name in installed:
+            continue
+        installed.add(name)
+        package = js / "node_modules" / name
+        copy_tree(package, core / "js/node_modules" / name)
+        packages.extend(json.loads((package / "package.json").read_text()).get("dependencies", {}))
+    collections = js.parent / "src/gramlot/collections"
+    for path in (*collections.glob("*/*.json"), *collections.glob("*/*.jsonl"), *collections.glob("*.json")):
+        dest = core / path.relative_to(js.parent)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, dest)
+
+
 def prepare_context(context, examples, js, server, asqueel=None):
     root = context / "source"
     workspace = server.parent.parent
@@ -43,26 +69,7 @@ def prepare_context(context, examples, js, server, asqueel=None):
     copy_tree(examples / "src/gramlot_examples", example_dest / "src/gramlot_examples")
     copy_tree(examples / "deploy/galleries/public-module", example_dest / "deploy/galleries/public-module")
     core = root / "gramlot/core"
-    copy_tree(js / "src", core / "js/src")
-    shutil.copy2(js / "package.json", core / "js/package.json")
-    icons = Path("themes/gramlot-index/icons.json")
-    (core / "js" / icons.parent).mkdir(parents=True)
-    shutil.copy2(js / icons, core / "js" / icons)
-    packages = ["@genrojs/builders", "@genrojs/bag", "@genrojs/tytx"]
-    installed = set()
-    while packages:
-        name = packages.pop()
-        if name in installed:
-            continue
-        installed.add(name)
-        package = js / "node_modules" / name
-        copy_tree(package, core / "js/node_modules" / name)
-        packages.extend(json.loads((package / "package.json").read_text()).get("dependencies", {}))
-    collections = js.parent / "src/gramlot/collections"
-    for path in (*collections.glob("*/*.json"), *collections.glob("*.json")):
-        dest = core / path.relative_to(js.parent)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, dest)
+    stage_core(js, core)
 
     prepared = context / "prepared"
     prepared.mkdir()

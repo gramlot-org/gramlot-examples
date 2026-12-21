@@ -20,7 +20,7 @@ pub fn main() -> Vec<El> {
     ]);
     pane.dataSetter(kw! {destination_path:".selection", value:initial});
     pane.formlet(kw! {}).dbSelect(
-        kw! {value:"^.state", dbtable:"states", default:"VIC", lbl:"State", id:"selection-state"},
+        kw! {value:"^.state", table: "invc.state", caption_field: "name", default:"VIC", lbl:"State", id:"selection-state"},
     );
     pane.dataRpc(
         kw! {method:"load_customers", state:"^.state", result_path:".selection", _init:true},
