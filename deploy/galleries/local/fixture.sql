@@ -55,7 +55,10 @@ FROM generate_series(1, 16) AS series(n);
 
 INSERT INTO invc_invoice (id, inv_number, date, customer_id)
 SELECT 'I' || lpad(n::text, 4, '0'), 'INV-' || lpad(n::text, 4, '0'),
-       DATE '2024-01-01' + ((n - 1) % 366), 'C' || lpad((1 + (n - 1) % 409)::text, 4, '0')
+       -- Cover every state in both years for the annual sales comparison.
+       CASE WHEN n <= 409 THEN DATE '2024-01-01' + ((n - 1) % 366)
+            ELSE DATE '2025-01-01' + (n - 410) END,
+       'C' || lpad((CASE WHEN n <= 409 THEN n WHEN n <= 593 THEN n - 409 ELSE n - 191 END)::text, 4, '0')
 FROM generate_series(1, 600) AS series(n);
 
 -- Two order lines per invoice. Keep IDs sortable in the grid's native order.
