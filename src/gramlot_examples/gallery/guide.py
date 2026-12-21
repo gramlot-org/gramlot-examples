@@ -17,7 +17,7 @@ def lesson_index():
         for family in json.loads((folder / "catalog.json").read_text())["families"]:
             for item in family["examples"]:
                 path = f"{mount}/{family['folder']}/{item['folder']}"
-                result[item["key"]] = dict(key=item["key"], title=item["title"], path=path)
+                result[item["key"]] = dict(key=item["key"], title=item["title"], path=path, tags=item.get("tags", []))
     for path in json.loads((ROOT / "gallery/introductions.json").read_text()):
         item = json.loads((ROOT / "pages" / (path + ".json")).read_text())
         result[item["key"]] = dict(key=item["key"], title=item["title"], path="gallery/" + path)
@@ -44,6 +44,7 @@ def navigation(mount, unavailable=(), titles=None):
                     for variant in variants:
                         titles[variant["url"]] = page["title"]
                 branch.set_item(variants[0]["key"], None, title=page["title"], url=variants[0]["url"],
+                                tags=" ".join(tag for v in variants for tag in LESSONS[v["key"]].get("tags", [])),
                                 variants=json.dumps(variants, ensure_ascii=False), hint=page.get("hint", ""),
                                 server=page.get("server", False))
         if len(branch) > 1:

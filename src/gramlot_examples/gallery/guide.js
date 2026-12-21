@@ -8,8 +8,8 @@ export const lessons = new Map();
 for (const mount of ['gallery', 'tutorial_gallery', 'chart_gallery', 'advanced_gallery', 'asqueel_gallery']) {
     const folder = mount === 'gallery' ? '' : mount + '/';
     for (const family of read(folder + 'catalog.json').families) {
-        for (const {key, title, folder: stem} of family.examples) {
-            lessons.set(key, {key, title, path: [mount, family.folder, stem].join('/')});
+        for (const {key, title, folder: stem, tags = []} of family.examples) {
+            lessons.set(key, {key, title, tags, path: [mount, family.folder, stem].join('/')});
         }
     }
 }
@@ -32,6 +32,7 @@ export function navigation(mount, unavailable = new Set(), byUrl) {
             for (const variant of variants) byUrl?.set(variant.url, page.title);
             if (variants.length) branch.setItem(variants[0].key, null, {
                 title:page.title, url:variants[0].url, variants:JSON.stringify(variants),
+                tags:variants.flatMap(v => lessons.get(v.key).tags ?? []).join(" "),
                 hint:page.hint ?? '', server:page.server ?? false,
             });
         }
