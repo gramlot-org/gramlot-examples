@@ -1,3 +1,4 @@
+import {logo, sourceIcons} from '../src/gramlot_examples/gallery/source-icons.js';
 // The routes are generated from the same ordered guide used by the hosted indexes.
 // The Rust host consumes routes.rs, lesson-profiles.json and the static catalogs.
 import {mkdirSync, existsSync, readFileSync, writeFileSync, copyFileSync, cpSync} from 'node:fs';
@@ -28,8 +29,8 @@ for (const section of catalog) {
 }
 const version = join(root,'gallery/dist/revision.json');
 catalog[0].revision = existsSync(version) ? JSON.parse(readFileSync(version)).label : 'unversioned';
-const icon = new URL(import.meta.resolve('@gramlot/gramlot/assets/branding/svg/gramlot-mark-primary.svg'));
-catalog[0].logo = 'data:image/svg+xml;base64,' + readFileSync(icon).toString('base64');
+catalog[0].logo = logo;
+catalog[0].sourceIcons = sourceIcons;
 const paths = new Set();
 
 function register(key, path, title, source) {

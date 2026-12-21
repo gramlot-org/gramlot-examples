@@ -7,6 +7,7 @@ import {Bag} from '@gramlot/gramlot';
 import {Page} from '@gramlot/gramlot/page';
 import {INDEX} from './lesson-url.js';
 import {offlineLesson} from './serverless.js';
+import {logo, sourceIcons} from './source-icons.js';
 import {galleryLesson} from './gallery-lesson.js';
 
 const SAVED = "window.location.reload()";
@@ -35,6 +36,7 @@ const REVERT = "this.SET('.javascript', saved); this.SET('.status', 'The last sa
 export function galleryPageClass(Base) {
     class GalleryPage extends galleryLesson(Base) {
         // The browser logic in `gallery_page.js`, beside this file.
+        static sourceIcons = {...sourceIcons, serverless:logo};
         static module_url = import.meta.url;
         static js_requires = 'gallery_page,gallery_view';
         static css_requires = 'tree-inset';

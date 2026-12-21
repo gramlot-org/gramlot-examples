@@ -95,6 +95,11 @@ try {
     const last = await check('w15','Example');
     await tab(last,'Code').click();
     await tab(last,'Python').click();
+    for (const language of ['Python','JavaScript','Rust','Serverless']) {
+        const icon = tab(last,language).locator('img');
+        await icon.waitFor();
+        assert.match(await icon.getAttribute('src'), /^data:image\/svg\+xml;base64,/);
+    }
     const previous = await sourceText(last);
     const changed = await check('w13','Code','Python');
     const text = await sourceText(changed);

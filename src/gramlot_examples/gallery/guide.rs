@@ -279,6 +279,7 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
     let mut code = tabs.contentPane(kw! {title:"Code",pageName:"code",height:"100%"});
     let mut sources = code.tabContainer(kw! {id:"gallery-sources",tabMode:"underline",height:"100%",
         selectedPage:"^_gramlot.gallery.sourceLanguage"});
+    let assets = &sections(index)[0];
     for &(ext, content) in files {
         let label = match ext {
             ".rs" => "Rust",
@@ -290,14 +291,15 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             ".css" => "CSS",
             filename => filename,
         };
+        let icon = assets["sourceIcons"][label.to_ascii_lowercase()].as_str().unwrap_or("");
         sources
-            .contentPane(kw! {title:label,pageName:label,overflow:"auto",height:"100%"})
+            .contentPane(kw! {title:label,pageName:label,icon:icon,icon_size:16,overflow:"auto",height:"100%"})
             .pre(kw! {padding:"1rem",white_space:"pre-wrap"})
             .set_text(content);
     }
     if let Some(data) = offline {
         let stem = data["stem"].as_str().unwrap();
-        let mut pane = sources.contentPane(kw! {title:"Serverless",pageName:"serverless",overflow:"auto",padding:"12px",height:"100%"});
+        let mut pane = sources.contentPane(kw! {title:"Serverless",pageName:"serverless",icon:assets["logo"].as_str().unwrap(),icon_size:16,overflow:"auto",padding:"12px",height:"100%"});
         pane.button(kw! {margin_right:"0.5rem",action:"document.getElementById('gallery-offline-file').click()"})
             .set_text("Download serverless example");
         let source = format!("{stem}.grmlt");

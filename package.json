@@ -90,6 +90,8 @@
     "src/gramlot_examples/tutorial_gallery",
     "src/gramlot_examples/asqueel_gallery",
     "src/gramlot_examples/gallery/asqueel.svg",
+    "src/gramlot_examples/gallery/source-icons/*.svg",
+    "src/gramlot_examples/gallery/source-icons.js",
     "src/gramlot_examples/base/selection_trial.py",
     "src/gramlot_examples/trials/{ai,chat_base,chat,visual_editor_chat}/**/*.{js,py,rs,json,md,css,xml,txt}",
     "src/gramlot_examples/chart_gallery/chart_branch_editor.{js,py,rs}",

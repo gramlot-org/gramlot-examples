@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {logo} from '../gallery/source-icons.js';
 import {Bag} from '@gramlot/gramlot/page';
 import {GalleryStart} from '../gallery/gallery-start.js';
 import {Page as Database} from '../database_gallery/pages/index.js';
@@ -8,10 +8,6 @@ import {Page as Chart} from '../chart_gallery/pages/index.js';
 import {Page as Advanced} from '../advanced_gallery/pages/index.js';
 import {Page as Examples} from '../examples_gallery/pages/index.js';
 
-const icon = new URL(import.meta.resolve('@gramlot/gramlot/assets/branding/svg/gramlot-mark-primary.svg'));
-// Optical weight for the small toolbar rendering only, in the mark's own units.
-const markStyle = '<style>g[fill]{stroke-width:28;stroke-linejoin:round}g[fill="#456BC4"]{stroke:#456BC4}g[fill="#FFC400"]{stroke:#FFC400}</style>';
-const logo = 'data:image/svg+xml;base64,' + Buffer.from(readFileSync(icon, 'utf8').replace('</svg>', markStyle + '</svg>')).toString('base64');
 
 function* searchChoices(branch, frame, path) {
     for (const item of branch.getNodes()) {

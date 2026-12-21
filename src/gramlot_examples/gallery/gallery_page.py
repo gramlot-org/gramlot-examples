@@ -8,6 +8,7 @@ from genro_bag import Bag
 from gramlot import Page, endpoint
 
 from .catalog_navigation import INDEX, lesson_url
+from .source_icons import LOGO, SOURCE_ICONS
 
 
 SAVED = "window.location.reload()"
@@ -126,7 +127,8 @@ class GalleryPage(Page):
             name = caption.lower()
             if name not in texts:
                 continue
-            file = files.contentPane(title=caption, pageName=name, height="100%")
+            file = files.contentPane(title=caption, pageName=name, height="100%",
+                                     icon=SOURCE_ICONS.get(name, ""), icon_size=16)
             if name == "python" and self.lesson_gallery.remote_edit:
                 self.python_editor(file, lesson, language)
             else:
@@ -137,7 +139,8 @@ class GalleryPage(Page):
             offline = downloads(f"{self.lesson_gallery.code}/{lesson}")[0].get(f"{self.lesson_gallery.code}/{lesson}")
             if offline:
                 stem, source = offline
-                pane = files.contentPane(title="Serverless", pageName="serverless", overflow="auto",
+                pane = files.contentPane(title="Serverless", pageName="serverless", icon=LOGO, icon_size=16,
+                                         overflow="auto",
                                          padding="12px", height="100%")
                 actions.a(id="gallery-offline-file", href=f"/serverless/{stem}.html",
                           download=card["key"] + ".html", hidden=True)

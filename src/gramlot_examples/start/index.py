@@ -1,21 +1,13 @@
-from base64 import b64encode
-from importlib.resources import files
-
 from genro_bag import Bag
 from gramlot import MultiFramePage
 import json
+from gramlot_examples.gallery.source_icons import LOGO
 from gramlot_examples.database_gallery.pages.index import Page as Database
 from gramlot_examples.asqueel_gallery.pages.index import Page as Asqueel
 from gramlot_examples.pages.index import Page as Base
 from gramlot_examples.chart_gallery.pages.index import Page as Chart
 from gramlot_examples.advanced_gallery.pages.index import Page as Advanced
 from gramlot_examples.examples_gallery.pages.index import Page as Examples
-
-
-ICON = files("gramlot").joinpath("resources/assets/branding/svg/gramlot-mark-primary.svg")
-# Optical weight for the small toolbar rendering only, in the mark's own units.
-MARK_STYLE = b'<style>g[fill]{stroke-width:28;stroke-linejoin:round}g[fill="#456BC4"]{stroke:#456BC4}g[fill="#FFC400"]{stroke:#FFC400}</style>'
-LOGO = "data:image/svg+xml;base64," + b64encode(ICON.read_bytes().replace(b"</svg>", MARK_STYLE + b"</svg>")).decode("ascii")
 
 
 def search_choices(branch, frame, path):
