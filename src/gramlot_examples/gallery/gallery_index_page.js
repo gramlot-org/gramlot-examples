@@ -42,14 +42,14 @@ function createEntry(node, entry) {
         class:'gallery-variant-tabs', tabMode:'underline', tabPosition:'bottom', selectedPage:'^'+state, height:'100%'});
     for (const item of items) {
         const panel = tabs ? tabs.contentPane({title:item.title, pageName:item.url, height:'100%'}) : pane;
-        panel.iframe({src:item.url, onStarted:'gramlot.gallery_index.trackLesson', title:item.title, copy_paths:'_gramlot.settings',
+        panel.iframe({src:item.url, title:item.title, copy_paths:'_gramlot.settings',
             width:'100%', height:'100%', border:0, display:'block', loading:'lazy'});
     }
 }
 
 gramlot.addProxy('gallery_index', {
-    trackLesson(node) {
-        const frame = gramlot.dom.getDomNode(node);
+    // Called during the lesson's initialization, before its first tab is painted.
+    trackLesson(frame) {
         const lesson = frame.contentWindow.gramlot;
         const files = lesson.src.source.getNodeByAttr('id', 'gallery-sources');
         if (!files) return;
@@ -66,6 +66,8 @@ gramlot.addProxy('gallery_index', {
             if (panel) gallery.setItem('panel', panel);
         };
         restore();
+        // Initial selection by the source tabs is not a user change of language.
+        if (!gallery.getItem('sourceLanguage') && pages.length) gallery.setItem('sourceLanguage', pages[0]);
         gallery.subscribe('galleryView', {any: ({node}) => {
             if (!frame.getClientRects().length) return;
             if (node.label === 'panel') view.setItem('index.lessonPanel', node.getValue());

@@ -96,6 +96,8 @@ class GalleryPage(Page):
         direct = lesson_url(f"/{self.lesson_gallery.code}/{lesson}")
         title = getattr(self.application, "gallery_titles", {}).get(direct, card["title"])
         root.dataSetter("_gramlot.gallery", texts)
+        root.dataController("if (window.frameElement) window.parent.gramlot?.gallery_index?.trackLesson(window.frameElement)",
+                            _init=True)
         frame = root.borderContainer(class_="gramlot-gallery-frame", height="100dvh")
         header = frame.contentPane(region="top", datapath="_gramlot.gallery").header(
             class_="gallery-lesson-header", border_bottom="1px solid var(--gramlot-border)")

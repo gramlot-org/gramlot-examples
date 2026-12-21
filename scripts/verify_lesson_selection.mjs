@@ -8,6 +8,19 @@ try {
     page.setDefaultTimeout(5400);
     const errors = [];
     page.on('pageerror', e => {errors.push(e.message);console.log(e.message.slice(0,160))});
+    // A check after loading would miss a flash of Example before Code or Description.
+    await page.addInitScript(() => {
+        if (!new URLSearchParams(location.search).get('wrapper')?.includes('gallery')) return;
+        function capture() {
+            const files = document.getElementById('gallery-sources');
+            const panels = files?.parentElement?.closest('gramlot-tab-container');
+            const selected = el => el?.shadowRoot?.querySelector('[aria-selected="true"]')?.textContent.trim();
+            const panel = selected(panels);
+            if (!panel) return requestAnimationFrame(capture);
+            window.firstLessonView = panel === 'Code' ? [panel,selected(files)] : [panel];
+        }
+        requestAnimationFrame(capture);
+    });
     await page.goto(process.argv[2]);
     const index = await switchSection(page, 'Base');
     async function check(key,...names) {
@@ -19,10 +32,25 @@ try {
         console.log(key,...names);
         return lesson;
     }
+    async function firstView(key,...expected) {
+        const lesson = await check(key,...expected);
+        const painted = await lesson.locator('html').evaluate(el => new Promise(resolve => {
+            const view = el.ownerDocument.defaultView;
+            view.requestAnimationFrame(() => resolve(view.firstLessonView));
+        }));
+        assert.deepEqual(painted,expected,key + ' first visible selection');
+        return lesson;
+    }
     const first = await check('b01','Example');
     await tab(first,'Code').click();
+    await tab(first,'Python').click();
+    const python = await firstView('e03','Code','Python');
+    await tab(python,'Description').click();
+    await firstView('e06','Description');
+    await check('b01','Description');
+    await tab(first,'Code').click();
     await tab(first,'Rust').click();
-    const second = await check('b02','Code','Rust');
+    const second = await firstView('b02','Code','Rust');
     // The OptionsPane lesson only runs on Python and JavaScript.
     if (process.argv[3] !== 'rs') {
         const advanced = await switchSection(page,'Advanced');

@@ -44,6 +44,8 @@ export const galleryLesson = Base => class extends Base {
         const direct = this.lessonGallery && lessonUrl('/' + this.lessonGallery.code + '/' + lesson);
         const lessonTitle = this.application?.galleryTitles?.get(direct);
         root.dataSetter({destination_path: '_gramlot.gallery', value: texts});
+        root.dataController({script:'if (window.frameElement) window.parent.gramlot?.gallery_index?.trackLesson(window.frameElement)',
+            _init:true});
         const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100dvh'});
         const header = frame.contentPane({region:'top', datapath:'_gramlot.gallery'}).header({
             class:'gallery-lesson-header', border_bottom:'1px solid var(--gramlot-border)'});
