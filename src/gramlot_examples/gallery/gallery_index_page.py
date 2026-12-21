@@ -1,6 +1,5 @@
 """Catalogue navigation for the galleries."""
 from gramlot import IndexPage
-from .settings import gallery_settings
 
 from .catalog_navigation import INDEX, lesson_url
 
@@ -27,10 +26,6 @@ class GalleryIndexPage(IndexPage):
             return super().center(pane)
         # Keep IndexPage's pane address and selection, with the tree as sole navigator.
         pane.stackContainer(node_label="tabs", height="100%", selectedPage="^.active")
-
-    def settings(self, options):
-        _, fields = gallery_settings(options)
-        return fields
 
     def behavior(self, shell):
         shell.value.get_node("frame.left.tree").set_attr(**{"class": "tree-inset", "searchAttributes": "tags"})

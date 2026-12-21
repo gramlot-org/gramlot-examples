@@ -212,12 +212,9 @@ test('the index pages and the start page', async () => {
     assert.deepEqual(page.frames.map(frame => [frame.caption, frame.url]), [
         ['Base', '/gallery/'], ['Charts', '/chart_gallery/'], ['Advanced', '/advanced_gallery/'],
         ['Examples', '/examples_gallery/']]);
-    const slider = builder.source.getNodeByAttr('id', 'gallery-softness');
-    assert.equal(slider.attr.value, '^.softness');
-    assert.ok(slider.attr.live && slider.attr.thin);
-    assert.equal(slider.attr.lbl, 'Background');
-    assert.deepEqual(slider.parentNode.value.getNodes().slice(0, 3).map(n => n.attr.id),
-        ['gallery-touch-mode', 'gallery-softness', 'gallery-tree-inset']);
+    for (const control of ['gallery-touch-mode', 'gallery-softness', 'gallery-tree-inset']) {
+        assert.ok(!builder.source.getNodeByAttr('id', control));
+    }
     assert.ok(builder.source.getNodeByAttr('id', 'multiframe-theme'));
     assert.equal(Start.title, 'Gallery JavaScript');
     assert.equal(builder.source.getNodeByAttr('class', 'gallery-title').getValue(), 'Gallery JavaScript –');
@@ -239,7 +236,7 @@ test('the index pages and the start page', async () => {
     assert.equal(position.parentNode.attr.datapath, '_gramlot.settings');
     assert.equal(position.attr.value, '^.lbl_position');
     const text = builder.toTytx();
-    assert.ok(text.includes('^.lbl_position') && text.includes('^_gramlot.settings.touchMode'));
+    assert.ok(text.includes('^.lbl_position') && !text.includes('^_gramlot.settings.touchMode'));
 });
 
 test('the index page of a gallery shows its introduction while no lesson is open', async () => {

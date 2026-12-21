@@ -3,7 +3,6 @@ from importlib.resources import files
 
 from genro_bag import Bag
 from gramlot import MultiFramePage
-from gramlot_examples.gallery.settings import gallery_settings
 import json
 from gramlot_examples.database_gallery.pages.index import Page as Database
 from gramlot_examples.asqueel_gallery.pages.index import Page as Asqueel
@@ -94,6 +93,7 @@ class Page(MultiFramePage):
         pass
 
     def center(self, pane):
+        pane.dataController(func="setupSoftness", _onStart=True)
         stack = pane.stackContainer(node_label="frames", height="100%", selectedPage="^.active")
         choices = Bag()
         for record, tree in zip(self.frames, self.search_trees, strict=True):
@@ -111,14 +111,3 @@ class Page(MultiFramePage):
             pane.dataController(func="openSearchResult", choice="^.searchChoice", frame=code,
                                 ready=f"^.ready.{code}", target=child)
         pane.dataSetter(".searchIndex", choices)
-
-    def settings(self, options):
-        gallery, fields = gallery_settings(options)
-        fields.horizontalSlider(id="gallery-softness", lbl="Background", value="^.softness",
-                                min=0, max=100, step=1, live=True, thin=True, showValue=True, width="100%")
-        fields.horizontalSlider(id="gallery-tree-inset", lbl="Tree inset (px)", value="^.treeInset",
-                                min=0, max=4, step=1, live=True, thin=True, showValue=True, width="100%")
-        gallery.dataController(func="changeTreeInset", width="^.treeInset")
-        gallery.dataController(func="setupSoftness", _onStart=True)
-        gallery.dataController(func="changeSoftness", level="^.softness")
-        return fields

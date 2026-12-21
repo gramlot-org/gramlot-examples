@@ -107,12 +107,8 @@ def test_the_index_pages_and_the_start_page():
     assert [(frame["caption"], frame["url"]) for frame in page.frames] == [
         ("Base", "/gallery/"), ("Charts", "/chart_gallery/"),
         ("Advanced", "/advanced_gallery/"), ("Examples", "/examples_gallery/")]
-    slider = builder.source.get_node_by_attr("id", "gallery-softness")
-    assert slider.attr["value"] == "^.softness" and slider.attr["live"]
-    assert slider.attr["thin"] and slider.attr["lbl"] == "Background"
-    assert slider.parent_node.value.nodes[0].attr["id"] == "gallery-touch-mode"
-    assert slider.parent_node.value.nodes[1] is slider
-    assert slider.parent_node.value.nodes[2].attr["id"] == "gallery-tree-inset"
+    for control in ("gallery-touch-mode", "gallery-softness", "gallery-tree-inset"):
+        assert builder.source.get_node_by_attr("id", control) is None
     assert builder.source.get_node_by_attr("id", "multiframe-theme") is not None
     assert start.title == "Gallery Python"
     assert builder.source.get_node_by_attr("id", "gallery-title").value == "Gallery Python –"
@@ -139,7 +135,7 @@ def test_the_index_pages_and_the_start_page():
     assert builder.source.get_node_by_attr("id", "multiframe-widget-position").parent_node.attr["datapath"] == "_gramlot.settings"
     assert builder.source.get_node_by_attr("id", "gallery-label-position") is None
     text = builder.to_tytx()
-    assert "^_gramlot.settings.touchMode" in text
+    assert "^_gramlot.settings.touchMode" not in text
 
 
 def test_the_index_page_of_a_gallery_shows_its_introduction_while_no_lesson_is_open():

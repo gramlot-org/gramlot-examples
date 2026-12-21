@@ -1,4 +1,3 @@
-import {gallerySettings} from '../gallery/settings.js';
 import {readFileSync} from 'node:fs';
 import {Bag} from '@gramlot/gramlot/page';
 import {GalleryStart} from '../gallery/gallery-start.js';
@@ -35,15 +34,7 @@ export class Page extends GalleryStart {
     ];
 
     settings(options) {
-        const fields = gallerySettings(options);
-        fields.horizontalSlider({id:'gallery-softness', lbl:'Background', value:'^.softness',
-            min:0, max:100, step:1, live:true, thin:true, showValue:true, width:'100%'});
-        fields.horizontalSlider({id:'gallery-tree-inset', lbl:'Tree inset (px)', value:'^.treeInset',
-            min:0, max:4, step:1, live:true, thin:true, showValue:true, width:'100%'});
-        fields.dataController({func:'changeTreeInset', width:'^.treeInset'});
-        fields.dataController({func:'setupSoftness', _onStart:true});
-        fields.dataController({func:'changeSoftness', level:'^.softness'});
-        return fields;
+        // Only the shared Appearance section is needed in the hosted gallery.
     }
 
     commandBar(frame) {
@@ -99,6 +90,7 @@ export class Page extends GalleryStart {
     }
 
     center(pane) {
+        pane.dataController({func:'setupSoftness', _onStart:true});
         const stack = pane.stackContainer({node_label:'frames', height:'100%', selectedPage:'^.active'});
         const choices = new Bag();
         let count = 0;

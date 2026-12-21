@@ -1,4 +1,3 @@
-import {gallerySettings} from './settings.js';
 import {IndexPage} from '@gramlot/gramlot/page';
 import {INDEX, lessonUrl} from './lesson-url.js';
 
@@ -24,9 +23,6 @@ export class GalleryIndexPage extends IndexPage {
         pane.stackContainer({node_label:'tabs', height:'100%', selectedPage:'^.active'});
     }
 
-    settings(options) {
-        return gallerySettings(options);
-    }
 
     behavior(shell) {
         shell.value.getNode('frame.left.tree').setAttr({class:'tree-inset', searchAttributes:'tags'});
