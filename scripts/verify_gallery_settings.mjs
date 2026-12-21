@@ -19,7 +19,7 @@ async function check(page,lang,entry,scope,save = true) {
         await nav.getByText('Appearance',{exact:true}).waitFor();
         const labels = await nav.locator('[role=treeitem]').evaluateAll(nodes =>
             nodes.map(node=>node.dataset.path).filter(path=>!path.includes('.')));
-        assert.deepEqual(labels.map(t=>t.trim()),entry==='home' ? ['gallery','tabs','appearance'] : ['gallery','appearance']);
+        assert.deepEqual(labels.map(t=>t.trim()),['gallery','appearance']);
         const touch = scope.locator('#gallery-touch-mode input');
         const original = await touch.inputValue();
         const desired = original==='Off'?'Automatic':'Off';
@@ -53,6 +53,11 @@ async function host(origin,lang) {
     page.setDefaultTimeout(9500);
     try {
         await page.goto(origin);
+        await page.locator('#gallery-sections').waitFor();
+        assert.equal(await page.locator('#multiframe-showTabs').count(), 0);
+        assert.equal(await page.getByRole('tab').count(), 0);
+        await page.locator('gramlot-stack-container iframe[title="Base"]').waitFor();
+        assert.equal(await page.locator('gramlot-tab-container iframe').count(), 0);
         await check(page,lang,'home',page);
         const galleries = {Base:'gallery',Charts:'chart_gallery',Advanced:'advanced_gallery',
             Examples:'examples_gallery',Database:'database_gallery',Asqueel:'asqueel_gallery'};
@@ -65,7 +70,18 @@ async function host(origin,lang) {
                 await page.locator('#gallery-sections').click();
                 await page.getByText(title,{exact:true}).filter({visible:true}).first().click();
             }
-            await check(page,lang,title==='Base'?'frame':'frame-'+title,page.frameLocator(frame),title==='Base');
+            const embedded = page.frameLocator(frame);
+            await embedded.getByRole('treeitem').first().waitFor({state:'attached'});
+            await embedded.locator('#index-settings-button').waitFor({state:'attached'});
+            assert.equal(await embedded.locator('#index-settings-button').isVisible(), false, title);
+            assert.equal(await embedded.getByRole('toolbar',{name:'Gallery tools'}).count(), 0, title);
+            const gear = page.getByRole('button',{name:'Settings',exact:true});
+            const nav = page.getByRole('navigation',{name:'Settings',exact:true});
+            await gear.click();
+            await nav.getByText('Appearance',{exact:true}).waitFor();
+            await gear.click();
+            await nav.waitFor({state:'hidden'});
+            console.log(lang,title,'only the main toolbar opens Settings');
         }
         for (const [title,path] of available) {
             await page.goto(new URL('/'+path+'/',origin).href);

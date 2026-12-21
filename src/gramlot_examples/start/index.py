@@ -89,13 +89,21 @@ class Page(MultiFramePage):
             self.openframe(sections, caption="Mobile application", icon="home", url="/mobile-application/")
             self.search_trees.append(None)
 
+    def _common_settings(self, options):
+        # The section selector is the only way to switch galleries.
+        pass
+
     def center(self, pane):
-        super().center(pane)
+        stack = pane.stackContainer(node_label="frames", height="100%", selectedPage="^.active")
         choices = Bag()
         for record, tree in zip(self.frames, self.search_trees, strict=True):
+            code = record["code"]
+            panel = stack.contentPane(node_label=code, pageName=code, height="100%", overflow="hidden")
+            panel.iframe(id=f"{self.shell_id}-{code}-iframe", src=f"^.opened.{code}",
+                         title=record["caption"], width="100%", height="100%", display="block",
+                         border=0, copy_paths="_gramlot.settings")
             if tree is None:
                 continue
-            code = record["code"]
             for key, label in search_choices(tree, code, [record["caption"]]):
                 choices.set_item(f"r{len(choices)}", label, key=key)
             child = pane.value.get_node_by_attr("id", f"{self.shell_id}-{code}-iframe")

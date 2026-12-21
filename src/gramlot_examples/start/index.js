@@ -94,11 +94,18 @@ export class Page extends GalleryStart {
         }
     }
 
+    _commonSettings(options) {
+        // The section selector is the only way to switch galleries.
+    }
+
     center(pane) {
-        super.center(pane);
+        const stack = pane.stackContainer({node_label:'frames', height:'100%', selectedPage:'^.active'});
         const choices = new Bag();
         let count = 0;
         for (const [i, {code, caption}] of this.frames.entries()) {
+            const panel = stack.contentPane({node_label:code, pageName:code, height:'100%', overflow:'hidden'});
+            panel.iframe({id:`${this.constructor.shellId}-${code}-iframe`, src:`^.opened.${code}`,
+                title:caption, width:'100%', height:'100%', display:'block', border:0, copy_paths:'_gramlot.settings'});
             const tree = this.searchTrees[i];
             if (!tree) continue;
             for (const [key, label] of searchChoices(tree, code, [caption])) {

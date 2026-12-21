@@ -50,6 +50,8 @@ function createEntry(node, entry) {
 gramlot.addProxy('gallery_index', {
     selectPage(node, {path}) { node.SET("index.navigationSelection", path); },
     mountGuide(node) {
+        // The enclosing gallery already provides Settings in its header.
+        node.SET('index.standalone', window.parent === window);
         mountIndexPage(gramlot.src.renderer, node.parentNode, undefined, undefined,
             {createEntry:entry => createEntry(node, entry)});
     },

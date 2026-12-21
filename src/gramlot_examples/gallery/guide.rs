@@ -153,7 +153,8 @@ pub fn index(index: &'static str, path: &str) -> Vec<El> {
     let navigation = AttrValue::try_from(bag).expect("native gallery navigation");
     IndexPage::new(navigation, "gallery", "Gallery").build(
         |pane| {
-            let mut tools = pane.menu(kw! {presentation:"bar",aria_label:"Gallery tools"});
+            let mut tools = pane.menu(kw! {presentation:"bar",aria_label:"Gallery tools",
+                hidden:"^index.standalone:=!{}"});
             tools.menuline(
                 kw! {id:"index-settings-button",caption:"Settings",icon:"settings",
                 checked:"^.settingsOpen",action:"gramlot_index.indexToggleSettings"},
