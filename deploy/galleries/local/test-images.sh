@@ -21,6 +21,8 @@ trap 'exit 143' TERM
 docker compose up -d --wait fixture-pg
 docker compose up -d python node rust
 for service in python node rust; do
+    actual=$(docker inspect -f '{{.Image}}' "$(docker compose ps -q "$service")")
+    test "$actual" = "$(docker image inspect -f '{{.Id}}' "gramlot-gallery-$service:local")"
     docker inspect --format '{{.Name}} {{.Image}}' "$(docker compose ps -q "$service")"
 done
 origin() {

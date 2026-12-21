@@ -7,14 +7,16 @@ if [ "$#" -ne 3 ]; then
 fi
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 scripts="$here/../../../scripts"
+status=0
 "${PYTHON:-python3}" "$scripts/verify_postgres_gallery_parity.py" \
-    "${1%/}/asqueel_gallery" "${2%/}/asqueel_gallery" "${3%/}/asqueel_gallery"
-node "$scripts/verify_gallery_workspace_navigation.mjs" "$@"
-node "$scripts/verify_base_gallery_parity.mjs" "$@"
-node "$scripts/verify_advanced_gallery_parity.mjs" "$@"
-node "$scripts/verify_customer_record_confirmation.mjs" "$@"
-node "$scripts/verify_asqueel_gallery.mjs" "$@"
-node "$scripts/verify_invoice_tree.mjs" "$@"
-node "$scripts/verify_asqueel_trees.mjs" "$@"
-node "$scripts/verify_chart_gallery_parity.mjs" "$@"
-node "$scripts/verify_pagestore_gallery_parity.mjs" "Python=$1" "JavaScript=$2" "Rust=$3"
+    "${1%/}/asqueel_gallery" "${2%/}/asqueel_gallery" "${3%/}/asqueel_gallery" || status=$?
+node "$scripts/verify_gallery_workspace_navigation.mjs" "$@" || status=$?
+node "$scripts/verify_base_gallery_parity.mjs" "$@" || status=$?
+node "$scripts/verify_advanced_gallery_parity.mjs" "$@" || status=$?
+node "$scripts/verify_customer_record_confirmation.mjs" "$@" || status=$?
+node "$scripts/verify_asqueel_gallery.mjs" "$@" || status=$?
+node "$scripts/verify_invoice_tree.mjs" "$@" || status=$?
+node "$scripts/verify_asqueel_trees.mjs" "$@" || status=$?
+node "$scripts/verify_chart_gallery_parity.mjs" "$@" || status=$?
+node "$scripts/verify_pagestore_gallery_parity.mjs" "Python=$1" "JavaScript=$2" "Rust=$3" || status=$?
+exit "$status"
