@@ -8,13 +8,6 @@ function mount() {
     const pages = files.value.getNodes().map(child => child.attr.pageName);
     const gallery = gramlot.data.getItem('_gramlot.gallery');
     const index = frame.ownerDocument.defaultView;
-    // A gallery index opened before the update can still create bottom tabs.
-    const source = index.gramlot.src.source;
-    const lesson = source.getNodeByAttr('src', frame.getAttribute('src'));
-    const tabs = lesson?.parentNode?.parentNode;
-    if (tabs?.attr.class === 'gallery-variant-tabs' && tabs.attr.tabPosition === 'bottom') {
-        tabs.setAttr({tabPosition:'top'});
-    }
     const host = index.frameElement?.id?.startsWith('multiframe-') ? index.parent : index;
     const view = host.gramlot.data;
     // Only a visible lesson can change the preference. A missing file leaves it intact.
