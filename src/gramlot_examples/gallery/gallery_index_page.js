@@ -39,7 +39,7 @@ function createEntry(node, entry) {
     const current = node.GET(state);
     if (!items.some(v => v.url === current)) node.SET(state, items[0].url);
     const tabs = items.length > 1 && pane.tabContainer({
-        class:'gallery-variant-tabs', tabMode:'tabs', tabPosition:'top', selectedPage:'^'+state, height:'100%'});
+        class:'gallery-variant-tabs', tabMode:'tabBar', tabPosition:'top', selectedPage:'^'+state, height:'100%'});
     for (const item of items) {
         const panel = tabs ? tabs.contentPane({title:item.title, pageName:item.url, height:'100%'}) : pane;
         panel.iframe({src:item.url, title:item.title, copy_paths:'_gramlot.settings',
