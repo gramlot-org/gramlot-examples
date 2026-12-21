@@ -109,7 +109,7 @@ class GalleryPage(Page):
         actions.a(id="gallery-direct-link", href=direct, target="_blank", rel="noopener", hidden=True)
         actions.button(aria_label="Direct link", icon="link", title="Open this variant in a new tab",
                        action="document.getElementById('gallery-direct-link').click()")
-        actions.button(icon="cursor", aria_label="Inspector", title="Open Inspector", action=INSPECT)
+        actions.button(icon="tree", aria_label="Inspector", title="Open Inspector", action=INSPECT)
         tabs = frame.contentPane(region="center").tabContainer(
             tabMode="underline", height="100%", selectedPage="^_gramlot.gallery.panel")
         example = tabs.contentPane(title="Example", pageName="example", height="100%", overflow="auto",

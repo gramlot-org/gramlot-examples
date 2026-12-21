@@ -234,7 +234,7 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         kw! {icon:"link",aria_label:"Direct link",title:"Open this variant in a new tab",
         action:"document.getElementById('gallery-direct-link').click()"},
     );
-    actions.button(kw! {icon:"cursor",aria_label:"Inspector",title:"Open Inspector",action:"this.SET('.panel', 'example'); gramlot.dev.openInspector()"});
+    actions.button(kw! {icon:"tree",aria_label:"Inspector",title:"Open Inspector",action:"this.SET('.panel', 'example'); gramlot.dev.openInspector()"});
     if let Some(data) = offline {
         let file = format!("{}.html", data["stem"].as_str().unwrap());
         let url = format!("/serverless/{file}");

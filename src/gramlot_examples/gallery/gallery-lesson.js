@@ -59,7 +59,7 @@ export const galleryLesson = Base => class extends Base {
             actions.button({aria_label:'Direct link', icon:'link', title:'Open this variant in a new tab',
                 action:"document.getElementById('gallery-direct-link').click()"});
         }
-        actions.button({icon:'cursor', aria_label:'Inspector', title:'Open Inspector', action:INSPECT});
+        actions.button({icon:'tree', aria_label:'Inspector', title:'Open Inspector', action:INSPECT});
         const tabs = frame.contentPane({region: 'center'}).tabContainer(
             {tabMode: 'underline', height: '100%', selectedPage: '^_gramlot.gallery.panel'});
         const example = tabs.contentPane({title: 'Example', pageName: 'example', height: '100%', overflow: 'auto',

@@ -68,6 +68,7 @@ try {
         if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'header-'+width+'.png'),animations:'disabled'});
         const inspector = actions.getByRole('button',{name:'Inspector',exact:true});
         await inspector.locator('.icon').waitFor();
+        assert.equal(await inspector.evaluate(el=>el.getRootNode().host.title), 'Open Inspector');
         await inspector.click();
         await lesson.locator('gramlot-tools-inspector').getByText('Gramlot inspector',{exact:true}).waitFor();
         assert.equal(await lesson.getByRole('tab',{name:'Example',exact:true}).getAttribute('aria-selected'),'true');
