@@ -44,6 +44,10 @@ try {
     const first = await check('b01','Example');
     await tab(first,'Code').click();
     await tab(first,'Python').click();
+    for (const key of ['c01','c18','c03']) {
+        const view = await firstView(key,'Code','Python');
+        assert.match(await sourceText(view), /class Page\(/);
+    }
     const python = await firstView('e03','Code','Python');
     await tab(python,'Description').click();
     await firstView('e06','Description');

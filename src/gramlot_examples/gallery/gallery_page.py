@@ -38,7 +38,7 @@ class GalleryPage(Page):
 
     # The file ``foo.js`` is the JavaScript version of the lesson: the browser file is ``foo_aux.js``.
     js_auto_requires = "{page}_aux"
-    js_requires = "gallery_page"
+    js_requires = "gallery_page,gallery_view"
     css_requires = "tree-inset"
 
     # The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
@@ -96,7 +96,7 @@ class GalleryPage(Page):
         direct = lesson_url(f"/{self.lesson_gallery.code}/{lesson}")
         title = getattr(self.application, "gallery_titles", {}).get(direct, card["title"])
         root.dataSetter("_gramlot.gallery", texts)
-        root.dataController("window.frameElement?.dispatchEvent(new CustomEvent('gallery:lesson-ready', {bubbles:true, composed:true}))",
+        root.dataController("gramlot.gallery_view?.mount()",
                             _init=True)
         frame = root.borderContainer(class_="gramlot-gallery-frame", height="100dvh")
         header = frame.contentPane(region="top", datapath="_gramlot.gallery").header(

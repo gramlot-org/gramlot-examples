@@ -42,52 +42,10 @@ function createEntry(node, entry) {
         class:'gallery-variant-tabs', tabMode:'underline', tabPosition:'top', selectedPage:'^'+state, height:'100%'});
     for (const item of items) {
         const panel = tabs ? tabs.contentPane({title:item.title, pageName:item.url, height:'100%'}) : pane;
-        panel.iframe({class:'gallery-lesson-frame', src:item.url, title:item.title, copy_paths:'_gramlot.settings',
+        panel.iframe({src:item.url, title:item.title, copy_paths:'_gramlot.settings',
             width:'100%', height:'100%', border:0, display:'block', loading:'lazy'});
     }
 }
-
-// A lesson can start even when an older gallery index is still open.
-// Listen synchronously so the requested panel is ready before first paint.
-document.addEventListener('gallery:lesson-ready', event => {
-    const frame = event.composedPath()[0];
-    if (!frame.matches?.('iframe.gallery-lesson-frame')) return;
-    const lesson = frame.contentWindow.gramlot;
-    const files = lesson.src.source.getNodeByAttr('id', 'gallery-sources');
-    if (!files) return;
-    const pages = files.value.getNodes().map(child => child.attr.pageName);
-    const gallery = lesson.data.getItem('_gramlot.gallery');
-    const host = window.frameElement?.id?.startsWith('multiframe-') ? window.parent : window;
-    const view = host.gramlot.data;
-    // Only a visible lesson can change the preference. A missing file leaves it intact.
-    const restore = () => {
-        const panel = view.getItem('index.lessonPanel');
-        const source = view.getItem('index.lessonSource');
-        const match = pages.find(name => name.toLowerCase() === source);
-        if (match) gallery.setItem('sourceLanguage', match);
-        if (panel) gallery.setItem('panel', panel);
-    };
-    restore();
-    // Initial selection by the source tabs is not a user change of language.
-    if (!gallery.getItem('sourceLanguage') && pages.length) gallery.setItem('sourceLanguage', pages[0]);
-    gallery.subscribe('galleryView', {any: ({node}) => {
-        if (!frame.getClientRects().length) return;
-        if (node.label === 'panel') view.setItem('index.lessonPanel', node.getValue());
-        if (node.label === 'sourceLanguage') {
-            const name = node.getValue()?.toLowerCase();
-            if (name && !name.startsWith('helper_')) view.setItem('index.lessonSource', name);
-        }
-    }});
-    // Existing frames keep their demo state when the reader returns to them.
-    let visible = Boolean(frame.getClientRects().length);
-    const observer = new ResizeObserver(() => {
-        const shown = Boolean(frame.getClientRects().length);
-        if (shown && !visible) restore();
-        visible = shown;
-    });
-    observer.observe(frame);
-    frame.contentWindow.addEventListener('pagehide', () => observer.disconnect(), {once:true});
-});
 
 gramlot.addProxy('gallery_index', {
     selectPage(node, {path}) { node.SET("index.navigationSelection", path); },

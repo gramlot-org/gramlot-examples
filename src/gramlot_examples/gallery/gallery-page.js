@@ -36,7 +36,7 @@ export function galleryPageClass(Base) {
     class GalleryPage extends galleryLesson(Base) {
         // The browser logic in `gallery_page.js`, beside this file.
         static module_url = import.meta.url;
-        static js_requires = 'gallery_page';
+        static js_requires = 'gallery_page,gallery_view';
         static css_requires = 'tree-inset';
 
         get lessonGallery() {

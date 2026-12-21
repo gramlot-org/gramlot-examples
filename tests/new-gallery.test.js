@@ -467,7 +467,7 @@ for (const remoteEdit of [false, true]) {
 }
 
 test('GalleryPage is a page class with browser logic and framework styles', () => {
-    assert.ok(GalleryPage.js_requires === 'gallery_page' && GalleryPage.css_requires === 'tree-inset');
+    assert.ok(GalleryPage.js_requires === 'gallery_page,gallery_view' && GalleryPage.css_requires === 'tree-inset');
     assert.equal(GalleryPage.js_auto_requires, '{page}_aux');
     assert.equal(typeof GalleryPage.prototype.wrapperData, 'function');
     assert.equal(typeof GalleryPage.prototype.wrapperGallery, 'function');
