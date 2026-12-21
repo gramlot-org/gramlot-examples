@@ -25,9 +25,9 @@ try {
 
 const db = await openInvoiceDatabase();
 try {
-    const states = await db.query('invc.state', ['code','name'], [], ['code'], 1);
+    const states = await db.query('invc.state', ['code','name'], [], ['code'], 1).fetch();
     assert.equal(states.length, 1);
-    const customers = await db.query('invc.customer', ['id','account_name'], [], ['id'], 1);
+    const customers = await db.query('invc.customer', ['id','account_name'], [], ['id'], 1).fetch();
     assert.equal(customers.length, 1);
     const rows = await db.table('invc.invoice_row').query({
         columns: '@invoice_id.@customer_id.account_name AS customer_name, @product_id.code AS product_code',
