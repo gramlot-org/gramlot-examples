@@ -100,6 +100,15 @@ try {
     const text = await sourceText(changed);
     assert.match(text, /class Page\(/);
     assert.notEqual(text, previous);
+    const menus = await check('menu-02','Code','Python');
+    await tab(menus,'Example').click();
+    const header = await menus.getByRole('toolbar',{name:'Lesson'}).boundingBox();
+    for (const name of ['Menus','Toolbars and slotbars','Icons']) {
+        const box = await tab(index,name).boundingBox();
+        assert.ok(box.y + box.height <= header.y + 1, name+' must be above the lesson');
+    }
+    const inner = await tab(menus,'Open a menu').boundingBox();
+    assert.ok(inner.y > header.y + header.height);
     await page.reload();
     await switchSection(page,'Base');
     await check('b01','Example');
