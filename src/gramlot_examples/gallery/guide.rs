@@ -227,7 +227,6 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         flex_wrap:"wrap",gap:"0.35rem 0.75rem",padding:"6px 0.75rem"},
     );
     bar.h2(kw! {title:variant_title,margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(heading);
-    bar.div(kw! {id:"gallery-variant-slot",display:"contents"});
     let mut actions = bar.div(
         kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
         gap:"0.25rem",margin_left:"auto",style:"--gramlot-button-padding:4px"},

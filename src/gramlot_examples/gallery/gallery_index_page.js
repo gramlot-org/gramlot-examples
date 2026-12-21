@@ -30,9 +30,7 @@ function overview(pane, entry, navigation) {
     }
 }
 
-const groups = new Map();
-
-// Keep each variant alive while the lesson menu switches between frames.
+// Keep each variant's live example and code together when switching tabs.
 function createEntry(node, entry) {
     const pane = node.parentNode.builder.wrapSource(entry.pane);
     if (entry.node.attr.intro) return overview(pane, entry, node.GET('.navigation'));
@@ -40,19 +38,16 @@ function createEntry(node, entry) {
     const state = 'index.variants.' + entry.path;
     const current = node.GET(state);
     if (!items.some(v => v.url === current)) node.SET(state, items[0].url);
-    const stack = items.length > 1 && pane.stackContainer({selectedPage:'^'+state, height:'100%'});
+    const tabs = items.length > 1 && pane.tabContainer({
+        class:'gallery-variant-tabs', tabMode:'underline', tabPosition:'top', selectedPage:'^'+state, height:'100%'});
     for (const item of items) {
-        if (stack) groups.set(new URL(item.url, document.baseURI).href, {
-            items, active:item, select:url => node.SET(state, url)
-        });
-        const panel = stack ? stack.contentPane({pageName:item.url, height:'100%'}) : pane;
+        const panel = tabs ? tabs.contentPane({title:item.title, pageName:item.url, height:'100%'}) : pane;
         panel.iframe({src:item.url, title:item.title, copy_paths:'_gramlot.settings',
             width:'100%', height:'100%', border:0, display:'block', loading:'lazy'});
     }
 }
 
 gramlot.addProxy('gallery_index', {
-    variantGroup(frame) { return groups.get(frame.src); },
     selectPage(node, {path}) { node.SET("index.navigationSelection", path); },
     mountGuide(node) {
         // The enclosing gallery already provides Settings in its header.

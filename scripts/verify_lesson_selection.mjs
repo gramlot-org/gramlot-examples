@@ -83,11 +83,14 @@ try {
     for (const key of ['w13','w14','w15']) {
         const variant = await check(key,'Example');
         await variant.locator('#choice input').first().waitFor();
-        const toolbar = variant.getByRole('toolbar',{name:'Lesson'});
-        const menu = await toolbar.locator('#gallery-variant').boundingBox();
-        const title = await toolbar.getByRole('heading').boundingBox();
-        assert.ok(menu.x >= title.x + title.width && menu.y < title.y + title.height);
-        assert.equal(await index.getByRole('tab').count(),0);
+        const tabs = index.locator('.gallery-variant-tabs:visible').getByRole('tab');
+        assert.equal(await tabs.count(),3);
+        const header = await variant.getByRole('toolbar',{name:'Lesson'}).boundingBox();
+        for (const tab of await tabs.all()) {
+            const box = await tab.boundingBox();
+            assert.ok(box.y + box.height <= header.y + 1, 'Variant tabs belong above the lesson');
+        }
+        assert.equal(await variant.locator('#gallery-variant').count(),0);
     }
     const last = await check('w15','Example');
     await tab(last,'Code').click();

@@ -1,4 +1,3 @@
-import {chooseVariant} from './hosted-guide.mjs';
 // Pass the site root. Check the hosted selector and the standalone page on a phone.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -42,7 +41,10 @@ try {
         assert.ok(strip.y >= heading.y + heading.height);
         if (!mobile) {
             const search = await base.getByRole('searchbox').boundingBox();
-            assert.ok(Math.abs(search.y + search.height/2 - heading.y - heading.height/2) < 6);
+            const active = await base.getByRole('tab',{selected:true}).boundingBox();
+            assert.ok(Math.abs(search.y + search.height/2 - active.y - active.height/2) < 6);
+            assert.ok(active.y + active.height <= heading.y);
+            assert.equal(await lesson.locator('#gallery-variant').count(),0);
         }
         for (const button of await buttons.all()) await button.locator('.icon').waitFor();
         const heights = await buttons.evaluateAll(nodes => nodes.map(n=>n.getBoundingClientRect().height));
@@ -69,7 +71,7 @@ try {
         if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'header-'+width+'.png'),animations:'disabled'});
         if (!mobile) {
             const switchTo = async name => {
-                await chooseVariant(base,name);
+                await base.getByRole('tab',{name,exact:true}).click();
                 const frame = base.frameLocator('iframe[title="'+name+'"]:visible');
                 await frame.getByRole('toolbar',{name:'Lesson'}).waitFor();
                 return frame;
@@ -91,8 +93,8 @@ try {
             assert.equal(await single.locator('.gallery-lesson-actions button').count(),3);
             if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'single.png')});
             await selectLesson('Initial values and draft data');
-            await base.frameLocator('iframe[title="Defaults and setters"]:visible').locator('#gallery-variant').waitFor();
-            assert.equal(await base.getByRole('tab').count(),0);
+            await base.getByRole('tab',{name:'Defaults and setters'}).waitFor();
+            assert.equal(await base.getByRole('tab').count(),2);
             const defaults = base.frameLocator('iframe[title="Defaults and setters"]:visible');
             await defaults.getByRole('tab',{name:'Example',exact:true}).click();
             const customer = defaults.getByRole('textbox',{name:'Customer'});

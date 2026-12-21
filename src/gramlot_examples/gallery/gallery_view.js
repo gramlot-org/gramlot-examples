@@ -1,22 +1,3 @@
-function variantGroup() {
-    const frame = window.frameElement;
-    return frame?.ownerDocument.defaultView.gramlot?.gallery_index?.variantGroup?.(frame);
-}
-
-function mountVariants() {
-    const group = variantGroup();
-    if (!group) return;
-    const slot = gramlot.src.source.getNodeByAttr('id', 'gallery-variant-slot');
-    const pane = gramlot.src.builder.wrapSource(slot);
-    const selector = pane.div({display:'flex', align_items:'center', min_width:0, gap:'0.3rem'});
-    selector.span('–', {font_weight:700});
-    const menu = selector.menu({presentation:'bar', aria_label:'Variant', min_width:0});
-    const list = menu.menuline({id:'gallery-variant', caption:group.active.title, font_weight:700}).menu();
-    for (const item of group.items) {
-        list.menuline({caption:item.title}).dataController({func:'gramlot.gallery_view.choose', url:item.url});
-    }
-}
-
 // Each lesson reads its own selection before rendering. An already open
 // index needs no event listener or callback from the same release.
 function mount() {
@@ -59,13 +40,4 @@ function mount() {
     window.addEventListener('pagehide', () => observer.disconnect(), {once:true});
 }
 
-gramlot.addProxy('gallery_view', {
-    mount() {
-        mount();
-        mountVariants();
-    },
-    choose(node, {url}) {
-        const group = variantGroup();
-        if (group?.items.some(item => item.url === url)) group.select(url);
-    }
-});
+gramlot.addProxy('gallery_view', {mount});

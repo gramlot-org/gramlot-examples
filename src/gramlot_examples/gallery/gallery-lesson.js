@@ -52,7 +52,6 @@ export const galleryLesson = Base => class extends Base {
         const bar = header.div({role:'toolbar', aria_label:'Lesson', display:'flex', align_items:'center',
             flex_wrap:'wrap', gap:'0.35rem 0.75rem', padding:'6px 0.75rem'});
         bar.h2(lessonTitle ?? card.title, {title:card.title, margin:'0', font_size:'1.08rem', line_height:'1.3', overflow_wrap:'anywhere'});
-        bar.div({id:'gallery-variant-slot', display:'contents'});
         const actions = bar.div({class:'gallery-lesson-actions', display:'flex', align_items:'center',
             gap:'0.25rem', margin_left:'auto', style:'--gramlot-button-padding:4px'});
         header.p(card.description, {margin:'0', padding:'0.5rem 0.75rem', line_height:'1.45',
