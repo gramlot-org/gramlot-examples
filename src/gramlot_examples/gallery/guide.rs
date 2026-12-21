@@ -1,6 +1,8 @@
 use gramlot_rust_server::{
+    bag::{Bag, BagNode},
     kw,
-    recipe::{AttrValue, El, Pane},
+    multi_frame::{Frame, IndexPage, MultiFramePage},
+    recipe::{AttrValue, Child, El, Pane},
 };
 use serde_json::Value;
 use std::sync::OnceLock;
@@ -39,105 +41,133 @@ fn items<'a>(node: &'a Value, name: &str) -> &'a [Value] {
 fn title(node: &Value) -> &str {
     node["title"].as_str().unwrap()
 }
-fn link(pane: &mut impl Pane, label: &str, url: &str) {
-    pane.a(kw! {href:url, padding:"5px 8px"}).set_text(label);
+fn lesson_url(path: &str) -> String {
+    format!("{path}?wrapper=data,gallery")
 }
-fn links(pane: &mut impl Pane, variants: &[Value]) {
-    let mut bar = pane.div(kw! {display:"flex",flex_wrap:"wrap",gap:"6px"});
-    for variant in variants {
-        link(&mut bar, title(variant), variant["url"].as_str().unwrap());
-    }
+fn settings(parent: &mut Child<'_>) {
+    let mut fields = parent.formlet(kw! {columns:1,lbl_position:"L"});
+    fields.filteringSelect(
+        kw! {validate_notnull:true,lbl:"Touch mode",id:"gallery-touch-mode",
+        value:"^_gramlot.settings.touchMode",default:"auto",values:"auto:Automatic,on:On,off:Off"},
+    );
+}
+
+fn home(index: &'static str) -> Vec<El> {
+    let catalog = sections(index);
+    let version = catalog[0]["revision"].as_str().unwrap_or("unversioned");
+    let heading = format!("Gramlot Gallery · Rust · {version}");
+    let urls: Vec<_> = catalog
+        .iter()
+        .map(|s| format!("/{}/", s["mount"].as_str().unwrap()))
+        .collect();
+    let frames: Vec<_> = catalog
+        .iter()
+        .zip(&urls)
+        .map(|(s, url)| Frame {
+            caption: title(s),
+            url,
+            icon: match s["mount"].as_str().unwrap() {
+                "gallery" => "home",
+                "chart_gallery" => "chart",
+                "advanced_gallery" => "code",
+                "examples_gallery" => "layers",
+                _ => "database",
+            },
+        })
+        .collect();
+    MultiFramePage::new(&frames,"gallery","Gallery").build(|top|{
+        let mut header=top.header(kw!{datapath:"multiframe",display:"flex",align_items:"center",gap:"6px",
+            padding:"1px 10px",min_width:0,class:"gramlot-index-header"});
+        header.img(kw!{src:catalog[0]["logo"].as_str().unwrap(),alt:"",width:"40px",height:"40px",flex_shrink:0});
+        header.span(kw!{title:heading.as_str(),class:"gallery-title",flex:1,min_width:0,font_weight:700,
+            white_space:"nowrap",overflow:"hidden",text_overflow:"ellipsis"}).set_text(heading.as_str());
+        header.span(kw!{title:heading.as_str(),class:"gallery-branch",flex:1,min_width:0,font_weight:700})
+            .set_text(version.split(" · ").next().unwrap());
+        header.callbackSelect(kw!{id:"gallery-search",variant:"search",value:"^.searchChoice",callback:"searchGalleries",
+            placeholder:"Search all galleries",aria_label:"Search all galleries",
+            width:"var(--gallery-search-width, clamp(12rem, 32vw, 22rem))",
+            style:"--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)"});
+        let mut menu=header.menu(kw!{id:"multiframe-menubar",presentation:"bar",labelPosition:"tooltip",
+            icon_size:20,width:"max-content",flex:"0 0 auto",aria_label:"Tools"});
+        MultiFramePage::menu(&mut menu,&frames);
+    },|pane,targets|{
+        let mut choices=Vec::new();
+        for (i,section) in catalog.iter().enumerate(){
+            let code=format!("frame_{i}");
+            let mount=section["mount"].as_str().unwrap();
+            let mut add=|url:String,label:String|{
+                choices.push(BagNode::new(format!("r{}",choices.len()),Value::String(label))
+                    .attr("key",format!("{code}|{url}")));
+            };
+            add(format!("#{mount}"),format!("Overview · {}",title(section)));
+            for group in items(section,"groups"){
+                let trail=format!("{} › {}",title(section),title(group));
+                add(format!("#{mount}-{}",group["key"].as_str().unwrap()),format!("Overview · {trail}"));
+                for entry in items(group,"pages"){
+                    for v in items(entry,"variants"){
+                        add(lesson_url(v["url"].as_str().unwrap()),format!("{} · {} · {} · {trail}",
+                            title(v),v["key"].as_str().unwrap(),title(entry)));
+                    }
+                }
+            }
+            pane.dataController(kw!{func:"openSearchResult",choice:"^.searchChoice",frame:code.as_str(),
+                ready:format!("^.ready.{code}"),target:targets[i].node_attr()});
+        }
+        let search:Bag=choices.into_iter().collect();
+        pane.dataSetter(kw!{destination_path:".searchIndex",value:search});
+    },|parent|{
+        settings(parent);
+        let mut fields=parent.formlet(kw!{columns:1,lbl_position:"L"});
+        fields.horizontalSlider(kw!{id:"gallery-softness",lbl:"Background",value:"^.softness",min:0,max:100,step:1,live:true,thin:true,showValue:true,width:"100%"});
+        fields.horizontalSlider(kw!{id:"gallery-tree-inset",lbl:"Tree inset (px)",value:"^.treeInset",min:0,max:4,step:1,live:true,thin:true,showValue:true,width:"100%"});
+        fields.dataController(kw!{func:"changeTreeInset",width:"^.treeInset"});
+        fields.dataController(kw!{func:"setupSoftness",_onStart:true});
+        fields.dataController(kw!{func:"changeSoftness",level:"^.softness"});
+    })
 }
 
 pub fn index(index: &'static str, path: &str) -> Vec<El> {
-    let mut page = Vec::new();
-    let mut main=page.main(kw!{padding:"1rem",max_width:"75rem",margin:"auto",overflow:"auto",height:"100%",box_sizing:"border-box"});
-    let revision = sections(index)[0]["revision"].as_str().unwrap_or("unversioned");
-    main.h1(kw! {}).set_text(format!("Gramlot Gallery · Rust · {revision}"));
-    let mut nav = main.div(kw! {display:"flex",flex_wrap:"wrap"});
-    let mut choices = Vec::new();
-    for section in sections(index) {
-        link(
-            &mut nav,
-            title(section),
-            &format!("/{}/", section["mount"].as_str().unwrap()),
-        );
-        for group in items(section, "groups") {
-            for entry in items(group, "pages") {
-                for v in items(entry, "variants") {
-                    choices.push(format!(
-                        "{}:{} · {} · {} · {}",
-                        v["url"].as_str().unwrap(),
-                        title(entry),
-                        title(v),
-                        v["key"].as_str().unwrap(),
-                        title(section)
-                    ));
-                }
-            }
-        }
+    if path == "/" {
+        return home(index);
     }
-    main.filteringSelect(kw!{lbl:"Search",value:"^guide.link",values:choices.join("\n"),separator:"\n",variant:"search",width:"min(80vw,32rem)"});
-    main.dataController(kw! {script:"if (url) window.location.assign(url)",url:"^guide.link"});
-    for section in sections(index) {
-        let home = format!("/{}/", section["mount"].as_str().unwrap());
-        if !path.starts_with(&home) && !(path == "/" && home == "/gallery/") {
-            continue;
-        }
-        main.h2(kw! {})
-            .set_text(format!("{} · Overview", title(section)));
-        main.p(kw! {}).set_text(section["intro"].as_str().unwrap());
-        main.p(kw!{}).set_text("Choose a group, then a variant. Each example includes its source code and any available data.");
-        if home == "/examples_gallery/" {
-            link(
-                &mut main,
-                "Gramlot Studio",
-                "https://github.com/gramlot-org/gramlot-studio",
+    let section = sections(index)
+        .iter()
+        .find(|s| s["mount"] == path.trim_matches('/'))
+        .expect("registered gallery index");
+    let tree = if std::env::var("ASQUEEL_PG_DSN")
+        .unwrap_or_default()
+        .is_empty()
+    {
+        section["localNavigation"].as_str()
+    } else {
+        None
+    }
+    .unwrap_or_else(|| section["navigation"].as_str().unwrap());
+    let bag = gramlot_rust_server::bag::read_bag(tree).expect("generated gallery navigation");
+    let navigation = AttrValue::try_from(bag).expect("native gallery navigation");
+    IndexPage::new(navigation, "gallery", "Gallery").build(
+        |pane| {
+            let mut tools = pane.menu(kw! {presentation:"bar",aria_label:"Gallery tools"});
+            tools.menuline(
+                kw! {id:"index-settings-button",caption:"Settings",icon:"settings",
+                checked:"^.settingsOpen",action:"gramlot_index.indexToggleSettings"},
             );
-        }
-        let mut list=main.div(kw!{display:"grid",grid_template_columns:"repeat(auto-fit,minmax(min(100%,19rem),1fr))",gap:"1rem"});
-        for group in items(section, "groups") {
-            let url = format!("{}guide/{}", home, group["key"].as_str().unwrap());
-            if path != home && path != "/" && path != url {
-                continue;
-            }
-            let mut card=list.section(kw!{padding:"1rem",background:"var(--gramlot-surface-subtle)",border_radius:"0.6rem"});
-            link(&mut card, &format!("{} · Overview", title(group)), &url);
-            card.p(kw! {}).set_text(group["intro"].as_str().unwrap());
-            if path != url {
-                continue;
-            }
-            if group["key"] == "grid" {
-                link(
-                    &mut card,
-                    "Charts · From grid to snapshots",
-                    "/gallery/pages/05-charts/05-snapshots",
-                );
-            }
-            for entry in items(group, "pages") {
-                card.h3(kw! {}).set_text(format!(
-                    "{}{}",
-                    title(entry),
-                    if entry["server"] == true {
-                        " · Server"
-                    } else {
-                        ""
-                    }
-                ));
-                links(&mut card, items(entry, "variants"));
-            }
-        }
-    }
-    page
+        },
+        |shell, tree| {
+            shell.dataController(kw! {func:"gramlot.gallery_index.mountGuide",_onStart:true});
+            shell.dataController(
+                kw! {func:"gramlot.gallery_index.closePhoneDrawer",active:"^.active",_onStart:true},
+            );
+            shell.dataController(
+                kw! {func:"gramlot.gallery_index.openLesson",subscribe_galleryOpen:true,
+                navigation:"=.navigation",tree:tree.node_attr()},
+            );
+        },
+        settings,
+    )
 }
 
-pub fn lesson(
-    index: &'static str,
-    path: &str,
-    data: Option<&str>,
-    nodes: Vec<El>,
-    files: &[(&str, &str)],
-) -> Vec<El> {
+pub fn data(data: Option<&str>, nodes: Vec<El>) -> Vec<El> {
     let mut page = Vec::new();
     if let Some(text) = data {
         let bag = gramlot_rust_server::bag::read_bag(text.trim()).expect("validated lesson data");
@@ -149,6 +179,12 @@ pub fn lesson(
             page.dataSetter(kw! {destination_path:n.label.as_str(),value:value});
         }
     }
+    page.extend(nodes);
+    page
+}
+
+pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &str)]) -> Vec<El> {
+    let mut page = Vec::new();
     if files.is_empty() {
         page.extend(nodes);
         return page;
@@ -158,6 +194,7 @@ pub fn lesson(
     let mut variant_title = "";
     let mut summary = "";
     let mut offline = None;
+    let mut key = "";
     for section in sections(index) {
         for group in items(section, "groups") {
             for entry in items(group, "pages") {
@@ -167,46 +204,40 @@ pub fn lesson(
                     variant_title = title(active);
                     offline = active["offline"].as_object();
                     summary = active["description"].as_str().unwrap_or_default();
-                    let mut bar = body.div(
-                        kw! {display:"flex",flex_wrap:"wrap",align_items:"center",padding:"6px"},
-                    );
-                    link(&mut bar, "Gramlot · Rust", "/");
-                    link(
-                        &mut bar,
-                        title(group),
-                        &format!(
-                            "/{}/guide/{}",
-                            section["mount"].as_str().unwrap(),
-                            group["key"].as_str().unwrap()
-                        ),
-                    );
-                    if variants.len() > 1 {
-                        links(&mut body, variants);
-                    }
+                    key = active["key"].as_str().unwrap();
                 }
             }
         }
     }
-    let mut header = body.header(kw! {class:"gallery-lesson-header",border_bottom:"1px solid var(--gramlot-border)"});
-    let mut bar = header.div(kw! {role:"toolbar",aria_label:"Lesson",display:"flex",align_items:"center",
-        flex_wrap:"wrap",gap:"0.35rem 0.75rem",padding:"6px 0.75rem"});
+    body.dataSetter(kw!{destination_path:"_gramlot.gallery.panel",value:"example"});
+    let mut header = body.header(
+        kw! {datapath:"_gramlot.gallery",class:"gallery-lesson-header",border_bottom:"1px solid var(--gramlot-border)"},
+    );
+    let mut bar = header.div(
+        kw! {role:"toolbar",aria_label:"Lesson",display:"flex",align_items:"center",
+        flex_wrap:"wrap",gap:"0.35rem 0.75rem",padding:"6px 0.75rem"},
+    );
     bar.h2(kw! {title:variant_title,margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(heading);
-    let mut actions = bar.div(kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
-        gap:"0.25rem",margin_left:"auto",style:"--gramlot-button-padding:4px"});
-    actions.a(kw! {id:"gallery-direct-link",href:path,target:"_blank",rel:"noopener",hidden:true});
-    actions.button(kw! {icon:"link",aria_label:"Direct link",title:"Open this variant in a new tab",
-        action:"document.getElementById('gallery-direct-link').click()"});
-    actions.button(kw! {icon:"cursor",aria_label:"Inspector",title:"Open Inspector",action:"gramlot.dev.openInspector()"});
+    let mut actions = bar.div(
+        kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
+        gap:"0.25rem",margin_left:"auto",style:"--gramlot-button-padding:4px"},
+    );
+    actions.a(kw! {id:"gallery-direct-link",href:lesson_url(path).as_str(),target:"_blank",rel:"noopener",hidden:true});
+    actions.button(
+        kw! {icon:"link",aria_label:"Direct link",title:"Open this variant in a new tab",
+        action:"document.getElementById('gallery-direct-link').click()"},
+    );
+    actions.button(kw! {icon:"cursor",aria_label:"Inspector",title:"Open Inspector",action:"this.SET('.panel', 'example'); gramlot.dev.openInspector()"});
     if let Some(data) = offline {
         let file = format!("{}.html", data["stem"].as_str().unwrap());
         let url = format!("/serverless/{file}");
-        actions.a(kw! {id:"gallery-offline-file",href:url.as_str(),download:file.as_str(),hidden:true});
+        actions.a(kw! {id:"gallery-offline-file",href:url.as_str(),download:format!("{key}.html"),hidden:true});
         actions.button(kw! {icon:"download",aria_label:"Download HTML",title:"Download the serverless example for offline use",
             action:"document.getElementById('gallery-offline-file').click()"});
     }
     header.p(kw! {margin:"0",padding:"0.5rem 0.75rem",line_height:"1.45",background:"var(--gramlot-surface-subtle)",
         border_top:"1px solid var(--gramlot-border)"}).set_text(summary);
-    let mut tabs = body.tabContainer(kw! {tabMode:"underline",flex:1,min_height:0});
+    let mut tabs = body.tabContainer(kw! {tabMode:"underline",selectedPage:"^_gramlot.gallery.panel",flex:1,min_height:0});
     let mut example =
         tabs.contentPane(kw! {title:"Example",pageName:"example",overflow:"auto",height:"100%"});
     for child in nodes {
@@ -260,7 +291,8 @@ pub fn lesson(
             .set_text("Download serverless example");
         let source = format!("{stem}.grmlt");
         let url = format!("/serverless/{source}");
-        pane.a(kw! {href:url.as_str(),download:source.as_str()}).set_text("Download .grmlt");
+        pane.a(kw! {href:url.as_str(),download:format!("{key}.grmlt")})
+            .set_text("Download .grmlt");
         pane.p(kw! {}).set_text(
             "Open the HTML file offline. The .grmlt file contains editable Source for Gramlot.",
         );
