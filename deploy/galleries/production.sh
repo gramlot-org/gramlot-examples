@@ -16,8 +16,8 @@ capacity() {
 capacity 9216
 export GALLERY_SERVERLESS_DIR="$work/exports"
 npm run build
-npm run build:serverless
-npm run test:serverless -- "$GALLERY_SERVERLESS_DIR"
+node -e "import('./src/gramlot_examples/chart_gallery/pages/85-chart-reports/sales.js')"
+(
 node "$GRAMLOT_JS_SERVER/serverless/src/cli.js" gallery "$work/site"
 (cd "$work/site" && zip -qr "$OUT/serverless.zip" .)
 unzip -tq "$OUT/serverless.zip"
@@ -26,6 +26,12 @@ diff -qr "$work/site" "$work/check"
 node "$GRAMLOT_JS_SERVER/serverless/scripts/verify_gallery_browser.mjs" "$PWD/node_modules/playwright/index.mjs" chromium "$work/check"
 (cd "$OUT" && sha256sum serverless.zip | tee serverless.sha256 && stat -c %s serverless.zip)
 rm -rf "$work/check" "$work/site"
+) &
+zip_pid=$!
+npm run build:serverless
+npm run test:serverless -- "$GALLERY_SERVERLESS_DIR"
+zip_status=0
+wait "$zip_pid" || zip_status=$?
 # Keep fixture scripts at the same relative depth. Only password volumes remain.
 cp -R "$local_dir/." "$stage/"
 sed -i '\|:/gallery-shared/|d' "$stage/compose.yaml"
@@ -109,15 +115,18 @@ fi
 
 mkdir "$OUT/images"
 cd "$OUT/images"
-cp ../sources ../serverless.sha256 .
+cp ../sources .
+if [[ "$zip_status" == 0 ]]; then cp ../serverless.sha256 .; fi
 for app in "${apps[@]}"; do
   capacity 2048
   skopeo copy --dest-compress "docker-daemon:gramlot-gallery-$app:local" "dir:$app"
   test "$(jq -er .config.digest "$app/manifest.json")" = "${ids[$app]}"
   jq -r '.layers[],.config | .digest | split(":")[1] | .+"  "+.' "$app/manifest.json" | (cd "$app" && sha256sum -c --quiet)
-  skopeo manifest-digest "$app/manifest.json" > "$app.digest"
+  skopeo manifest-digest "$app/manifest.json" | tee "$app.digest"
+  du -sb "$app"
 done
 find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
 echo "checksum=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+test "$zip_status" = 0
 du -sh . ../serverless.zip
 capacity 1024

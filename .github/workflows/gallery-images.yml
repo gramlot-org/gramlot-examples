@@ -99,8 +99,9 @@ jobs:
           "${install[@]}" --prefix "$GRAMLOT_JS"
           "${install[@]}" --prefix "$GRAMLOT_JS/../tools/gramlot-builder"
           npm --prefix "$GRAMLOT_JS" run build
-          "${install[@]}" --prefix "$GRAMLOT_JS_SERVER" "$GRAMLOT_JS" "$PWD"
-          "${install[@]}" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless" playwright
+          "${install[@]}" --prefix "$ASQUEEL_JS" --omit=dev
+          "${install[@]}" --prefix "$GRAMLOT_JS_SERVER" "$GRAMLOT_JS" "$PWD" "$ASQUEEL_JS"
+          "${install[@]}" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless" "$GRAMLOT_JS_SERVER/server" "$ASQUEEL_JS" playwright
           "${install[@]}" --prefix "$GRAMLOT_RUST_SERVER" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless"
           npx --no-install playwright install --with-deps chromium
           # Tree RPC results carry the candidate Gramlot resolver class.
