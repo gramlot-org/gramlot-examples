@@ -118,7 +118,8 @@ class GalleryPage(Page):
                                               datapath="_gramlot.gallery", overflow="auto", detachable=True))
         code = tabs.contentPane(title="Code", pageName="code", height="100%", detachable=True,
                                 datapath="_gramlot.gallery")
-        files = code.tabContainer(tabMode="underline", height="100%")
+        files = code.tabContainer(id="gallery-sources", tabMode="underline", height="100%",
+                                  selectedPage="^.sourceLanguage")
         for caption, _, language in self.code_files:
             name = caption.lower()
             if name not in texts:

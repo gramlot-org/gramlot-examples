@@ -68,7 +68,7 @@ export const galleryLesson = Base => class extends Base {
                 datapath: '_gramlot.gallery', overflow: 'auto', detachable: true}));
         const code = tabs.contentPane({title: 'Code', pageName: 'code', height: '100%', detachable: true,
             datapath: '_gramlot.gallery'});
-        const files = code.tabContainer({tabMode: 'underline', height: '100%', selectedPage:'^.sourceLanguage'});
+        const files = code.tabContainer({id:'gallery-sources', tabMode: 'underline', height: '100%', selectedPage:'^.sourceLanguage'});
         for (const [caption, , language] of this.constructor.codeFiles) {
             const name = caption.toLowerCase();
             if (texts.getNode(name) === null) continue;

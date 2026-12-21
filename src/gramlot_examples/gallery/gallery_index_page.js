@@ -42,12 +42,48 @@ function createEntry(node, entry) {
         class:'gallery-variant-tabs', tabMode:'underline', tabPosition:'bottom', selectedPage:'^'+state, height:'100%'});
     for (const item of items) {
         const panel = tabs ? tabs.contentPane({title:item.title, pageName:item.url, height:'100%'}) : pane;
-        panel.iframe({src:item.url, title:item.title, copy_paths:'_gramlot.settings',
+        panel.iframe({src:item.url, onStarted:'gramlot.gallery_index.trackLesson', title:item.title, copy_paths:'_gramlot.settings',
             width:'100%', height:'100%', border:0, display:'block', loading:'lazy'});
     }
 }
 
 gramlot.addProxy('gallery_index', {
+    trackLesson(node) {
+        const frame = gramlot.dom.getDomNode(node);
+        const lesson = frame.contentWindow.gramlot;
+        const files = lesson.src.source.getNodeByAttr('id', 'gallery-sources');
+        if (!files) return;
+        const pages = files.value.getNodes().map(child => child.attr.pageName);
+        const gallery = lesson.data.getItem('_gramlot.gallery');
+        const host = window.frameElement?.id?.startsWith('multiframe-') ? window.parent : window;
+        const view = host.gramlot.data;
+        // Only a visible lesson can change the preference. A missing file leaves it intact.
+        const restore = () => {
+            const panel = view.getItem('index.lessonPanel');
+            const source = view.getItem('index.lessonSource');
+            const match = pages.find(name => name.toLowerCase() === source);
+            if (match) gallery.setItem('sourceLanguage', match);
+            if (panel) gallery.setItem('panel', panel);
+        };
+        restore();
+        gallery.subscribe('galleryView', {any: ({node}) => {
+            if (!frame.getClientRects().length) return;
+            if (node.label === 'panel') view.setItem('index.lessonPanel', node.getValue());
+            if (node.label === 'sourceLanguage') {
+                const name = node.getValue()?.toLowerCase();
+                if (name && !name.startsWith('helper_')) view.setItem('index.lessonSource', name);
+            }
+        }});
+        // Existing frames keep their demo state when the reader returns to them.
+        let visible = Boolean(frame.getClientRects().length);
+        const observer = new ResizeObserver(() => {
+            const shown = Boolean(frame.getClientRects().length);
+            if (shown && !visible) restore();
+            visible = shown;
+        });
+        observer.observe(frame);
+        frame.contentWindow.addEventListener('pagehide', () => observer.disconnect(), {once:true});
+    },
     selectPage(node, {path}) { node.SET("index.navigationSelection", path); },
     mountGuide(node) {
         // The enclosing gallery already provides Settings in its header.

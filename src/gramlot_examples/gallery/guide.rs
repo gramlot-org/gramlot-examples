@@ -275,7 +275,8 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         detail
     });
     let mut code = tabs.contentPane(kw! {title:"Code",pageName:"code",height:"100%"});
-    let mut sources = code.tabContainer(kw! {tabMode:"underline",height:"100%"});
+    let mut sources = code.tabContainer(kw! {id:"gallery-sources",tabMode:"underline",height:"100%",
+        selectedPage:"^_gramlot.gallery.sourceLanguage"});
     for &(ext, content) in files {
         let label = match ext {
             ".rs" => "Rust",
