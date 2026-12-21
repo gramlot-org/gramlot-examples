@@ -19,7 +19,11 @@ try {
                 await page.goto(new URL('/', origin).href);
                 await page.locator('#gallery-sections').waitFor();
                 const frames = page.locator('iframe[id^="multiframe-frame_"]');
-                assert.deepEqual(await frames.evaluateAll(ns=>ns.map(n=>n.title)),guide.map(s=>s.title));
+                // The image stack mounts the separate Capacitor module on the Python and Node homes.
+                const expected = guide.map(section => section.title);
+                if (languages[i] === 'Python' || languages[i] === 'JavaScript') expected.push('Mobile application');
+                assert.deepEqual(await frames.evaluateAll(ns=>ns.map(n=>n.title)), expected,
+                    languages[i] + ' frame order at ' + width + 'px');
                 const menu = await page.locator('#gallery-sections').boundingBox();
                 const globalSearch = await page.locator('#gallery-search input').boundingBox();
                 assert.ok(globalSearch.x>=0 && globalSearch.x+globalSearch.width<=width);
