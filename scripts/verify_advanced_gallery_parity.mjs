@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {guide} from '../src/gramlot_examples/gallery/guide.js';
-import {languages, openVariant, verifyIndex, verifyCode, tab} from './hosted-guide.mjs';
+import {languages, openVariant, verifyIndex, verifyCode, sourceText, tab} from './hosted-guide.mjs';
 
 const origins = process.argv.slice(2);
 assert.equal(origins.length,languages.length);
@@ -19,11 +19,16 @@ try {
                 const entries = await verifyIndex(page,section,language);
                 const keys = entries.flatMap(e=>e.variants.map(v=>v.key));
                 assert.equal(new Set(keys).size,keys.length);
+                assert.equal(keys.length, mount==='examples_gallery' ? 7 : (language==='Rust' ? 11 : 12));
                 if (mount==='examples_gallery') assert.deepEqual(keys.filter(k=>k.startsWith('tutorial-')),
                     ['tutorial-01','tutorial-02','tutorial-03','tutorial-04']);
                 for (const key of keys) {
                     const lesson=await openVariant(page,key);
                     await verifyCode(lesson,language,key);
+                    if (key==='system-monitor-01') {
+                        await tab(lesson,'Python').click();
+                        assert.match(await sourceText(lesson), /import psutil/);
+                    }
                     if (key==='options-pane') await tab(lesson,'Logic').waitFor();
                 }
                 console.log(language,section.title,keys.length,'ordered variants and sources passed');
