@@ -7,6 +7,14 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+## [0.6.4] — 2026-12-21
+
+### Changed
+
+- Choose a gallery next to the runtime name and manage appearance from the shared settings panel.
+- Switch lesson variants with oval tabs above the lesson. Keep the selected panel and source language when navigating between examples.
+- Identify Python, JavaScript, Rust and Serverless sources by their logos.
+
 ## [0.6.3] — 2026-12-20
 
 ### Added
