@@ -217,7 +217,7 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         }
     }
     body.dataSetter(kw!{destination_path:"_gramlot.gallery.panel",value:"example"});
-    body.dataController(kw! {script:"if (window.frameElement) window.parent.gramlot?.gallery_index?.trackLesson(window.frameElement)",
+    body.dataController(kw! {script:"window.frameElement?.dispatchEvent(new CustomEvent('gallery:lesson-ready', {bubbles:true, composed:true}))",
         _init:true});
     let mut header = body.header(
         kw! {datapath:"_gramlot.gallery",class:"gallery-lesson-header",border_bottom:"1px solid var(--gramlot-border)"},

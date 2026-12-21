@@ -76,6 +76,13 @@ try {
     const restored = await check('b02','Code','Data');
     await tab(restored,'Example').click();
     await check('b01','Example');
+    for (const key of ['w13','w14','w15']) {
+        const variant = await check(key,'Example');
+        await variant.locator('#choice input').first().waitFor();
+        const bar = await index.locator('.gallery-variant-tabs:visible').getByRole('tab',{selected:true}).boundingBox();
+        const header = await variant.getByRole('toolbar',{name:'Lesson'}).boundingBox();
+        assert.ok(bar.y + bar.height <= header.y + 1, 'Variant tabs belong above the lesson');
+    }
     await page.reload();
     await switchSection(page,'Base');
     await check('b01','Example');
