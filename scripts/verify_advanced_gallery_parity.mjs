@@ -28,6 +28,9 @@ try {
                     if (key==='system-monitor-01') {
                         await tab(lesson,'Python').click();
                         assert.match(await sourceText(lesson), /import psutil/);
+                        // Keep the host language selected for the next lesson.
+                        await tab(lesson, language).click();
+                        await lesson.getByRole('tab', {name:language, exact:true, selected:true}).waitFor();
                     }
                     if (key==='options-pane') await tab(lesson,'Logic').waitFor();
                 }
