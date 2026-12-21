@@ -34,6 +34,7 @@ try {
                 assert.ok(globalSearch.x>=0 && globalSearch.x+globalSearch.width<=width);
                 if (mobile) assert.ok(globalSearch.y>=menu.y+menu.height);
                 else assert.ok(Math.abs(globalSearch.y+globalSearch.height/2-menu.y-menu.height/2)<6);
+                await verifyToolbar(page, mobile, expected);
                 let original;
                 for (const section of guide) {
                     const index = await switchSection(page,section.title);
@@ -64,3 +65,40 @@ try {
         }
     }
 } finally {await browser.close();}
+
+// A padded icon used to overflow its own 3rem menu even on wide screens.
+async function verifyToolbar(page, mobile, sections) {
+    const bar = page.locator('#multiframe-menubar');
+    const settings = bar.locator('#multiframe-settings-button');
+    const search = bar.locator('#gallery-search input');
+    const activate = locator => mobile ? locator.tap() : locator.click();
+    if (mobile && sections.includes('Mobile application')) {
+        await activate(bar.locator('#gallery-sections'));
+        await activate(page.getByText('Mobile application', {exact:true}).filter({visible:true}).first());
+        await bar.locator('#gallery-sections').filter({hasText:'Mobile application'}).waitFor();
+    }
+    if (!mobile) await page.setViewportSize({width:1600,height:844});
+    const style = await page.addStyleTag({content: '#multiframe-menubar { --gramlot-button-icon-padding: 10px }'});
+    try {
+        await settings.waitFor();
+        assert.equal(await bar.locator('.toolbar-more:visible').count(), 0);
+        await activate(settings);
+        await page.locator('#multiframe-settings').waitFor();
+        await activate(settings);
+        await page.locator('#multiframe-settings').waitFor({state:'hidden'});
+        const field = await search.boundingBox();
+        if (mobile) {
+            const frame = await page.locator('iframe:visible').first().boundingBox();
+            assert.ok(field.width >= 300 && field.x + field.width <= 390 && field.y + field.height <= frame.y);
+        }
+        await activate(search);
+        await search.fill('Sliders');
+        await page.getByRole('option').filter({hasText: /Sliders/i}).first().waitFor();
+        await search.press('Escape');
+        await search.fill('');
+        await search.blur();
+    } finally {
+        await style.evaluate(node => node.remove());
+        if (!mobile) await page.setViewportSize({width:1280,height:844});
+    }
+}

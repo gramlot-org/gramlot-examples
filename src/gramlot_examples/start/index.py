@@ -40,22 +40,26 @@ class Page(MultiFramePage):
         header = frame.top.header(datapath=self.datapath, display="flex", align_items="center",
                                   gap="6px", padding="1px 10px", min_width=0,
                                   class_="gramlot-index-header")
-        header.img(src=LOGO, alt="", width="40px", height="40px", max_block_size="40px", flex_shrink=0)
-        header.span(self.title + " –", id="gallery-title", class_="gallery-title", font_weight=700, white_space="nowrap")
-        self.gallery_menu(header.menu(id="multiframe-menubar", presentation="bar", flex="1 1 0",
-                                      min_width=0, aria_label="Gallery"))
-        header.callbackSelect(id="gallery-search", variant="search", value="^.searchChoice",
-                              callback="searchGalleries", placeholder="Search all galleries",
-                              aria_label="Search all galleries", width="var(--gallery-search-width, clamp(12rem, 32vw, 22rem))",
-                              style="--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)")
-        self.opensettings(header.menu(presentation="bar", labelPosition="tooltip", icon_size=20,
-                                      flex="0 0 3rem", aria_label=self._texts()["tools"]))
+        header.menu(id="multiframe-menubar", presentation="bar", aria_label="Gallery",
+                    slots="brand,sections,*,search,settings", icon_size=20, labelPosition="tooltip")
         captions = Bag()
         for record in self.frames:
             captions.set_item(record["code"], record["caption"])
         header.dataSetter(".captions", captions)
         header.dataFormula(".activeCaption", formula="captions.getItem(active)",
                            captions="^.captions", active="^.active", _init=True)
+
+    def slot_brand(self, bar):
+        header = bar.menuline(group=True, id="gallery-brand")
+        header.img(src=LOGO, alt="", width="40px", height="40px", max_block_size="40px", flex_shrink=0)
+        header.span(self.title + " –", id="gallery-title", class_="gallery-title", font_weight=700, white_space="nowrap")
+
+    def slot_search(self, bar):
+        header = bar.menuline(group=True, id="gallery-search-group")
+        header.callbackSelect(id="gallery-search", variant="search", value="^.searchChoice",
+                              callback="searchGalleries", placeholder="Search all galleries",
+                              aria_label="Search all galleries", width="var(--gallery-search-width, clamp(12rem, 32vw, 22rem))",
+                              style="--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)")
 
     def menubar(self, bar):
         # MultiFramePage on develop supplies a rail. Use its frame for the gallery toolbar.
@@ -64,7 +68,7 @@ class Page(MultiFramePage):
         bar.set_attr({"id": "gallery-unused-rail"})
         self.command_bar(rail.parent_node)
 
-    def gallery_menu(self, bar):
+    def slot_sections(self, bar):
         sections = bar.menuline(id="gallery-sections", caption="^.activeCaption").menu()
         hosted = self.application.gallery_navigation if self.application is not None else {}
         galleries = list(self.galleries)

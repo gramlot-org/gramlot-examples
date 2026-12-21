@@ -26,7 +26,7 @@ const GALLERIES = {tutorial_gallery: ['tutorial_gallery', 'Tutorial'], gallery: 
     documentation_gallery: ['documentation_gallery', 'Documentation']};
 
 const moduleOf = path => import(pathToFileURL(path).href);
-const builderOf = () => new GramlotBuilder(null, {collections: [layout, tree, inputs, editors]});
+const builderOf = (page = null) => new GramlotBuilder(null, {page, collections: [layout, tree, inputs, editors]});
 
 /** Every node below `bag`, the nodes of the inner Bags included. */
 function nodes(bag, found = []) {
@@ -207,7 +207,7 @@ test('the index pages and the start page', async () => {
     const {Page: Start} = await moduleOf(join(EXAMPLES, 'start/index.js'));
     assert.ok(Start.prototype instanceof MultiFramePage);
     assert.equal(Start.showTabs, false);
-    const page = new Start(), builder = builderOf();
+    const page = new Start(), builder = builderOf(page);
     page.main(builder.root);
     assert.deepEqual(page.frames.map(frame => [frame.caption, frame.url]), [
         ['Base', '/gallery/'], ['Charts', '/chart_gallery/'], ['Advanced', '/advanced_gallery/'],
@@ -218,6 +218,9 @@ test('the index pages and the start page', async () => {
     assert.ok(builder.source.getNodeByAttr('id', 'multiframe-theme'));
     assert.equal(Start.title, 'Gallery JavaScript');
     assert.equal(builder.source.getNodeByAttr('class', 'gallery-title').getValue(), 'Gallery JavaScript –');
+    const bar = builder.source.getNodeByAttr('id', 'multiframe-menubar');
+    assert.deepEqual(bar.getValue().getNodes().map(item => item.attr.id || item.label.split('_')[0]),
+        ['gallery-brand', 'gallery-sections', 'spacer', 'gallery-search-group', 'multiframe-settings-button']);
     const search = builder.source.getNodeByAttr('id', 'gallery-search');
     assert.ok(search.label.startsWith('callbackSelect'));
     assert.equal(search.getAttr('callback'), 'searchGalleries');
