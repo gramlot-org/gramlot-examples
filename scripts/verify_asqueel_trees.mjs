@@ -65,7 +65,7 @@ try {
             const modelPage = await openVariant(page, 'asqueel-relations-02');
             const model = modelPage.locator('#invoice-model-tree');
             const schema = await modelBranch(model);
-            const names = modelPage.getByText('Internal names', {exact:true});
+            const names = modelPage.getByRole('checkbox', {name:'Internal names', exact:true});
             await names.click();
             const customerName = model.locator('[data-path="account_name"] > .row');
             await customerName.getByText('account_name', {exact:true}).waitFor();
