@@ -1,3 +1,4 @@
+import {logo, sourceIcons} from '../src/gramlot_examples/gallery/source-icons.js';
 // The routes are generated from the same ordered guide used by the hosted indexes.
 // The Rust host consumes routes.rs, lesson-profiles.json and the static catalogs.
 import {mkdirSync, existsSync, readFileSync, writeFileSync, copyFileSync, cpSync} from 'node:fs';
@@ -28,8 +29,8 @@ for (const section of catalog) {
 }
 const version = join(root,'gallery/dist/revision.json');
 catalog[0].revision = existsSync(version) ? JSON.parse(readFileSync(version)).label : 'unversioned';
-const icon = new URL(import.meta.resolve('@gramlot/gramlot/assets/branding/svg/gramlot-mark-primary.svg'));
-catalog[0].logo = 'data:image/svg+xml;base64,' + readFileSync(icon).toString('base64');
+catalog[0].logo = logo;
+catalog[0].sourceIcons = sourceIcons;
 const paths = new Set();
 
 function register(key, path, title, source) {
@@ -42,7 +43,7 @@ function register(key, path, title, source) {
     const data = existsSync(base+'_data.tytx') ? 'Some(include_str!('+quote(base+'_data.tytx')+'))' : 'None';
     const args = [url, title, base+'.rs'].map(quote);
     routes.push('lesson!('+[...args, data, card.presentation === 'content'].join(', ')+')');
-    const profile = profiles[url] = {css:[], js:[], resources:{}};
+    const profile = profiles[url] = {css:[], js:[{url:'/gallery/gallery_view.js',group:null}], resources:{}};
     if (/^pagestore-|^ai-|^chat-|^system-monitor-01$|^nested-branch$|^asqueel-only-/.test(key))
         profile.websocketUrl = '/gramlot/store';
     if (key === 'asqueel-only-01') profile.collections = ['selection_trial'];
@@ -114,7 +115,7 @@ for (const section of catalog) {
     if (available.some(v=>v.requiresDb)) section.localNavigation = tree(false);
 }
 register('nested-branch','advanced_gallery/90-page_store/04_nested_branch','Nested customer branch');
-routes.push('guide_page!("/", "Gramlot Gallery · Rust")');
+routes.push('guide_page!("/", "Gallery Rust")');
 for (const code of ['gallery','chart_gallery','tutorial_gallery','advanced_gallery','asqueel_gallery']) {
 
     copyFileSync(join(root,code==='gallery'?'':code,'catalog.json'),join(out,code==='gallery'?'catalog.json':code+'-catalog.json'));

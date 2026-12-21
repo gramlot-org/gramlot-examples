@@ -19,26 +19,26 @@ async function check(page,lang,entry,scope,save = true) {
         await nav.getByText('Appearance',{exact:true}).waitFor();
         const labels = await nav.locator('[role=treeitem]').evaluateAll(nodes =>
             nodes.map(node=>node.dataset.path).filter(path=>!path.includes('.')));
-        assert.deepEqual(labels.map(t=>t.trim()),entry==='home' ? ['gallery','tabs','appearance'] : ['gallery','appearance']);
-        const touch = scope.locator('#gallery-touch-mode input');
-        const original = await touch.inputValue();
-        const desired = original==='Off'?'Automatic':'Off';
-        await touch.fill(desired);
-        await scope.getByRole('option',{name:desired,exact:true}).click();
-        await scope.locator('#gallery-touch-mode').waitFor();
+        assert.deepEqual(labels.map(t=>t.trim()),['appearance']);
+        const theme = scope.getByRole('region',{name:'Theme',exact:true});
+        await theme.waitFor();
+        const scheme = theme.locator('[id$="-theme"] input').first();
+        const original = await scheme.inputValue();
+        const desired = original === 'Dark' ? 'Light' : 'Dark';
+        const choose = async value => {
+            await scheme.fill(value);
+            await scope.getByRole('option',{name:value,exact:true}).click();
+        };
+        await choose(desired);
         const children = await checkAppearance(page,scope,nav);
         console.log(lang,entry,labels.join('|'),children.join('|'));
         if (save && process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,lang+'-'+entry+'.png'),animations:'disabled'});
-        await nav.getByRole('treeitem',{name:'Gallery',exact:true}).click();
-        await scope.locator('#gallery-touch-mode').waitFor();
-        assert.equal(await touch.inputValue(),desired);
         await gear.click();
         await nav.waitFor({state:'hidden'});
         await gear.click();
-        await nav.waitFor();
-        assert.equal(await touch.inputValue(),desired);
-        await touch.fill(original);
-        await scope.getByRole('option',{name:original,exact:true}).click();
+        await theme.waitFor();
+        assert.equal(await scheme.inputValue(),desired);
+        await choose(original);
         await gear.click();
         await nav.waitFor({state:'hidden'});
         assert.deepEqual(errors,[]);
@@ -53,6 +53,11 @@ async function host(origin,lang) {
     page.setDefaultTimeout(9500);
     try {
         await page.goto(origin);
+        await page.locator('#gallery-sections').waitFor();
+        assert.equal(await page.locator('#multiframe-showTabs').count(), 0);
+        assert.equal(await page.getByRole('tab').count(), 0);
+        await page.locator('gramlot-stack-container iframe[title="Base"]').waitFor();
+        assert.equal(await page.locator('gramlot-tab-container iframe').count(), 0);
         await check(page,lang,'home',page);
         const galleries = {Base:'gallery',Charts:'chart_gallery',Advanced:'advanced_gallery',
             Examples:'examples_gallery',Database:'database_gallery',Asqueel:'asqueel_gallery'};
@@ -65,7 +70,18 @@ async function host(origin,lang) {
                 await page.locator('#gallery-sections').click();
                 await page.getByText(title,{exact:true}).filter({visible:true}).first().click();
             }
-            await check(page,lang,title==='Base'?'frame':'frame-'+title,page.frameLocator(frame),title==='Base');
+            const embedded = page.frameLocator(frame);
+            await embedded.getByRole('treeitem').first().waitFor({state:'attached'});
+            await embedded.locator('#index-settings-button').waitFor({state:'attached'});
+            assert.equal(await embedded.locator('#index-settings-button').isVisible(), false, title);
+            assert.equal(await embedded.getByRole('toolbar',{name:'Gallery tools'}).count(), 0, title);
+            const gear = page.getByRole('button',{name:'Settings',exact:true});
+            const nav = page.getByRole('navigation',{name:'Settings',exact:true});
+            await gear.click();
+            await nav.getByText('Appearance',{exact:true}).waitFor();
+            await gear.click();
+            await nav.waitFor({state:'hidden'});
+            console.log(lang,title,'only the main toolbar opens Settings');
         }
         for (const [title,path] of available) {
             await page.goto(new URL('/'+path+'/',origin).href);

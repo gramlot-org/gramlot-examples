@@ -25,6 +25,11 @@ try {
                 assert.deepEqual(await frames.evaluateAll(ns=>ns.map(n=>n.title)), expected,
                     languages[i] + ' frame order at ' + width + 'px');
                 const menu = await page.locator('#gallery-sections').boundingBox();
+                const title = page.locator('#gallery-title');
+                assert.equal(await title.innerText(), 'Gallery ' + languages[i] + ' –');
+                const titleBox = await title.boundingBox();
+                assert.ok(menu.x >= titleBox.x + titleBox.width - 1 && menu.x - titleBox.x - titleBox.width < 12);
+                await page.locator('#multiframe-settings-button').waitFor();
                 const globalSearch = await page.locator('#gallery-search input').boundingBox();
                 assert.ok(globalSearch.x>=0 && globalSearch.x+globalSearch.width<=width);
                 if (mobile) assert.ok(globalSearch.y>=menu.y+menu.height);

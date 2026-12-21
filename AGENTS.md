@@ -37,7 +37,8 @@ Keep keyboard focus and checks separate. Avoid shadows and colored side bars.
 
 **Gallery release branch.** Keep the publishable gallery in gramlot-examples
 on develop. Validate it with develop of Gramlot and the Python, JavaScript
-and Rust servers. Show the real Examples branch in the title. Preview the
+and Rust servers. Keep branch and revision in build metadata only. Show Gallery and the runtime
+followed immediately by the active section selector in the title. Preview the
 same site root and artifacts that will be published. Keep experimental
 previews separate and clearly identified. Review Serverless eligibility
 for every lesson variant.

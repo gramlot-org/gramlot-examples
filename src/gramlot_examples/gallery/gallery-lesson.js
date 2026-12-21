@@ -44,6 +44,8 @@ export const galleryLesson = Base => class extends Base {
         const direct = this.lessonGallery && lessonUrl('/' + this.lessonGallery.code + '/' + lesson);
         const lessonTitle = this.application?.galleryTitles?.get(direct);
         root.dataSetter({destination_path: '_gramlot.gallery', value: texts});
+        root.dataController({script:'gramlot.gallery_view?.mount()',
+            _init:true});
         const frame = root.borderContainer({class: 'gramlot-gallery-frame', height: '100dvh'});
         const header = frame.contentPane({region:'top', datapath:'_gramlot.gallery'}).header({
             class:'gallery-lesson-header', border_bottom:'1px solid var(--gramlot-border)'});
@@ -59,7 +61,7 @@ export const galleryLesson = Base => class extends Base {
             actions.button({aria_label:'Direct link', icon:'link', title:'Open this variant in a new tab',
                 action:"document.getElementById('gallery-direct-link').click()"});
         }
-        actions.button({icon:'cursor', aria_label:'Inspector', title:'Open Inspector', action:INSPECT});
+        actions.button({icon:'tree', aria_label:'Inspector', title:'Open Inspector', action:INSPECT});
         const tabs = frame.contentPane({region: 'center'}).tabContainer(
             {tabMode: 'underline', height: '100%', selectedPage: '^_gramlot.gallery.panel'});
         const example = tabs.contentPane({title: 'Example', pageName: 'example', height: '100%', overflow: 'auto',
@@ -68,17 +70,18 @@ export const galleryLesson = Base => class extends Base {
                 datapath: '_gramlot.gallery', overflow: 'auto', detachable: true}));
         const code = tabs.contentPane({title: 'Code', pageName: 'code', height: '100%', detachable: true,
             datapath: '_gramlot.gallery'});
-        const files = code.tabContainer({tabMode: 'underline', height: '100%', selectedPage:'^.sourceLanguage'});
+        const files = code.tabContainer({id:'gallery-sources', tabMode: 'underline', height: '100%', selectedPage:'^.sourceLanguage'});
+        const icons = this.constructor.sourceIcons ?? {};
         for (const [caption, , language] of this.constructor.codeFiles) {
             const name = caption.toLowerCase();
             if (texts.getNode(name) === null) continue;
-            const file = files.contentPane({title: caption, pageName: name, height: '100%'});
+            const file = files.contentPane({title: caption, pageName: name, icon:icons[name] ?? '', icon_size:16, height: '100%'});
             if (name === 'javascript' && this.remoteEdit) this.javascriptEditor(file, lesson, language);
             else file.codeMirror({value: `^.${name}`, language, readonly: true, height: '100%', box_height: '100%'});
         }
         const offline = this.offlineLesson?.(lesson);
         if (offline) {
-            const pane = files.contentPane({title:'Serverless', pageName:'serverless', overflow:'auto',
+            const pane = files.contentPane({title:'Serverless', pageName:'serverless', icon:icons.serverless ?? '', icon_size:16, overflow:'auto',
                 padding:'12px', height:'100%'});
             const base = '/serverless/' + offline.stem;
             actions.a({id:'gallery-offline-file', href:base+'.html', download:card.key+'.html', hidden:true});

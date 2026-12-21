@@ -8,6 +8,7 @@ from genro_bag import Bag
 from gramlot import Page, endpoint
 
 from .catalog_navigation import INDEX, lesson_url
+from .source_icons import LOGO, SOURCE_ICONS
 
 
 SAVED = "window.location.reload()"
@@ -38,7 +39,7 @@ class GalleryPage(Page):
 
     # The file ``foo.js`` is the JavaScript version of the lesson: the browser file is ``foo_aux.js``.
     js_auto_requires = "{page}_aux"
-    js_requires = "gallery_page"
+    js_requires = "gallery_page,gallery_view"
     css_requires = "tree-inset"
 
     # The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
@@ -96,6 +97,8 @@ class GalleryPage(Page):
         direct = lesson_url(f"/{self.lesson_gallery.code}/{lesson}")
         title = getattr(self.application, "gallery_titles", {}).get(direct, card["title"])
         root.dataSetter("_gramlot.gallery", texts)
+        root.dataController("gramlot.gallery_view?.mount()",
+                            _init=True)
         frame = root.borderContainer(class_="gramlot-gallery-frame", height="100dvh")
         header = frame.contentPane(region="top", datapath="_gramlot.gallery").header(
             class_="gallery-lesson-header", border_bottom="1px solid var(--gramlot-border)")
@@ -109,7 +112,7 @@ class GalleryPage(Page):
         actions.a(id="gallery-direct-link", href=direct, target="_blank", rel="noopener", hidden=True)
         actions.button(aria_label="Direct link", icon="link", title="Open this variant in a new tab",
                        action="document.getElementById('gallery-direct-link').click()")
-        actions.button(icon="cursor", aria_label="Inspector", title="Open Inspector", action=INSPECT)
+        actions.button(icon="tree", aria_label="Inspector", title="Open Inspector", action=INSPECT)
         tabs = frame.contentPane(region="center").tabContainer(
             tabMode="underline", height="100%", selectedPage="^_gramlot.gallery.panel")
         example = tabs.contentPane(title="Example", pageName="example", height="100%", overflow="auto",
@@ -118,12 +121,14 @@ class GalleryPage(Page):
                                               datapath="_gramlot.gallery", overflow="auto", detachable=True))
         code = tabs.contentPane(title="Code", pageName="code", height="100%", detachable=True,
                                 datapath="_gramlot.gallery")
-        files = code.tabContainer(tabMode="underline", height="100%")
+        files = code.tabContainer(id="gallery-sources", tabMode="underline", height="100%",
+                                  selectedPage="^.sourceLanguage")
         for caption, _, language in self.code_files:
             name = caption.lower()
             if name not in texts:
                 continue
-            file = files.contentPane(title=caption, pageName=name, height="100%")
+            file = files.contentPane(title=caption, pageName=name, height="100%",
+                                     icon=SOURCE_ICONS.get(name, ""), icon_size=16)
             if name == "python" and self.lesson_gallery.remote_edit:
                 self.python_editor(file, lesson, language)
             else:
@@ -134,7 +139,8 @@ class GalleryPage(Page):
             offline = downloads(f"{self.lesson_gallery.code}/{lesson}")[0].get(f"{self.lesson_gallery.code}/{lesson}")
             if offline:
                 stem, source = offline
-                pane = files.contentPane(title="Serverless", pageName="serverless", overflow="auto",
+                pane = files.contentPane(title="Serverless", pageName="serverless", icon=LOGO, icon_size=16,
+                                         overflow="auto",
                                          padding="12px", height="100%")
                 actions.a(id="gallery-offline-file", href=f"/serverless/{stem}.html",
                           download=card["key"] + ".html", hidden=True)

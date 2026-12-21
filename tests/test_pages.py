@@ -1,5 +1,6 @@
 """Every Python page of the package opens, links its page module and returns its Source through the core GramlotFileServer."""
 
+import hashlib
 import re
 import unittest
 
@@ -35,6 +36,10 @@ class PageTests(unittest.IsolatedAsyncioTestCase):
                     # Only pages declaring a companion Logic module load one: ``foo.js``, or ``foo_aux.js``
                     # for a lesson that is a ``GalleryPage``.
                     logic = "/" + route["logic"].relative_to(PACKAGE).as_posix()
+                    # Released 0.6.3 serves the canonical URL. Newer cores version bootstrap scripts.
+                    if hasattr(BaseFileServer, "_bootstrap_js"):
+                        digest = hashlib.sha256(route["logic"].read_bytes()).hexdigest()[:16]
+                        logic += f"?v={digest}"
                     self.assertIn(f'{{"url":"{logic}","group":null}}', opened.html)
                 response, blocks = await call(server, opened.page_id, "source", "main")
                 self.assertNotIn("error", response)

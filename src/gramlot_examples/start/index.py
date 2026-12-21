@@ -1,22 +1,13 @@
-from base64 import b64encode
-from importlib.resources import files
-
 from genro_bag import Bag
 from gramlot import MultiFramePage
-from gramlot_examples.gallery.settings import gallery_settings
 import json
+from gramlot_examples.gallery.source_icons import LOGO
 from gramlot_examples.database_gallery.pages.index import Page as Database
 from gramlot_examples.asqueel_gallery.pages.index import Page as Asqueel
 from gramlot_examples.pages.index import Page as Base
 from gramlot_examples.chart_gallery.pages.index import Page as Chart
 from gramlot_examples.advanced_gallery.pages.index import Page as Advanced
 from gramlot_examples.examples_gallery.pages.index import Page as Examples
-
-
-ICON = files("gramlot").joinpath("resources/assets/branding/svg/gramlot-mark-primary.svg")
-# Optical weight for the small toolbar rendering only, in the mark's own units.
-MARK_STYLE = b'<style>g[fill]{stroke-width:28;stroke-linejoin:round}g[fill="#456BC4"]{stroke:#456BC4}g[fill="#FFC400"]{stroke:#FFC400}</style>'
-LOGO = "data:image/svg+xml;base64," + b64encode(ICON.read_bytes().replace(b"</svg>", MARK_STYLE + b"</svg>")).decode("ascii")
 
 
 def search_choices(branch, frame, path):
@@ -32,13 +23,8 @@ def search_choices(branch, frame, path):
             yield f"{frame}|{item.attr['url']}", f"{item.attr['title']}  ·  {' › '.join(path)}"
 
 
-_revision = files("gramlot_examples").joinpath("gallery/dist/revision.json")
-_VERSION = json.loads(_revision.read_text())["label"] if _revision.is_file() else "unversioned"
-_TITLE = f"Gramlot Gallery · Python · {_VERSION}"
-
-
 class Page(MultiFramePage):
-    title = _TITLE
+    title = "Gallery Python"
     show_tabs = False
 
     js_auto_requires = "{page}_aux"
@@ -55,16 +41,15 @@ class Page(MultiFramePage):
                                   gap="6px", padding="1px 10px", min_width=0,
                                   class_="gramlot-index-header")
         header.img(src=LOGO, alt="", width="40px", height="40px", max_block_size="40px", flex_shrink=0)
-        header.span(_TITLE, title=_TITLE, class_="gallery-title", flex=1, min_width=0, font_weight=700,
-                    white_space="nowrap", overflow="hidden", text_overflow="ellipsis")
-        header.span(_VERSION.split(" · ")[0], title=_TITLE, class_="gallery-branch", flex=1,
-                    min_width=0, font_weight=700, overflow_wrap="anywhere")
+        header.span(self.title + " –", id="gallery-title", class_="gallery-title", font_weight=700, white_space="nowrap")
+        self.gallery_menu(header.menu(id="multiframe-menubar", presentation="bar", flex="1 1 0",
+                                      min_width=0, aria_label="Gallery"))
         header.callbackSelect(id="gallery-search", variant="search", value="^.searchChoice",
                               callback="searchGalleries", placeholder="Search all galleries",
                               aria_label="Search all galleries", width="var(--gallery-search-width, clamp(12rem, 32vw, 22rem))",
                               style="--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)")
-        self.gallery_menu(header.menu(id="multiframe-menubar", presentation="bar", labelPosition="tooltip",
-                                icon_size=20, width="max-content", flex="0 0 auto", aria_label=self._texts()["tools"]))
+        self.opensettings(header.menu(presentation="bar", labelPosition="tooltip", icon_size=20,
+                                      flex="0 0 3rem", aria_label=self._texts()["tools"]))
         captions = Bag()
         for record in self.frames:
             captions.set_item(record["code"], record["caption"])
@@ -94,15 +79,23 @@ class Page(MultiFramePage):
         if self.application is not None and self.application.show_mobile:
             self.openframe(sections, caption="Mobile application", icon="home", url="/mobile-application/")
             self.search_trees.append(None)
-        self.opensettings(bar)
+
+    def _common_settings(self, options):
+        # The section selector is the only way to switch galleries.
+        pass
 
     def center(self, pane):
-        super().center(pane)
+        pane.dataController(func="setupSoftness", _onStart=True)
+        stack = pane.stackContainer(node_label="frames", height="100%", selectedPage="^.active")
         choices = Bag()
         for record, tree in zip(self.frames, self.search_trees, strict=True):
+            code = record["code"]
+            panel = stack.contentPane(node_label=code, pageName=code, height="100%", overflow="hidden")
+            panel.iframe(id=f"{self.shell_id}-{code}-iframe", src=f"^.opened.{code}",
+                         title=record["caption"], width="100%", height="100%", display="block",
+                         border=0, copy_paths="_gramlot.settings")
             if tree is None:
                 continue
-            code = record["code"]
             for key, label in search_choices(tree, code, [record["caption"]]):
                 choices.set_item(f"r{len(choices)}", label, key=key)
             child = pane.value.get_node_by_attr("id", f"{self.shell_id}-{code}-iframe")
@@ -110,14 +103,3 @@ class Page(MultiFramePage):
             pane.dataController(func="openSearchResult", choice="^.searchChoice", frame=code,
                                 ready=f"^.ready.{code}", target=child)
         pane.dataSetter(".searchIndex", choices)
-
-    def settings(self, options):
-        gallery, fields = gallery_settings(options)
-        fields.horizontalSlider(id="gallery-softness", lbl="Background", value="^.softness",
-                                min=0, max=100, step=1, live=True, thin=True, showValue=True, width="100%")
-        fields.horizontalSlider(id="gallery-tree-inset", lbl="Tree inset (px)", value="^.treeInset",
-                                min=0, max=4, step=1, live=True, thin=True, showValue=True, width="100%")
-        gallery.dataController(func="changeTreeInset", width="^.treeInset")
-        gallery.dataController(func="setupSoftness", _onStart=True)
-        gallery.dataController(func="changeSoftness", level="^.softness")
-        return fields

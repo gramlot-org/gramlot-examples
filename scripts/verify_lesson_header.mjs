@@ -41,7 +41,10 @@ try {
         assert.ok(strip.y >= heading.y + heading.height);
         if (!mobile) {
             const search = await base.getByRole('searchbox').boundingBox();
-            assert.ok(Math.abs(search.y + search.height/2 - heading.y - heading.height/2) < 6);
+            const active = await base.getByRole('tab',{selected:true}).boundingBox();
+            assert.ok(Math.abs(search.y + search.height/2 - active.y - active.height/2) < 6);
+            assert.ok(active.y + active.height <= heading.y);
+            assert.equal(await lesson.locator('#gallery-variant').count(),0);
         }
         for (const button of await buttons.all()) await button.locator('.icon').waitFor();
         const heights = await buttons.evaluateAll(nodes => nodes.map(n=>n.getBoundingClientRect().height));
@@ -66,11 +69,6 @@ try {
         await actions.locator('button:disabled').first().waitFor({state:'hidden'});
         if (process.env.PREVIEW) await actions.screenshot({path:join(process.env.PREVIEW,'buttons-'+width+'.png'),animations:'disabled'});
         if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'header-'+width+'.png'),animations:'disabled'});
-        const inspector = actions.getByRole('button',{name:'Inspector',exact:true});
-        await inspector.locator('.icon').waitFor();
-        await inspector.click();
-        await lesson.locator('gramlot-tools-inspector').getByText('Gramlot inspector',{exact:true}).waitFor();
-        assert.equal(await lesson.getByRole('tab',{name:'Example',exact:true}).getAttribute('aria-selected'),'true');
         if (!mobile) {
             const switchTo = async name => {
                 await base.getByRole('tab',{name,exact:true}).click();
@@ -91,19 +89,30 @@ try {
             const single = base.frameLocator('iframe[title="Binding paths"]:visible');
             await single.getByRole('heading',{name:'Pointers with ^ and =',exact:true}).waitFor();
             assert.equal(await base.getByRole('tab').count(),0);
+            assert.equal(await single.locator('#gallery-variant').count(),0);
             assert.equal(await single.locator('.gallery-lesson-actions button').count(),3);
             if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'single.png')});
             await selectLesson('Initial values and draft data');
             await base.getByRole('tab',{name:'Defaults and setters'}).waitFor();
             assert.equal(await base.getByRole('tab').count(),2);
-            const customer = base.frameLocator('iframe[title="Defaults and setters"]:visible').getByRole('textbox',{name:'Customer'});
+            const defaults = base.frameLocator('iframe[title="Defaults and setters"]:visible');
+            await defaults.getByRole('tab',{name:'Example',exact:true}).click();
+            const customer = defaults.getByRole('textbox',{name:'Customer'});
             await customer.fill('Ada Lovelace');
             await customer.blur();
             await switchTo('Load and replay Data');
             await switchTo('Defaults and setters');
             assert.equal(await customer.inputValue(),'Ada Lovelace');
             if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'variants.png')});
+            await selectLesson(title);
+            await actions.waitFor();
         }
+        const inspector = actions.getByRole('button',{name:'Inspector',exact:true});
+        await inspector.locator('.icon').waitFor();
+        assert.equal(await inspector.evaluate(el=>el.getRootNode().host.title), 'Open Inspector');
+        await inspector.click();
+        await lesson.locator('gramlot-tools-inspector').getByText('Gramlot inspector',{exact:true}).waitFor();
+        assert.equal(await lesson.getByRole('tab',{name:'Example',exact:true}).getAttribute('aria-selected'),'true');
         await page.goto(new URL('/gallery/04-rpc/01-server_calls/02-call_on_change?wrapper=data,gallery',origin).href);
         const rpc = page.locator('.gallery-lesson-actions');
         await rpc.getByRole('button',{name:'Direct link'}).waitFor();

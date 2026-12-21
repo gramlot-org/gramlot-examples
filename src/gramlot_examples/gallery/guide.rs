@@ -54,8 +54,6 @@ fn settings(parent: &mut Child<'_>) {
 
 fn home(index: &'static str) -> Vec<El> {
     let catalog = sections(index);
-    let version = catalog[0]["revision"].as_str().unwrap_or("unversioned");
-    let heading = format!("Gramlot Gallery · Rust · {version}");
     let urls: Vec<_> = catalog
         .iter()
         .map(|s| format!("/{}/", s["mount"].as_str().unwrap()))
@@ -79,17 +77,25 @@ fn home(index: &'static str) -> Vec<El> {
         let mut header=top.header(kw!{datapath:"multiframe",display:"flex",align_items:"center",gap:"6px",
             padding:"1px 10px",min_width:0,class:"gramlot-index-header"});
         header.img(kw!{src:catalog[0]["logo"].as_str().unwrap(),alt:"",width:"40px",height:"40px",flex_shrink:0});
-        header.span(kw!{title:heading.as_str(),class:"gallery-title",flex:1,min_width:0,font_weight:700,
-            white_space:"nowrap",overflow:"hidden",text_overflow:"ellipsis"}).set_text(heading.as_str());
-        header.span(kw!{title:heading.as_str(),class:"gallery-branch",flex:1,min_width:0,font_weight:700})
-            .set_text(version.split(" · ").next().unwrap());
+        header.span(kw!{id:"gallery-title",class:"gallery-title",font_weight:700,white_space:"nowrap"}).set_text("Gallery Rust –");
+        let mut menu=header.menu(kw!{id:"multiframe-menubar",presentation:"bar",flex:"1 1 0",
+            min_width:0,aria_label:"Gallery"});
+        let mut selector=menu.menuline(kw!{id:"gallery-sections",caption:"^.activeCaption"});
+        let mut choices=selector.menu(kw!{});
+        for (i, frame) in frames.iter().enumerate() {
+            let code = format!("frame_{i}");
+            choices.menuline(kw!{id:format!("multiframe-{code}"),caption:frame.caption,icon:frame.icon,
+                checked:format!("^.selected.{code}"),action:"gramlot.frameManager.open",
+                parameters:serde_json::json!({"frame":code})});
+        }
         header.callbackSelect(kw!{id:"gallery-search",variant:"search",value:"^.searchChoice",callback:"searchGalleries",
             placeholder:"Search all galleries",aria_label:"Search all galleries",
             width:"var(--gallery-search-width, clamp(12rem, 32vw, 22rem))",
             style:"--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)"});
-        let mut menu=header.menu(kw!{id:"multiframe-menubar",presentation:"bar",labelPosition:"tooltip",
-            icon_size:20,width:"max-content",flex:"0 0 auto",aria_label:"Tools"});
-        MultiFramePage::menu(&mut menu,&frames);
+        let mut tools=header.menu(kw!{presentation:"bar",labelPosition:"tooltip",
+            icon_size:20,flex:"0 0 3rem",aria_label:"Tools"});
+        tools.menuline(kw!{id:"multiframe-settings-button",caption:"Settings",icon:"settings",
+            checked:"^.settingsOpen",action:"gramlot.frameManager.toggleSettings"});
     },|pane,targets|{
         let mut choices=Vec::new();
         for (i,section) in catalog.iter().enumerate(){
@@ -147,7 +153,8 @@ pub fn index(index: &'static str, path: &str) -> Vec<El> {
     let navigation = AttrValue::try_from(bag).expect("native gallery navigation");
     IndexPage::new(navigation, "gallery", "Gallery").build(
         |pane| {
-            let mut tools = pane.menu(kw! {presentation:"bar",aria_label:"Gallery tools"});
+            let mut tools = pane.menu(kw! {presentation:"bar",aria_label:"Gallery tools",
+                hidden:"^index.standalone:=!{}"});
             tools.menuline(
                 kw! {id:"index-settings-button",caption:"Settings",icon:"settings",
                 checked:"^.settingsOpen",action:"gramlot_index.indexToggleSettings"},
@@ -210,6 +217,8 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         }
     }
     body.dataSetter(kw!{destination_path:"_gramlot.gallery.panel",value:"example"});
+    body.dataController(kw! {script:"gramlot.gallery_view?.mount()",
+        _init:true});
     let mut header = body.header(
         kw! {datapath:"_gramlot.gallery",class:"gallery-lesson-header",border_bottom:"1px solid var(--gramlot-border)"},
     );
@@ -227,7 +236,7 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         kw! {icon:"link",aria_label:"Direct link",title:"Open this variant in a new tab",
         action:"document.getElementById('gallery-direct-link').click()"},
     );
-    actions.button(kw! {icon:"cursor",aria_label:"Inspector",title:"Open Inspector",action:"this.SET('.panel', 'example'); gramlot.dev.openInspector()"});
+    actions.button(kw! {icon:"tree",aria_label:"Inspector",title:"Open Inspector",action:"this.SET('.panel', 'example'); gramlot.dev.openInspector()"});
     if let Some(data) = offline {
         let file = format!("{}.html", data["stem"].as_str().unwrap());
         let url = format!("/serverless/{file}");
@@ -268,7 +277,9 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         detail
     });
     let mut code = tabs.contentPane(kw! {title:"Code",pageName:"code",height:"100%"});
-    let mut sources = code.tabContainer(kw! {tabMode:"underline",height:"100%"});
+    let mut sources = code.tabContainer(kw! {id:"gallery-sources",tabMode:"underline",height:"100%",
+        selectedPage:"^_gramlot.gallery.sourceLanguage"});
+    let assets = &sections(index)[0];
     for &(ext, content) in files {
         let label = match ext {
             ".rs" => "Rust",
@@ -280,14 +291,15 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             ".css" => "CSS",
             filename => filename,
         };
+        let icon = assets["sourceIcons"][label.to_ascii_lowercase()].as_str().unwrap_or("");
         sources
-            .contentPane(kw! {title:label,pageName:label,overflow:"auto",height:"100%"})
+            .contentPane(kw! {title:label,pageName:label,icon:icon,icon_size:16,overflow:"auto",height:"100%"})
             .pre(kw! {padding:"1rem",white_space:"pre-wrap"})
             .set_text(content);
     }
     if let Some(data) = offline {
         let stem = data["stem"].as_str().unwrap();
-        let mut pane = sources.contentPane(kw! {title:"Serverless",pageName:"serverless",overflow:"auto",padding:"12px",height:"100%"});
+        let mut pane = sources.contentPane(kw! {title:"Serverless",pageName:"serverless",icon:assets["logo"].as_str().unwrap(),icon_size:16,overflow:"auto",padding:"12px",height:"100%"});
         pane.button(kw! {margin_right:"0.5rem",action:"document.getElementById('gallery-offline-file').click()"})
             .set_text("Download serverless example");
         let source = format!("{stem}.grmlt");

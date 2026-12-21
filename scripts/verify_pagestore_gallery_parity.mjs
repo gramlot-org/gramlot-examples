@@ -146,6 +146,10 @@ async function checkCode(lesson, key, files, running) {
             assert.equal(await sourceText(lesson), await readFile(new URL(name, sources), 'utf8'), name+' in '+running);
         }
     }
+    // The next lesson inherits the last selected source. Restore the host language
+    // after comparing the contents of every language and helper tab.
+    await tab(lesson, running).click();
+    await lesson.getByRole('tab', {name: running, exact: true, selected: true}).waitFor();
     await tab(lesson,'Example').click();
 }
 
