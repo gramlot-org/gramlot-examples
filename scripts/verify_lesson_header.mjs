@@ -1,3 +1,4 @@
+import {chooseVariant} from './hosted-guide.mjs';
 // Pass the site root. Check the hosted selector and the standalone page on a phone.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -66,15 +67,9 @@ try {
         await actions.locator('button:disabled').first().waitFor({state:'hidden'});
         if (process.env.PREVIEW) await actions.screenshot({path:join(process.env.PREVIEW,'buttons-'+width+'.png'),animations:'disabled'});
         if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'header-'+width+'.png'),animations:'disabled'});
-        const inspector = actions.getByRole('button',{name:'Inspector',exact:true});
-        await inspector.locator('.icon').waitFor();
-        assert.equal(await inspector.evaluate(el=>el.getRootNode().host.title), 'Open Inspector');
-        await inspector.click();
-        await lesson.locator('gramlot-tools-inspector').getByText('Gramlot inspector',{exact:true}).waitFor();
-        assert.equal(await lesson.getByRole('tab',{name:'Example',exact:true}).getAttribute('aria-selected'),'true');
         if (!mobile) {
             const switchTo = async name => {
-                await base.getByRole('tab',{name,exact:true}).click();
+                await chooseVariant(base,name);
                 const frame = base.frameLocator('iframe[title="'+name+'"]:visible');
                 await frame.getByRole('toolbar',{name:'Lesson'}).waitFor();
                 return frame;
@@ -92,19 +87,30 @@ try {
             const single = base.frameLocator('iframe[title="Binding paths"]:visible');
             await single.getByRole('heading',{name:'Pointers with ^ and =',exact:true}).waitFor();
             assert.equal(await base.getByRole('tab').count(),0);
+            assert.equal(await single.locator('#gallery-variant').count(),0);
             assert.equal(await single.locator('.gallery-lesson-actions button').count(),3);
             if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'single.png')});
             await selectLesson('Initial values and draft data');
-            await base.getByRole('tab',{name:'Defaults and setters'}).waitFor();
-            assert.equal(await base.getByRole('tab').count(),2);
-            const customer = base.frameLocator('iframe[title="Defaults and setters"]:visible').getByRole('textbox',{name:'Customer'});
+            await base.frameLocator('iframe[title="Defaults and setters"]:visible').locator('#gallery-variant').waitFor();
+            assert.equal(await base.getByRole('tab').count(),0);
+            const defaults = base.frameLocator('iframe[title="Defaults and setters"]:visible');
+            await defaults.getByRole('tab',{name:'Example',exact:true}).click();
+            const customer = defaults.getByRole('textbox',{name:'Customer'});
             await customer.fill('Ada Lovelace');
             await customer.blur();
             await switchTo('Load and replay Data');
             await switchTo('Defaults and setters');
             assert.equal(await customer.inputValue(),'Ada Lovelace');
             if (process.env.PREVIEW) await page.screenshot({path:join(process.env.PREVIEW,'variants.png')});
+            await selectLesson(title);
+            await actions.waitFor();
         }
+        const inspector = actions.getByRole('button',{name:'Inspector',exact:true});
+        await inspector.locator('.icon').waitFor();
+        assert.equal(await inspector.evaluate(el=>el.getRootNode().host.title), 'Open Inspector');
+        await inspector.click();
+        await lesson.locator('gramlot-tools-inspector').getByText('Gramlot inspector',{exact:true}).waitFor();
+        assert.equal(await lesson.getByRole('tab',{name:'Example',exact:true}).getAttribute('aria-selected'),'true');
         await page.goto(new URL('/gallery/04-rpc/01-server_calls/02-call_on_change?wrapper=data,gallery',origin).href);
         const rpc = page.locator('.gallery-lesson-actions');
         await rpc.getByRole('button',{name:'Direct link'}).waitFor();

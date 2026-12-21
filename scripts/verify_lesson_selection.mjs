@@ -83,10 +83,20 @@ try {
     for (const key of ['w13','w14','w15']) {
         const variant = await check(key,'Example');
         await variant.locator('#choice input').first().waitFor();
-        const bar = await index.locator('.gallery-variant-tabs:visible').getByRole('tab',{selected:true}).boundingBox();
-        const header = await variant.getByRole('toolbar',{name:'Lesson'}).boundingBox();
-        assert.ok(bar.y + bar.height <= header.y + 1, 'Variant tabs belong above the lesson');
+        const toolbar = variant.getByRole('toolbar',{name:'Lesson'});
+        const menu = await toolbar.locator('#gallery-variant').boundingBox();
+        const title = await toolbar.getByRole('heading').boundingBox();
+        assert.ok(menu.x >= title.x + title.width && menu.y < title.y + title.height);
+        assert.equal(await index.getByRole('tab').count(),0);
     }
+    const last = await check('w15','Example');
+    await tab(last,'Code').click();
+    await tab(last,'Python').click();
+    const previous = await sourceText(last);
+    const changed = await check('w13','Code','Python');
+    const text = await sourceText(changed);
+    assert.match(text, /class Page\(/);
+    assert.notEqual(text, previous);
     await page.reload();
     await switchSection(page,'Base');
     await check('b01','Example');

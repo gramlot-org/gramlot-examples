@@ -31,12 +31,25 @@ export async function switchSection(page, title) {
         '/'+guide.find(s=>s.title===title).mount+'/');
     return frame.contentFrame();
 }
+export async function chooseVariant(index, title) {
+    const current = index.locator('iframe:visible').first();
+    const lesson = current.contentFrame();
+    const trigger = lesson.locator('#gallery-variant');
+    await trigger.waitFor();
+    if (await current.getAttribute('title') === title) return;
+    await trigger.click();
+    await lesson.getByText(title,{exact:true}).filter({visible:true}).first().click();
+}
+
 export async function openVariant(index, key) {
     const {page,variant,group} = lookup(key);
     await index.getByRole('searchbox').fill(page.title);
     const path = group.key+'.'+page.variants[0];
     await index.locator('[role="treeitem"][data-path="'+path+'"] > .row').click();
-    if (page.variants.length > 1) await tab(index,variant.title).click();
+    if (page.variants.length > 1) {
+        await index.locator(page.variants.map(k => 'iframe[title="'+lessons.get(k).title+'"]:visible').join(',')).first().waitFor();
+        await chooseVariant(index,variant.title);
+    }
     const url = '/'+variant.path+'?wrapper=data,gallery';
     const frame = index.locator('iframe[title="'+variant.title+'"]:visible');
     await frame.waitFor();
