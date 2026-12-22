@@ -7,6 +7,13 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+## [0.6.5] — 2026-12-22
+
+### Fixed
+
+- Keep Settings visible beside Search when the Gallery header has room, including with larger icon padding.
+- Use systeminformation 6.2.0 for the system monitor.
+
 ## [0.6.4] — 2026-12-21
 
 ### Changed

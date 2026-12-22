@@ -102,7 +102,7 @@ def test_the_index_pages_and_the_start_page():
     assert issubclass(start, MultiFramePage)
     assert start.show_tabs is False
     page = start()
-    builder = GramlotBuilder(collections=GRAMMARS)
+    builder = GramlotBuilder(collections=GRAMMARS, page=page)
     page.main(builder.root)
     assert [(frame["caption"], frame["url"]) for frame in page.frames] == [
         ("Base", "/gallery/"), ("Charts", "/chart_gallery/"),
@@ -112,6 +112,9 @@ def test_the_index_pages_and_the_start_page():
     assert builder.source.get_node_by_attr("id", "multiframe-theme") is not None
     assert start.title == "Gallery Python"
     assert builder.source.get_node_by_attr("id", "gallery-title").value == "Gallery Python –"
+    bar = builder.source.get_node_by_attr("id", "multiframe-menubar")
+    assert [item.attr.get("id") or item.label.split("_")[0] for item in bar.value.nodes] == [
+        "gallery-brand", "gallery-sections", "spacer", "gallery-search-group", "multiframe-settings-button"]
     search = builder.source.get_node_by_attr("id", "gallery-search")
     assert search.label.startswith("callbackSelect") and search.attr["callback"] == "searchGalleries"
     assert "values" not in search.attr

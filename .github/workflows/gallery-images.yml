@@ -11,7 +11,9 @@ permissions:
 jobs:
   galleries:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 90
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: gramlot/gramlot-examples
@@ -22,7 +24,17 @@ jobs:
       GRAMLOT_RUST_SERVER: ${{ github.workspace }}/gramlot/gramlot-rust-server
       ASQUEEL_JS: ${{ github.workspace }}/asqueel/asqueel-js
     steps:
-      - uses: actions/checkout@v4
+      - name: Check capacity
+        working-directory: ${{ github.workspace }}
+        run: |
+          df -Pm . | tail -1 > "$RUNNER_TEMP/space.log"
+          echo "OUT=$RUNNER_TEMP/candidate" >> "$GITHUB_ENV"
+          test "$(uname -m)" = x86_64
+          df -h .
+          test "$(df -Pm . | awk 'END {print $4}')" -ge 12288
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends skopeo
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: gramlot/gramlot-examples
           persist-credentials: false
@@ -45,20 +57,50 @@ jobs:
           : "${RUST_REPO:?Set the GALLERY_RUST_REPO repository variable}"
           : "${ASQUEEL_RS_REPO:?Set the GALLERY_ASQUEEL_RS_REPO repository variable}"
           : "${BAG_RS_REPO:?Set the GALLERY_BAG_RS_REPO repository variable}"
+          mkdir "$OUT"
+          : "${CORE_REF:=af25c53f3a6820d450db0b29cf2f1cc3cdf9eede}"
+          : "${JS_REF:=deca779ac0765fdac65888b55f6def0d63a639c4}"
+          : "${PY_REF:=66e55503adb8b1185031057ee3907a4f05b14427}"
+          : "${RUST_REF:=80e51084ccdb9566307675f16348d41d33350c3f}"
+          : "${ASQUEEL_JS_REF:=fe74842748e8b224f58d7fc258d75e35b0a63576}"
+          : "${ASQUEEL_RS_REF:=b98f3a8a540f8b9230d4fd2aee0fb5b74d429ce4}"
+          : "${BAG_RS_REF:=c3ad1e70e7aa10a70837ffc5f6caf8b372edecc7}"
+          : "${TOOLBOX_REF:=85ae0d4495f3e610da413a032cf37baf404da381}"
+          if [[ "$GITHUB_REF" == refs/heads/develop ]]; then
+            CORE_REF=develop PY_REF=develop RUST_REF=develop
+            # gramlot-js-server#51. Only the known stale manifests differ from the
+            # published runtime. Record both revisions until develop moves.
+            js_head=$(git ls-remote --exit-code https://github.com/gramlot-org/gramlot-js-server.git refs/heads/develop | cut -f1)
+            if [[ "$js_head" == 4552ebeabeb434c2b449201036011fdd3fdd5af8 ]]; then
+              echo "JS develop $js_head has stale 0.6.1 metadata. Checking release 0.6.3."
+              JS_REF=deca779ac0765fdac65888b55f6def0d63a639c4
+            else
+              JS_REF="$js_head"
+            fi
+          fi
+          echo "$GITHUB_REPOSITORY $GITHUB_SHA" > "$OUT/sources"
           source_checkout() {
-            local repo="$1" ref="${2:-HEAD}" dest="$GITHUB_WORKSPACE/$3"
+            local repo="$1" ref="$2" dest="$GITHUB_WORKSPACE/$3"
             [[ "$repo" =~ ^[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+$ && "$repo" != */.. && "$repo" != */. ]] || return 1
+            [[ "$ref" =~ ^[0-9a-f]{40}$ || "$ref" == develop ]] || return 1
             git init -q "$dest"
             git -C "$dest" fetch --depth=1 -- "https://github.com/$repo.git" "$ref"
             git -C "$dest" checkout -q --detach FETCH_HEAD
-            printf '%s %s\n' "$repo" "$(git -C "$dest" rev-parse HEAD)"
+            [[ "$ref" == develop ]] || test "$(git -C "$dest" rev-parse HEAD)" = "$ref"
+            printf '%s %s\n' "$repo" "$(git -C "$dest" rev-parse HEAD)" >> "$OUT/sources"
           }
           modules=genro_ng/meta-genro-modules/sub-projects
-          if [[ "$GITHUB_REF" = refs/heads/develop ]]; then
-            CORE_REF=develop JS_REF=develop PY_REF=develop RUST_REF=develop
-          fi
           source_checkout gramlot-org/gramlot "$CORE_REF" gramlot/gramlot
           source_checkout gramlot-org/gramlot-js-server "$JS_REF" gramlot/gramlot-js-server
+          if [[ -n "${js_head:-}" && "$js_head" != "$JS_REF" ]]; then
+            git -C "$GRAMLOT_JS_SERVER" fetch --depth=1 https://github.com/gramlot-org/gramlot-js-server.git "$js_head"
+            git -C "$GRAMLOT_JS_SERVER" diff --exit-code "$js_head" HEAD -- . ':!CHANGELOG.md' ':!README.md' ':!server/package.json' ':!serverless/package.json' ':!create/package.json'
+            for module in server serverless create; do
+              git -C "$GRAMLOT_JS_SERVER" show "$js_head:$module/package.json" | jq -S 'del(.version)' > "$RUNNER_TEMP/develop.json"
+              jq -S 'del(.version)' "$GRAMLOT_JS_SERVER/$module/package.json" | diff -u "$RUNNER_TEMP/develop.json" -
+            done
+            echo "gramlot-js-server/develop $js_head" >> "$OUT/sources"
+          fi
           source_checkout gramlot-org/gramlot-py-server "$PY_REF" gramlot/gramlot-py-server
           source_checkout "$RUST_REPO" "$RUST_REF" gramlot/gramlot-rust-server
           source_checkout asqueel-org/asqueel-js "$ASQUEEL_JS_REF" asqueel/asqueel-js
@@ -68,37 +110,99 @@ jobs:
           test -f "$GITHUB_WORKSPACE/$modules/genro-toolbox/rs/Cargo.toml"
           node -e "if (!require(process.env.ASQUEEL_JS + '/package.json').exports['./adapters/postgres']) throw Error('Asqueel JS must export its PostgreSQL adapter')"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
 
+      - name: Resolve current stable Python dependencies
+        id: stable
+        run: |
+          version=$(jq -er .version package.json)
+          latest=$(curl -fsSL --retry 3 https://pypi.org/pypi/gramlot-examples/json | jq -er .info.version)
+          echo "Examples $version, latest stable $latest"
+          test "$version" = "$(printf '%s\n' "$latest" "$version" | sort -V | tail -1)"
+          echo "gramlot-examples==$version" >> "$RUNNER_TEMP/stable.txt"
+          for dep in kajenn-db asqueel gramlot gramlot-py-server asqueel-migration; do
+            v=$(curl -fsSL --retry 3 "https://pypi.org/pypi/$dep/json" | jq -er .info.version)
+            if [[ "$dep" == kajenn-db ]]; then
+              test "$(printf '%s\n' 0.11.1 "$v" | sort -V | tail -1)" = "$v"
+              if [[ "$v" == 0.11.1 ]]; then
+                digest=$(curl -fsSL --retry 3 https://pypi.org/pypi/kajenn-db/0.11.1/json | jq -er '.urls[] | select(.filename=="kajenn_db-0.11.1-py3-none-any.whl") | .digests.sha256')
+                test "$digest" = 3a12081dce66d859342226c525d757d59ed1fdc521ea259de2f90fe10544723c
+                echo "kajenn-db wheel $digest" >> "$OUT/sources"
+              fi
+            fi
+            echo "$dep==$v" | tee -a "$RUNNER_TEMP/stable.txt"
+          done
+          python -m pip install --dry-run --ignore-installed -c "$RUNNER_TEMP/stable.txt" 'kajenn-db[asqueel]' 'asqueel[postgresql,migration]'
       - name: Prepare the shared runtime and Chromium
         run: |
           install=(npm install --no-save --package-lock=false --no-audit --no-fund --install-links=false)
           "${install[@]}" --prefix "$GRAMLOT_JS"
           "${install[@]}" --prefix "$GRAMLOT_JS/../tools/gramlot-builder"
           npm --prefix "$GRAMLOT_JS" run build
-          "${install[@]}" --prefix "$GRAMLOT_JS_SERVER" "$GRAMLOT_JS" "$PWD"
-          "${install[@]}" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless" playwright
+          "${install[@]}" --prefix "$ASQUEEL_JS" --omit=dev
+          "${install[@]}" --prefix "$GRAMLOT_JS_SERVER" "$GRAMLOT_JS" "$PWD" "$ASQUEEL_JS"
+          "${install[@]}" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless" "$GRAMLOT_JS_SERVER/server" "$ASQUEEL_JS" playwright
           "${install[@]}" --prefix "$GRAMLOT_RUST_SERVER" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless"
           npx --no-install playwright install --with-deps chromium
           # Tree RPC results carry the candidate Gramlot resolver class.
           python -m pip install "$GRAMLOT_JS/.."
 
-      - name: Verify the offline lessons against the selected runtime
+      - name: Build packages, verify offline galleries and build three Linux images
         run: |
-          npm run build
-          npm run build:serverless
-          npm run test:serverless
-
-      - name: Build the Linux images
+          cat "$OUT/sources"
+          (while true; do df -Pm . | tail -1 >> "$RUNNER_TEMP/space.log"; sleep 10; done) &
+          monitor=$!
+          trap 'kill "$monitor" || true; awk "NR==1 {start=\$4; low=\$4} \$4<low {low=\$4} END {print \"Sampled delta MiB\", start-low, \"min free MiB\", low}" "$RUNNER_TEMP/space.log"' EXIT
+          time bash deploy/galleries/production.sh
+      - name: Test the three images on PostgreSQL and Chromium
+        timeout-minutes: 30
         run: |
-          sh deploy/galleries/local/build-node.sh
-          sh deploy/galleries/local/build-python.sh
-          python deploy/galleries/local/rust-build.py --examples "$PWD" --js "$GRAMLOT_JS" --server "$GRAMLOT_RUST_SERVER"
-
-      - name: Exercise the three backends on disposable PostgreSQL data
-        run: bash deploy/galleries/local/test-images.sh
+          (while true; do df -Pm . | tail -1 >> "$RUNNER_TEMP/space.log"; sleep 10; done) &
+          monitor=$!
+          trap 'kill "$monitor" || true; awk "NR==1 {start=\$4; low=\$4} \$4<low {low=\$4} END {print \"Sampled delta MiB\", start-low, \"min free MiB\", low}" "$RUNNER_TEMP/space.log"' EXIT
+          local_dir=deploy/galleries/local
+          stage=$(mktemp -d "$PWD"/deploy/galleries/candidate.XXXXXXXX)
+          # Keep fixture scripts at the same relative depth. Only password volumes remain.
+          cp -R "$local_dir/." "$stage/"
+          sed -i '\|:/gallery-shared/|d' "$stage/compose.yaml"
+          if grep -Eq '^[[:space:]]+- .*:/gallery-shared' "$stage/compose.yaml"; then exit 1; fi
+          bash "$stage/test-images.sh"
+      - name: Seal tested image manifests and record artifact sizes
+        run: |
+          (while true; do df -Pm . | tail -1 >> "$RUNNER_TEMP/space.log"; sleep 10; done) &
+          monitor=$!
+          trap 'kill "$monitor" || true; awk "NR==1 {start=\$4; low=\$4} \$4<low {low=\$4} END {print \"Sampled delta MiB\", start-low, \"min free MiB\", low}" "$RUNNER_TEMP/space.log"' EXIT
+          bash deploy/galleries/seal.sh
+          cd "$OUT/images"
+          sha256sum -c SHA256SUMS --quiet
+          cat *.digest serverless.sha256
+          du -sb */ ../serverless.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: offline-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/candidate/serverless.zip
+            ${{ runner.temp }}/candidate/serverless.sha256
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: upload
+        with:
+          name: images-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate/images
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: distributions-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate/distributions
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0

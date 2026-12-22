@@ -8,6 +8,10 @@ name: Publish release
 on:
   workflow_dispatch:
     inputs:
+      gallery_run:
+        description: Successful Gallery image run from the release tree on develop
+        type: string
+        required: true
       full_tests:
         description: Run the full test suite before building
         type: boolean
@@ -61,34 +65,37 @@ jobs:
     needs: [validate, verify]
     if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      attempt: ${{ steps.candidate.outputs.attempt }}
+      revision: ${{ steps.candidate.outputs.revision }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Build the gallery bundle
-        run: |
-          npm install --ignore-scripts --package-lock=false
-          npm run build
-      - name: Build the Python distributions and the npm package
-        run: |
-          python -m pip install build
-          python -m build --outdir dist
-          npm pack --ignore-scripts --pack-destination dist
-      - name: Check that the packaged gallery bundle is the fresh build and the wheel is complete
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a green image run for this exact source tree
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.gallery_run }}
         run: |
           set -euo pipefail
-          bundle=src/gramlot_examples/gallery/dist/gallery.js
-          fresh=$(sha256sum "$bundle" | cut -d' ' -f1)
-          wheel=$(unzip -p dist/*.whl gramlot_examples/gallery/dist/gallery.js | sha256sum | cut -d' ' -f1)
-          npm=$(tar -xzOf dist/*.tgz "package/$bundle" | sha256sum | cut -d' ' -f1)
-          test "$fresh" = "$wheel"
-          test "$fresh" = "$npm"
-          python scripts/check_release_assets.py dist
-          echo "gallery bundle sha256 $fresh"
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .conclusion == "success" and .event == "push" and .head_branch == "develop"
+            and .path == ".github/workflows/gallery-images.yml" and .head_repository.full_name == $repo
+          ' <<< "$info"
+          sha=$(jq -er .head_sha <<< "$info")
+          attempt=$(jq -er .run_attempt <<< "$info")
+          test "$(git rev-parse "$sha^{tree}")" = "$(git rev-parse HEAD^{tree})"
+          echo "attempt=$attempt" >> "$GITHUB_OUTPUT"
+          echo "revision=$sha" >> "$GITHUB_OUTPUT"
+          gh run download "$RUN" -n "distributions-$attempt" -D dist
+          python3 scripts/check_release_assets.py dist
       - uses: actions/upload-artifact@v4
         with:
           name: distributions
@@ -170,3 +177,71 @@ jobs:
           else
             npm publish "./$tarball" --access public
           fi
+
+  promote:
+    needs: [build, pypi, npm]
+    if: ${{ !cancelled() && !failure() && needs.build.result == 'success' && needs.pypi.result == 'success' && needs.npm.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      packages: write
+      actions: read
+      contents: read
+    steps:
+      - name: Download the tested image bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ inputs.gallery_run }}
+          ATTEMPT: ${{ needs.build.outputs.attempt }}
+          REVISION: ${{ needs.build.outputs.revision }}
+        run: |
+          gh run download "$RUN" -n "images-$RUN-$ATTEMPT" -D .
+          grep -Fx "$GITHUB_REPOSITORY $REVISION" sources
+          gh run download "$RUN" -n "distributions-$ATTEMPT" -D dist
+          (cd dist && sha256sum -c ../distributions.sha256)
+          gh run download "$RUN" -n "offline-$REVISION-$ATTEMPT" -D offline
+          (cd offline && sha256sum -c ../serverless.sha256)
+      - name: Verify the tested image files
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends skopeo
+          sha256sum -c SHA256SUMS
+          for app in python node rust; do
+            test "$(skopeo manifest-digest "$app/manifest.json")" = "$(cat "$app.digest")"
+          done
+      - name: Copy without rebuilding or running candidate code
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth="$RUNNER_TEMP/registry.json"
+          trap 'rm -f "$auth"' EXIT
+          echo "$TOKEN" | skopeo login --authfile "$auth" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          # Check all existing private repositories before the first copy.
+          # A granted token scope alone does not guarantee a successful push.
+          for app in python node rust; do
+            path="$GITHUB_REPOSITORY_OWNER/gramlot-gallery-$app"
+            skopeo list-tags --authfile "$auth" "docker://ghcr.io/$path" > /dev/null
+            curl -fsS --user "$GITHUB_ACTOR:$TOKEN" -G https://ghcr.io/token \
+              --data-urlencode service=ghcr.io --data-urlencode "scope=repository:$path:pull,push" \
+              | jq -e '(.token // .access_token) | type == "string" and length > 0' > /dev/null
+          done
+          unset TOKEN
+          for app in python node rust; do
+            repo="ghcr.io/$GITHUB_REPOSITORY_OWNER/gramlot-gallery-$app"
+            digest=$(cat "$app.digest")
+            tag="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            skopeo copy --authfile "$auth" --preserve-digests "dir:$app" "docker://$repo:$tag"
+            skopeo inspect --authfile "$auth" --raw "docker://$repo@$digest" > remote.json
+            test "$(skopeo manifest-digest remote.json)" = "$digest"
+            echo "$repo@$digest" >> release.txt
+          done
+          cat sources serverless.sha256 release.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            sources
+            serverless.sha256
+            release.txt
+          retention-days: 30

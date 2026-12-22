@@ -36,20 +36,26 @@ export class Page extends GalleryStart {
     commandBar(frame) {
         const header = frame.top.header({datapath:this.constructor.datapath, display:'flex', align_items:'center',
             gap:'6px', padding:'1px 10px', min_width:0, class:'gramlot-index-header'});
-        header.img({src:logo, alt:'', width:'40px', height:'40px', max_block_size:'40px', flex_shrink:0});
-        header.span(Page.title + ' –', {id:'gallery-title', class:'gallery-title', font_weight:700, white_space:'nowrap'});
-        this.galleryMenu(header.menu({id:'multiframe-menubar', presentation:'bar', flex:'1 1 0',
-            min_width:0, aria_label:'Gallery'}));
-        header.callbackSelect({id:'gallery-search', variant:'search', value:'^.searchChoice',
-            callback:'searchGalleries', placeholder:'Search all galleries', aria_label:'Search all galleries',
-            width:'var(--gallery-search-width, clamp(12rem, 32vw, 22rem))', style:'--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)'});
-        this.opensettings(header.menu({presentation:'bar', labelPosition:'tooltip', icon_size:20,
-            flex:'0 0 3rem', aria_label:this._texts().tools}));
+        header.menu({id:'multiframe-menubar', presentation:'bar', aria_label:'Gallery',
+            slots:'brand,sections,*,search,settings', icon_size:20, labelPosition:'tooltip'});
         const captions = new Bag();
         for (const {code, caption} of this.frames) captions.setItem(code, caption);
         header.dataSetter({destination_path:'.captions', value:captions});
         header.dataFormula({result_path:'.activeCaption', formula:'captions.getItem(active)',
             captions:'^.captions', active:'^.active', _init:true});
+    }
+
+    slot_brand(bar) {
+        const header = bar.menuline({group:true, id:'gallery-brand'});
+        header.img({src:logo, alt:'', width:'40px', height:'40px', max_block_size:'40px', flex_shrink:0});
+        header.span(Page.title + ' –', {id:'gallery-title', class:'gallery-title', font_weight:700, white_space:'nowrap'});
+    }
+
+    slot_search(bar) {
+        const header = bar.menuline({group:true, id:'gallery-search-group'});
+        header.callbackSelect({id:'gallery-search', variant:'search', value:'^.searchChoice',
+            callback:'searchGalleries', placeholder:'Search all galleries', aria_label:'Search all galleries',
+            width:'var(--gallery-search-width, clamp(12rem, 32vw, 22rem))', style:'--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)'});
     }
 
     menubar(bar) {
@@ -60,7 +66,7 @@ export class Page extends GalleryStart {
         this.commandBar(bar.builder.wrapSource(rail.parentNode));
     }
 
-    galleryMenu(bar) {
+    slot_sections(bar) {
         const sections = bar.menuline({id:'gallery-sections', caption:'^.activeCaption'}).menu();
         const hosted = this.application ? this.application.galleryNavigation : new Map();
         const galleries = [...this.constructor.galleries];
