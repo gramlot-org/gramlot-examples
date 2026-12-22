@@ -60,7 +60,7 @@ const headerStyles = `
 @media (max-width: 700px) {
     .gramlot-index-header { position: relative; container-type: inline-size; margin-block-end: calc(max(var(--gramlot-field-height, 32px), var(--gramlot-touch-target, 0px)) + 12px); }
     #gallery-search-group { position: absolute; inset-inline-start: 10px; top: 100%; }
-    #gallery-search-group .gramlot-labelbox { position: absolute; top: 4px; min-inline-size: 100cqi; --gallery-search-width: 100%; }
+    #gallery-search-group .gramlot-labelbox { position: absolute; top: 4px; min-inline-size: calc(100cqi - 20px); --gallery-search-width: 100%; }
 }
 @media (max-width: 460px) {
     #gallery-brand img:first-child { display: none; }

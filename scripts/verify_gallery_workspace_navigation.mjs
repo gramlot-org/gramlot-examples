@@ -91,12 +91,18 @@ async function verifyToolbar(page, mobile, sections) {
             const frame = await page.locator('iframe:visible').first().boundingBox();
             assert.ok(field.width >= 300 && field.x + field.width <= 390 && field.y + field.height <= frame.y);
         }
+        const brand = bar.locator('#gallery-brand');
+        const beforeSearch = mobile ? await brand.boundingBox() : null;
         await activate(search);
         await search.fill('Sliders');
         await page.getByRole('option').filter({hasText: /Sliders/i}).first().waitFor();
         await search.press('Escape');
         await search.fill('');
         await search.blur();
+        if (mobile) {
+            const afterSearch = await brand.boundingBox();
+            assert.ok(Math.abs(afterSearch.x - beforeSearch.x) <= 1, 'Search must not scroll the header horizontally');
+        }
     } finally {
         await style.evaluate(node => node.remove());
         if (!mobile) await page.setViewportSize({width:1280,height:844});
