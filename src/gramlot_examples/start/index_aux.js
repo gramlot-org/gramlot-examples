@@ -62,12 +62,11 @@ const headerStyles = `
     #gallery-search-group { position: absolute; inset-inline-start: 10px; top: 100%; }
     #gallery-search-group .gramlot-labelbox { position: absolute; top: 4px; min-inline-size: 100cqi; --gallery-search-width: 100%; }
 }
-@media (max-width: 410px) {
+@media (max-width: 460px) {
     #gallery-brand img:first-child { display: none; }
-}
-@media (max-width: 360px) {
-    .gramlot-index-header { padding-inline: 4px !important; }
-    #gallery-brand .gallery-title { font-size: .9em; }
+    .gramlot-index-header { padding-inline: 2px !important; }
+    #gallery-title, .gramlot-index-header #gallery-sections { font-size: min(1em, max(12px, 3vw)); }
+    .gramlot-index-header #gallery-sections { max-inline-size: 39vw; }
 }
 `;
 
