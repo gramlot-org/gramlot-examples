@@ -2,8 +2,7 @@ name: Test gallery images
 
 on:
   workflow_dispatch:
-  push:
-    branches: [develop]
+
 
 permissions:
   contents: read
@@ -58,7 +57,7 @@ jobs:
           : "${ASQUEEL_RS_REPO:?Set the GALLERY_ASQUEEL_RS_REPO repository variable}"
           : "${BAG_RS_REPO:?Set the GALLERY_BAG_RS_REPO repository variable}"
           mkdir "$OUT"
-          : "${CORE_REF:=471640077b062c74824c358322e83cbbc5f6b2ba}"
+          : "${CORE_REF:=af25c53f3a6820d450db0b29cf2f1cc3cdf9eede}"
           : "${JS_REF:=deca779ac0765fdac65888b55f6def0d63a639c4}"
           : "${PY_REF:=66e55503adb8b1185031057ee3907a4f05b14427}"
           : "${RUST_REF:=80e51084ccdb9566307675f16348d41d33350c3f}"
@@ -102,11 +101,15 @@ jobs:
       - name: Resolve current stable Python dependencies
         id: stable
         run: |
-          for dep in kajenn-db asqueel gramlot gramlot-examples gramlot-py-server asqueel-migration; do
+          wheel="kajenn_db-0.11.1-py3-none-any.whl"
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/kajenn-org/kajenn-db/0b8bab9660b7f19d7aff7357f576f930ec3791ca/kajenn_db-0.11.1-py3-none-any.whl" -o "$RUNNER_TEMP/$wheel"
+          echo "3a12081dce66d859342226c525d757d59ed1fdc521ea259de2f90fe10544723c  $RUNNER_TEMP/$wheel" | sha256sum -c
+          echo "kajenn-db==0.11.1" >> "$RUNNER_TEMP/stable.txt"
+          for dep in asqueel gramlot gramlot-examples gramlot-py-server asqueel-migration; do
             v=$(curl -fsSL --retry 3 "https://pypi.org/pypi/$dep/json" | jq -er .info.version)
             echo "$dep==$v" | tee -a "$RUNNER_TEMP/stable.txt"
           done
-          python -m pip install --dry-run --ignore-installed -c "$RUNNER_TEMP/stable.txt" 'kajenn-db[asqueel]' 'asqueel[postgresql,migration]'
+          python -m pip install --dry-run --ignore-installed -c "$RUNNER_TEMP/stable.txt" "$RUNNER_TEMP/$wheel[asqueel]" 'asqueel[postgresql,migration]'
       - name: Prepare the shared runtime and Chromium
         run: |
           install=(npm install --no-save --package-lock=false --no-audit --no-fund --install-links=false)
@@ -133,20 +136,3 @@ jobs:
           sha256sum -c SHA256SUMS --quiet
           cat *.digest serverless.sha256
           du -sb */ ../serverless.zip
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: offline-${{ github.sha }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/candidate/serverless.zip
-            ${{ runner.temp }}/candidate/serverless.sha256
-          retention-days: 1
-          if-no-files-found: error
-          compression-level: 0
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        id: upload
-        with:
-          name: images-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/candidate/images
-          retention-days: 1
-          if-no-files-found: error
-          compression-level: 0

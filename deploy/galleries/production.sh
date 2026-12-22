@@ -55,8 +55,9 @@ build_image() {
 }
 downloads="gallery_downloads=$GALLERY_SERVERLESS_DIR"
 build_image node "$local_dir/Dockerfile.node" --build-context "$downloads" "$work/node"
+cp "$RUNNER_TEMP"/kajenn_db-*.whl "$stage/"
 cp "$RUNNER_TEMP/stable.txt" "$stage/stable.txt"
-sed -e '/^WORKDIR \/app/a COPY --from=stable_deps /stable.txt /tmp/stable.txt' -e 's/pip install --no-cache-dir/pip install --constraint \/tmp\/stable.txt --no-cache-dir/' "$local_dir/Dockerfile.python" > "$stage/Dockerfile.python"
+sed -e '/^FROM python:3.12-slim AS packages/a COPY --from=stable_deps /kajenn_db-*.whl /wheels/' -e '/^WORKDIR \/app/a COPY --from=stable_deps /stable.txt /tmp/stable.txt' -e 's/pip install --no-cache-dir/pip install --constraint \/tmp\/stable.txt --no-cache-dir/' "$local_dir/Dockerfile.python" > "$stage/Dockerfile.python"
 build_image python "$stage/Dockerfile.python" --build-context "stable_deps=$stage" --build-context "$downloads" \
   --build-context "gramlot_core=$GRAMLOT_JS/.." --build-context "gramlot_examples=$PWD" \
   --build-context "gramlot_adapter=$GRAMLOT_PY_SERVER" deploy/galleries
