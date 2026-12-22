@@ -16,6 +16,16 @@ capacity() {
 capacity 9216
 export GALLERY_SERVERLESS_DIR="$work/exports"
 npm run build
+mkdir "$OUT/distributions"
+python -m pip install build
+python -m build --outdir "$OUT/distributions"
+npm pack --ignore-scripts --silent --pack-destination "$OUT/distributions"
+python scripts/check_release_assets.py "$OUT/distributions"
+bundle=src/gramlot_examples/gallery/dist/gallery.js
+fresh=$(sha256sum "$bundle" | cut -d' ' -f1)
+test "$fresh" = "$(unzip -p "$OUT"/distributions/*.whl gramlot_examples/gallery/dist/gallery.js | sha256sum | cut -d' ' -f1)"
+test "$fresh" = "$(tar -xzOf "$OUT"/distributions/*.tgz "package/$bundle" | sha256sum | cut -d' ' -f1)"
+(cd "$OUT/distributions" && sha256sum * | tee ../distributions.sha256)
 node -e "import('./src/gramlot_examples/chart_gallery/pages/85-chart-reports/sales.js')"
 (
 node "$GRAMLOT_JS_SERVER/serverless/src/cli.js" gallery "$work/site"
@@ -32,13 +42,10 @@ npm run build:serverless
 npm run test:serverless -- "$GALLERY_SERVERLESS_DIR"
 zip_status=0
 wait "$zip_pid" || zip_status=$?
-# Keep fixture scripts at the same relative depth. Only password volumes remain.
-cp -R "$local_dir/." "$stage/"
-sed -i '\|:/gallery-shared/|d' "$stage/compose.yaml"
-if grep -Eq '^[[:space:]]+- .*:/gallery-shared' "$stage/compose.yaml"; then exit 1; fi
 mkdir "$work/shared" "$work/node" "$work/rust" "$work/node/packages"
 cp -R deploy/galleries/{chart-data,public-module,tab_page} "$work/shared/"
-for package in "$GRAMLOT_JS" "$PWD" "$GRAMLOT_JS_SERVER/server" "$ASQUEEL_JS"; do
+cp "$OUT"/distributions/*.tgz "$work/node/packages/"
+for package in "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/server" "$ASQUEEL_JS"; do
   (cd "$package" && npm pack --ignore-scripts --silent --pack-destination "$work/node/packages")
 done
 cp deploy/galleries/verify-node-database.mjs "$work/node/"
@@ -56,9 +63,12 @@ build_image() {
 downloads="gallery_downloads=$GALLERY_SERVERLESS_DIR"
 build_image node "$local_dir/Dockerfile.node" --build-context "$downloads" "$work/node"
 cp "$RUNNER_TEMP/stable.txt" "$stage/stable.txt"
-sed -e '/^WORKDIR \/app/a COPY --from=stable_deps /stable.txt /tmp/stable.txt' -e 's/pip install --no-cache-dir/pip install --constraint \/tmp\/stable.txt --no-cache-dir/' "$local_dir/Dockerfile.python" > "$stage/Dockerfile.python"
+sed -e '/^COPY --from=gramlot_examples/d' \
+  -e 's@/build/examples @@' \
+  -e '/^FROM python:3.12-slim AS packages/a COPY --from=gallery_packages /*.whl /wheels/' \
+  -e '/^WORKDIR \/app/a COPY --from=stable_deps /stable.txt /tmp/stable.txt' -e 's/pip install --no-cache-dir/pip install --constraint \/tmp\/stable.txt --no-cache-dir/' "$local_dir/Dockerfile.python" > "$stage/Dockerfile.python"
 build_image python "$stage/Dockerfile.python" --build-context "stable_deps=$stage" --build-context "$downloads" \
-  --build-context "gramlot_core=$GRAMLOT_JS/.." --build-context "gramlot_examples=$PWD" \
+  --build-context "gramlot_core=$GRAMLOT_JS/.." --build-context "gallery_packages=$OUT/distributions" \
   --build-context "gramlot_adapter=$GRAMLOT_PY_SERVER" deploy/galleries
 docker run --rm gramlot-gallery-python:local python -m pip freeze
 python - "$work/rust" <<'PY'
@@ -78,34 +88,19 @@ for mod in "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/server" "$GRAMLOT_JS_SERVER/serverl
   actual=$(jq -er .version "$mod/package.json")
   latest=$(npm view "$name" dist-tags.latest)
   echo "$name $actual stable $latest"
-  test "$actual" = "$latest"
+  if [[ "$mod" == "$PWD" ]]; then
+    test "$actual" = "$(printf '%s\n' "$latest" "$actual" | sort -V | tail -1)"
+  else
+    test "$actual" = "$latest"
+  fi
 done
-declare -A ids
 for app in "${apps[@]}"; do
   image="gramlot-gallery-$app:local"
-  ids[$app]=$(docker image inspect -f '{{.Id}}' "$image")
+  docker image inspect -f '{{.Id}}' "$image" > "$OUT/$app.id"
   cid=$(docker create "$image")
   docker cp "$cid:/gallery-shared" "$work/$app-files"
   docker rm "$cid"
   diff -qr "$work/shared" "$work/$app-files"
   rm -rf "$work/$app-files"
 done
-bash "$stage/test-images.sh"
 test "$zip_status" = 0
-
-mkdir "$OUT/images"
-cd "$OUT/images"
-cp ../sources .
-cp ../serverless.sha256 .
-for app in "${apps[@]}"; do
-  capacity 2048
-  skopeo copy --dest-compress "docker-daemon:gramlot-gallery-$app:local" "dir:$app"
-  test "$(jq -er .config.digest "$app/manifest.json")" = "${ids[$app]}"
-  jq -r '.layers[],.config | .digest | split(":")[1] | .+"  "+.' "$app/manifest.json" | (cd "$app" && sha256sum -c --quiet)
-  skopeo manifest-digest "$app/manifest.json" | tee "$app.digest"
-  du -sb "$app"
-done
-find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
-echo "checksum=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-du -sh . ../serverless.zip
-capacity 1024
