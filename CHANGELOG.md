@@ -7,6 +7,13 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+## [0.7.0] — In preparation
+
+### Changed
+
+- Allow the Gallery to install the Gramlot 0.7 browser runtime and Serverless
+  exporter. The lesson collection is unchanged from 0.6.5.
+
 ## [0.6.5] — 2026-12-22
 
 ### Fixed

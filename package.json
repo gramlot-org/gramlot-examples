@@ -1,6 +1,6 @@
 {
   "name": "@gramlot/gramlot-examples",
-  "version": "0.6.5",
+  "version": "0.7.0",
   "description": "Gramlot example pages, the gallery page and its catalogue.",
   "license": "Apache-2.0",
   "repository": {
@@ -58,6 +58,7 @@
   "files": [
     "src/gramlot_examples/resources/localization/",
     "src/gramlot_examples/**/_localized/**/*.md",
+    "src/gramlot_examples/{base,documents,trials}/**/*.md",
     "LICENSE",
     "NOTICE",
     "src/gramlot_examples/index.js",

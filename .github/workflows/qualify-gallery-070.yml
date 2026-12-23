@@ -1,0 +1,79 @@
+name: Isolated installed Gallery package checks
+on:
+  push:
+    branches: [ci/qualify-gallery-070]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Record revision and space
+        run: |
+          echo "revision $GITHUB_SHA"
+          echo "CONSUMER=$RUNNER_TEMP/consumer" >> "$GITHUB_ENV"
+          date +%s > "$RUNNER_TEMP/start"
+          df -B1 --output=used . | tail -1 > "$RUNNER_TEMP/used"
+          nohup setsid bash -c 'while sleep 2;do df -B1 --output=used . | tail -1 >> "$RUNNER_TEMP/used"; done' >/dev/null 2>&1 &
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: gramlot-org/gramlot
+          run-id: 51340595153
+          name: gramlot-core-0.7.0-candidates
+          path: core
+      - name: Build once against the core artifacts
+        run: |
+          sha256sum core/*
+          python -m pip install build
+          npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund "$PWD"/core/*.tgz @gramlot/gramlot-js-server@latest
+          npm ls --depth=0
+          npm run build
+          npm run catalog:check
+          mkdir -p dist
+          npm pack --ignore-scripts --silent --pack-destination dist
+          python -m build --wheel
+          sha256sum dist/* > checksums.txt
+          cat checksums.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery-candidates
+          path: |
+            dist/*.tgz
+            dist/*.whl
+            checksums.txt
+          retention-days: 2
+          compression-level: 0
+      - name: Clean consumer install
+        run: |
+          mkdir -p "$CONSUMER"
+          cd "$CONSUMER"
+          echo '{"private":true,"type":"module"}' > package.json
+          npm install --ignore-scripts --no-audit --no-fund "$GITHUB_WORKSPACE"/core/*.tgz "$GITHUB_WORKSPACE"/dist/*.tgz @gramlot/gramlot-js-server@latest playwright@latest
+          npm ls @gramlot/gramlot @gramlot/gramlot-examples @gramlot/gramlot-js-server systeminformation @genrojs/bag
+          python -m venv venv
+          venv/bin/python -m pip install "$GITHUB_WORKSPACE"/core/*.whl "$GITHUB_WORKSPACE"/dist/*.whl 'gramlot-py-server[kajenn]' httpx pytest pytest-asyncio psutil
+          venv/bin/python -m pip check
+          venv/bin/python -m pip freeze |grep -Ei 'gramlot|genro|kajenn'
+      - name: Verify installed distributions and localized hosts
+        run: |
+          cd "$CONSUMER"
+          source venv/bin/activate
+          bash "$GITHUB_WORKSPACE/.github/check-installed.sh"
+          cd "$GITHUB_WORKSPACE"
+          sha256sum -c checksums.txt
+      - if: always()
+        run: |
+          echo "Duration $(( $(date +%s) - $(cat "$RUNNER_TEMP/start") )) s"
+          echo "Peak increase $(( ( $(sort -n "$RUNNER_TEMP/used"|tail -1) - $(head -1 "$RUNNER_TEMP/used") ) /1048576 )) MiB"
