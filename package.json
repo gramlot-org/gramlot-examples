@@ -58,6 +58,7 @@
   "files": [
     "src/gramlot_examples/resources/localization/",
     "src/gramlot_examples/**/_localized/**/*.md",
+    "src/gramlot_examples/{base,documents,trials}/**/*.md",
     "LICENSE",
     "NOTICE",
     "src/gramlot_examples/index.js",
