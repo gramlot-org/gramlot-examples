@@ -36,7 +36,7 @@ node node_modules/@gramlot/gramlot-examples/src/gramlot_examples/site.js --port 
 js=$!
 venv/bin/gramlot-gallery --port 8782 >python.log 2>&1 &
 py=$!
-trap 'kill "$js" "$py" 2>/dev/null || true; tail -10 node.log python.log' EXIT
+trap 'kill "$js" "$py" 2>/dev/null || true; tail -n 10 node.log python.log' EXIT
 for port in 8781 8782;do
   curl -fs -o /dev/null --retry-all-errors --retry 12 --retry-delay 1 "http://127.0.0.1:$port/"
 done
