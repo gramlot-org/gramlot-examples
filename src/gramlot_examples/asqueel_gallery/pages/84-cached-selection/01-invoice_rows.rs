@@ -1,12 +1,28 @@
 use gramlot_rust_server::{kw,recipe::{el,El,Pane,AttrValue}};
-#[path="../../../base/cached_selection.rs"] mod cached_selection;
-pub use cached_selection::PAGE_STORE;
+use gramlot_rust_server::{virtual_selection::VirtualSelectionStore,page_store::{Factory,PageStore}};
+#[path="../../../base/database.rs"] mod database;
+const FIELDS:[&str;10]=["id","customer_name","state","invoice_number","invoice_date","product_code","description","quantity","unit_price","tot_price"];
+const LIMITS:[i64;11]=[100,500,1000,2000,5000,10000,20000,50000,100000,200000,500000];
+const COLUMNS:&str="$id,@invoice_id.@customer_id.account_name AS customer_name,@invoice_id.@customer_id.state AS state,@invoice_id.inv_number AS invoice_number,@invoice_id.date AS invoice_date,@product_id.code AS product_code,@product_id.description AS description,$quantity,$unit_price,$tot_price";
+pub const PAGE_STORE:Option<Factory>=Some(store);
+fn store()->PageStore {
+    VirtualSelectionStore {
+        table: || database::table("invc.invoice_row").map_err(|e|e.to_string()),
+        fields:&FIELDS,columns:COLUMNS,order_by:"$id",limits:&LIMITS,threshold:100,group_by:Some("state")
+    }.into_store()
+}
 pub fn main()->Vec<El> {
     let mut root=Vec::new();
     let mut n1 = root.main(kw! { datapath: "trial", padding: "16px" });
     n1.dataSetter(kw! { destination_path: ".reload", value: 0 });
     n1.dataSetter(kw! { destination_path: ".selection", value: AttrValue::from(serde_json::json!({"rows": {}, "count": 0})) });
     n1.dataSetter(kw! { destination_path: ".metrics", value: AttrValue::from(serde_json::json!({})) });
+    n1.dataSetter(kw! {destination_path:".groups", value:AttrValue::from(serde_json::json!({}))});
+    n1.dataBinder(kw! {destination_path:".groups",server_path:"selection_groups"});
+    let mut group_grid=n1.grid(kw! {storepath:".groups",rowMode:"attributes",height:"136px",id:"trial-groups"});
+    let mut grouped=group_grid.r#struct(kw!{});
+    grouped.column(kw!{field:"dimension",name:"State",width:"60%"});
+    grouped.column(kw!{field:"nrows",name:"Invoice rows",dtype:"L",width:"40%"});
     n1.dataSetter(kw! { destination_path: ".seed", value: "" });
     n1.dataSetter(kw! { destination_path: ".sort", value: "" });
     n1.dataBinder(kw! { destination_path: ".inbox", server_path: "selection_window" });
