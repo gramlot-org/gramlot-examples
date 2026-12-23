@@ -8,6 +8,7 @@ from genro_bag import Bag
 from gramlot import Page, endpoint
 
 from .catalog_navigation import INDEX, lesson_url
+from .localized import markdown_path
 from .source_icons import LOGO, SOURCE_ICONS
 
 
@@ -169,7 +170,8 @@ class GalleryPage(Page):
             if "_localized" in path.relative_to(pages).parts:
                 continue
             key = path.relative_to(pages).with_suffix("").as_posix()
-            text = self.storage.node(f"{self.lesson_gallery.code}:{key}.md").read_text()
+            resource = markdown_path(pages, f"{key}.md", self.language)
+            text = self.storage.node(f"{self.lesson_gallery.code}:{resource}").read_text()
             texts.set_item(key, self.lesson_gallery.lesson_links(key, text))
         if not texts:
             return root
@@ -218,7 +220,10 @@ class GalleryPage(Page):
         texts = Bag()
         files = (("explanation", ".md"), *((caption.lower(), suffix) for caption, suffix, _ in self.code_files))
         for name, suffix in files:
-            file = self.storage.node(f"{self.lesson_gallery.code}:{lesson}{suffix}")
+            resource = lesson + suffix
+            if suffix == ".md":
+                resource = markdown_path(self.lesson_gallery.pages_root, resource, self.language)
+            file = self.storage.node(f"{self.lesson_gallery.code}:{resource}")
             if file.exists():
                 texts.set_item(name, file.read_text())
         if "explanation" in texts:

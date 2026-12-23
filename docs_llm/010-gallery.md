@@ -2109,27 +2109,20 @@ Each catalogued lesson has adjacent JSON metadata for its key, title, descriptio
 <a id="ge-010-localization"></a>
 ## Localized resources and host composition
 
-Status 2026-12-23: resource layout only; UI stays English; no language selector
-(missing common APIs).
+The Python and Node Gallery hosts set `sourceLanguage` to `en` for the
+Examples package and select a localizer for each Source request.
+The start toolbar includes `languageSelector` immediately before `settings`.
+The same inherited slot is available in standalone Gallery index tools.
+The browser uses the explicit `lang` URL parameter, saved preference or
+browser languages, in that order. Arabic sets the document direction to RTL.
 
-- Ownership: each package (Gramlot, each server, examples) has its own
-  `resources/localization/localization.jsonl`.
-- Row: `{"dict":"en","key":"<English text>","it":"..."}`.
-- Lesson text: `_localized/<language>/<name>.md` beside `<name>.md`; excluded
-  from navigation, pages and folder introductions.
-- Loader: `gallery/localized.py`, `gallery/localized.js` (Node only); examples +
-  core catalogues, unmerged. `gallery_localizer(language)` /
-  `galleryLocalizer(language)` for `wire_source`/`wireSource`. Identity: `dict`,
-  optional `context`, text; different translations raise. `markdown_path` /
-  `markdownPath` select `_localized`. Not called by gallery pages yet.
+Each package distributes its own `resources/localization/localization.jsonl`.
+The Gallery reads Examples and core catalogues by source language (`dict`),
+optional context and source text (`key`). Conflicting translations are errors.
+The eight target languages are Italian, Spanish, French, German, Arabic,
+Chinese, Polish and Portuguese. Server-specific catalogues remain separate.
 
-Required common APIs:
-1. Request language (browser locale or viewer choice; toolbar control before Settings).
-2. Document `lang`/`dir` (`rtl` for Arabic).
-3. Per-request localizer for `wire_source`/`wireSource`, initial and remote
-   Source; `sourceLanguage="en"`; lookup strips the `::[en]` suffix.
-4. Catalogue discovery across packages; defined precedence; conflicting
-   translations of one key are an error.
-5. Rule for non-`intl_str` text: navigation/caption Bags, plain element text, Markdown.
-
-Never translate application code, lesson source or example Data.
+For a lesson or overview the host reads `_localized/<language>/<name>.md`
+when present. Otherwise it reads the original. Italian currently has 291
+Markdown files. Translated folders are excluded from navigation discovery.
+The selector does not translate code, arbitrary Data or navigation Bags.

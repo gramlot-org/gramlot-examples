@@ -50,6 +50,7 @@ export function galleryLocalizer(language) {
 
 /** The path, relative to `root`, of the `language` text of `path`; `path` when it has none. */
 export function markdownPath(root, path, language) {
+    if (typeof language !== 'string' || !/^[a-z]{2,3}$/.test(language)) return path;
     const candidate = posix.join(posix.dirname(path), '_localized', language, posix.basename(path));
     return existsSync(join(root, candidate)) ? candidate : path;
 }

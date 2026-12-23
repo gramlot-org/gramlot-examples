@@ -37,7 +37,7 @@ export class Page extends GalleryStart {
         const header = frame.top.header({datapath:this.constructor.datapath, display:'flex', align_items:'center',
             gap:'6px', padding:'1px 10px', min_width:0, class:'gramlot-index-header'});
         header.menu({id:'multiframe-menubar', presentation:'bar', aria_label:'Gallery',
-            slots:'brand,sections,*,search,settings', icon_size:20, labelPosition:'tooltip'});
+            slots:'brand,sections,*,search,languageSelector,settings', icon_size:20, labelPosition:'tooltip'});
         const captions = new Bag();
         for (const {code, caption} of this.frames) captions.setItem(code, caption);
         header.dataSetter({destination_path:'.captions', value:captions});

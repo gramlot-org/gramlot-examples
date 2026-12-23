@@ -1,4 +1,5 @@
 /** The page class of the lessons of the galleries. The Python counterpart is gallery_page.py. */
+import {markdownPath} from './localized.js';
 import {sourceRoot, resolveSourceFiles} from '../index.js';
 import {readdirSync, readFileSync, realpathSync} from 'node:fs';
 import {dirname, basename, extname, relative, sep} from 'node:path';
@@ -69,7 +70,8 @@ export function galleryPageClass(Base) {
                 // Translated resources are not folders of the gallery.
                 if (!path.endsWith('/' + INDEX + '.md') || path.split('/').includes('_localized')) continue;
                 const key = path.slice(0, -3);
-                const text = this.storage.node(`${this.lessonGallery.code}:${path}`).readText();
+                const resource = markdownPath(this.lessonGallery.pagesRoot, path, this.language);
+                const text = this.storage.node(`${this.lessonGallery.code}:${resource}`).readText();
                 texts.setItem(key, this.lessonGallery.lessonLinks(key, text));
             }
             return texts;
@@ -120,7 +122,8 @@ export function galleryPageClass(Base) {
             const texts = new Bag();
             const files = [['explanation', '.md'], ...this.constructor.codeFiles.map(([caption, suffix]) => [caption.toLowerCase(), suffix])];
             for (const [name, suffix] of files) {
-                const file = this.storage.node(`${this.lessonGallery.code}:${lesson}${suffix}`);
+                const resource = suffix === '.md' ? markdownPath(this.lessonGallery.pagesRoot, lesson + suffix, this.language) : lesson + suffix;
+                const file = this.storage.node(`${this.lessonGallery.code}:${resource}`);
                 if (file.exists()) texts.setItem(name, file.readText());
             }
             if (card.sourceFiles) {

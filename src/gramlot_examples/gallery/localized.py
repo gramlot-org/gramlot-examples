@@ -44,6 +44,8 @@ def gallery_localizer(language):
 
 def markdown_path(root, path, language):
     """The path, relative to ``root``, of the ``language`` text of ``path``; ``path`` when it has none."""
+    if not language or not re.fullmatch(r"[a-z]{2,3}", language):
+        return path
     original = Path(path)
     candidate = original.parent / "_localized" / language / original.name
     return candidate.as_posix() if (Path(root) / candidate).is_file() else path
