@@ -33,28 +33,12 @@ jobs:
           run-id: 51340595153
           name: gramlot-core-0.7.0-candidates
           path: core
-      - name: Build once against the core artifacts
-        run: |
-          sha256sum core/*
-          python -m pip install build
-          npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund "$PWD"/core/*.tgz @gramlot/gramlot-js-server@latest
-          npm ls --depth=0
-          npm run build
-          npm run catalog:check
-          mkdir -p dist
-          npm pack --ignore-scripts --silent --pack-destination dist
-          python -m build --wheel
-          sha256sum dist/* > checksums.txt
-          cat checksums.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
+          github-token: ${{ github.token }}
+          run-id: 51341841707
           name: gallery-candidates
-          path: |
-            dist/*.tgz
-            dist/*.whl
-            checksums.txt
-          retention-days: 2
-          compression-level: 0
+      - run: sha256sum -c checksums.txt
       - name: Clean consumer install
         run: |
           mkdir -p "$CONSUMER"

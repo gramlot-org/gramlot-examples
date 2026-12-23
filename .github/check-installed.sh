@@ -29,7 +29,7 @@ cp "$GITHUB_WORKSPACE"/tests/{test_gallery_localized.py,test_new_gallery.py} tes
 mkdir -p node_modules/@gramlot/gramlot-examples/tests
 cp "$GITHUB_WORKSPACE"/tests/{gallery-localized,new-gallery}.test.js node_modules/@gramlot/gramlot-examples/tests/
 python -m pytest -q -rs tests -k 'test_the_site_of_the_trial_serves or test_the_index_pages_and_the_start_page or gallery_localized'
-node --test --test-name-pattern='the site serves the start page|the index pages and the start page|localizer|language and context|Markdown|markdownPath' node_modules/@gramlot/gramlot-examples/tests/{new-gallery,gallery-localized}.test.js
+(cd node_modules/@gramlot/gramlot-examples && node --test --test-name-pattern='the site serves the start page|the index pages and the start page|localizer|language and context|Markdown|markdownPath' tests/{new-gallery,gallery-localized}.test.js)
 cp "$GITHUB_WORKSPACE/.github/installed-browser.mjs" .
 export CHROME="$(command -v google-chrome)"
 node node_modules/@gramlot/gramlot-examples/src/gramlot_examples/site.js --port 8781 >node.log 2>&1 &
