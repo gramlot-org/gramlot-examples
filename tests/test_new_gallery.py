@@ -114,7 +114,8 @@ def test_the_index_pages_and_the_start_page():
     assert builder.source.get_node_by_attr("id", "gallery-title").value == "Gallery Python –"
     bar = builder.source.get_node_by_attr("id", "multiframe-menubar")
     assert [item.attr.get("id") or item.label.split("_")[0] for item in bar.value.nodes] == [
-        "gallery-brand", "gallery-sections", "spacer", "gallery-search-group", "multiframe-settings-button"]
+        "gallery-brand", "gallery-sections", "spacer", "gallery-search-group", "menuline", "multiframe-settings-button"]
+    assert bar.value.nodes[-2].attr["icon"] == "globe"
     search = builder.source.get_node_by_attr("id", "gallery-search")
     assert search.label.startswith("callbackSelect") and search.attr["callback"] == "searchGalleries"
     assert "values" not in search.attr
@@ -183,7 +184,7 @@ async def running(server):
         await asyncio.gather(lifespan, return_exceptions=True)
 
 
-async def opened(client, url):
+async def opened(client, url, language=None):
     """Open the page ``url``; return its HTML, the answer to its ``main`` as text and the id of the page."""
     query = parse_qs(urlsplit(url).query, keep_blank_values=True)
     params = {"wrapper": query["wrapper"][0]} if "wrapper" in query else {}
@@ -192,7 +193,7 @@ async def opened(client, url):
     page_id = re.search(r'"pageId":"([^"]+)"', document.text).group(1)
     config = json.loads(re.search(r"new PageBootstrap\((.+?)\)\.run\(", document.text, re.S)[1])["config"]
     response = await client.post(config["rpcUrl"], headers=RPC_HEADERS, content=to_tytx(
-        {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "main", "params": params}))
+        {"id": uuid4().hex, "pageId": page_id, "contentType": "source", "name": "main", "params": params, **({"language": language} if language else {})}))
     # Only the envelope line reports an error: a lesson can have an attribute value "error".
     assert response.status_code == 200 and "error" not in read_answer(response.text)[0], response.text
     return document.text, response.text, page_id
@@ -230,6 +231,9 @@ async def test_the_site_of_the_trial_serves_the_start_page_the_galleries_and_the
         assert all(server.storage.has_mount(code) for code in GALLERIES)
         assert not server.storage.has_mount("start")
         assert server.storage.node("gallery:03-controllers/01-logic/03-named_logic_data.tytx").exists()
+        html, localized, _ = await opened(client, "/", language="it")
+        assert '"sourceLanguage":"en"' in html
+        assert "Impostazioni" in localized and "Cerca in tutte le gallerie" in localized
         html, answer, _ = await opened(client, "/")
         assert "/gramlot/requires/gramlot.page.multi_frame_page/multi_frame_page.js" in html
         assert "/tutorial_gallery/" in answer and "/gallery/" in answer

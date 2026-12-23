@@ -22,6 +22,7 @@ import {join, sep} from 'node:path';
 import {readFile} from 'node:fs/promises';
 import {guide, navigation as guideNavigation} from './gallery/guide.js';
 import {mobileApplication} from './mobile.js';
+import {galleryLocalizer} from './gallery/localized.js';
 import {GramlotFileServer} from '@gramlot/gramlot/server';
 import {collections} from './gallery/collections.js';
 import {LessonFolder, galleryApplicationClass} from './gallery/gallery-application.js';
@@ -39,6 +40,8 @@ export const ADAPTERS = {node: 'Application', bun: 'Application'};
 
 /** The additional file roots have no applications, channels or registered pages. */
 class GalleryServer extends GramlotFileServer {
+    static sourceLanguage = 'en';
+    static localizer = galleryLocalizer;
     folders = new Map(Object.entries(GALLERIES).map(([code, folder]) =>
         [code, new GramlotFileServer(join(EXAMPLES, folder))]));
 

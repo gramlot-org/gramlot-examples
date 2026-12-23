@@ -47,11 +47,11 @@ async function opened(site, url) {
 }
 
 /** Call `name` of the page; return the text of the answer. */
-async function call(site, gallery, page, contentType, name, params) {
+async function call(site, gallery, page, contentType, name, params, language) {
     if (contentType === 'source' && name === 'main' && page.wrapper !== null) params = {...params, wrapper: page.wrapper};
     const response = await site.fetch(new Request(`http://test${page.config.rpcUrl}`, {method: 'POST',
         headers: {'content-type': 'application/json', cookie: page.cookie},
-        body: toTytx({id: 'r1', pageId: page.pageId, contentType, name, params})}));
+        body: toTytx({id: 'r1', pageId: page.pageId, contentType, name, params, ...(language ? {language} : {})})}));
     assert.equal(response.status, 200);
     return response.text();
 }
@@ -220,7 +220,8 @@ test('the index pages and the start page', async () => {
     assert.equal(builder.source.getNodeByAttr('class', 'gallery-title').getValue(), 'Gallery JavaScript –');
     const bar = builder.source.getNodeByAttr('id', 'multiframe-menubar');
     assert.deepEqual(bar.getValue().getNodes().map(item => item.attr.id || item.label.split('_')[0]),
-        ['gallery-brand', 'gallery-sections', 'spacer', 'gallery-search-group', 'multiframe-settings-button']);
+        ['gallery-brand', 'gallery-sections', 'spacer', 'gallery-search-group', 'menuline', 'multiframe-settings-button']);
+    assert.equal(bar.getValue().getNodes().at(-2).attr.icon, 'globe');
     const search = builder.source.getNodeByAttr('id', 'gallery-search');
     assert.ok(search.label.startsWith('callbackSelect'));
     assert.equal(search.getAttr('callback'), 'searchGalleries');
@@ -301,6 +302,10 @@ test('the site serves the start page, the galleries and the lessons', async t =>
         ['galleries']);
     const {Page: Start} = await moduleOf(join(EXAMPLES, 'start/index.js'));
     assert.ok((await opened(site, '/')).text.includes(`<title>${Start.title}</title>`));
+    const shell = await opened(site, '/');
+    assert.equal(shell.config.sourceLanguage, 'en');
+    const localized = await call(site, 'start', shell, 'source', 'main', {}, 'it');
+    assert.ok(localized.includes('Impostazioni') && localized.includes('Cerca in tutte le gallerie'));
     const examples = await opened(site, '/examples_gallery/');
     assert.ok(examples.text.includes('/examples_gallery/index_aux.js'));
     const navigation = await call(site, 'examples_gallery', examples, 'source', 'main', {});

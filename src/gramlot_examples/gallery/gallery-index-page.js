@@ -12,7 +12,7 @@ export class GalleryIndexPage extends IndexPage {
 
     left(pane) {
         super.left(pane);
-        const tools = pane.menu({presentation:'bar', aria_label:'Gallery tools',
+        const tools = pane.menu({presentation:'bar', slots:'languageSelector', aria_label:'Gallery tools',
             hidden:'^index.standalone:=!{}'});
         tools.menuline({id:'index-settings-button', caption:'Settings', icon:'settings',
             checked:'^.settingsOpen', action:'gramlot_index.indexToggleSettings'});

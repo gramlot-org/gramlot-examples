@@ -17,8 +17,8 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@gramlot/gramlot": "^0.6.3",
-    "systeminformation": "6.2.1"
+    "@gramlot/gramlot": ">=0.6.3",
+    "systeminformation": "6.3.1"
   },
   "bin": {
     "gramlot-gallery": "./src/gramlot_examples/site.js"
@@ -36,13 +36,14 @@
     }
   },
   "devDependencies": {
-    "@gramlot/gramlot-serverless": "^0.6.0",
+    "@gramlot/gramlot-serverless": ">=0.6.0",
     "@genrojs/bag": "*",
     "esbuild": "0.28.2",
     "highlight.js": "^11.13.0",
     "jsdom": "31.3.0"
   },
   "exports": {
+    "./resources/localization/localization.jsonl": "./src/gramlot_examples/resources/localization/localization.jsonl",
     ".": "./src/gramlot_examples/index.js",
     "./base/invoice_model.tytx": "./src/gramlot_examples/base/invoice_model.tytx",
     "./catalog.json": "./src/gramlot_examples/catalog.json",
@@ -55,6 +56,9 @@
     "./gallery/*": "./src/gramlot_examples/gallery/*"
   },
   "files": [
+    "src/gramlot_examples/resources/localization/",
+    "src/gramlot_examples/**/_localized/**/*.md",
+    "src/gramlot_examples/{base,documents,trials}/**/*.md",
     "LICENSE",
     "NOTICE",
     "src/gramlot_examples/index.js",
@@ -113,6 +117,7 @@
     "src/gramlot_examples/gallery/workspace-logic.js",
     "src/gramlot_examples/gallery/page.js",
     "src/gramlot_examples/gallery/gallery-page.js",
+    "src/gramlot_examples/gallery/localized.js",
     "src/gramlot_examples/gallery/gallery-start.js",
     "src/gramlot_examples/gallery/settings.js",
     "src/gramlot_examples/gallery/gallery-worker.js",
