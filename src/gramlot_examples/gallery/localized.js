@@ -1,0 +1,55 @@
+/** Translations and localized lesson resources of the Gallery, for Node. The Python counterpart is localized.py. */
+import {existsSync, readFileSync} from 'node:fs';
+import {join, posix} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+// The packages that own the catalogues the Gallery reads. The catalogues stay separate.
+const PACKAGES = ['@gramlot/gramlot-examples', '@gramlot/gramlot'];
+
+// A qualified literal: `text::[source]` or `text::[source/context]`.
+const MARKED = /^([\s\S]*)::\[([a-zA-Z]+(?:-[a-zA-Z0-9]+)*)(?:\/([^[\]\r\n]+))?\]$/;
+
+const catalogs = new Map();
+
+const identity = (source, context, text) => JSON.stringify([source, context, text]);
+
+/** The rows of the catalogue of `name`, by source language, context and source text. */
+function catalog(name) {
+    if (!catalogs.has(name)) {
+        const resource = fileURLToPath(import.meta.resolve(`${name}/resources/localization/localization.jsonl`));
+        const rows = new Map();
+        for (const line of readFileSync(resource, 'utf8').split('\n')) {
+            if (!line.trim()) continue;
+            const row = JSON.parse(line);
+            const key = identity(row.dict, row.context ?? null, row.key);
+            if (!rows.has(key)) rows.set(key, []);
+            rows.get(key).push(row);
+        }
+        catalogs.set(name, rows);
+    }
+    return catalogs.get(name);
+}
+
+/**
+ * The localizer of `wireSource` for the target `language`.
+ *
+ * It returns null when no catalogue translates the literal. Two different translations of the
+ * same literal are an error: no package has precedence.
+ */
+export function galleryLocalizer(language) {
+    const loaded = PACKAGES.map(catalog);
+    return marked => {
+        const [, text, source, context = null] = MARKED.exec(marked);
+        const key = identity(source, context, text);
+        const translations = new Set(loaded.flatMap(rows => rows.get(key) ?? [])
+            .filter(row => Object.hasOwn(row, language)).map(row => row[language]));
+        if (translations.size > 1) throw new Error(`Conflicting '${language}' translations of '${marked}'`);
+        return translations.values().next().value ?? null;
+    };
+}
+
+/** The path, relative to `root`, of the `language` text of `path`; `path` when it has none. */
+export function markdownPath(root, path, language) {
+    const candidate = posix.join(posix.dirname(path), '_localized', language, posix.basename(path));
+    return existsSync(join(root, candidate)) ? candidate : path;
+}

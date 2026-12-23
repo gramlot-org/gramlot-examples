@@ -2289,3 +2289,42 @@ capabilities and are covered by their own deployment checks.
 ### Example metadata
 
 Each catalogued lesson has adjacent JSON metadata for its key, title, description, search tags, order and optional presentation; its Markdown file is the lesson. Each family has an `_family.json` descriptor. Run `node scripts/generate-catalog.mjs` to generate the common and bundled environment catalogues from these files; `--check` verifies them. Tags are metadata only: tree search currently matches captions. A page marked `catalogued: false` is omitted from the catalogue and from the navigation tree; `navigation: false` omits a page from the tree only. Both remain available at their direct URL. A directory index can use `00-index.json` with `navigation: false` to hide its branch.
+
+
+<a id="ge-010-localization"></a>
+## Localized resources and host composition
+
+Status, 2026-12-23: resource layout only. The gallery still shows English. It has
+no language selector, because the common APIs listed below do not exist yet.
+
+Each package owns the translations of its own texts in
+`resources/localization/localization.jsonl`: Gramlot for framework texts, each
+server package for server texts, and this package for gallery and lesson texts.
+A row is `{"dict": "en", "key": "Settings", "it": "Impostazioni", ...}`; `key` is
+the English source text. A translated lesson text is
+`_localized/<language>/<name>.md` beside `<name>.md`. `_localized` folders are
+not navigation folders, pages or folder introductions.
+
+`gallery/localized.py` and `gallery/localized.js` (Node only) read the
+distributed catalogues of this package and of Gramlot, without merging them.
+`gallery_localizer(language)` / `galleryLocalizer(language)` returns a localizer
+for `wire_source` / `wireSource`. A row matches the source language (`dict`),
+the optional `context` and the source text. Two different translations are an
+error. `markdown_path` / `markdownPath` selects the `_localized` text when it
+exists. The gallery pages do not call these functions yet.
+
+A host that composes the catalogues needs these common APIs:
+
+1. The language of a request, from the browser locale or the viewer's choice.
+   The choice belongs to the toolbar, before **Settings**.
+2. `lang` and `dir` on the document, with `rtl` for Arabic.
+3. A localizer passed to `wire_source` / `wireSource` for that request, on the
+   first Source and on remote Source. Sources declare `sourceLanguage="en"`, so
+   the localizer receives a qualified literal such as `Settings::[en]` and looks
+   up the text without that suffix.
+4. A way to find the catalogue of each installed package, with a defined
+   precedence and a reported error for two different translations of one key.
+5. A rule for texts that are not `intl_str` literals: navigation and caption
+   Bags, plain element text and Markdown.
+
+Application code, lesson source and example Data are not translated.

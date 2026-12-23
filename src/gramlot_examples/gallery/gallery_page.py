@@ -165,6 +165,9 @@ class GalleryPage(Page):
         texts = Bag()
         pages = Path(self.lesson_gallery.pages_root)
         for path in sorted(pages.rglob(f"*/{INDEX}.md")):
+            # Translated resources are not folders of the gallery.
+            if "_localized" in path.relative_to(pages).parts:
+                continue
             key = path.relative_to(pages).with_suffix("").as_posix()
             text = self.storage.node(f"{self.lesson_gallery.code}:{key}.md").read_text()
             texts.set_item(key, self.lesson_gallery.lesson_links(key, text))

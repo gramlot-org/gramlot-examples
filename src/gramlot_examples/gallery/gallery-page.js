@@ -66,7 +66,8 @@ export function galleryPageClass(Base) {
             const texts = new Bag();
             for (const file of readdirSync(this.lessonGallery.pagesRoot, {recursive: true}).sort()) {
                 const path = file.split(sep).join('/');
-                if (!path.endsWith('/' + INDEX + '.md')) continue;
+                // Translated resources are not folders of the gallery.
+                if (!path.endsWith('/' + INDEX + '.md') || path.split('/').includes('_localized')) continue;
                 const key = path.slice(0, -3);
                 const text = this.storage.node(`${this.lessonGallery.code}:${path}`).readText();
                 texts.setItem(key, this.lessonGallery.lessonLinks(key, text));

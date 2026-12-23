@@ -2104,3 +2104,32 @@ capabilities and are covered by their own deployment checks.
 ### Example metadata
 
 Each catalogued lesson has adjacent JSON metadata for its key, title, description, search tags, order and optional presentation; its Markdown file is the lesson. Each family has an `_family.json` descriptor. Run `node scripts/generate-catalog.mjs` to generate the common and bundled environment catalogues from these files; `--check` verifies them. Tags are metadata only: tree search currently matches captions. A page marked `catalogued: false` is omitted from the catalogue and from the navigation tree; `navigation: false` omits a page from the tree only. Both remain available at their direct URL. A directory index can use `00-index.json` with `navigation: false` to hide its branch.
+
+
+<a id="ge-010-localization"></a>
+## Localized resources and host composition
+
+Status 2026-12-23: resource layout only; UI stays English; no language selector
+(missing common APIs).
+
+- Ownership: each package (Gramlot, each server, examples) has its own
+  `resources/localization/localization.jsonl`.
+- Row: `{"dict":"en","key":"<English text>","it":"..."}`.
+- Lesson text: `_localized/<language>/<name>.md` beside `<name>.md`; excluded
+  from navigation, pages and folder introductions.
+- Loader: `gallery/localized.py`, `gallery/localized.js` (Node only); examples +
+  core catalogues, unmerged. `gallery_localizer(language)` /
+  `galleryLocalizer(language)` for `wire_source`/`wireSource`. Identity: `dict`,
+  optional `context`, text; different translations raise. `markdown_path` /
+  `markdownPath` select `_localized`. Not called by gallery pages yet.
+
+Required common APIs:
+1. Request language (browser locale or viewer choice; toolbar control before Settings).
+2. Document `lang`/`dir` (`rtl` for Arabic).
+3. Per-request localizer for `wire_source`/`wireSource`, initial and remote
+   Source; `sourceLanguage="en"`; lookup strips the `::[en]` suffix.
+4. Catalogue discovery across packages; defined precedence; conflicting
+   translations of one key are an error.
+5. Rule for non-`intl_str` text: navigation/caption Bags, plain element text, Markdown.
+
+Never translate application code, lesson source or example Data.
