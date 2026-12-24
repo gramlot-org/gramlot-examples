@@ -7,7 +7,7 @@ const COLUMNS:&str="$id,@invoice_id.@customer_id.account_name AS customer_name,@
 pub const PAGE_STORE:Option<Factory>=Some(store);
 fn store()->PageStore {
     VirtualSelectionStore {
-        table: || database::table("invc.invoice_row").map_err(|e|e.to_string()),
+        source: || database::model().map_err(|e|e.to_string()), table: "invc.invoice_row",
         fields:&FIELDS,columns:COLUMNS,order_by:"$id",limits:&LIMITS,threshold:100,group_by:Some("state")
     }.into_store()
 }
