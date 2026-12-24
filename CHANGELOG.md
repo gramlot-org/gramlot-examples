@@ -7,6 +7,13 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-24
+
+### Added
+
+- Explore invoice selections, grouping, column configuration and related fields.
+- Select a Gallery language independently of the formatting locale.
+
 ## [0.6.5] — 2026-12-22
 
 ### Fixed
