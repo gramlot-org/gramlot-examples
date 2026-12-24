@@ -9,7 +9,6 @@ pub fn main() -> Vec<El> {
 
     let mut page = Vec::new();
     let mut page_main = page.main(kw! { class: "example-page stack", datapath: "buttons" });
-    page_main.dataSetter(kw! { destination_path: ".result", value: "No action yet::[en]" });
     page_main.checkbox(kw! { lbl: "Ask before running", id: "confirm-needed", value: "^.confirm" });
     page_main
         .button(
@@ -46,7 +45,8 @@ pub fn main() -> Vec<El> {
             ask: json!({"msg":"askIf=false alone still asks in legacy semantics.","askIf":"false"}),
         })
         .set_text("Legacy askIf");
-    page_main.p(kw! { id: "result" }).set_text("^.result");
+    page_main.p(kw! { hidden: "^.result:=!!{}" }).set_text("No action yet::[en]");
+    page_main.p(kw! { id: "result", hidden: "^.result:=!{}" }).set_text("^.result");
     page_main
         .h2(kw! {})
         .set_text("Pass the element, without looking up an ID::[en]");
