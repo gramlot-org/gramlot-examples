@@ -22,3 +22,13 @@ is not full-selection transfer time. The JSONL lesson remains available for comp
 The cache is per page and cleaned on close; Reload rebuilds the snapshot. An
 abrupt server exit requires explicit cache cleanup. Unloaded row heights are
 estimated. This experiment disables manual row resize/reorder and has no edits.
+
+## Explore the same selection by group
+
+Choose 1,000 rows and open **Grouped view** on the left. Select a state
+to see its invoice lines. Close the panel to clear the branch filter.
+Choose **Flat**, drag a date header from the primary Grid onto the grouped
+Grid and choose year and month. Drag a numeric amount and choose **Sum**.
+Move the month before the state, switch to **Hierarchical** and expand a
+month. Use the grouped Grid's settings menu to save the plan in this browser.
+Small selections below the cache threshold only show a summary.

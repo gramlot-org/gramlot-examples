@@ -2,7 +2,6 @@
 from gramlot_examples.gallery import GalleryPage
 from gramlot_py_server.db.asqueel import AsqueelPage, VirtualSelectionStore
 
-from genro_bag import Bag
 from gramlot_examples.base.selection_trial import SelectionTrialPage, COLUMNS, ROW_LIMITS
 
 LIMITS = (*ROW_LIMITS, 200000, 500000)
@@ -27,12 +26,6 @@ class Page(GalleryPage, SelectionTrialPage, AsqueelPage):
     gramlots = []
 
     def load_source(self, pane):
-        pane.dataSetter('.groups', Bag())
-        pane.dataBinder('.groups', 'selection_groups')
-        grouped = pane.grid(storepath='.groups', rowMode='attributes', height='136px', id='trial-groups').struct()
-        grouped.column('dimension', name='State', width='60%')
-        grouped.column('nrows', name='Invoice rows', dtype='L', width='40%')
-
         pane.dataSetter('.seed','')
         pane.dataSetter('.sort','')
         pane.dataBinder('.inbox','selection_window')
@@ -46,6 +39,8 @@ class Page(GalleryPage, SelectionTrialPage, AsqueelPage):
             placeholder="Search all text columns", aria_label="Server search", width="280px")
 
     row_limits = LIMITS
+    # The frame and the timing controls share the trial's server-owned selection.
+    grid_options = dict(datapath='trial', table='invc.invoice_row', groupable=True)
 
     def configure_grid(self, frame):
         frame.grid.set_attr(windowInfo='^.selection.window',viewport='^.viewport',sortRequest='^.sort',rowResize=False)
