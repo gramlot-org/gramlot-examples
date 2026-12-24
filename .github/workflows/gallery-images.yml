@@ -69,6 +69,7 @@ jobs:
           if [[ "$GITHUB_REF" == refs/heads/develop ]]; then
             CORE_REF=develop PY_REF=develop RUST_REF=develop JS_REF=develop
           fi
+          CORE_REF=develop PY_REF=develop JS_REF=develop RUST_REF=59500d926c153d4f772685e5fcd6ca3e2fb9b6a6
           echo "$GITHUB_REPOSITORY $GITHUB_SHA" > "$OUT/sources"
           source_checkout() {
             local repo="$1" ref="$2" dest="$GITHUB_WORKSPACE/$3"
