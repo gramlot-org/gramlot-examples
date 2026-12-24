@@ -20,11 +20,6 @@ export class Page extends galleryPageClass(AsqueelPage) {
         n1.dataSetter({"destination_path": ".reload", "value": 0});
         n1.dataSetter({"destination_path": ".selection", "value": {"rows": {}, "count": 0}});
         n1.dataSetter({"destination_path": ".metrics", "value": {}});
-        n1.dataSetter({destination_path:'.groups',value:{}});
-        n1.dataBinder({destination_path:'.groups',server_path:'selection_groups'});
-        const grouped=n1.grid({storepath:'.groups',rowMode:'attributes',height:'136px',id:'trial-groups'}).struct({});
-        grouped.column({field:'dimension',name:'State',width:'60%'});
-        grouped.column({field:'nrows',name:'Invoice rows',dtype:'L',width:'40%'});
         n1.dataSetter({"destination_path": ".seed", "value": ""});
         n1.dataSetter({"destination_path": ".sort", "value": ""});
         n1.dataBinder({"destination_path": ".inbox", "server_path": "selection_window"});
@@ -55,7 +50,7 @@ export class Page extends galleryPageClass(AsqueelPage) {
         const n32 = n10.div({"padding": "8px 10px", "background": "var(--gramlot-surface-subtle)", "border_radius": "6px", "border": "1px solid var(--gramlot-border)"});
         n32.div("Server sort", {"font_size": "12px", "color": "var(--gramlot-text-secondary)"});
         n32.div("^.metrics.sort_ms", {"format": "0.00", "mask": "{} ms", "id": "trial-sort_ms", "font_weight": 600});
-        const n35 = n1.frameGrid({"storepath": ".selection.rows", "rowMode": "attributes", "height": "460px", "border": "1px solid var(--gramlot-border)", "overflow": "hidden"});
+        const n35 = n1.frameGrid({datapath:'trial',table:'invc.invoice_row',groupable:true,"storepath" : ".selection.rows", "rowMode": "attributes", "height": "460px", "border": "1px solid var(--gramlot-border)", "overflow": "hidden"});
         const n36 = n35.top;
         const n37 = n36.menu({"presentation": "bar", "padding": "4px 8px", "aria_label": "Selection trial tools"});
         const n38 = n37.menuline({"group": true});

@@ -17,12 +17,6 @@ pub fn main()->Vec<El> {
     n1.dataSetter(kw! { destination_path: ".reload", value: 0 });
     n1.dataSetter(kw! { destination_path: ".selection", value: AttrValue::from(serde_json::json!({"rows": {}, "count": 0})) });
     n1.dataSetter(kw! { destination_path: ".metrics", value: AttrValue::from(serde_json::json!({})) });
-    n1.dataSetter(kw! {destination_path:".groups", value:AttrValue::from(serde_json::json!({}))});
-    n1.dataBinder(kw! {destination_path:".groups",server_path:"selection_groups"});
-    let mut group_grid=n1.grid(kw! {storepath:".groups",rowMode:"attributes",height:"136px",id:"trial-groups"});
-    let mut grouped=group_grid.r#struct(kw!{});
-    grouped.column(kw!{field:"dimension",name:"State",width:"60%"});
-    grouped.column(kw!{field:"nrows",name:"Invoice rows",dtype:"L",width:"40%"});
     n1.dataSetter(kw! { destination_path: ".seed", value: "" });
     n1.dataSetter(kw! { destination_path: ".sort", value: "" });
     n1.dataBinder(kw! { destination_path: ".inbox", server_path: "selection_window" });
@@ -53,7 +47,7 @@ pub fn main()->Vec<El> {
     let mut n32 = n10.div(kw! { padding: "8px 10px", background: "var(--gramlot-surface-subtle)", border_radius: "6px", border: "1px solid var(--gramlot-border)" });
     n32.div(kw! { font_size: "12px", color: "var(--gramlot-text-secondary)" }).set_text("Server sort");
     n32.div(kw! { format: "0.00", mask: "{} ms", id: "trial-sort_ms", font_weight: 600 }).set_text("^.metrics.sort_ms");
-    let mut n35 = n1.frameGrid(kw! { storepath: ".selection.rows", rowMode: "attributes", height: "460px", border: "1px solid var(--gramlot-border)", overflow: "hidden" });
+    let mut n35 = n1.frameGrid(kw! { datapath:"trial",table:"invc.invoice_row",groupable:true,storepath: ".selection.rows", rowMode: "attributes", height: "460px", border: "1px solid var(--gramlot-border)", overflow: "hidden" });
     let mut n36 = n35.top();
     let mut n37 = n36.menu(kw! { presentation: "bar", padding: "4px 8px", aria_label: "Selection trial tools" });
     let mut n38 = n37.menuline(kw! { group: true });
