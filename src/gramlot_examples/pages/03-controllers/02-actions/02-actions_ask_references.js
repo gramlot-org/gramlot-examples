@@ -3,7 +3,6 @@ import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 export class Page extends GalleryPage {
     main(root) {
         const main_content = root.main({class: 'example-page stack', datapath: 'buttons'});
-        main_content.dataSetter({destination_path:'.result', value:'No action yet::[en]'});
         main_content.checkbox({lbl: 'Ask before running', id: 'confirm-needed', value: '^.confirm'});
         main_content.button('Run action', {id: 'action', name: '=.name', action: "this.SET('.result', 'Hello ' + name)"});
         main_content.button('Ask for a name', {id: 'action-ask', name: '=.name', action: "this.SET('.result', 'Hello ' + name)",
@@ -18,7 +17,8 @@ export class Page extends GalleryPage {
             ask: {title: 'Greeting', _if: 'confirm_needed', fields: [{name: 'name', lbl: 'Name'}]}});
         main_content.button('Legacy askIf', {id: 'legacy-askif', name: '=.name', action: "this.SET('.result', 'Hello ' + name)",
             ask: {msg: 'askIf=false alone still asks in legacy semantics.', askIf: 'false'}});
-        main_content.p('^.result', {id: 'result'});
+        main_content.p('No action yet::[en]', {hidden:'^.result:=!!{}'});
+        main_content.p('^.result', {id:'result', hidden:'^.result:=!{}'});
         main_content.h2('Pass the element, without looking up an ID::[en]');
         const target = main_content.p('Original text::[en]', {id: 'reference-target'});
         main_content.button('Use Source reference', {id: 'source-reference'}).dataController({func: 'changeSource', target});
