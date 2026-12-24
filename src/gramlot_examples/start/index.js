@@ -21,6 +21,7 @@ function* searchChoices(branch, frame, path) {
 }
 
 export class Page extends GalleryStart {
+    static js_requires = 'guide_labels_aux';
     static title = 'Gallery JavaScript';
     static galleries = [
         {index: Base, caption: 'Base', icon: 'home', url: '/gallery/'},

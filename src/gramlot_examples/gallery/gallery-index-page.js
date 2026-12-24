@@ -7,7 +7,7 @@ export class GalleryIndexPage extends IndexPage {
     top = undefined;
     static indexUrl = lessonUrl(INDEX);
     static module_url = import.meta.url;
-    static js_requires = 'gallery_index_page';
+    static js_requires = "guide_labels,gallery_index_page";
     static css_requires = 'tree-inset';
 
     left(pane) {

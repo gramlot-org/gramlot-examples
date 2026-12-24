@@ -88,12 +88,12 @@ function register(key, path, title, source) {
 const sources = [];
 const appAssets = {
     css:['/themes/gramlot-index/theme.css','/gallery/gallery.css','/gallery/tree-inset.css'],
-    js:[{url:'/gallery/gallery_index_page.js',group:null}], resources:{}
+    js:['/gallery/guide_labels.js','/gallery/gallery_index_page.js'].map(url=>({url,group:null})), resources:{}
 };
 const runtime = fileURLToPath(new URL('../src/server/', import.meta.resolve('@gramlot/gramlot/runtime')));
 profiles['/'] = {
     css:['/gallery/multi_frame_page.css', ...appAssets.css],
-    js:['/gallery/multi_frame_page.js','/start/index_aux.js'].map(url=>({url,group:null})),
+    js:['/gallery/multi_frame_page.js','/gallery/guide_labels.js','/start/index_aux.js'].map(url=>({url,group:null})),
     resources:Object.fromEntries(['css','js'].map(ext=>['/gallery/multi_frame_page.'+ext,join(runtime,'multi_frame_page.'+ext)]))
 };
 for (const section of catalog) {

@@ -72,7 +72,11 @@ function updateBars(doc) {
 }
 
 gramlot.addProxy('logic', {
-    setupGalleryBars() {
+    setupGalleryBars(node) {
+        const captions = node.GET('.captions');
+        for (const item of captions.getNodes()) {
+            captions.setItem(item.label, gramlot.galleryLabels.text(item.getValue()));
+        }
         updateBars(document);
     },
     searchGalleries(node, {_querystring = '', _id}) {

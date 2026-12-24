@@ -10,7 +10,7 @@ class GalleryIndexPage(IndexPage):
     sidebar_tools = ()
     top = None
     index_url = lesson_url(INDEX)
-    js_requires = "gallery_index_page"
+    js_requires = "guide_labels,gallery_index_page"
     css_requires = "tree-inset"
     js_auto_requires = "{page}_aux"
 

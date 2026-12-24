@@ -27,6 +27,23 @@ try {
             assert.equal(await page.locator('html').getAttribute('lang'), 'it');
             await page.goto(new URL('/', origin).href);
             await bar.locator('#gallery-search input[placeholder="Cerca in tutte le gallerie"]').waitFor();
+            const index = page.frameLocator('iframe[src="/gallery/"]');
+            await index.getByText('Panoramica', {exact:true}).first().waitFor();
+            await index.locator('#index-navigation-search[placeholder="Ricerca"]').waitFor();
+            await index.getByText('Associazione dei dati', {exact:true}).first().waitFor();
+            await page.goto(new URL('/gallery/?lang=ar', origin).href);
+            await page.locator('html[lang=ar][dir=rtl]').waitFor();
+            await page.locator('#index-navigation-search[placeholder="البحث"]').waitFor();
+            await page.getByText('نظرة عامة', {exact:true}).first().waitFor();
+            await page.locator('main h1').getByText('القاعدة', {exact:true}).first().waitFor();
+            await page.locator('main').getByText('ربط البيانات', {exact:true}).first().waitFor();
+            await page.getByText(/أنشئ واجهات واربطها بالبيانات/).first().waitFor();
+            await page.goto(new URL('/gallery/03-controllers/02-actions/02-actions_ask_references?wrapper=data,gallery&lang=de', origin).href);
+            await page.getByText('Bestätigungen und Empfänger', {exact:true}).first().waitFor();
+            await page.getByText(/^Führen Sie eine Aktion direkt/).first().waitFor();
+            await page.getByText('Noch keine Aktion', {exact:true}).first().waitFor();
+            await page.getByText('Das Element übergeben, ohne eine ID nachzuschlagen', {exact:true}).first().waitFor();
+            await page.getByText('Originaltext', {exact:true}).first().waitFor();
             console.log(origin, 'language selection and icon-only settings passed');
         } finally {
             await page.close();

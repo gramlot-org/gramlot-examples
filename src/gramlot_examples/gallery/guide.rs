@@ -238,7 +238,7 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         kw! {role:"toolbar",aria_label:"Lesson",display:"flex",align_items:"center",
         flex_wrap:"wrap",gap:"0.35rem 0.75rem",padding:"6px 0.75rem"},
     );
-    bar.h2(kw! {title:variant_title,margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(heading);
+    bar.h2(kw! {title:format!("{variant_title}::[en]"),margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(format!("{heading}::[en]"));
     let mut actions = bar.div(
         kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
         gap:"0.25rem",margin_left:"auto",style:"--gramlot-button-padding:4px"},
@@ -257,7 +257,7 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             action:"document.getElementById('gallery-offline-file').click()"});
     }
     header.p(kw! {margin:"0",padding:"0.5rem 0.75rem",line_height:"1.45",background:"var(--gramlot-surface-subtle)",
-        border_top:"1px solid var(--gramlot-border)"}).set_text(summary);
+        border_top:"1px solid var(--gramlot-border)"}).set_text(format!("{summary}::[en]"));
     let mut tabs = body.tabContainer(kw! {tabMode:"underline",selectedPage:"^_gramlot.gallery.panel",flex:1,min_height:0});
     let mut example =
         tabs.contentPane(kw! {title:"Example",pageName:"example",overflow:"auto",height:"100%"});

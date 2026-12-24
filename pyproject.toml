@@ -33,7 +33,7 @@ Issues = "https://github.com/gramlot-org/gramlot-examples/issues"
 
 [tool.hatch.build]
 # The gallery bundle is built by `npm run build` and is not tracked.
-artifacts = ["src/gramlot_examples/gallery/dist/*"]
+artifacts = ["src/gramlot_examples/start/guide_labels_aux.js", "src/gramlot_examples/gallery/guide_labels.js", "src/gramlot_examples/gallery/dist/*"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gramlot_examples"]

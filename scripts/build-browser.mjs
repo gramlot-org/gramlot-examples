@@ -1,3 +1,4 @@
+import './build-guide-language.mjs';
 /** Build the provisional gallery's scripts separately from Gramlot's runtime. */
 import {build} from 'esbuild';
 import {copyFile, cp, mkdir, readFile, readdir, writeFile, rm} from 'node:fs/promises';

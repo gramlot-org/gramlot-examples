@@ -3,6 +3,22 @@ import {mountIndexPage} from '@gramlot/gramlot';
 const phoneScreen = () => Math.min(screen.width, screen.height) < 600;
 const variants = item => JSON.parse(item.attr.variants ?? '[]');
 
+const label = key => gramlot.galleryLabels.text(key);
+
+function translateNavigation(branch) {
+    for (const item of branch.getNodes()) {
+        const attrs = {};
+        for (const key of ['title','heading','intro','hint']) {
+            if (item.attr[key]) attrs[key] = label(item.attr[key]);
+        }
+        if (item.attr.variants) {
+            attrs.variants = JSON.stringify(variants(item).map(v => ({...v, title:label(v.title)})));
+        }
+        item.setAttr(attrs);
+        if (item.value) translateNavigation(item.value);
+    }
+}
+
 function overview(pane, entry, navigation) {
     const {heading, intro} = entry.node.attr;
     const main = pane.main({padding:'1.25rem', max_width:'62rem', overflow:'auto', height:'100%', box_sizing:'border-box'});
@@ -11,12 +27,12 @@ function overview(pane, entry, navigation) {
     const group = entry.path.split('.')[0];
     const home = group === 'overview';
     if (group === 'grid') {
-        main.a('Charts · From grid to snapshots', {
+        main.a(label('Charts · From grid to snapshots'), {
             href:'/gallery/05-charts/05-snapshots?wrapper=data,gallery', target:'_blank', rel:'noopener'});
     }
     if (home) {
-        main.p('Open a group and choose a lesson. Switch variants to compare the results, explanations and code. Use Search to find a widget or lesson key.');
-        if (heading === 'Examples') main.a('Gramlot Studio', {href:'https://github.com/gramlot-org/gramlot-studio', target:'_blank'});
+        main.p(label('Open a group and choose a lesson. Switch variants to compare the results, explanations and code. Use Search to find a widget or lesson key.'));
+        if (entry.node.attr.url === '#examples_gallery') main.a('Gramlot Studio', {href:'https://github.com/gramlot-org/gramlot-studio', target:'_blank'});
     }
     const list = main.div({display:'grid', grid_template_columns:'repeat(auto-fit,minmax(min(100%,17rem),1fr))', gap:'1rem'});
     for (const child of (home ? navigation : navigation.getItem(group)).getNodes()) {
@@ -26,7 +42,7 @@ function overview(pane, entry, navigation) {
         item.button(child.attr.title).dataController({func:"gramlot.gallery_index.selectPage", path});
         const text = home ? child.value.getNode('overview').attr.intro :
             child.attr.hint || variants(child).map(v => v.title).join(' · ');
-        item.p((child.attr.server ? 'Server · ' : '') + text, {margin:'0.45rem 0'});
+        item.p((child.attr.server ? label('Server') + ' · ' : '') + text, {margin:'0.45rem 0'});
     }
 }
 
@@ -52,6 +68,11 @@ gramlot.addProxy('gallery_index', {
     mountGuide(node) {
         // The enclosing gallery already provides Settings in its header.
         node.SET('index.standalone', window.parent === window);
+        const search = node.parentNode.value.getNode('frame.left').value.forEach(item => {
+            if (item.attr.id === 'index-navigation-search') return item;
+        }, {deep:true});
+        search.setAttr({placeholder:label('Search'), aria_label:label('Search')});
+        translateNavigation(node.GET('.navigation'));
         mountIndexPage(gramlot.src.renderer, node.parentNode, undefined, undefined,
             {createEntry:entry => createEntry(node, entry)});
     },

@@ -27,6 +27,7 @@ class Page(MultiFramePage):
     title = "Gallery Python"
     show_tabs = False
 
+    js_requires = "guide_labels_aux"
     js_auto_requires = "{page}_aux"
 
     galleries = (

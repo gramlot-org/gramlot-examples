@@ -10,3 +10,5 @@ package-lock.json
 npm-shrinkwrap.json
 bun.lock
 bun.lockb
+/src/gramlot_examples/gallery/guide_labels.js
+/src/gramlot_examples/start/guide_labels_aux.js
