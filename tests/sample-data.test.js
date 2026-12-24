@@ -50,6 +50,8 @@ test('explicit setters are confined to Data lessons, editor state and gallery me
         const text = readFileSync(route.page, 'utf8');
         const paths = {
             'multi-value-editor': ['.props', '.score', '.buttonFields', '.scoreFields'],
+            'layout-stack-buttons': ['.page'],
+            'menu-named-slots': ['.rows'],
             'gramlot-catalog': ['.components.selectedPath'],
         }[key] ?? [];
         assert.equal([...text.matchAll(/\.dataSetter\s*\(/g)].length, paths.length, key);

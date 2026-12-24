@@ -203,7 +203,7 @@ test('the index pages and the start page', async () => {
     const counts = [];
     for (const folder of ['tutorial_gallery', 'chart_gallery', 'advanced_gallery', 'documentation_gallery']) counts.push(await shown(`${folder}/pages`));
     assert.deepEqual(counts, [4, 16, 12, 4]);
-    assert.equal(await shown('pages'), 80);
+    assert.equal(await shown('pages'), 82);
     const {Page: Start} = await moduleOf(join(EXAMPLES, 'start/index.js'));
     assert.ok(Start.prototype instanceof MultiFramePage);
     assert.equal(Start.showTabs, false);
@@ -247,7 +247,7 @@ test('the index page of a gallery shows its introduction while no lesson is open
     assert.equal(GalleryIndexPage.indexUrl, '00-index?wrapper=data,gallery');
     for (const [folder] of Object.values(GALLERIES)) {
         const pages = join(EXAMPLES, folder, 'pages');
-        const page = new (await moduleOf(join(pages, 'index.js'))).Page(), builder = builderOf();
+        const page = new (await moduleOf(join(pages, 'index.js'))).Page(), builder = builderOf(page);
         page.main(builder.root);
         assert.equal(builder.source.getNodeByAttr('id', 'index-rail'), null);
         assert.ok(builder.source.getNodeByAttr('id', 'index-navigation-search'));
