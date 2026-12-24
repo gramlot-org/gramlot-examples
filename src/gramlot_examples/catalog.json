@@ -1341,6 +1341,20 @@
             "pane"
           ],
           "folder": "09-transform_pane"
+        },
+        {
+          "key": "layout-stack-buttons",
+          "title": "One Stack, three controls",
+          "description": "Navigate from a frame toolbar, a panel and an independent control. Close a page and watch all three update.",
+          "tags": [
+            "stackButtons",
+            "parentStackButtons",
+            "stackContainer",
+            "tabs",
+            "navigation",
+            "slots"
+          ],
+          "folder": "10-stack_buttons"
         }
       ]
     },
@@ -1855,6 +1869,23 @@
             "editor"
           ],
           "folder": "14_floating_editor"
+        },
+        {
+          "key": "menu-named-slots",
+          "title": "Named slots for a packing list",
+          "description": "Add rows from presets, filter a Grid and edit a record with a linked Form.",
+          "tags": [
+            "slots",
+            "toolbar",
+            "languageSelector",
+            "frameGrid",
+            "addrow",
+            "searchOn",
+            "linkedForm",
+            "navigation",
+            "formcommands"
+          ],
+          "folder": "15_named_slots"
         }
       ]
     },

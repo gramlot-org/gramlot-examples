@@ -1162,5 +1162,13 @@
   "base/pages/83-selection-trials/_localized/it/00-index.md": {
     "original": "ef78a5a77d77bc6eb0817c162b56d1f36421b2c8e8a90a1bd9ec97e7c1d77ca5",
     "translation": "0b10fe0d8fb80bcf4f9102311fd2e53529ad665147b854a1e3c90dbfb918570f"
+  },
+  "pages/05-menus/_localized/it/15_named_slots.md": {
+    "original": "b6d64dde81e41ed0b519a8e6e419d1a630567c348529b6b513e24eef225c29a0",
+    "translation": "7ee46c3bc206c2cb152278c48f4b1dfac967f71b82f1bf911fd2b1a7499210ba"
+  },
+  "pages/05-containers/_localized/it/10-stack_buttons.md": {
+    "original": "3be8eeb5ec4b217f6be8a2325030d99abb39e1b0cbaaea315e8b81792e669781",
+    "translation": "9a5a3241d6bfb36afd1954b24f0e29a4bfbc564fc7e85cc053fdfa4d2f69984d"
   }
 }

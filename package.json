@@ -155,9 +155,7 @@
     "src/gramlot_examples/base/chart_report.{py,js,rs}",
     "src/gramlot_examples/base/report_data.rs",
     "src/gramlot_examples/base/report_data.js",
-    "src/gramlot_examples/gallery/modules.js",
-    "src/gramlot_examples/base/cached_selection.js",
-    "src/gramlot_examples/base/cached_selection.rs"
+    "src/gramlot_examples/gallery/modules.js"
   ],
   "engines": {
     "node": ">=22"

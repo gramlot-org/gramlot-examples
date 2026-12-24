@@ -27,6 +27,21 @@ const {families} = JSON.parse(readFileSync(new URL('../src/gramlot_examples/cata
 
 // Local interactions and visible state, including named Logic where the lesson uses it.
 const LOGIC = {
+    'layout-stack-buttons': async page => {
+        const input = page.getByRole('textbox', {name:'Note'});
+        await input.fill('Notebook check');
+        await page.getByRole('button', {name:'Review', exact:true}).first().click();
+        await page.getByText('Notebook check', {exact:true}).waitFor();
+        await page.getByRole('button', {name:'Home', exact:true}).click();
+        assert.equal(await input.inputValue(), 'Notebook check');
+    },
+    'menu-named-slots': async page => {
+        const grid = page.locator('gramlot-grid').first();
+        await grid.getByText('Pens', {exact:true}).first().waitFor();
+        await page.getByText('New row', {exact:true}).first().click();
+        await page.getByText('Box of pens', {exact:true}).first().click();
+        await grid.getByText('Pens', {exact:true}).nth(1).waitFor();
+    },
     async b08(page, text) {
         await page.click('#freeze');
         assert.equal(await text('#frozen'), 'Structural updates frozen: true');

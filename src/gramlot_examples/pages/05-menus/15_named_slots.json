@@ -1,0 +1,7 @@
+{
+  "key": "menu-named-slots",
+  "title": "Named slots for a packing list",
+  "description": "Add rows from presets, filter a Grid and edit a record with a linked Form.",
+  "tags": ["slots", "toolbar", "languageSelector", "frameGrid", "addrow", "searchOn", "linkedForm", "navigation", "formcommands"],
+  "order": 14
+}
