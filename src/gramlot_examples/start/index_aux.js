@@ -1,15 +1,3 @@
-// Keep separate preferences for the two schemes, including System changes.
-// Only adjust theme backgrounds. Literal colors in the sample code stay intact.
-const storageKey = scheme => 'gramlot.gallery.backgroundTone.' + scheme;
-const clamp = value => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
-function readLevel(scheme) {
-    try {
-        const saved = localStorage.getItem(storageKey(scheme));
-        if (saved !== null && Number.isFinite(Number(saved))) return clamp(saved);
-    } catch { /* Storage is optional. */ }
-    return 50;
-}
-const levels = {light:readLevel('light'), dark:readLevel('dark')};
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 function scheme(doc) {
     const mode = doc.documentElement.dataset.theme;
@@ -17,12 +5,6 @@ function scheme(doc) {
 }
 const watched = new WeakSet();
 
-// The midpoint is the recommended shade. Keep the surface hierarchy while
-// moving toward white on the left in Light and black on the right in Dark.
-const midpoint = {
-    light: {base:250, container:245, layout:235, elevated:252},
-    dark: {base:22, container:32, layout:24, elevated:43},
-};
 // Underlined tabs have a transparent strip above an opaque panel. Give
 // their host the same surface as menu bars without changing panel colors.
 const lightBars = `
@@ -48,13 +30,6 @@ gramlot-menu[role=toolbar][aria-orientation=vertical]:not(.gramlot-toolbar-graph
 }
 `;
 
-const insetKey = 'gramlot.gallery.treeInset';
-let treeInset = 1;
-try {
-    const saved = localStorage.getItem(insetKey);
-    if (saved !== null && /^[0-4]$/.test(saved)) treeInset = Number(saved);
-} catch { /* Storage is optional. */ }
-
 const headerStyles = `
 .gramlot-index-header #gallery-sections { font-weight: 700; }
 @media (max-width: 700px) {
@@ -63,80 +38,42 @@ const headerStyles = `
     #gallery-search-group .gramlot-labelbox { position: absolute; top: 4px; min-inline-size: calc(100cqi - 20px); --gallery-search-width: 100%; }
 }
 @media (max-width: 460px) {
+    #multiframe-menubar { gap: 2px; }
+    #gallery-brand { max-inline-size: 34vw; }
+    #gallery-title { overflow: hidden; text-overflow: ellipsis; }
     #gallery-brand img:first-child { display: none; }
     .gramlot-index-header { padding-inline: 2px !important; }
     #gallery-title, .gramlot-index-header #gallery-sections { font-size: min(1em, max(12px, 3vw)); }
-    .gramlot-index-header #gallery-sections { max-inline-size: 39vw; }
+    .gramlot-index-header #gallery-sections { max-inline-size: 25vw; }
 }
 `;
 
-function soften(doc) {
-    const mode = scheme(doc);
-    const distance = (mode === 'dark' ? 100 - levels.dark : levels.light) / 50;
-    let style = doc.getElementById('gallery-surface-adjustment');
-    if (!style) {
-        style = doc.createElement('style');
-        style.id = 'gallery-surface-adjustment';
-        doc.head.append(style);
-    }
-    const rules = Object.entries(midpoint[mode]).map(([role, center]) => {
-        const gray = Math.round(mode === 'dark' ? center * distance : 255 - (255 - center) * distance);
-        return '--gramlot-color-bg-' + role + ':rgb(' + gray + ' ' + gray + ' ' + gray + ');';
-    });
-    rules.push('--gramlot-tree-inset-width:' + treeInset + 'px;');
-    style.textContent = ':root{' + rules.join('') + '}' + (mode === 'light' ? lightBars : '')
-        + (doc === document ? headerStyles : '');
-}
-
-// The gallery, its index and the current lessons are separate documents.
-function updateSurfaces(doc, syncControl) {
+// Core Settings owns surface colors in each document. Keep Gallery styling on the bars.
+function updateBars(doc) {
     if (!doc?.head || doc.URL === 'about:blank') return;
     if (!watched.has(doc)) {
         watched.add(doc);
         doc.addEventListener('load', event => {
-            if (event.target.localName === 'iframe') updateSurfaces(event.target.contentDocument, syncControl);
+            if (event.target.localName === 'iframe') updateBars(event.target.contentDocument);
         }, true);
-        doc.addEventListener('index:theme-applied', () => soften(doc));
-        new MutationObserver(() => {
-            if (doc === document) syncControl();
-            soften(doc);
-        }).observe(doc.documentElement, {attributes:true, attributeFilter:['data-theme']});
+        const style = doc.createElement('style');
+        style.id = 'gallery-bars';
+        doc.head.append(style);
+        const refresh = () => {
+            style.textContent = (scheme(doc) === 'light' ? lightBars : '')
+                + (doc === document ? headerStyles : '');
+        };
+        doc.addEventListener('index:theme-applied', refresh);
+        systemDark.addEventListener('change', refresh);
+        doc.defaultView.addEventListener('pagehide', () => systemDark.removeEventListener('change', refresh), {once:true});
+        refresh();
     }
-    soften(doc);
-    for (const frame of doc.querySelectorAll('iframe')) updateSurfaces(frame.contentDocument, syncControl);
+    for (const frame of doc.querySelectorAll('iframe')) updateBars(frame.contentDocument);
 }
 
-/** A selection waits in Data until its own managed frame announces readiness. */
 gramlot.addProxy('logic', {
-    setupSoftness(node) {
-        const sync = () => {
-            const mode = scheme(document);
-            node.SET('.softness', levels[mode]);
-        };
-        this.syncSoftness = sync;
-        node.SET('.treeInset', treeInset);
-        sync();
-        updateSurfaces(document, sync);
-        systemDark.addEventListener('change', () => {
-            sync();
-            updateSurfaces(document, sync);
-        });
-    },
-    changeTreeInset(node, {width}) {
-        if (width == null || !this.syncSoftness || treeInset === Number(width)) return;
-        treeInset = Math.min(4, clamp(width));
-        try { localStorage.setItem(insetKey, String(treeInset)); }
-        catch { /* Keep the setting for the current page. */ }
-        updateSurfaces(document, this.syncSoftness);
-    },
-    changeSoftness(node, {level}) {
-        if (level == null || !this.syncSoftness) return;
-        const mode = scheme(document);
-        if (levels[mode] === clamp(level)) return;
-        levels[mode] = clamp(level);
-        try { localStorage.setItem(storageKey(mode), String(levels[mode])); }
-        catch { /* The preference still works for the current page. */ }
-        updateSurfaces(document, this.syncSoftness);
+    setupGalleryBars() {
+        updateBars(document);
     },
     searchGalleries(node, {_querystring = '', _id}) {
         const query = (_querystring ?? '').trim().toLowerCase();

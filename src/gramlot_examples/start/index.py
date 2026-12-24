@@ -89,7 +89,7 @@ class Page(MultiFramePage):
         pass
 
     def center(self, pane):
-        pane.dataController(func="setupSoftness", _onStart=True)
+        pane.dataController(func="setupGalleryBars", _onStart=True)
         stack = pane.stackContainer(node_label="frames", height="100%", selectedPage="^.active")
         choices = Bag()
         for record, tree in zip(self.frames, self.search_trees, strict=True):
