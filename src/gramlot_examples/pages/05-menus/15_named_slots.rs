@@ -22,9 +22,8 @@ pub fn main() -> Vec<El> {
     );
     let mut top = frame.top();
     let mut bar = top.menu(kw! {presentation:"bar"});
-    let mut add = bar
-        .menuline(kw! {caption:"New row",icon:"new"})
-        .menu(kw! {});
+    let mut trigger = bar.menuline(kw! {caption:"New row",icon:"new"});
+    let mut add = trigger.menu(kw! {});
     for (caption, product, quantity) in [("Single pad", "Pads", 1), ("Box of pens", "Pens", 12)] {
         add.menuline(kw! {caption:caption,command:"grid:addrow",
         parameters:json!({"defaults":{"product":product,"quantity":quantity}})});
