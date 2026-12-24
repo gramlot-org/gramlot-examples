@@ -2,11 +2,12 @@ import {logo, sourceIcons} from '../src/gramlot_examples/gallery/source-icons.js
 // The routes are generated from the same ordered guide used by the hosted indexes.
 // The Rust host consumes routes.rs, lesson-profiles.json and the static catalogs.
 import {mkdirSync, existsSync, readFileSync, writeFileSync, copyFileSync, cpSync} from 'node:fs';
-import {basename, join, resolve} from 'node:path';
+import {basename, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {sourceRoot, resolveSourceFiles} from '../src/gramlot_examples/index.js';
 import {collections} from '../src/gramlot_examples/gallery/collections.js';
 import {offlineLesson, directory} from '../src/gramlot_examples/gallery/serverless.js';
+import {galleryTranslations, markdownPath} from '../src/gramlot_examples/gallery/localized.js';
 import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.js';
 
 const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
@@ -30,6 +31,25 @@ for (const section of catalog) {
 const version = join(root,'gallery/dist/revision.json');
 catalog[0].revision = existsSync(version) ? JSON.parse(readFileSync(version)).label : 'unversioned';
 catalog[0].logo = logo;
+const languages = JSON.parse(readFileSync(new URL('./languages.json', import.meta.resolve('@gramlot/gramlot')), 'utf8'));
+catalog[0].languages = Object.entries(languages);
+const translations = galleryTranslations(Object.keys(languages));
+
+// Native pages are compiled once. Resolve the same Markdown resources as the
+// hosted pages, keeping the lesson path as context for identical English texts.
+function explanation(base, url, card) {
+    const original = relative(root, base) + '.md';
+    let body = readFileSync(join(root, original), 'utf8').trim();
+    for (const prefix of ['# ' + card.title + '\n', '**Try this:** ' + card.description, card.description]) {
+        if (body.startsWith(prefix)) body = body.slice(prefix.length).trim();
+    }
+    const key = (body || 'Open Code to compare the source with the result in Example.') + '::[en' + url + ']';
+    for (const [language, rows] of Object.entries(translations)) {
+        const path = markdownPath(root, original, language);
+        if (path !== original) rows[key] = readFileSync(join(root, path), 'utf8').trim();
+    }
+    return key;
+}
 catalog[0].sourceIcons = sourceIcons;
 const paths = new Set();
 
@@ -63,7 +83,8 @@ function register(key, path, title, source) {
     profile.timeZone = module.match(/static timeZone\s*=\s*['"]([^'"]+)/)?.[1];
     if (source) {
         const files = ['.rs','.py','.js','_aux.js','.css','_data.tytx','.md'].filter(s=>existsSync(base+s));
-        const includes = files.map(s=>'('+quote(s)+', include_str!('+quote(base+s)+'))');
+        const includes = files.map(s=>s === '.md' ? '(".md", '+quote(explanation(base, url, card))+')' :
+            '('+quote(s)+', include_str!('+quote(base+s)+'))');
         if (card.sourceFiles) {
             const folder = sourceRoot(mount === 'gallery' ? root : join(root,mount), [card]);
             for (const helper of resolveSourceFiles(folder, card.sourceFiles)) {
@@ -84,12 +105,12 @@ function register(key, path, title, source) {
 const sources = [];
 const appAssets = {
     css:['/themes/gramlot-index/theme.css','/gallery/gallery.css','/gallery/tree-inset.css'],
-    js:[{url:'/gallery/gallery_index_page.js',group:null}], resources:{}
+    js:['/gallery/guide_labels.js','/gallery/gallery_index_page.js'].map(url=>({url,group:null})), resources:{}
 };
 const runtime = fileURLToPath(new URL('../src/server/', import.meta.resolve('@gramlot/gramlot/runtime')));
 profiles['/'] = {
     css:['/gallery/multi_frame_page.css', ...appAssets.css],
-    js:['/gallery/multi_frame_page.js','/start/index_aux.js'].map(url=>({url,group:null})),
+    js:['/gallery/multi_frame_page.js','/gallery/guide_labels.js','/start/index_aux.js'].map(url=>({url,group:null})),
     resources:Object.fromEntries(['css','js'].map(ext=>['/gallery/multi_frame_page.'+ext,join(runtime,'multi_frame_page.'+ext)]))
 };
 for (const section of catalog) {
@@ -129,3 +150,4 @@ writeFileSync(join(out,'routes.rs'),`{
     vec![\n${routes.join(',\n')}\n]
 }\n`);
 writeFileSync(join(out,'lesson-profiles.json'), JSON.stringify(profiles));
+writeFileSync(join(out, 'translations.json'), JSON.stringify(translations));

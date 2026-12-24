@@ -27,6 +27,7 @@ class Page(MultiFramePage):
     title = "Gallery Python"
     show_tabs = False
 
+    js_requires = "guide_labels_aux"
     js_auto_requires = "{page}_aux"
 
     galleries = (
@@ -48,6 +49,9 @@ class Page(MultiFramePage):
         header.dataSetter(".captions", captions)
         header.dataFormula(".activeCaption", formula="captions.getItem(active)",
                            captions="^.captions", active="^.active", _init=True)
+
+    def slot_settings(self, bar):
+        self.opensettings(bar, tooltip="Settings").set_attr({"caption": ""})
 
     def slot_brand(self, bar):
         header = bar.menuline(group=True, id="gallery-brand")

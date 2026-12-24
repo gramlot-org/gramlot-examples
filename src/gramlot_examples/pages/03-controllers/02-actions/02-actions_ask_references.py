@@ -4,6 +4,7 @@ from gramlot_examples.gallery import GalleryPage
 class Page(GalleryPage):
     def main(self, root):
         main_content = root.main(class_="example-page stack", datapath="buttons")
+        main_content.dataSetter(".result", "No action yet::[en]")
         main_content.checkbox(lbl="Ask before running", id="confirm-needed", value="^.confirm")
         main_content.button("Run action", id="action", name="=.name",
                             action="this.SET('.result', 'Hello ' + name)")
@@ -24,8 +25,8 @@ class Page(GalleryPage):
                             action="this.SET('.result', 'Hello ' + name)",
                             ask=dict(msg="askIf=false alone still asks in legacy semantics.", askIf="false"))
         main_content.p("^.result", id="result")
-        main_content.h2("Pass the element, without looking up an ID")
-        target = main_content.p("Original text", id="reference-target")
+        main_content.h2("Pass the element, without looking up an ID::[en]")
+        target = main_content.p("Original text::[en]", id="reference-target")
         main_content.button("Use Source reference", id="source-reference").dataController(func="changeSource", target=target)
         main_content.button("Read DOM reference", id="dom-reference").dataController(
             func="describeDom", target=target)

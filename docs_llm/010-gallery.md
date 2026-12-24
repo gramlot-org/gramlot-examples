@@ -2123,6 +2123,9 @@ The eight target languages are Italian, Spanish, French, German, Arabic,
 Chinese, Polish and Portuguese. Server-specific catalogues remain separate.
 
 For a lesson or overview the host reads `_localized/<language>/<name>.md`
-when present. Otherwise it reads the original. Italian currently has 291
-Markdown files. Translated folders are excluded from navigation discovery.
-The selector does not translate code, arbitrary Data or navigation Bags.
+when present. Otherwise it reads the original. Italian has 293 localized Markdown
+files. The German description of c20 is also available. Translated folders
+are excluded from navigation discovery. Rust prepares the lesson Markdown
+with the original path as translation context. The Gallery resolves guide
+headings, cards and navigation labels from its catalogues. The selector
+leaves code, paths, identifiers and arbitrary Data unchanged.

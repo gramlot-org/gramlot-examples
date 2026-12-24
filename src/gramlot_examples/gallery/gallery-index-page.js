@@ -7,14 +7,14 @@ export class GalleryIndexPage extends IndexPage {
     top = undefined;
     static indexUrl = lessonUrl(INDEX);
     static module_url = import.meta.url;
-    static js_requires = 'gallery_index_page';
+    static js_requires = "guide_labels,gallery_index_page";
     static css_requires = 'tree-inset';
 
     left(pane) {
         super.left(pane);
         const tools = pane.menu({presentation:'bar', slots:'languageSelector', aria_label:'Gallery tools',
             hidden:'^index.standalone:=!{}'});
-        tools.menuline({id:'index-settings-button', caption:'Settings', icon:'settings',
+        tools.menuline({id:'index-settings-button', tooltip:'Settings', icon:'settings',
             checked:'^.settingsOpen', action:'gramlot_index.indexToggleSettings'});
     }
 

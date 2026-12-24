@@ -9,6 +9,7 @@ pub fn main() -> Vec<El> {
 
     let mut page = Vec::new();
     let mut page_main = page.main(kw! { class: "example-page stack", datapath: "buttons" });
+    page_main.dataSetter(kw! { destination_path: ".result", value: "No action yet::[en]" });
     page_main.checkbox(kw! { lbl: "Ask before running", id: "confirm-needed", value: "^.confirm" });
     page_main
         .button(
@@ -48,11 +49,11 @@ pub fn main() -> Vec<El> {
     page_main.p(kw! { id: "result" }).set_text("^.result");
     page_main
         .h2(kw! {})
-        .set_text("Pass the element, without looking up an ID");
+        .set_text("Pass the element, without looking up an ID::[en]");
     page_main
         .p(kw! { id: "reference-target" })
         .with_reference(&target_1)
-        .set_text("Original text");
+        .set_text("Original text::[en]");
     let mut button_2 = page_main.button(kw! { id: "source-reference" });
     button_2.set_text("Use Source reference");
     button_2.dataController(kw! { func: "changeSource", target: target_1.node_attr() });

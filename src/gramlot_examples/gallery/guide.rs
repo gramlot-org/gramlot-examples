@@ -52,6 +52,19 @@ fn settings(parent: &mut Child<'_>) {
     );
 }
 
+fn language_selector(bar: &mut Child<'_>, index: &'static str) {
+    let mut line = bar.menuline(kw!{icon:"globe",caption:"^_gramlot.language",
+        aria_label:"Language",labelPosition:"beside"});
+    let mut choices = line.menu(kw!{});
+    choices.dataController(kw!{func:"gramlot.languageSelector.mount",_onBuilt:true});
+    for language in items(&sections(index)[0], "languages") {
+        let code = language[0].as_str().unwrap();
+        choices.menuline(kw!{caption:language[1].as_str().unwrap(),
+            checked:format!("^_gramlot.language:={{}}=='{code}'"),
+            action:"gramlot.languageSelector.choose",parameters:serde_json::json!({"code":code})});
+    }
+}
+
 fn home(index: &'static str) -> Vec<El> {
     let catalog = sections(index);
     let urls: Vec<_> = catalog
@@ -96,7 +109,8 @@ fn home(index: &'static str) -> Vec<El> {
             placeholder:"Search all galleries",aria_label:"Search all galleries",
             width:"var(--gallery-search-width, clamp(12rem, 32vw, 22rem))",
             style:"--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)"});
-        menu.menuline(kw!{id:"multiframe-settings-button",caption:"Settings",icon:"settings",
+        language_selector(&mut menu, index);
+        menu.menuline(kw!{id:"multiframe-settings-button",tooltip:"Settings",icon:"settings",
             checked:"^.settingsOpen",action:"gramlot.frameManager.toggleSettings"});
     },|pane,targets|{
         let mut choices=Vec::new();
@@ -152,8 +166,9 @@ pub fn index(index: &'static str, path: &str) -> Vec<El> {
         |pane| {
             let mut tools = pane.menu(kw! {presentation:"bar",aria_label:"Gallery tools",
                 hidden:"^index.standalone:=!{}"});
+            language_selector(&mut tools, index);
             tools.menuline(
-                kw! {id:"index-settings-button",caption:"Settings",icon:"settings",
+                kw! {id:"index-settings-button",tooltip:"Settings",icon:"settings",
                 checked:"^.settingsOpen",action:"gramlot_index.indexToggleSettings"},
             );
         },
@@ -223,7 +238,7 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         kw! {role:"toolbar",aria_label:"Lesson",display:"flex",align_items:"center",
         flex_wrap:"wrap",gap:"0.35rem 0.75rem",padding:"6px 0.75rem"},
     );
-    bar.h2(kw! {title:variant_title,margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(heading);
+    bar.h2(kw! {title:format!("{variant_title}::[en]"),margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(format!("{heading}::[en]"));
     let mut actions = bar.div(
         kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
         gap:"0.25rem",margin_left:"auto",style:"--gramlot-button-padding:4px"},
@@ -242,37 +257,22 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             action:"document.getElementById('gallery-offline-file').click()"});
     }
     header.p(kw! {margin:"0",padding:"0.5rem 0.75rem",line_height:"1.45",background:"var(--gramlot-surface-subtle)",
-        border_top:"1px solid var(--gramlot-border)"}).set_text(summary);
+        border_top:"1px solid var(--gramlot-border)"}).set_text(format!("{summary}::[en]"));
     let mut tabs = body.tabContainer(kw! {tabMode:"underline",selectedPage:"^_gramlot.gallery.panel",flex:1,min_height:0});
     let mut example =
         tabs.contentPane(kw! {title:"Example",pageName:"example",overflow:"auto",height:"100%"});
     for child in nodes {
         example.append_element(child);
     }
-    let markdown = files
+    let detail = files
         .iter()
         .find(|(ext, _)| *ext == ".md")
-        .map_or("", |v| v.1)
-        .trim();
-    let mut detail = markdown
-        .strip_prefix(&format!("# {heading}\n"))
-        .unwrap_or(markdown)
-        .trim();
-    for prefix in ["**Try this:** ", ""] {
-        detail = detail
-            .strip_prefix(&format!("{prefix}{summary}"))
-            .unwrap_or(detail)
-            .trim();
-    }
+        .map_or("Open Code to compare the source with the result in Example.::[en]", |v| v.1);
     tabs.contentPane(
         kw! {title:"Description",pageName:"explanation",overflow:"auto",height:"100%"},
     )
     .pre(kw! {padding:"1rem",white_space:"pre-wrap"})
-    .set_text(if detail.is_empty() {
-        "Open Code to compare the source with the result in Example."
-    } else {
-        detail
-    });
+    .set_text(detail);
     let mut code = tabs.contentPane(kw! {title:"Code",pageName:"code",height:"100%"});
     let mut sources = code.tabContainer(kw! {id:"gallery-sources",tabMode:"underline",height:"100%",
         selectedPage:"^_gramlot.gallery.sourceLanguage"});

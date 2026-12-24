@@ -9,6 +9,8 @@ SHARED = (
     "pages/03-controllers/01-logic/03-named_logic.js",
     "pages/00-html_svg/03-svg/03-canvas_svg.js",
     "gallery/dist/revision.json",
+    "gallery/guide_labels.js",
+    "start/guide_labels_aux.js",
     "gallery/gallery.css",
     "gallery/tree-inset.css",
 )

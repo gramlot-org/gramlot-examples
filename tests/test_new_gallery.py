@@ -116,6 +116,9 @@ def test_the_index_pages_and_the_start_page():
     assert [item.attr.get("id") or item.label.split("_")[0] for item in bar.value.nodes] == [
         "gallery-brand", "gallery-sections", "spacer", "gallery-search-group", "menuline", "multiframe-settings-button"]
     assert bar.value.nodes[-2].attr["icon"] == "globe"
+    gear = bar.value.nodes[-1].attr
+    assert gear["icon"] == "settings" and gear["tooltip"] == "Settings"
+    assert not gear.get("caption")
     search = builder.source.get_node_by_attr("id", "gallery-search")
     assert search.label.startswith("callbackSelect") and search.attr["callback"] == "searchGalleries"
     assert "values" not in search.attr

@@ -1,0 +1,40 @@
+import {readFileSync, writeFileSync} from 'node:fs';
+import {guide, lessons} from '../src/gramlot_examples/gallery/guide.js';
+import {galleryLocalizer} from '../src/gramlot_examples/gallery/localized.js';
+
+// The browser builds the overview and the tree from Data, outside Source localization.
+const labels = new Set(['Overview', 'Server', 'Search', 'Charts · From grid to snapshots',
+    'Open a group and choose a lesson. Switch variants to compare the results, explanations and code. Use Search to find a widget or lesson key.']);
+for (const section of guide) {
+    for (const group of [section, ...section.groups]) {
+        labels.add(group.title).add(group.intro);
+        for (const page of group.pages ?? []) {
+            labels.add(page.title);
+            if (page.hint) labels.add(page.hint);
+            for (const key of page.variants) labels.add(lessons.get(key).title);
+        }
+    }
+}
+const languages = JSON.parse(readFileSync(new URL('./languages.json', import.meta.resolve('@gramlot/gramlot')), 'utf8'));
+const translations = {};
+for (const code of Object.keys(languages)) {
+    const translate = galleryLocalizer(code);
+    translations[code] = Object.fromEntries([...labels].map(text => [text, translate(text+'::[en]')])
+        .filter(([text, value]) => value !== null && value !== text));
+}
+function writeLabels(file, rows) {
+    const script = `const labels = ${JSON.stringify(rows)};
+gramlot.addProxy('galleryLabels', {
+    text(key) {
+        const row = labels[gramlot.data.getItem('_gramlot.language')];
+        return row && Object.hasOwn(row, key) ? row[key] : key;
+    }
+});
+`;
+    writeFileSync(new URL('../src/gramlot_examples/'+file+'.js', import.meta.url), script);
+}
+
+writeLabels('gallery/guide_labels', translations);
+const sections = new Set(guide.map(section => section.title));
+writeLabels('start/guide_labels_aux', Object.fromEntries(Object.entries(translations).map(([code, rows]) =>
+    [code, Object.fromEntries(Object.entries(rows).filter(([text]) => sections.has(text)))])));
