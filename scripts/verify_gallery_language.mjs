@@ -44,6 +44,8 @@ try {
             await page.getByText('Noch keine Aktion', {exact:true}).first().waitFor();
             await page.getByText('Das Element übergeben, ohne eine ID nachzuschlagen', {exact:true}).first().waitFor();
             await page.getByText('Originaltext', {exact:true}).first().waitFor();
+            await page.getByText('Beschreibung', {exact:true}).first().click();
+            await page.getByText(/Gib unter .*Empfänger.* einen Namen ein/).first().waitFor();
             console.log(origin, 'language selection and icon-only settings passed');
         } finally {
             await page.close();

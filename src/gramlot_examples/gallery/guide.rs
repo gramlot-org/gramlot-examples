@@ -264,30 +264,15 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
     for child in nodes {
         example.append_element(child);
     }
-    let markdown = files
+    let detail = files
         .iter()
         .find(|(ext, _)| *ext == ".md")
-        .map_or("", |v| v.1)
-        .trim();
-    let mut detail = markdown
-        .strip_prefix(&format!("# {heading}\n"))
-        .unwrap_or(markdown)
-        .trim();
-    for prefix in ["**Try this:** ", ""] {
-        detail = detail
-            .strip_prefix(&format!("{prefix}{summary}"))
-            .unwrap_or(detail)
-            .trim();
-    }
+        .map_or("Open Code to compare the source with the result in Example.::[en]", |v| v.1);
     tabs.contentPane(
         kw! {title:"Description",pageName:"explanation",overflow:"auto",height:"100%"},
     )
     .pre(kw! {padding:"1rem",white_space:"pre-wrap"})
-    .set_text(if detail.is_empty() {
-        "Open Code to compare the source with the result in Example."
-    } else {
-        detail
-    });
+    .set_text(detail);
     let mut code = tabs.contentPane(kw! {title:"Code",pageName:"code",height:"100%"});
     let mut sources = code.tabContainer(kw! {id:"gallery-sources",tabMode:"underline",height:"100%",
         selectedPage:"^_gramlot.gallery.sourceLanguage"});
