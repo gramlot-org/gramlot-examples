@@ -88,7 +88,8 @@ for mod in "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/server" "$GRAMLOT_JS_SERVER/serverl
   actual=$(jq -er .version "$mod/package.json")
   latest=$(npm view "$name" dist-tags.latest)
   echo "$name $actual stable $latest"
-  if [[ "$mod" == "$PWD" ]]; then
+  if [[ "$name" == @gramlot/* ]]; then
+    test "$actual" = "$(jq -er .version package.json)"
     test "$actual" = "$(printf '%s\n' "$latest" "$actual" | sort -V | tail -1)"
   else
     test "$actual" = "$latest"
