@@ -291,8 +291,7 @@
           },
           {
             "title": "Named slots for a packing list",
-            "variants": ["menu-named-slots"],
-            "runtimes": ["py", "js"]
+            "variants": ["menu-named-slots"]
           },
           {
             "title": "Commands in page regions",
@@ -351,8 +350,7 @@
           },
           {
             "title": "One Stack, three controls",
-            "variants": ["layout-stack-buttons"],
-            "runtimes": ["py", "js"]
+            "variants": ["layout-stack-buttons"]
           },
           {
             "title": "Modal and floating windows",

@@ -92,7 +92,7 @@ export class Page extends GalleryStart {
     }
 
     center(pane) {
-        pane.dataController({func:'setupSoftness', _onStart:true});
+        pane.dataController({func:'setupGalleryBars', _onStart:true});
         const stack = pane.stackContainer({node_label:'frames', height:'100%', selectedPage:'^.active'});
         const choices = new Bag();
         let count = 0;

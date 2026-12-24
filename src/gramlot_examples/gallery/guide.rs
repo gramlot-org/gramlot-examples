@@ -125,12 +125,7 @@ fn home(index: &'static str) -> Vec<El> {
         pane.dataSetter(kw!{destination_path:".searchIndex",value:search});
     },|parent|{
         settings(parent);
-        let mut fields=parent.formlet(kw!{columns:1,lbl_position:"L"});
-        fields.horizontalSlider(kw!{id:"gallery-softness",lbl:"Background",value:"^.softness",min:0,max:100,step:1,live:true,thin:true,showValue:true,width:"100%"});
-        fields.horizontalSlider(kw!{id:"gallery-tree-inset",lbl:"Tree inset (px)",value:"^.treeInset",min:0,max:4,step:1,live:true,thin:true,showValue:true,width:"100%"});
-        fields.dataController(kw!{func:"changeTreeInset",width:"^.treeInset"});
-        fields.dataController(kw!{func:"setupSoftness",_onStart:true});
-        fields.dataController(kw!{func:"changeSoftness",level:"^.softness"});
+        parent.dataController(kw!{func:"setupGalleryBars",_onStart:true});
     })
 }
 
