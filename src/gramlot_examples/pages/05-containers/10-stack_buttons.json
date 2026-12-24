@@ -1,0 +1,7 @@
+{
+  "key": "layout-stack-buttons",
+  "title": "One Stack, three controls",
+  "description": "Navigate from a frame toolbar, a panel and an independent control. Close a page and watch all three update.",
+  "tags": ["stackButtons", "parentStackButtons", "stackContainer", "tabs", "navigation", "slots"],
+  "order": 15
+}

@@ -1,8 +1,9 @@
 # Gramlot gallery authoring
 
-**Sage coordination.** Always notify the Gramlot Studio · Ask Sage session
-(`01a2837c-f7f0-7461-bea8-e07a0467068e`) of what we learn or decide while
-working on this project. Include the relevant source or evidence and distinguish
+**Sage coordination.** Send all Sage updates exclusively to the
+Sage · Conoscenza GKA e MCP session (`01a29796-d5b2-7e53-96f5-e47ba8634449`).
+Report findings, decisions, tests, corrections, issues and release updates.
+Include the relevant source or evidence and distinguish
 confirmed decisions, verified behavior, local experiments and open proposals.
 Send corrections when earlier findings or decisions change.
 

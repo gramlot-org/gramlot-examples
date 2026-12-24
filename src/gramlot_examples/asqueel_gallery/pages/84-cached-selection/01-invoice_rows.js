@@ -1,9 +1,20 @@
 import {galleryPageClass} from '@gramlot/gramlot-examples/gallery';
-import {AsqueelPage} from '@gramlot/gramlot-js-server/db/asqueel';
-import selectionTrial from '../../../gallery/dist/selection_trial/descriptor.js';
-export {PageStore} from '../../../base/cached_selection.js';
+import {AsqueelPage,VirtualSelectionStore} from '@gramlot/gramlot-js-server/db/asqueel';
+const limits=['100','500','1000','2000','5000','10000','20000','50000','100000','200000','500000'];
+const fields=['id','customer_name','state','invoice_number','invoice_date','product_code','description','quantity','unit_price','tot_price'];
+const columns='$id,@invoice_id.@customer_id.account_name AS customer_name,@invoice_id.@customer_id.state AS state,@invoice_id.inv_number AS invoice_number,@invoice_id.date AS invoice_date,@product_id.code AS product_code,@product_id.description AS description,$quantity,$unit_price,$tot_price';
+export class PageStore extends VirtualSelectionStore {
+    static database='invoices';
+    static table='invc.invoice_row';
+    static fields=fields;
+    static columns=columns;
+    static orderBy='$id';
+    static limits=limits;
+    static groupBy='state';
+    static numeric=['quantity','unit_price','tot_price'];
+    static decimal=['unit_price','tot_price'];
+}
 export class Page extends galleryPageClass(AsqueelPage) {
-    static gramlots = [selectionTrial];
     main(root) {
         const n1 = root.main({"datapath": "trial", "padding": "16px"});
         n1.dataSetter({"destination_path": ".reload", "value": 0});
@@ -39,7 +50,7 @@ export class Page extends galleryPageClass(AsqueelPage) {
         const n32 = n10.div({"padding": "8px 10px", "background": "var(--gramlot-surface-subtle)", "border_radius": "6px", "border": "1px solid var(--gramlot-border)"});
         n32.div("Server sort", {"font_size": "12px", "color": "var(--gramlot-text-secondary)"});
         n32.div("^.metrics.sort_ms", {"format": "0.00", "mask": "{} ms", "id": "trial-sort_ms", "font_weight": 600});
-        const n35 = n1.frameGrid({"storepath": ".selection.rows", "rowMode": "attributes", "height": "460px", "border": "1px solid var(--gramlot-border)", "overflow": "hidden"});
+        const n35 = n1.frameGrid({datapath:'trial',table:'invc.invoice_row',groupable:true,"storepath" : ".selection.rows", "rowMode": "attributes", "height": "460px", "border": "1px solid var(--gramlot-border)", "overflow": "hidden"});
         const n36 = n35.top;
         const n37 = n36.menu({"presentation": "bar", "padding": "4px 8px", "aria_label": "Selection trial tools"});
         const n38 = n37.menuline({"group": true});

@@ -47,7 +47,12 @@ def applications(server, remote_edit=False):
     navigation = {}
     invoices = server == "kajenn" and os.environ.get("PGDATABASE")
 
+    from gramlot_examples.gallery.localized import gallery_localizer
+
     class GalleryServer(adapter.server_class):
+        sourceLanguage = "en"
+        localizer = staticmethod(gallery_localizer)
+
         # Only the published page folders participate in lookup. The package itself is private.
         def __init__(self, *args, **kwargs):
             self.folders = {code: GramlotFileServer(EXAMPLES / folder) for code, folder in GALLERIES.items()}

@@ -27,6 +27,7 @@ def read_records(db, limit):
 class SelectionTrialPage(BasePage):
     gramlots = [selection_trial]
     row_limits = ROW_LIMITS
+    grid_options = {}
 
     description = 'Load the complete XL invoice selection through typed JSONL. Change the row limit to repeat the measurement.'
     notes = (
@@ -60,7 +61,7 @@ class SelectionTrialPage(BasePage):
             card.div(label, font_size='12px', color='var(--gramlot-text-secondary)')
             card.div(f'^.metrics.{field}', format='0.00', mask='{} ms', id=f'trial-{field}', font_weight=600)
         frame = pane.frameGrid(storepath='.selection.rows', rowMode='attributes', height='460px',
-                               border='1px solid var(--gramlot-border)', overflow='hidden')
+                               border='1px solid var(--gramlot-border)', overflow='hidden', **self.grid_options)
         bar = frame.top.menu(presentation='bar', padding='4px 8px', aria_label='Selection trial tools')
         self.search_control(bar)
         bar.spacer(flex=1)

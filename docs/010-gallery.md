@@ -2289,3 +2289,25 @@ capabilities and are covered by their own deployment checks.
 ### Example metadata
 
 Each catalogued lesson has adjacent JSON metadata for its key, title, description, search tags, order and optional presentation; its Markdown file is the lesson. Each family has an `_family.json` descriptor. Run `node scripts/generate-catalog.mjs` to generate the common and bundled environment catalogues from these files; `--check` verifies them. Tags are metadata only: tree search currently matches captions. A page marked `catalogued: false` is omitted from the catalogue and from the navigation tree; `navigation: false` omits a page from the tree only. Both remain available at their direct URL. A directory index can use `00-index.json` with `navigation: false` to hide its branch.
+
+
+<a id="ge-010-localization"></a>
+## Localized resources and host composition
+
+The Python and Node Gallery hosts set `sourceLanguage` to `en` for the
+Examples package and select a localizer for each Source request.
+The start toolbar includes `languageSelector` immediately before `settings`.
+The same inherited slot is available in standalone Gallery index tools.
+The browser uses the explicit `lang` URL parameter, saved preference or
+browser languages, in that order. Arabic sets the document direction to RTL.
+
+Each package distributes its own `resources/localization/localization.jsonl`.
+The Gallery reads Examples and core catalogues by source language (`dict`),
+optional context and source text (`key`). Conflicting translations are errors.
+The eight target languages are Italian, Spanish, French, German, Arabic,
+Chinese, Polish and Portuguese. Server-specific catalogues remain separate.
+
+For a lesson or overview the host reads `_localized/<language>/<name>.md`
+when present. Otherwise it reads the original. Italian currently has 291
+Markdown files. Translated folders are excluded from navigation discovery.
+The selector does not translate code, arbitrary Data or navigation Bags.

@@ -1,0 +1,1174 @@
+{
+  "documents/_localized/it/Welcome.md": {
+    "original": "f8173c919c57e745c34b080338bfe311955f5d5141e814c0748bfe19c80c52a9",
+    "translation": "638ff32865cd46d097f17b166d82ffa2d70a357a7757bc4d59456707468457db"
+  },
+  "pages/_localized/it/README.md": {
+    "original": "09a232a91b750fcf8e56b65e731a4c0db86adf42e95386e46181577c4c6427ff",
+    "translation": "97d78ac4d140bb355b41a40094d9cb351fd6f22c40b76e45e7a5e20ca4b1028c"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/candlestick.md": {
+    "original": "dee316447db6b8ff81f8620d79b8329277ef2142e7be17b8532729f9dbdf867b",
+    "translation": "96ad1a8e7434bbf66ec53302612a94d62d9304f5f9e11f22aa0bc15348808eef"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/gauges.md": {
+    "original": "bd190eb0f8c0a4c998ce3084ac95d7aa12a38fa10783d575b8d57176b365bdac",
+    "translation": "af6767e42c227c836b9be7fbe04ed69495980b50d9f1079c9ca8c5dd4f6e45f6"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/sunburst.md": {
+    "original": "0b5e5eb7a07e9612bada6172d32d43c33ce48eb376fe935b0bf5e7424edcbf92",
+    "translation": "369e03cb219f22394bab24175c9a3522bca38163736e7367f171031d9669cf48"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/funnel.md": {
+    "original": "7f8bc67f98c3c820629acb6813a37b0df8a17fabc3621957702c4b671d0c0ce4",
+    "translation": "2268ee71b5c5757622da48df53d7fe762fb9272aa796d031aa215354ebfe7dbf"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/sankey.md": {
+    "original": "3f7dac506f0fb56b82af44c0ed02e5dc1bde272bc401c45b768a24bb619df5aa",
+    "translation": "dff8ada325570f8a9890483b81a9045abd44421baff36fc201424fd0d252ae7d"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/parallel.md": {
+    "original": "7f0b9b3a9181610d9e29b474c14af84273ef31e7d95c68b18a43efcba1f5eb88",
+    "translation": "a2db38104a63ba7c7254b635059be1563aeb83de5f1e914052f3b7f1ce42d0a6"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/boxplot.md": {
+    "original": "b644dc0d4d7160411d645111dad5b9bb495b055fae4a22e90c806cb2964c5b91",
+    "translation": "822289793a5def198de086fbeef92c3c4139df605edf3c50da850147fe3b5b0d"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/heatmap.md": {
+    "original": "c5c6ef34f36aacfe8ce9f3cdd7a7d12c579f5ea71a2345f2bf1c31cd4b6d2db6",
+    "translation": "761f197332a9e298176ca065b027f1ea399c532afcc6d98ead1876795fff6c11"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/00-index.md": {
+    "original": "c9b5c3d6e9c200eb3383577472603ef3a9acd120bda5eaffef30eddf275e816f",
+    "translation": "7037c30f3133a1c39d543c657605b8b8413901ee0be7e512cdc00866aa6bd4dc"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/diagnosis.md": {
+    "original": "e4b30bf3eedbaec70bb33c4e2a9a8fed85ca09d1971c30820a6e9cfb920156d9",
+    "translation": "e1eec61471e5665b1368307bb14d2d5f6e34296a494f57a08099983ccd34cb82"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/treemap.md": {
+    "original": "87904b74ef6e8deca095fc8c147ec735073888656ec258eb7755dcb6acc039be",
+    "translation": "762525230cbc16f01a4055b4a401b716be8ae668367b969176f3f99f4a51494d"
+  },
+  "chart_gallery/pages/86-chart-types/_localized/it/radar.md": {
+    "original": "4bca2466afb641ef0b6af58a8d374711cdc5033304df314232a6ed5d9b62e1af",
+    "translation": "8a8e0eee487e2b8eb6fb6eb8052fb4546d59a696066876df36c8aac413d5e1e3"
+  },
+  "chart_gallery/pages/01-simple/_localized/it/01-shares.md": {
+    "original": "57689a7afec6cbbfec2a342df1fa55550b8bc5e8892aedd035c2a0fe92ed9694",
+    "translation": "7ade594d9b1d51da8b302758e9048c6408d029873a8eac61c6d0f77f7ec1f0fc"
+  },
+  "chart_gallery/pages/01-simple/_localized/it/02-points.md": {
+    "original": "ebb78fd8626bd77ae18a881cecd0f9d45d8a87c08d099dfe25bfb51938321be7",
+    "translation": "6a2fe8312ba2e95d12eadea0432f9a716055d24c35059c99d61d2042f21eeef8"
+  },
+  "chart_gallery/pages/01-simple/_localized/it/00-index.md": {
+    "original": "e3c7d6f254270b74663cd699e5322f7cc7d31bac75da87d7f7619bbf759cee9c",
+    "translation": "e15e46ee45fc86b1d11bc3ef769dfad5bd6639db1f2e6fea05ee74a41b422754"
+  },
+  "chart_gallery/pages/03-maps/_localized/it/01-territories.md": {
+    "original": "76241b86e225c4868772932c0fce70d60b2c1489442dc9fcd2973a9fec2f6084",
+    "translation": "4092d81450d4fdef69cc74d2ac82484fc99f52d5db1bb65b7c225a3543b1fa9d"
+  },
+  "chart_gallery/pages/03-maps/_localized/it/00-index.md": {
+    "original": "e70fae24a83d6582e3e12562459539ac3b793ccf6dd257c72c98f7afd56e884e",
+    "translation": "b0609155d1460ef88274777a23b7605287c54888a8432ce335df52bdff54902c"
+  },
+  "chart_gallery/pages/04-series/_localized/it/04-missing_data.md": {
+    "original": "ed1b62b922c0559e5d2c0322cd931836fd4abbf9587771f4fee1b28cccd113dd",
+    "translation": "1997ba044afd7eb51c35d3d32e9941e695d63f34a6be7322894e4e24adabccbb"
+  },
+  "chart_gallery/pages/04-series/_localized/it/03-independent.md": {
+    "original": "5327fe529fb83cad0e78aca93028f5c819ebd0652a42ef92bd0b1d400445eda1",
+    "translation": "c6d765a1008b61a1817f1c471c755b3dfdf48df3723034d86c6eb8363cb97d83"
+  },
+  "chart_gallery/pages/04-series/_localized/it/02-confidence_bands.md": {
+    "original": "66a7eae9de6ce8d9614ae8f9f09ee34c2f8900d4be9e148c11627aa62f6c5046",
+    "translation": "b65c07d36b25ed78f854cb45f244419c2064a0f9971133ece87d8c23ecd3f11f"
+  },
+  "chart_gallery/pages/04-series/_localized/it/01-synchronized.md": {
+    "original": "549dbb86d273e6470ff904be9235b5665729a072555c5dddee7c0789ac98aa3c",
+    "translation": "1b9215457d70e0ef5d6ca909a6283be68335372857124b9e623d9a1c729634f4"
+  },
+  "chart_gallery/pages/04-series/_localized/it/00-index.md": {
+    "original": "167665f0813b4aed85131de30789971c432db5f27913f1862a7a2fe36df5b56a",
+    "translation": "ef6cad6e4fa7f122e5862dfc1554c8b161cad888dc51e75130954681ac98969b"
+  },
+  "chart_gallery/pages/02-3d/_localized/it/01-bars_3d.md": {
+    "original": "c562db5d3a96b13408e6580dfbff922e1fbaeec779e1f0e2214a048d0098eabe",
+    "translation": "241b8bfe1898204b9e55518bdf4f976055a085df4b288e0a8d6b93185402a907"
+  },
+  "chart_gallery/pages/02-3d/_localized/it/02-surface.md": {
+    "original": "3e7397877d2acd4bfbff99b6fb292d0a697e7f8105dd94e8bcde8b4cbd126857",
+    "translation": "d48f38224507e612860dd2bd55db28e4dd9ad950882defe869622bf2e13ca0ac"
+  },
+  "chart_gallery/pages/02-3d/_localized/it/00-index.md": {
+    "original": "d8b7b628ca0268d705e26d5554d1eb8ad2c364bdaf69d74e11204e9dc7278f08",
+    "translation": "b06570633152298b6737d5d16bbccbb93c433e8917127937c73bef4966d2b2cf"
+  },
+  "chart_gallery/pages/85-chart-reports/_localized/it/australian_timeline.md": {
+    "original": "7e126544b3e1d684dc8d5be4b2b23471dbca5d7369b6da82f9c297a0a8d7301e",
+    "translation": "632a417dd508c12c10937418bf422d93f90a1d1fe7ba71e7196c07453c1dced3"
+  },
+  "chart_gallery/pages/85-chart-reports/_localized/it/time_snapshots.md": {
+    "original": "88fcf5b32132320126ce6509b4678b2b8cb6814b147d0ac6e3be8f8ad328c71d",
+    "translation": "a7a2408771b3dba87c0a4c3de3dc835601860f25fba5b5f8680a0ce18109bbc7"
+  },
+  "chart_gallery/pages/85-chart-reports/_localized/it/australian_geography.md": {
+    "original": "5793d8c9f43c33fea857e1ed0f88f9486ef058b0280db5428e456ef6f353d57d",
+    "translation": "86cd31b478d163ef484e0a2ff925cd4b43f4616604b03420050f7b72c9609c91"
+  },
+  "chart_gallery/pages/85-chart-reports/_localized/it/values.md": {
+    "original": "892be3ebd87a5fa51610ad6af57d8fbbe49e9a14d112e836392d767f995a798d",
+    "translation": "72fc9f705c3534043342a6edcf80537c90e80f632152977abe9066dcfb309ace"
+  },
+  "chart_gallery/pages/85-chart-reports/_localized/it/attributes.md": {
+    "original": "3c0c3855dbf75b6a2955531c2803b6275b070720f5d2fc956c87973b67b21a31",
+    "translation": "7635de2965bc7782d99690dce2d1c2f24ca7c93089f9c7dd4d177a642c4ac8ea"
+  },
+  "chart_gallery/pages/85-chart-reports/_localized/it/00-index.md": {
+    "original": "b69f98726f7c4b125a814d77970a44d8de4b023215fad2e325466cbd3a37b1fc",
+    "translation": "15173eaec487bd93dfdad69fe1f2e7c06fa994be55c7c44d20496b63f56591a1"
+  },
+  "chart_gallery/pages/85-chart-reports/_localized/it/sales.md": {
+    "original": "854bdfeff8a1ead5799b2ccf0458b86c1359b1ec81936be83c3575db7a53d5d4",
+    "translation": "b96e9d68cb9bad88dc2778c75b5fca83def3119cf2259892aec3424935406817"
+  },
+  "trials/chat_base/_localized/it/README.md": {
+    "original": "fa5c85471ca89aac5f0f1ffaae4da3fe6ee43e3c13dd390011bf3608bf0f2df9",
+    "translation": "ad2ed95441e21f36e2454187e94a3a79130fe75976e495021af43468cf040d23"
+  },
+  "trials/page_store/_localized/it/README.md": {
+    "original": "8373c0a3b64d3a50dc0f43f151a15a1e7ce3d4485592ecd7031cd8bc52f4e52e",
+    "translation": "a5e8311fed7f2624a7464cbcc643b2b4f54942f6c43cebdf476ec22e7515513d"
+  },
+  "trials/visual_editor_chat/_localized/it/README.md": {
+    "original": "79eb9084880f50131e368fe86c91110897a358f47982b75972cb57210de38684",
+    "translation": "b2b6dfbeac41f21a97c7d22767cb342f962323f02f8620bac8f6ffe118a66c51"
+  },
+  "trials/chat/_localized/it/README.md": {
+    "original": "ceaffa1928a9e2e10d960215af3ce9f3475e4eb98c3a4293c67c882d43d896e7",
+    "translation": "b05131dfb151e79c7d3fb15311ba19d2e202140ba24b28843d655382a25f05eb"
+  },
+  "trials/terminal/_localized/it/README.md": {
+    "original": "26b584ea7564cd329c507d9b0ed861117e542456cd5cc3b6060c393cd7b8e66b",
+    "translation": "02124b5b281c99fd1b1eee20611373a6fbd9a9973a8bc722a04590d34c88b8f6"
+  },
+  "trials/kajenn_db/_localized/it/README.md": {
+    "original": "8671b13b5fbb2a14130e51fa4bd40b421e2268f17efdbf05322f04793b7ab9ca",
+    "translation": "4eb7d8145ed86c8858d54e83cb7caf5de695031f2190ff1233d29182b4e8cdd7"
+  },
+  "trials/focus/_localized/it/README.md": {
+    "original": "d66e0bd0c75608ea7e3c015497d9c242aa024dd0aeb650639afdc7dfdd51761c",
+    "translation": "38b87cc50bde3d1c237384af7f6ec8b261a881b5e08b4e16bec10ab6dc078d67"
+  },
+  "trials/ai/_localized/it/README.md": {
+    "original": "55ed87bf3fdadb7260d38d175d79b19f802a5651d5389d31188f5143b540b1e7",
+    "translation": "08de26899ac8d2ccdc2db83a3b1c3fecf1209584cf93f43fe83d0baea94a8f20"
+  },
+  "trials/menu/_localized/it/README.md": {
+    "original": "6390325cd5dcd60c95446a6e543f226029c2e991559a0740800ce47f634b7846",
+    "translation": "fe576ba15b011527a9d9b14c18deb53b477904916a7751886fb481ceb550176c"
+  },
+  "trials/terminal/pages/94-terminal/_localized/it/01-sessions.md": {
+    "original": "cd46c97e9b088879b0d8d70e243b028ad711ab886707e76cc7552eff93029ebc",
+    "translation": "b2bbe6a2b243e6541aad5ba45e05e4ef887582e63fc2e97f3678b55ffd04de45"
+  },
+  "trials/terminal/pages/94-terminal/_localized/it/00-index.md": {
+    "original": "53492bd23a466fd561812f4bb41905926c9a9ef8d85c0f82d3ba19a76b998466",
+    "translation": "71ac4c6122981782895aa24e58bef891acfb9959843173f3e2deb42e8c44f5bb"
+  },
+  "trials/kajenn_db/pages/91-kajenn_db/_localized/it/01_customer.md": {
+    "original": "8c18087b9fd21f15b542acacdb9c9ceedf85acf10b034c792c237e796e372294",
+    "translation": "f4fdb8931a2d42fe8366dcaefd74413f17a4c52903059a8c0ce9a89bd8623d62"
+  },
+  "trials/kajenn_db/pages/91-kajenn_db/_localized/it/03_nested.md": {
+    "original": "37f22d82022879149c52999e8f287d09832ac0c0ae78bad7518c4ec80117c174",
+    "translation": "fecd2ec5203cdb77afbb80e373f0cc5618a0cc1c31bc4af003daa621ccb1c5d7"
+  },
+  "trials/kajenn_db/pages/91-kajenn_db/_localized/it/02_family.md": {
+    "original": "66036840fc224d2d763e0749816406312664ff42bd90c8cdb055ff20ab680726",
+    "translation": "7606676329ac3accb59bb782eda4ef40470e476c696d6456b63a9541c15e788e"
+  },
+  "documentation_gallery/pages/01-introduction/_localized/it/01-name.md": {
+    "original": "e2bd970f0e1202c4e6d2e5bd8d52195dcb765bb699b3268022a21539fed0ed21",
+    "translation": "4591b3cdc7a5ca672927fde77ad43fda74bcb82dca32b930fbec246bbc8d3c31"
+  },
+  "documentation_gallery/pages/01-introduction/_localized/it/03-many.md": {
+    "original": "25a00a233e9210f6f523b29e288c32c8e5f7325c630940b2f7b49f3cab887d56",
+    "translation": "0d92a2a610d0f62fd37284d5d26fffff9cd15f501917499c092cf253a8ac4968"
+  },
+  "documentation_gallery/pages/01-introduction/_localized/it/README.md": {
+    "original": "c7b3cb60c5771c118147b168115093089ad6bef12ecfca33e871f44ee8c256ee",
+    "translation": "a4dcb85249e9f8dd3c2306ff46dfd15bf77e2c0f162f4bb363c74bac732b6d4c"
+  },
+  "documentation_gallery/pages/01-introduction/_localized/it/04-reuse.md": {
+    "original": "baf9398cee5911b9cef039ca0f02d90b20bc1c2e4b77d589ee068d327924bfc4",
+    "translation": "3872560a77388ea5e44b49b88387ab9cc3d185e502f3fe9ceda609217c81befd"
+  },
+  "documentation_gallery/pages/01-introduction/_localized/it/00-index.md": {
+    "original": "9cf9d97c712ba728211ad8b764a888b30c9c99f79999cd9bbae6742eb49a1ffe",
+    "translation": "e21ce1043101f99c4b7585de0a90e99ba3eecc23c97364af86c310c714191f72"
+  },
+  "documentation_gallery/pages/01-introduction/_localized/it/02-triangle.md": {
+    "original": "befdd142805c83db66924a8993749afc5d0a232cd34415a9c7d6544efa4077a9",
+    "translation": "19b3e16a32b6dc5db9ed539c90be64a227e60e75a73f8b0d6cd1a89ec9047df6"
+  },
+  "asqueel_gallery/pages/82-grid-database/_localized/it/02-invoice_rows.md": {
+    "original": "941891e382dc5423f523f5587d00d867b439499dd17d1ddc3ffaef151b307604",
+    "translation": "6c99aeba5255dd619d7524186fc0710b7b2d2a17101329c4353a3bf2ae4b3958"
+  },
+  "asqueel_gallery/pages/82-grid-database/_localized/it/00-index.md": {
+    "original": "bbc98b3ce5e7418a5678646a7ef61dcd7acb3d2dbac1cb88f27425c5db4bd7d8",
+    "translation": "9eeb79d9eba515050616e9147b4294a9ca026bbdbe59d867f8b7965570bff4e4"
+  },
+  "asqueel_gallery/pages/89-invoice-relations/_localized/it/03-customer_invoices.md": {
+    "original": "6da69deeee6277bc07bc7911d51df978f09543c23c4bd2bca70b61f36718b119",
+    "translation": "aa3b6991b954c1e4223e8bd88031eb9ea84de2c65c2c76325d06a11505bedd5e"
+  },
+  "asqueel_gallery/pages/89-invoice-relations/_localized/it/02-model_tree.md": {
+    "original": "23d7568d3937da2c72f6a44f5b7ca310b2eb8491e26fb255c0252d4461df5fd6",
+    "translation": "3f412a3e25030e9153b37ff8f92f7bd53cd2a261a0ecf4646fb4ae11c0c966fc"
+  },
+  "asqueel_gallery/pages/89-invoice-relations/_localized/it/01-invoice_relations.md": {
+    "original": "f40d3107e8c135196e1cf0c4cd7eddf6491bed549f86193a470571b5f21641f0",
+    "translation": "29fc8b13bac9d2b566800c7eade8d514466892e6e6cdfe1c6e3b3c572137b837"
+  },
+  "asqueel_gallery/pages/89-invoice-relations/_localized/it/00-index.md": {
+    "original": "71693e75a1b2804f9307737c96d8a9228e3e05ad7d9d2aad06e86b4bf4854c1e",
+    "translation": "d71b195ba272a8c21a53697d3a88a27c11a0d21fb50601c483c7f1b443697282"
+  },
+  "asqueel_gallery/pages/81-asqueel/_localized/it/02-checkbox_customers.md": {
+    "original": "4acc51608dcd304dcaeab548a4e271f7d8a2c7cd832f009bd3d847a000156f25",
+    "translation": "10071b4f76f860baf16afb89d82e6f18bcac415395092e3e05fbbdb8a882f60d"
+  },
+  "asqueel_gallery/pages/81-asqueel/_localized/it/01-state_customers.md": {
+    "original": "ff4a24279f6ff3529884c433fcce46f543b13e65cacf26bcbd7f1670c28764a4",
+    "translation": "266b6c01e5d3edf073ec689c45e46e30e1dbaff733f9f934ac186b4bd6b1bd66"
+  },
+  "asqueel_gallery/pages/81-asqueel/_localized/it/00-index.md": {
+    "original": "420c392733484a2bb2cf8bdca67d515079dd92b621d74526d0d2a1da03c3a2b6",
+    "translation": "4bfb2da03b816a6cf61419625cb90d66888c9c0189328664d96d456a959c40a1"
+  },
+  "asqueel_gallery/pages/87-db-selection/_localized/it/00-index.md": {
+    "original": "cc800af1c23534458ca0c8c038c2551fdf23d2dca4c74a6876faa4fb4cc369d0",
+    "translation": "f60961c36139f048eb05a75b238c10c3a90a9d7d0bc87b2385061c916886c774"
+  },
+  "asqueel_gallery/pages/87-db-selection/_localized/it/01-customer_list.md": {
+    "original": "c7f7abbfa44b9c24143bb4d62b20a6c9985289aba35c8ceb01107af21298aaf7",
+    "translation": "47ba10826294432f25d9783d1cdd50ce829dd500bcef4646d083af944cd6b42d"
+  },
+  "asqueel_gallery/pages/88-db-record/_localized/it/01-customer_record.md": {
+    "original": "5e064bbf7e36ee20aa16d792f2414e36fd59e710dc906aa6df805d54dd8c0853",
+    "translation": "955964647db285bc51f1b1632f266b0a33122c6d80f46b9ade49af7cb5b5ca9a"
+  },
+  "asqueel_gallery/pages/88-db-record/_localized/it/00-index.md": {
+    "original": "e17a9c775465e78d58d10362813d6045591eba503b2f1c99f95425778afd23af",
+    "translation": "b8e5fd260da84c119c353bbcf871eba20e4b68d4b079dd5424362204c9d03184"
+  },
+  "asqueel_gallery/pages/84-cached-selection/_localized/it/00-index.md": {
+    "original": "29773def6a9caaf209e4de80b9cad3ceb86f05b7d8ad91ac709579b66bc030eb",
+    "translation": "0a0d0d49b2500513132e1537f5eb50cf0acf06a485afe7360f49430d6d283b8e"
+  },
+  "asqueel_gallery/pages/84-cached-selection/_localized/it/01-invoice_rows.md": {
+    "original": "d10e0de106c5d22f086cd24cc29eb45c166c1100b0ac2b2575c82af0f4226619",
+    "translation": "7fff47937517ca67424c6822f6e55753f85cd14bd1ef7426fdf5453f6f9bba77"
+  },
+  "advanced_gallery/pages/90-page_store/_localized/it/05_cross_page.md": {
+    "original": "68f6c68a8ca351ced24ee9c4b8161c7c5f08765bd677ebc3349db7068a9468c1",
+    "translation": "21fcc0088ac7e68b5d09967fb6296ee89a0188b988e6d2f1840666f527cb7486"
+  },
+  "advanced_gallery/pages/90-page_store/_localized/it/01_bidirectional.md": {
+    "original": "b8fa549fa678c76485236974a6a1e6aa3b513948bbeb0b125ddc233415dbcba7",
+    "translation": "06ae46335a28f856668de61413416b8a3973df7eecca25d3dabf88485e94e6fc"
+  },
+  "advanced_gallery/pages/90-page_store/_localized/it/02_customer_lookup.md": {
+    "original": "5db58f9e2b66ec28eb1926381791c73f2d7ac9dcb9e39539d198d8a96ef32f96",
+    "translation": "7a9c75f9946e478d5a9588c29095df05cef055f6542d4fad4435c4c112d4c9d6"
+  },
+  "advanced_gallery/pages/90-page_store/_localized/it/04_nested_branch.md": {
+    "original": "393f9c3e20df4b427135b268661eb530cd06554daaa151a0ff72d476dfb6bf3a",
+    "translation": "c50d0a04df57f582f76249c888f13803ca53c46aa77421659455eb8558940655"
+  },
+  "advanced_gallery/pages/90-page_store/_localized/it/03_family.md": {
+    "original": "fb19045fe2d3b1fccac35f1bbfb4dc09776c566dd204c5c9827b1fa702e1e7a1",
+    "translation": "097eb8d80c89cde9f0bd64a85d796fdf621ff16536d3a37f36c5684aff8efbda"
+  },
+  "advanced_gallery/pages/94-workspace/_localized/it/00-index.md": {
+    "original": "b202fef4c539e2c14a3cb7cc711996419ffceaa811d7947f2313c56bfb67e9b0",
+    "translation": "d22f2062e3526d5a0ef9fda76656e10bc38c46bc1869e7400baede30de74ca96"
+  },
+  "advanced_gallery/pages/94-workspace/_localized/it/01_options_pane.md": {
+    "original": "2ab017a80514b38948da1c23726630e22d0cf17ed091a8e76b55cf3a62e36626",
+    "translation": "525c771a10138a4e42b3138b70a249a7525f8ee28a9e43cd9e87ec5321b158b6"
+  },
+  "advanced_gallery/pages/10-realtime/_localized/it/signal_console.md": {
+    "original": "874a6057cca7c58405968e87568cc34346a7acb802a3bb2babce4ea8756b039d",
+    "translation": "4a9121913240b815a058edb5249d1c16cd85049b9212005db13daffa7b9ca670"
+  },
+  "advanced_gallery/pages/10-realtime/_localized/it/signal_lab.md": {
+    "original": "46a7bfc4cabdf3d21b10c48fdc6a65061a0a5a07baa577184b9517881f40c36b",
+    "translation": "b20fdd2b1e9896d4d73c46cfe908919a64d57dcf6af343b190b8bcfb2c9f7a7d"
+  },
+  "advanced_gallery/pages/10-realtime/_localized/it/README.md": {
+    "original": "5467b0eaae110c3b5b2d34bc054dcfcf3a177f5b7f1834d6ff3c4dd29c6b18ce",
+    "translation": "81c91b21fa4868ceb7d5c90ca715f174e302c23b785134721263a05a52597934"
+  },
+  "advanced_gallery/pages/10-realtime/_localized/it/00-index.md": {
+    "original": "0a2df4613a74866a1b842fa78557382b03ea9e1aa5225782f5608e3df60449a7",
+    "translation": "d727fbabcc4992ab735f706ef2e0fb11ea62837dae0a337da33edba966bd01ed"
+  },
+  "advanced_gallery/pages/10-realtime/_localized/it/system_analysis.md": {
+    "original": "025cd7d095b6f22303b0641daa1dfda71f986f55df66586b9c85785498bf8280",
+    "translation": "1eda6d946176733dfb7c82391038d2936c28f0d16bbd2be6c89bb08e30d274cc"
+  },
+  "advanced_gallery/pages/93-ai/_localized/it/01-chat.md": {
+    "original": "9c20587c72988a20eeec3750d3a88122f46918dd57619514645e28da9c5974b3",
+    "translation": "14c53bb02ab2878cb22d25be736ba23c45a690fdc11adcc59dd6bfb1736ca303"
+  },
+  "advanced_gallery/pages/93-ai/_localized/it/02-visual_editor.md": {
+    "original": "7c8b2fd4493830bf13a6265c213f3cdbad61950776382143571aa7692d1ec659",
+    "translation": "301dbbbdec68fa311485910d8a98f9bcbd81a6b0a25bb980652272a7a4046387"
+  },
+  "advanced_gallery/pages/93-ai/_localized/it/00-index.md": {
+    "original": "d03cbf4007c64e6b2f7a007c962f50ef62547a547ef5bcf87fda56750caae242",
+    "translation": "dd61e1c4b1c83874c5fc352ad3dad5681e603699685e318dbc7f31fa81b3778c"
+  },
+  "advanced_gallery/pages/92-chat/_localized/it/01-echo.md": {
+    "original": "9f4cd1a0a8ab3f178dc12f8f9c6aac8f231263d28108ed9d454d56581b2bfd8c",
+    "translation": "3d9efa1012f7f52938ac8972e1e544cbedd9fee908db36be0e838bd709291fd7"
+  },
+  "advanced_gallery/pages/92-chat/_localized/it/00-index.md": {
+    "original": "db259437c6ebdc1d7b9f7097b5984e3e2dfc618b6ff027d2d99a248d9fec0163",
+    "translation": "e392de341ae3e113a3cd9f6775d2fb7f10f8a4584a49198a94ef2ed0d5e83719"
+  },
+  "tutorial_gallery/pages/01-customer-directory/_localized/it/01-customer_name.md": {
+    "original": "f459c88830c1866e9eeb29687e3cc840a7ebc21299c61eeb4fa1bf96cee3a2a0",
+    "translation": "93fe1d17bb21b379c123fcdd11e44f5fa3dc2134d51bd952c5afb74742687273"
+  },
+  "tutorial_gallery/pages/01-customer-directory/_localized/it/03-customer_drawer.md": {
+    "original": "3200faf377bb6994992aa1ce5d72b56185c2dcdbfecda6ac4936feac92f9556d",
+    "translation": "3f09ef8c0a1c1403854caa70d96e5080bd2834e9d220db8c25464f3ac2a9bebc"
+  },
+  "tutorial_gallery/pages/01-customer-directory/_localized/it/02-addresses.md": {
+    "original": "ae87625a728f179715171f94aaba1c6eafc7d0db7ecd5628589a48bf424034cd",
+    "translation": "4186527f18121dab67dc3dad76a42279840ff1446ff8dd93dbd626ad6559d011"
+  },
+  "tutorial_gallery/pages/01-customer-directory/_localized/it/04-customer_list.md": {
+    "original": "acf3495c8c3075d0eb341fcc496fb3bb942a72b8f281b12d549f860b4261a8aa",
+    "translation": "5eb9ba868ced81ba90c1f528bf54563fb6b43a3e5fc2cd247c991fadd35d1748"
+  },
+  "tutorial_gallery/pages/01-customer-directory/_localized/it/00-index.md": {
+    "original": "b5fd400b200eec00e1756021606b5886192786ee715c5e81c4bed093934c265a",
+    "translation": "4b7a475e5420e2fceacba69fe0e482a8f934f367ff059c2685ee54651670892e"
+  },
+  "documents/guides/_localized/it/README.md": {
+    "original": "b309716820e93ac114389b0b16fdd46ae080babd8378b9137288bcddd6bac2bd",
+    "translation": "a7085e222cbc9e8478b57f1c7cf0764b9502b3376ed1019dea3c8fef58f926e6"
+  },
+  "pages/02-binding/_localized/it/04-complete_page.md": {
+    "original": "35c420b69df9d5a5a79ee6af6301aedbddad1b61880fdb9a723ba86f5ae41e7a",
+    "translation": "620ef1ab6cd0db354fff8720c624fbf987f181ee78bc3631df15fcec5a0f38bb"
+  },
+  "pages/02-binding/_localized/it/README.md": {
+    "original": "5d1bfb576bc7331c49699bb849b16d7c3e5890d444c598507c7bcf7d1e5d6ed6",
+    "translation": "af2dd8e47e56f8caa425cbafb036f99946ba15b212aca2a435c2ebadfa434810"
+  },
+  "pages/02-binding/_localized/it/00-index.md": {
+    "original": "5d1bfb576bc7331c49699bb849b16d7c3e5890d444c598507c7bcf7d1e5d6ed6",
+    "translation": "444e1345e74cadd575fe5784b1483378402c802259a5614aedb4c331cc65422b"
+  },
+  "pages/04-rpc/_localized/it/03-data_exchange.md": {
+    "original": "c12e7369578c0b810c6e13f8b7918b92b1fe096221142dfd8d7fb32181431cb9",
+    "translation": "5bb5d05f6864bd04a8dba9384bbeb065e8f4fc4dc71ee111a45233edeec79741"
+  },
+  "pages/04-rpc/_localized/it/README.md": {
+    "original": "b649cabcd895cc565928d0aababe8849ce77270fcb97928eab3a633c46748bcd",
+    "translation": "37ce2c98244332353aa509d4aa3ecad93ceea949856e87e6d2c773074904e6d7"
+  },
+  "pages/04-rpc/_localized/it/00-index.md": {
+    "original": "b649cabcd895cc565928d0aababe8849ce77270fcb97928eab3a633c46748bcd",
+    "translation": "2f24953cf9f53fa8d5dd19e7209e3b4fe82fe229323e082af73e8a207edb5ff3"
+  },
+  "pages/01-uploader/_localized/it/03-attachment_manager.md": {
+    "original": "66faf67bc40f4793709165b32f34edb6f03e63f9a74737bd08234788c2b2c64d",
+    "translation": "b23a1f5cd39eb6bacf7cef0f0347e14d52c830d5e66fb179330bf8c0cd34f6d5"
+  },
+  "pages/01-uploader/_localized/it/04-editable_image.md": {
+    "original": "2d12ac63367d2e4cfcee58b47f4f81810a762a8abf47403592dfc0fdf8f438bc",
+    "translation": "35d1388203bafa00d2740e5004ffc1c800fbef50d12bd82cd8cc4abef259f885"
+  },
+  "pages/01-uploader/_localized/it/README.md": {
+    "original": "e2b740b0fb9a55b0b3ac60eee7bb7d1ef20e159fb11010dcd75d9a721f28dadc",
+    "translation": "b8f4b295fe9b129e25ce2128bab160512f4ea1c8be6d3e79f752363ab9d9bcf1"
+  },
+  "pages/01-uploader/_localized/it/00-index.md": {
+    "original": "e2b740b0fb9a55b0b3ac60eee7bb7d1ef20e159fb11010dcd75d9a721f28dadc",
+    "translation": "a5478d42b06b576183d9922bfaf31c45e188d5850e184694e5b1a35d33e091eb"
+  },
+  "pages/01-uploader/_localized/it/02-upload_queue.md": {
+    "original": "2f1fac85034cb4b75b5753fbf438471dc7d445be34cb04244863c2f74a837f6d",
+    "translation": "fe6ea9e6c2b2a9c3ecb3c5f25565a8dfee0cc3f6d5a82b05d417fdcd6decf588"
+  },
+  "pages/05-charts/_localized/it/01-bars.md": {
+    "original": "7984e7773c75aba331609349a5861b417c126b1c0d51b5d8bfe2dd1e49be2eeb",
+    "translation": "2d2f104ca8b900881319d7e20cac6176cdc85be5eca1d796f9fa28e91ba371c2"
+  },
+  "pages/05-charts/_localized/it/05-snapshots.md": {
+    "original": "f5330fee6bed863a3d695b5c0cc32cc28d24929773e52e1e92fe8bc2f81b9f31",
+    "translation": "00e1c4d3860eb5a93b70934db590f032c0b1ac1460e969cdc8ee7f39305c8f7a"
+  },
+  "pages/05-charts/_localized/it/README.md": {
+    "original": "66ec81b42121f4a40280e90c5ffac1cf8590b3734072e35ca754e5f0a3064ec9",
+    "translation": "6ca78e654a4dd22967ba3ccc1ca6346d38841624669f6946e2b35112e0b2633a"
+  },
+  "pages/05-charts/_localized/it/02-trends.md": {
+    "original": "dd44eee73fe170b39d153324e9b31e4ed4ccc4de72e9296c061b7d7e744d4ecd",
+    "translation": "cc12e77a8931d5f982a210b3ce2bf729d82dad50815a3a2c0906ea245297cae5"
+  },
+  "pages/00-html_svg/_localized/it/README.md": {
+    "original": "affee27f6ec6bba5d0d6ee05cbaa307fa70d8da3f501031c67cac338cd3e240d",
+    "translation": "3cb9d1a7de79c0019d64a84db642f1daf3a3c25d83de2b427bc5e78b0d02fb2a"
+  },
+  "pages/07-tools/_localized/it/02-visual_source.md": {
+    "original": "2bfcad671dc501a5b8c49df69687843176410fef024d3c2d7fa107d1d7a406c5",
+    "translation": "ac17fd92577606a6646f2c44fbcae8a3d105319898f734fc9d5661cad881e34a"
+  },
+  "pages/07-tools/_localized/it/01-live_source.md": {
+    "original": "ccbf81798c50f394bc0a578d605d7cd30affda647bafed22ff43596e81b5e754",
+    "translation": "979c04320139b50baaa22a11f762a202317ab3fea42ef971038ca9755dbd2889"
+  },
+  "pages/07-tools/_localized/it/README.md": {
+    "original": "c9a271aff0102c0fa09da94d3a8275a71c426eea98aacd9485159d9655659c1d",
+    "translation": "864ba00cab81e70ecabf4b60d42f000a5395af839e8014bf853ef348edb902c9"
+  },
+  "pages/07-tools/_localized/it/03-theme_variables.md": {
+    "original": "ee3f88cf3d41a8c3451b4a172631e66cda700b5a1a26518b6b29b7cd8599f690",
+    "translation": "1637df896e878a1afe35fa0b2837f08abc3c97a9fc05d13f1c0660114a9de5ec"
+  },
+  "pages/07-tools/_localized/it/00-index.md": {
+    "original": "c9a271aff0102c0fa09da94d3a8275a71c426eea98aacd9485159d9655659c1d",
+    "translation": "b99a8b70e135846375331d1233d2d654c3fe303b56ec946e32cfcc3341c34ddf"
+  },
+  "pages/03-controllers/_localized/it/README.md": {
+    "original": "4f308194fe1e3fe1a25652cc4283c35cb20825d84ef11138959ad017f9221333",
+    "translation": "4cb1518cb55293b7cd88de18509fb87ec87d1f7072f1b95ac238a2fa8642a621"
+  },
+  "pages/03-controllers/_localized/it/00-index.md": {
+    "original": "4f308194fe1e3fe1a25652cc4283c35cb20825d84ef11138959ad017f9221333",
+    "translation": "7adfa5447a81e0cd84285bd1e86a8f7875804ede824e76476ec18628e909ddfe"
+  },
+  "pages/10-realtime/_localized/it/02-audio_spectrum.md": {
+    "original": "95d3adf3b96c177e499b41f22a12d56730dd940a2f23c6db241ea085d614ad9b",
+    "translation": "1a69931869641ca3d7d63acdf0920d5135b62634d076b28889876023f099fee7"
+  },
+  "pages/10-realtime/_localized/it/01-streaming.md": {
+    "original": "ee4b9f1e64b98b23a5302598f5e376e2e4d55671b68c01036255b2f3eed3eb22",
+    "translation": "b92c58f1b55aa598d9f9acd9167f8d6caf5faab5ffa09b2679db9c3e78bcb9ad"
+  },
+  "pages/10-realtime/_localized/it/README.md": {
+    "original": "b9aa2e9a3d40b24427ecf9cd492b5e50409f79ec3a45d3c4ae34ae0c3e503bc5",
+    "translation": "898f4c7137c4bd0a21dab3fbd9b4c99b0b1c3b24eaac88e9a5f2ef51f45ccf1d"
+  },
+  "pages/10-realtime/_localized/it/03-synthesizer.md": {
+    "original": "90188e3fc0ee60bd70fa3d8b8db817384b6108e7d57ab65127549d46f7b4a431",
+    "translation": "f1c3f574a7c7c678a2bd7074b7a777949ff0ef653ebf8ab18188ff41601a8ab1"
+  },
+  "pages/10-realtime/_localized/it/00-index.md": {
+    "original": "268efa3096e2d8b1c1539e2c1f7e3849fd737f90f6fa8f20bd9ed96fd6650461",
+    "translation": "aeb98444e466f75bd0f4296fdbe5549056d92539e2479350646ac718c5e69889"
+  },
+  "pages/05-containers/_localized/it/07-tray.md": {
+    "original": "4d950331c7f294d3e527446290bf638dd7c646aadfdf48ede37037d09a8ef768",
+    "translation": "613ce3fb08ad4239c004c449ac7e94aeb80b9dde7666f9cac922cdf1d3ae69a5"
+  },
+  "pages/05-containers/_localized/it/04-dialog.md": {
+    "original": "558fdd1760938957f8994ae769962ec2d94c9dfa9541f1a8c878c0af3c767653",
+    "translation": "36369fcf185126256a10c6e03b5ee456bb18f435dd91a21e1c9e09aec59ae349"
+  },
+  "pages/05-containers/_localized/it/09-transform_pane.md": {
+    "original": "cd5fe294260ed3f7bb10abd4da89c0aa9c063707bb3235a49a6ca0b95daac7b9",
+    "translation": "ee3f9fa45f6aad3126233c3cebf461007b355a979d6a34539fb261481b0c3284"
+  },
+  "pages/05-containers/_localized/it/README.md": {
+    "original": "88bfd5317d65f5fe3055042ad596ca17b13fbd2dccdb48b1872b0f84c9911093",
+    "translation": "55c9af484bb3930974611b6fe26a70516dd3cc54f6904a3318e47fa032331a42"
+  },
+  "pages/05-containers/_localized/it/06-group_box.md": {
+    "original": "599aa8299234075079546ea4834adefa8647f8fa2a0fa52f2bed13ae7bc66614",
+    "translation": "88ddbd0e87079611e170f5bb8c7e06b70bc89b5b3e601d9cbff8d125b8a84aa1"
+  },
+  "pages/05-containers/_localized/it/05-floating.md": {
+    "original": "0dd683ff7cce6c27831f334890ed6458ad0a415ff8104f244b2ffc6b31d813f8",
+    "translation": "69a7196fe4e33761393600e8e3d32b89e9f4db29babf43e9450dd2fd36111273"
+  },
+  "pages/05-containers/_localized/it/08-gallery_tray.md": {
+    "original": "dbc7c823585b66ee1c3b20244339e6af40ae6295295d6edbf1fd292ea01ff781",
+    "translation": "eb28adb0dd34e348a7452f7a27246ec68d8352d6e2c30e111d8fc82a2e642df0"
+  },
+  "pages/05-containers/_localized/it/00-index.md": {
+    "original": "ed6eb25d6bd0b1724baef8c69d26ba634479ae88fd6853cb4f004e80500fc8bb",
+    "translation": "76a53bc95e5b14c9ca2b857284680ca596f186de83722feff46285357102a397"
+  },
+  "pages/05-containers/_localized/it/03-desktop_and_touch.md": {
+    "original": "f0afa7d425d98871e3f03671ca292b275e6b65a884dc2efa6008c5cd9f5ca649",
+    "translation": "8194a7d2633b72e51e69ecf8880e67f3bf315244e3d3f75f0fa2d49842d39d39"
+  },
+  "pages/05-containers/_localized/it/03-stack.md": {
+    "original": "ff3f957ff2b48da92f5b5a31a9589ff1ee9b33f66a3e3b89804f8e70829d0260",
+    "translation": "f554be19f7b39d81b064cf0a0262f9dbc6687d658eafdbc52ece97d7ac2c5f26"
+  },
+  "pages/05-containers/_localized/it/02-tabs.md": {
+    "original": "2ad1bda647faca12824581d23db4cf21d396ae9a367092bda7954bc26194a654",
+    "translation": "9dbc8f48bb89b15aa2fb6801dd5cf5fddf57ffd919aabfef93667c6cab6c4b02"
+  },
+  "pages/09-grouplets/_localized/it/01-remote_fragment.md": {
+    "original": "60c6de5f20cd0ef2fceddcaf29d6da0506009d358939a04dcb6b8dfbbca83d1f",
+    "translation": "259e0da07bc54ff2828f3b633021023495706c4aa300575627d67af1866a69e4"
+  },
+  "pages/09-grouplets/_localized/it/02-independent_instances.md": {
+    "original": "ba2126b901739b7889a0a02e66e4107a55c269563d889fc6188fef24d7188748",
+    "translation": "3c5159ff8c7bbd30744c8a9cd4163d88e3cfefd9348b99d6804585c3d8588669"
+  },
+  "pages/09-grouplets/_localized/it/README.md": {
+    "original": "870cccd3d2ae36c1dd30ab360882e8f7c687137e33c8d3f5aef0cc136a837ffe",
+    "translation": "96a7aeb2a5a27aafcd796f51353316b86156b791294178928010b347fe9ebf2a"
+  },
+  "pages/09-grouplets/_localized/it/05-card_actions.md": {
+    "original": "b07e5c13c920f58e6ed7da6caab3a435af25c071e7448b8397102e5eb3da1f06",
+    "translation": "90b991c732c5b70e99e75f344e76d11eab7e7b17aaf4c894090a2d85555b4927"
+  },
+  "pages/09-grouplets/_localized/it/06-card_guides.md": {
+    "original": "b25cb47bcaa9d3334c2be99cf3a7a336a3a06f73c40806da02d13882ea7b8b7d",
+    "translation": "c65c940bf6a35ec04d13e5f04aa068968f3a77ee0cdc37de6e0c2e5cb70fd68f"
+  },
+  "pages/09-grouplets/_localized/it/03-nested_fragments.md": {
+    "original": "aa8e99544298abd00725d2d2b30d2abab7677e2e4916085a7ec4b3c9044fcba0",
+    "translation": "8d9c4e0557aa7fe3a01848c284beac204ba374d1d6b886da52c387e67e4a66ea"
+  },
+  "pages/09-grouplets/_localized/it/04-order_cards.md": {
+    "original": "70f09cd73c1271c9efeea3231963618abd3f4f185cf572804ecb3fe820e912cd",
+    "translation": "91eee85fc57774316c8539752cea28e2da733ed319872411af2e6cd5234f5713"
+  },
+  "pages/01-inputs/_localized/it/04-colorpicker.md": {
+    "original": "2daa7856fcabf6679d2c4a78880891dc4abb360333f6aa78b86134f2cf6ab8bf",
+    "translation": "23b2c2a95bed303de5beebbb01a24e4324b342a9bce2b5ba3b59c624fc168674"
+  },
+  "pages/01-inputs/_localized/it/README.md": {
+    "original": "df7edc90405f8b6c391713c2692c9015b218120ac90abf086f5cb0d043bffa02",
+    "translation": "2bddb4dc15a439bcf0bc2e77d3f61aa768d301c9b98dfef75c3f87bcde8f2300"
+  },
+  "pages/01-inputs/_localized/it/00-index.md": {
+    "original": "d2b695148472a969bcb54710cdbb773f54d0612d70b5ddb12150c4da1084a8d3",
+    "translation": "ed26cf82e68871d96d11aa1ee5bb29621eaee284c30e34fdad305763c942c3ba"
+  },
+  "pages/05-menus/_localized/it/02_toolbar.md": {
+    "original": "8428940ca7f862967ee3708eb140e944f84a5d74919f5d37b5cfde7572ddc50d",
+    "translation": "b04842f9e1cd4764a2371837611a7696aa31e0c741647a29602df721acc1d564"
+  },
+  "pages/05-menus/_localized/it/13_density.md": {
+    "original": "7f909206de673797a06196041f9ac7d0a6ed1e2c0e3f71f92c0a112d6e43f90a",
+    "translation": "278e701e185ecc7f13d2ed922715a0b17ab7eafacea7f7ad18082269804c318d"
+  },
+  "pages/05-menus/_localized/it/14_floating_editor.md": {
+    "original": "efdc17036cbb2ea065bf55178272eb5a56ddd591c054ab6d44414ad21b288d72",
+    "translation": "0e3d1be1f01995ba2748e91c81a037661a9df1cf5c313fbfe7f9bbccac7869cc"
+  },
+  "pages/05-menus/_localized/it/08_workspace.md": {
+    "original": "d32e624a015af2ff20e967f9a42f7faac29305345d96912817cb00761a7d2971",
+    "translation": "63d56067f4b08aacc19636548098ec3a27c054aebf9d1c39cac9f15f9e80a378"
+  },
+  "pages/05-menus/_localized/it/07_resolver.md": {
+    "original": "b5fe9fc339f2a3921a6daff20936a53d184b733649ad4da33dbaa7065edc2225",
+    "translation": "85391df28bad6aecad641dfdd5b5d2de364484d27c9b2152c126cf0594f1e37d"
+  },
+  "pages/05-menus/_localized/it/12_appearances.md": {
+    "original": "bae3508e02cfc8c007c6d46438518ad44c34292054e29ab78b5ac31330862521",
+    "translation": "33fe9e1024d61da08446c62ae8ef5cf06e9ee1607e3e182801ba795c8aed8c78"
+  },
+  "pages/05-menus/_localized/it/06_frame_pane.md": {
+    "original": "6d4570714705d42afcd82947ac47f7449386065d23faa5ff743690bbd51d693b",
+    "translation": "004fc7e57bd1a6fde0939f757b8ba21791a3753aabffd46dcaafb60046f2c13a"
+  },
+  "pages/05-menus/_localized/it/01_presentations.md": {
+    "original": "a8ed75cfddac463bae953f8cea085f8fff8fded663f067f669417f45e0b837fb",
+    "translation": "b8341c18557b8d26c1dff0cff37d47ee591a6764f4eaffbb93c427d7276545cd"
+  },
+  "pages/05-menus/_localized/it/README.md": {
+    "original": "e284516dcc9cef9078d4d669963aa337412157a560aeb050f536740656725ba8",
+    "translation": "9fb5d4355e0171665ab626ca2d3447fe180561517032946f15c1946722b607e0"
+  },
+  "pages/05-menus/_localized/it/10_dialog_editor.md": {
+    "original": "89f365ce5dd4391b662bc5710e7bf6eda74d632e9bf346e3b71e3039807bfb34",
+    "translation": "728ade9174431403b305714fe5c7c1e8c83bd8e73d03d63c49e3f4d0dd3c051b"
+  },
+  "pages/05-menus/_localized/it/09_windows.md": {
+    "original": "7e0e2b0639ce7f2b2d74451bef0325680ef07f837418d6e58d5669bf73c5aeb9",
+    "translation": "5516d09203a3f481e9d86602b6249c90f829744682cd4d5338129bc89a32ddb3"
+  },
+  "pages/05-menus/_localized/it/00-index.md": {
+    "original": "ac073631abc7b239051031a84a154b865c223a199e38e06c68b67b7b43ccddc4",
+    "translation": "569b43f7615d955b388f4b415d66d8e0fb7887ac9625d97cc2c4020efd79d4c3"
+  },
+  "pages/05-menus/_localized/it/11_theme_profiles.md": {
+    "original": "421bbb043fe80f81f50607cf7e3c1db808bcef3542f17f26bea63f547134580e",
+    "translation": "1701d91db3db584b947bf398e0ad06e6013857b27eda8a36f011730750d97337"
+  },
+  "pages/05-grid/_localized/it/17_row_formulas.md": {
+    "original": "855d2cd18d305801b6a9aeba1728498dcea6f2e9aab0adfbff0ad677050e1b7a",
+    "translation": "0dec7746c1c87cc5735d4f9b155256ebba6bee36f06cc4c9290902fc64b10131"
+  },
+  "pages/05-grid/_localized/it/03_colgroups.md": {
+    "original": "277c085357df1eb1f4859efb45aa68ece8d196ea09bf32d09ba83b25beb44781",
+    "translation": "a46f5f4fca8d2d14582e72ea67bdc873dfcc7de774b8b641851b621608241606"
+  },
+  "pages/05-grid/_localized/it/07_search.md": {
+    "original": "ab85a05e22a7eab943c0c2da2a3f8d79360e57a0d0c1604e71119ff2c1c394d4",
+    "translation": "f3657274702fb02ede4111f0e7f90e8f4e7c5e55656f9f55c99991d4940a9cfc"
+  },
+  "pages/05-grid/_localized/it/05_shared_store.md": {
+    "original": "5d9f6294a1d0187371eb3ae2cd2dfd5f39e04aaf6d0d8d63f9f505cb4e68c5d6",
+    "translation": "985848ba9e04f940b789ebc632036c0229e966fbd77486839eab3f71f460611e"
+  },
+  "pages/05-grid/_localized/it/04_ordering.md": {
+    "original": "a7552c51feb807c60002e136e80ee3590ca732fc4ce4feba531a8a682ccae4c6",
+    "translation": "cb5b51ed51e69fc885620cc68b999806f57228525354b1dab1defc68bcf95e39"
+  },
+  "pages/05-grid/_localized/it/12_primary_supplier.md": {
+    "original": "7a3cd419d1c32dfcc39ed1d3cc4206d33fb06ca7c2b2aa5e37bef633914da725",
+    "translation": "4d125bd42066cee786218d2694682a8893d267d6944a95ec4862712d0eadf16b"
+  },
+  "pages/05-grid/_localized/it/08_virtual_scroll.md": {
+    "original": "6f892af47f0dad8d34a02d3b6f942f68d77c8ed7804776b5cdd5e055e60b083a",
+    "translation": "2a0b3084246ed4c3cdd7e1f8453bacca2168736706b43b871605ade8e0838a5c"
+  },
+  "pages/05-grid/_localized/it/README.md": {
+    "original": "46aaa94ea50ad1a1ffe9070c124d77c5517aca3c7a832d6a6d88ddeba324bb3d",
+    "translation": "39edb45d1441a8b502fce36f90b4c0e442adb0c0c6b123d6c3bd64214719d502"
+  },
+  "pages/05-grid/_localized/it/14_toolbar_tools.md": {
+    "original": "2b37c3806ef266c0ba722da8df1367249381d02fecb9c0c7e131520ad7cd9e1b",
+    "translation": "cb66cc8bd4b7ef103f2dfd9e130d33812f189470813c79c2fffcaa34776b3a12"
+  },
+  "pages/05-grid/_localized/it/19_footer_totals.md": {
+    "original": "bb959770eb39cf1e4691a734e32a9b648578a9fedd061e0be3aea2b13b5bc817",
+    "translation": "b66b8255660f50b486c7f846bd424d59ac25802ef32e95f80057ecde027422a3"
+  },
+  "pages/05-grid/_localized/it/18_numbering.md": {
+    "original": "c9968bc7ae1aafc587b2a3dfe3d0049290288f11f29b6105105d10fb6a5de790",
+    "translation": "fcf43bb13b88de5c35b421ee10b1ba1694549da48ccf6cfe8ce67c8fd88cdb0e"
+  },
+  "pages/05-grid/_localized/it/09_floating_scroll.md": {
+    "original": "0a2e6200be316e1ad0798b770feaa45ca5ec7f494367c0169a3b0d17be6a8734",
+    "translation": "b177c84c1e685a9bd3e677e95b4ccaa841a5078d28b7501f97bae7989df166ef"
+  },
+  "pages/05-grid/_localized/it/15_selection.md": {
+    "original": "7737b84649d80365b8942f74a9aacc5fbd4cbb828c9909296eb2add52b975fa0",
+    "translation": "b3b7cf9ec62f78f8bd342966e34aeb4df719ac0887b25e426452c8478f89684f"
+  },
+  "pages/05-grid/_localized/it/13_editing.md": {
+    "original": "e8b75c763ded47d969493b40ef3e970c37c913c79b1b9d67058790f8ea257661",
+    "translation": "c34a8afe1134de3dfec6fec9b1cb5e91649a5a46ee1930a3f355030c315c13a2"
+  },
+  "pages/05-grid/_localized/it/10_check_sets.md": {
+    "original": "50be56683b9e8f73e9f5bcababd28de8c80dd8caeb9dcd23e71302555f1703cb",
+    "translation": "cb69a090cb8ba34ffbcef1da3694b8a2d55090172617ba30ee4b616d164628bd"
+  },
+  "pages/05-grid/_localized/it/06_frame_grid.md": {
+    "original": "75673697c879a1e8ae8a35d3b9c35da55c97b8cdff946cc3bb3da3d36ba8d24d",
+    "translation": "06a2ac184bece7092f460f4183d8613230936ee50bd57f002cfb28ee14a2d61b"
+  },
+  "pages/05-grid/_localized/it/00-index.md": {
+    "original": "46aaa94ea50ad1a1ffe9070c124d77c5517aca3c7a832d6a6d88ddeba324bb3d",
+    "translation": "167d63d7ada045558be49368ae097b2fad2f5186b6c2a24558646d32e0bf704b"
+  },
+  "pages/05-grid/_localized/it/16_row_tools.md": {
+    "original": "1a75beee981780bfe21271ba806b211af59fdea2dd22df1d426610d710248974",
+    "translation": "1bf16ca4b9733e95fd9cf8e7caf924df036f78dbc0b5061abccff5d56074638d"
+  },
+  "pages/05-grid/_localized/it/02_attributes.md": {
+    "original": "791e8e3cd2993842121178c60bf5e44d6499f3e21926c1ff7a2bd5005d58c9df",
+    "translation": "43edfadec23a7ac7284573d37b682cc467fd50faaaa37df8b6a0e59ca5b40e62"
+  },
+  "pages/05-grid/_localized/it/01_basic.md": {
+    "original": "5902a9565ed0ac6042e45c3d293ae44f57d4e5ddd6eb402df97920539e2cee8a",
+    "translation": "d81cae55abc5b3007b481820d1878f55bf925cb0ed06194574a156039a4e8755"
+  },
+  "pages/05-grid/_localized/it/11_column_filters.md": {
+    "original": "9d29f096445ff9f8a3fe719255f5ba3a363bc3919c9a18142c751cd5e14a72ce",
+    "translation": "647a639877102d5f8a5b33621fb5c1adf988b1eea351e5e739f4f2d3a1c87e92"
+  },
+  "pages/00-presentation/_localized/it/03-icons.md": {
+    "original": "ab9b46dbb328ddd2859f7fc406ef101ee74bf1a635c144ee6e7403f0c4b98f7c",
+    "translation": "13706174447c6f6a58835d6655d082e5b1817e1fdc9f2f05c3b0e9b276609715"
+  },
+  "pages/00-presentation/_localized/it/02-boxes.md": {
+    "original": "08186bb6c4471f4e524d5d2f0dc3d573d7552be13ad6a30acdd0a30d970f5ba9",
+    "translation": "dbed39980b34f3b24b8250f4a7a4106aa4895eb5b0ce2f64a224af0623cb1ac7"
+  },
+  "pages/00-presentation/_localized/it/README.md": {
+    "original": "f3ec17693682919c3963cf4741e92a3e1abcff2b911d43defb87a465c4b95a49",
+    "translation": "4074eee2ff45601dcd0e6a5c4f1c8e45362150f0d62869e585ee6227e9259578"
+  },
+  "pages/00-presentation/_localized/it/00-index.md": {
+    "original": "f3df62b342b50e7010130d492e73a3eb89bdbf2fd0decd84333a0b0d05430cca",
+    "translation": "6167902dfee719522d64e102dde179a5d704062c1463f7b2d1dc4b914e942cab"
+  },
+  "pages/00-presentation/_localized/it/01-labels.md": {
+    "original": "cf3aa2a0c21a9c2be08e42e61cd75252384431e1099b6187472873d769ab14f3",
+    "translation": "90a24c52ee09b1de0829b47ae433dea536186a3524f7ef021995deddd90d3b68"
+  },
+  "pages/08-composition/_localized/it/02-sieve.md": {
+    "original": "cb68c868a9ed1dd596253629229a9daa30a684ba204d24a415117825ae11d7c7",
+    "translation": "4fbe4b7857fbbde6a71560dab8565d074282bcbeadc9ce8996381ce491bd2441"
+  },
+  "pages/08-composition/_localized/it/01-color_maker.md": {
+    "original": "a3c0a664bdc7f5b179be746258f06973a258f2048fb3087825695360032e53e3",
+    "translation": "42ac6bf06ddde98df500bc5a563d623de037f2eeeb922f047b4f7d311a0b36b3"
+  },
+  "pages/08-composition/_localized/it/README.md": {
+    "original": "8b8b33e45bfa365373edc7798b59aeb4a07bc71b9737141e19cf6f199fb49797",
+    "translation": "74a3277d006f4b5c6336d48c9c714100bae8988c646370e6cf71281eedb8d45f"
+  },
+  "pages/08-composition/_localized/it/00-index.md": {
+    "original": "444cdace148acf1c7b2a351131d723027955f6ccedc0e50d42525a2d63853779",
+    "translation": "a5c5c199dbad41d13d14c75097516ee0acd8429f0bb32a50322b0d5f502c6a58"
+  },
+  "pages/06-editors/_localized/it/07-gramlot_catalog.md": {
+    "original": "5333c3064993429127ac02e06dbc42dda21ab4b8d9c5274c54e12bd952a6c8b0",
+    "translation": "5ac586e1cb8b1cac32ef5086333086ea95b49d442988426e95bc94d4acd5bed1"
+  },
+  "pages/06-editors/_localized/it/06-drawing.md": {
+    "original": "b9c9c5275e2bb2d83f5b52cdbd0be6918fab46f3bd8d961170fa81cbd01cf620",
+    "translation": "a7c203c62838b964092625053b8b353efcffab85f5d47fe28cdbf1bfc89ac7d3"
+  },
+  "pages/06-editors/_localized/it/01-base.md": {
+    "original": "ed352b0369b74b8de36b7b26da449ad0a322b08b3b7f6510a1b196ca573d6a39",
+    "translation": "05ab9e2a061bfa2ece75d833b63aa9776f4f17e4d3c4fa81802153343c12a929"
+  },
+  "pages/06-editors/_localized/it/README.md": {
+    "original": "3a35ebc94edf27198fe0c767c04f0c77ec1198e38cb5fa3d562cfcf096623fd2",
+    "translation": "2269e5b55b589a57c1904afd52aee1da4852ab397201a475e058925d7b86ceb1"
+  },
+  "pages/06-editors/_localized/it/02-options.md": {
+    "original": "ec734e86c97c0da136616ece533cdc207e786a677516ed0e8eccdf5ddad8d720",
+    "translation": "c02ec43700c1d71480d5bdcb77ecfa35741d27b5b2f278153d4346cd7abad205"
+  },
+  "pages/06-editors/_localized/it/04-markdown.md": {
+    "original": "b77952a95a3a9492128ce46de93bcd0bfb4e9ee323d7430d513c8ce22a040f88",
+    "translation": "1f3faef35e6969d161f3651ec9fd6dce22a7a497d1083c81cc36b533f9734624"
+  },
+  "pages/06-editors/_localized/it/03-html.md": {
+    "original": "b986529cb15f722397c3cf0203037da6af8472c9935f8ec95b65bf5fd6973def",
+    "translation": "163485bf8e7b8f16219fa189bac6639dc0c4974054c41c21180e282c02053639"
+  },
+  "pages/06-editors/_localized/it/05-typst.md": {
+    "original": "743db79f0d3462c57e121736bb5fb9be8167535b75cc5cac1ea3b05cd16a5873",
+    "translation": "d7f7073ba7fa640fcad76a5d999000942d9882990ed7c5477c3a35f53dd3d031"
+  },
+  "pages/06-editors/_localized/it/08-qr_barcodes.md": {
+    "original": "83fc8eba6195a499a926e1537ceb551434243a147e039605ec29965948255872",
+    "translation": "b36bf8fa7a0f670c08c3acd5d87ddfaf3867e9bff88294f32cf16917c2e41feb"
+  },
+  "pages/02-binding/03-presentation/_localized/it/01-style_and_visibility.md": {
+    "original": "cef18bb493b5b9729f1ba79cd5acc2f02361975ecfd6830c085c2419681175b4",
+    "translation": "053eed72eeb9c715dc472189f2ced239b95464e82ad6562a1fdd4946d5eacaf5"
+  },
+  "pages/02-binding/03-presentation/_localized/it/03-svg_shapes.md": {
+    "original": "201e89c5c4a68db68e3953ee0c18459eb4284302f9f443f5b8fecade3e4a96db",
+    "translation": "646a65f89a3270926db8eddbda1f3fa12999b0d01e08215f756e915d1a70036a"
+  },
+  "pages/02-binding/03-presentation/_localized/it/02-bound_svg.md": {
+    "original": "428bda6560b17b5764f55c8f3f918885baf9982314d5d785574ff40906511cde",
+    "translation": "bdec50c5efeea707a127efe63f9624b3d911bc01ea7637c9250d193469b7bd0c"
+  },
+  "pages/02-binding/01-paths_and_updates/_localized/it/01-pointers.md": {
+    "original": "bd22ccb779a0e62ab23108ca3877319924cc8e1fe009cfa9e69c737866c7bb48",
+    "translation": "07b147dd59f3ea55a36beed78cb4e81e0f91a431710b18188637398b224d76e2"
+  },
+  "pages/02-binding/01-paths_and_updates/_localized/it/foo.md": {
+    "original": "cb8ce37e9426711650ee8efa2a5845472dd72e87670c1b2be73965912d8d028f",
+    "translation": "80188589291d57b70186c625f1b1fc44ede49330e036b26e6eb800ae17ffd51c"
+  },
+  "pages/02-binding/01-paths_and_updates/_localized/it/03-setters_and_defaults.md": {
+    "original": "798c05fabcc16fdd5b6c413c13b4afa80c48d1318dc82c3667cbbff32b2b74e4",
+    "translation": "47dde58b8d2803e06db51f7adb52548f613892c56cf61e7c52e50614355bac7d"
+  },
+  "pages/02-binding/01-paths_and_updates/_localized/it/02-variable_datapath.md": {
+    "original": "7b739986e60f3c91c5db3eb927fc98422d0e8b5d2c15613abebafec670398eac",
+    "translation": "55e1ef100103df52da6afc4b4175e9db0f6912d035ea646d4c706b9ad4fe5aca"
+  },
+  "pages/02-binding/01-paths_and_updates/_localized/it/04-freeze.md": {
+    "original": "977daac7f0cd942b36de78597f12777bc2e050e6ea242d59555dd000b2ccdb3a",
+    "translation": "ddadaa516a62f72b4f7321414f3fbe9e43df1c6ced730f3ae22b9484d417627c"
+  },
+  "pages/02-binding/02-editing/_localized/it/01-native_editing.md": {
+    "original": "b9277c599de24c28daef6f506cc3b9fc164897af8b46b3d36a934aa1907b1614",
+    "translation": "f077361a9fab89adf1d09e4e06e94bd1c80d327de6e20bec61f5c72f82a222a6"
+  },
+  "pages/02-binding/02-editing/_localized/it/02-checkbox_radio.md": {
+    "original": "40f6f990bd26b3dbbc1fce79c63a2a9fd5f27acbd0f6df2c0f1c3b7d48e1cee5",
+    "translation": "b82e564e44e58bd15c69aadeacc66d6994535277a59fb5c21c9f2b32b25cd997"
+  },
+  "pages/02-binding/02-editing/_localized/it/03-forms.md": {
+    "original": "f74b5f6fd918cde4abf70b426ea07fb1446596c1429652d75887664e99a67158",
+    "translation": "d060a877a0382c2a39535e6d958672fe42063044e65a85a5af90f5adc45dde23"
+  },
+  "pages/04-rpc/01-server_calls/_localized/it/02-call_on_change.md": {
+    "original": "e22b3a72e78adeff78b0e097bf1b0566d111d382baa885641fbdc71d8829b932",
+    "translation": "48bdd37df40e74e8849d0ead15468bc967507dc075981e0dd7e0019de98de3f6"
+  },
+  "pages/04-rpc/01-server_calls/_localized/it/03-call_on_click.md": {
+    "original": "4f62d7fe704411c34457e04e02a14a31aa9dd762b2497594fd99049f693fd0a2",
+    "translation": "050ad81e0426a116d62693e8dcd55756afa6b8125cf47b4a17e2a4ed4361891d"
+  },
+  "pages/04-rpc/01-server_calls/_localized/it/01-endpoint.md": {
+    "original": "4799a809bb618b4a6199f4d4e5aae42c53601d88740dcaef2c84a2395f44595a",
+    "translation": "fcb342a3c2bea6ee9a072c020724565a0d381df335a520069efd2e8131038c95"
+  },
+  "pages/04-rpc/02-remote_data/_localized/it/02-cached_remote.md": {
+    "original": "6eaad2edf8842e873a3c76b645bd19bac8d5824184363524497c1cd9ee169ef7",
+    "translation": "6e31df7034507c23adeb069ff34561cbdbc1166c980aa58b1d9fcb0d1f856223"
+  },
+  "pages/04-rpc/02-remote_data/_localized/it/03-data_remote.md": {
+    "original": "b5fbf5d272cc991d3e623292ad96af9c3041cc0669cf1adb871e06265bb4421e",
+    "translation": "d06ea3967c152e61450377814597c2e9095db1478e4d15fe9f94538d57e86bff"
+  },
+  "pages/04-rpc/02-remote_data/_localized/it/01-remote.md": {
+    "original": "bcc8645279810315954f76ab401ade030fe1e2ac0fb14df5e0e8559f334fe5e9",
+    "translation": "fbe245e7f9a3cc96ad6cd3744d6c1660d7b7f0db38ca872263f05ceb5e16c885"
+  },
+  "pages/00-html_svg/04-page_composition/_localized/it/03-complete_page.md": {
+    "original": "b3bea292d4b21b8a6f007c61bd7432d1375ae9070cf1c69306d3813d64af1c43",
+    "translation": "2434f52afad4a5c56296172f288e426ee1edcd67f03a686b41e82f5f35ff4be4"
+  },
+  "pages/00-html_svg/04-page_composition/_localized/it/02-static_report.md": {
+    "original": "b232786b266531e8d81394133490d54f439ddf4b904dbe477a074baa8138d7c7",
+    "translation": "d5ffb9d8b944a6c7de7b68ea090d728991ce17fde3521a68c1a7c8aeaaa8b35b"
+  },
+  "pages/00-html_svg/04-page_composition/_localized/it/01-cards_with_icons.md": {
+    "original": "cded3a66f3a7651cb96d3903ce1b3fb6a5ecf1ccec25cd1c8c409295cca334c9",
+    "translation": "74ad5bdca6b172bba341ce054da8af0de5bdc0e19e9b49940fa10102ea61af5c"
+  },
+  "pages/00-html_svg/06-nested/_localized/it/01-child.md": {
+    "original": "761852d9b661758a831da193ae1259cde93f907571a15e75b0e969b0ca655c9a",
+    "translation": "29cf288254369876f46988c2a52347bb998b9e24688f91c1ada93c40cc5231b9"
+  },
+  "pages/00-html_svg/02-native_controls/_localized/it/01-forms.md": {
+    "original": "f1e20780c8c26a62a8dd378d7c6f2f75d76ad71c418274e4eca94420fa0fad55",
+    "translation": "ef4c3db95b7d6d8f54021aefb160f63fd68d44a60dbd441ad14611827d584f81"
+  },
+  "pages/00-html_svg/02-native_controls/_localized/it/02-native_disclosure.md": {
+    "original": "3ae24a6acb2020a772c048f34c4431178fe8e66c211a9db966e9ebbcb262086d",
+    "translation": "b4da1f9f5d724006f7a2dda6e3b94de7627b399d1c0bcf06fae6e2f92b93957e"
+  },
+  "pages/00-html_svg/07-markdown_index/_localized/it/00-index.md": {
+    "original": "e7cf1027d615e6c9a631f21cc6cab1c28898f8f6d67e90259b71b8b5649d4994",
+    "translation": "4a072465c68409846b7eab539711feb087e16e1d643acf0b3895170e62e0e639"
+  },
+  "pages/00-html_svg/03-svg/_localized/it/02-svg_composition.md": {
+    "original": "4b3a0afe8726b9c42b9c84b50e791a9f3ccb034c041251a6b21bf7cb0ac5c5c0",
+    "translation": "e32366cb52b3d52f631b587ef06df18a099d3db7f4c3ed9c5ef3abb137da48be"
+  },
+  "pages/00-html_svg/03-svg/_localized/it/03-canvas_svg.md": {
+    "original": "f093c7e456f442b1df0e55980433c8dedfd546a33ac0ea7310e09189924ad661",
+    "translation": "9b10347ab0e7e010e3965ece1baf268428f8a24ee3f4291d256763ca8ef52694"
+  },
+  "pages/00-html_svg/03-svg/_localized/it/01-svg_shapes.md": {
+    "original": "916f68f7f058d54439068a196f59ee661cf9df06a2e1038f67a1762cfa824adc",
+    "translation": "b15b24a571d25464c3fea12e4681a8380e5e383dffcbf0b87e762b75ee889290"
+  },
+  "pages/00-html_svg/01-html_basics/_localized/it/05-flex_axis.md": {
+    "original": "37549568677dadbe0046999cf52483a2ca3fbf43f0daf9a84a3638e37900e0a9",
+    "translation": "cb5706ab8b0624c8553febf4b2b277b94d90feca90eb64eb55a10a7ccd665214"
+  },
+  "pages/00-html_svg/01-html_basics/_localized/it/06-flex_wrap.md": {
+    "original": "6f662b03f8a3d52d510e47c28ad9907305f76981e42a965adbab83f491611957",
+    "translation": "bf521ba695b4f9bb8e517e35d81e43d9ef8fb89ab683cf2ab44f20b3707b43c7"
+  },
+  "pages/00-html_svg/01-html_basics/_localized/it/02-text_and_links.md": {
+    "original": "c334ff31e105c86496c8631f9f85575ab25b0404e80012ed801241cf5a464c8a",
+    "translation": "7bdb50d853cc6a9c9b6c4bc1e3f440f9fe92f14a1ae6250e3761498647a17fdb"
+  },
+  "pages/00-html_svg/01-html_basics/_localized/it/01-hello_world.md": {
+    "original": "1ed3b1273d2a6789bc66ab0f01aff605c29b83540594b8fdbc1904d8929ebf15",
+    "translation": "1769a5db4c4e9c26a1c0deb69c61d75fa9f6d57cee66cce5cc3943f7335351b7"
+  },
+  "pages/00-html_svg/01-html_basics/_localized/it/03-lists.md": {
+    "original": "b4a24d0c03c4fe395c2de8d4ba2aea779aead8a21566ade7f69816cbc29eb078",
+    "translation": "6a6f10c9198a11d8e05318414555f1d223c8065c87611c9f38e9cf147febb273"
+  },
+  "pages/00-html_svg/01-html_basics/_localized/it/04-semantic_page.md": {
+    "original": "0ae345701647daa2f424a99441962c22328858acb40f4f5d2fcdf8a845f543a4",
+    "translation": "8f47ec76a4196361442fe6c40c2113c4b0b7c872e2d2343329c1fc43e4acf2bb"
+  },
+  "pages/00-html_svg/01-html_basics/_localized/it/04-labels_box.md": {
+    "original": "90d69aaf92bed0cb6d8cc3d9cb09d5d23dbf5cd324f57882014246c331f97be7",
+    "translation": "255cfab51571703d6d9531806a0eb5fa597920d0d51b3a1db47aaa4cc65db2b1"
+  },
+  "pages/00-html_svg/01-html_basics/_localized/it/02-data_bindings.md": {
+    "original": "a5929c5ab09e5f65465119e1fb339d13283c4f763be111cf0d8ed4093feba9b2",
+    "translation": "9ff368ae953a8d9ba4fd5dae5bc3d411ad54cc675b1f5529694eeb2c9618d144"
+  },
+  "pages/00-html_svg/01-html_basics/_localized/it/05-tables.md": {
+    "original": "66b00c9bed9cc888acbfff778d8698f3da0605ff1f3c88e7395bd62b07a8f2b5",
+    "translation": "8a14d94d7e8e9da83711dca05f1802991a7fb2ac699c4a37315a1e9a2d0d5ecc"
+  },
+  "pages/03-controllers/01-logic/_localized/it/04-inline_expressions.md": {
+    "original": "59405f792fe2c431868f622fc6890d08d884d431678faff10388e01557b4cf33",
+    "translation": "47797209178096165194ad5866040fb1e52f82c60564f4f8a4149983d1b98b54"
+  },
+  "pages/03-controllers/01-logic/_localized/it/01-formula.md": {
+    "original": "b1fe24a9783db3a8a212be000ec92b8af7e0267c340ab3838cc75b183da62b7d",
+    "translation": "08b2e70616f1dc4707307ab2574b4fc0d001fc45f9a0c3b2b532ace1ebdd5871"
+  },
+  "pages/03-controllers/01-logic/_localized/it/05-node_methods.md": {
+    "original": "91a533333aef9805b9a4c3e87a7b7ee2f8cc0087676790b07421f1c9747e1e55",
+    "translation": "dfce0f876c024f2e5c418329dcb6ffbfbb931bffcd9e4614fb83a453c29caadf"
+  },
+  "pages/03-controllers/01-logic/_localized/it/02-controller.md": {
+    "original": "0797fb9c7ed8241bc964617003d1622e97c44237e639e6e7f8c2e3bac9284c51",
+    "translation": "c44b010b01e5b18231398cfccb5de5662f57a43ebb3e800ee055c243350a7051"
+  },
+  "pages/03-controllers/01-logic/_localized/it/03-named_logic.md": {
+    "original": "f1e17b66b4452947534d9d8ff36b7f3613f7bc8e59ec3e3d91a1f81a1c114cd5",
+    "translation": "1913de7e1e313f095192d59ffba5e8e7e5431a29263f8a1a01ad78b014feb1e8"
+  },
+  "pages/03-controllers/01-logic/_localized/it/06-pointer_transforms.md": {
+    "original": "a0a39081ba10a81c279638f47bc8bbb1695fb62eb0e6e92ae50314385db869f6",
+    "translation": "61a0a5ad60afa403f60eb29b48f93b27fbf30b52ac7d40fab01b864376c6c6d6"
+  },
+  "pages/03-controllers/04-complete_examples/_localized/it/01-end_to_end.md": {
+    "original": "8410f82cbef08a2e85852cb2915d41fba4cdaa906860d24641557ffd5a0b9316",
+    "translation": "feae4de87570c4b6c934c79543ccc6cd8e397f74b3f8a46a211859ec6690fe82"
+  },
+  "pages/03-controllers/04-complete_examples/_localized/it/02-room_estimate.md": {
+    "original": "d24cd5fad3bc6b651f8d14c9fd0a61d7d6eaf9c0a243378c3bd9760956ee76ee",
+    "translation": "7fbdbd15ef085cbcc028e22cc1943b434cbfcc236dc695af532773992a006bbe"
+  },
+  "pages/03-controllers/03-events/_localized/it/03-attribute_projection.md": {
+    "original": "0c4c1880563413b5281b70add34f32ddbf493135bdab30f101e8573bd022d2b7",
+    "translation": "8167ef22b5962b44319e4c0b312b28742a26ccc392487cf9029bc7baed4dbf31"
+  },
+  "pages/03-controllers/03-events/_localized/it/05-frame_messages.md": {
+    "original": "2ecd219245a70d1e069cd0b7d037e812cdec02cb1d047e339b7759bc2130e0c1",
+    "translation": "31c09a2fac3ec3499c1aa4ef57e4d37fc63edadd4f031a18447ac99f9f0772fe"
+  },
+  "pages/03-controllers/03-events/_localized/it/04-publish_subscribe.md": {
+    "original": "ee7b2cbcec78340b6e608bc3f1db5599500adf2b9a758598e2426034987f3b80",
+    "translation": "3bc82666c2596c0988d0fc6607284c54d0df2fff1f899a78ccedfad84ac2e628"
+  },
+  "pages/03-controllers/03-events/_localized/it/01-events.md": {
+    "original": "b287f4aa506aef490705b04b4a49326f4d853c18b6de5d148862aba9d06e3c7a",
+    "translation": "07e629e024b63f967945e24b022024d064cb630220c41854dcb5345e2262b90e"
+  },
+  "pages/03-controllers/03-events/_localized/it/02-lifecycle.md": {
+    "original": "b2509434071d6459dcc950b923cf604f55b4f2440c18603f3a63914b996bd138",
+    "translation": "93eb69fd7bf4db70c81f1c4e0546a16d4d226f83d29a893e058b219ac280bf5b"
+  },
+  "pages/03-controllers/02-actions/_localized/it/02-actions_ask_references.md": {
+    "original": "ccf30237e9d043caaf0846255283d127bc8df435c88716295daba98806f5c6c9",
+    "translation": "57855636e9cf33c070bef7b4500bb3077cdece8aec4083f97c220c35829c180c"
+  },
+  "pages/03-controllers/02-actions/_localized/it/01-button_controller.md": {
+    "original": "1f63e3ab7012fc2078405a1679d73b9dddf3579698521db93de7e91ad74089d3",
+    "translation": "220258bd19654a8c7aa283a5d72ec9996df52f507c31581d6b89d4d2fe4916a0"
+  },
+  "pages/03-controllers/02-actions/_localized/it/03-plain_and_delayed_buttons.md": {
+    "original": "b7521db6dfd8dbbb90cd7557c1959612d30fd3cbff9b17a49d5b9adbc5890a98",
+    "translation": "0153e2d8a7825168f7dcde220de00d94713dcdb7282761aef8006d2ffafc2e37"
+  },
+  "pages/05-containers/01-border/_localized/it/01-border.md": {
+    "original": "194828c2daeedbc14d9b37b1103edb595e80d55184d5ba473cb9f9b34bb5dcce",
+    "translation": "bfa75353dd835fad494e50a75ba1a98afe3ab8013e52854a382155c83987bfe5"
+  },
+  "pages/05-containers/01-border/_localized/it/05-nested_lab.md": {
+    "original": "255a526777e8d329d4d3d087fdc80f47a5f7c737347f6222fc0eb8eae319da10",
+    "translation": "066bb39c3c7b6e918df5534015982a6436cfec575d655312404fe20bb707b718"
+  },
+  "pages/05-containers/01-border/_localized/it/04-drawer_handles.md": {
+    "original": "7518cd24f5d783cdb67fd86854ecd75af92dd267167e425ebc3d8c7207ef57a2",
+    "translation": "64941db8ef9bfb284e0e14a754770a741bb510d4998b05d3e1236d8f22aa7db4"
+  },
+  "pages/05-containers/01-border/_localized/it/06-border_events.md": {
+    "original": "4a805b1304a7b56422b3ea165a09c98e40ee9937124a0ac611d0d5488514671f",
+    "translation": "7f2a17ae68ae2d7989be96bb59dd648e01222d3a069dc909364dadb9e05fbd8b"
+  },
+  "pages/05-containers/01-border/_localized/it/02-nested.md": {
+    "original": "f75834af6a008d3e5b9adeab4b91cdebc7e580040e407fcc06d83819a54c6a79",
+    "translation": "1f7b6b3590abf9bc8cbff91086ff11a5012bbc57684a02ede99775f0392a47a7"
+  },
+  "pages/05-containers/01-border/_localized/it/03-rounded.md": {
+    "original": "df61cd9a18056bc8b083eaedde5d37b3ac868167fcdaf36ca1d15dc41a4a141c",
+    "translation": "88b0d1d00e92b5e35b339c643a6aed07de60d297de6c110614b79e52d908e1b5"
+  },
+  "pages/01-inputs/03-selection/_localized/it/05-combo_box.md": {
+    "original": "8d6bd891a10e02f31f35113a94b99ec8a81414595c6643f963445e5db12b7cd4",
+    "translation": "70b2bf64107f5870e2b2a71ad76e0084553f1d347a6fc0341cd3ce3eb62e2e16"
+  },
+  "pages/01-inputs/03-selection/_localized/it/03-filtering_select.md": {
+    "original": "cbadf1a9acc78a01ee16b0bd9afa53032eb2f53444ce9ff1ed513b9b7258682c",
+    "translation": "535004725fdf18fedc098d47a6fd4eca47cca363e49a9baf3b14a09202bf88f3"
+  },
+  "pages/01-inputs/03-selection/_localized/it/01-radio_button_text.md": {
+    "original": "d96f890cc7033c0c29719a97c8a4897949c0e81b94711c61bd8426c7b9550ff8",
+    "translation": "3e6354bb34abd38be7a1cfa8b847d6b391d503b6f2cd6a5b04ac771f16411b3e"
+  },
+  "pages/01-inputs/03-selection/_localized/it/02-radio_button.md": {
+    "original": "d0befff37fb625d7279b09fdc224d0c81c09e9c2fcf17bd1c0c061023c96f9b0",
+    "translation": "93a06f0facbf230a554548828d7db32312844726a24521eb5ab9a491e5b7f1ed"
+  },
+  "pages/01-inputs/03-selection/_localized/it/04-callback_select.md": {
+    "original": "c0a9b27f5ab8fc12742a6fdb89d0ef460a6904eae084a739f6d0464fb3e32842",
+    "translation": "c54f67b3cff94a47e784ca6aa1a0c6257d740f70854c9f6255c72d7af4c7cf8e"
+  },
+  "pages/01-inputs/08-buttons/_localized/it/01-button.md": {
+    "original": "7559bf6018a34d58bba90242bb3e089ea7a5861b8a0e0fb4f5a2f6ca563a4629",
+    "translation": "1c731464241bc871581e98e50cc229d88898a1626c7c59df6bacc8a916e8e494"
+  },
+  "pages/01-inputs/08-buttons/_localized/it/03-dropdown_button.md": {
+    "original": "19ff897925cfc635372ff03971bee29b64d0a855f76546413e6e11af0ab82846",
+    "translation": "0cc14c90ac24edff351ef83208fff564d363c780b20c040a5ac3c48c1e8402af"
+  },
+  "pages/01-inputs/08-buttons/_localized/it/02-toggle_button.md": {
+    "original": "4b4821579bb86e88f51faa01f6f79e1b2e61d4e8ee4292d4599ed969309e5bbc",
+    "translation": "815fdc4081b0ad32fa8c72f2c900157fd76e74691f2057613e541a6568051f67"
+  },
+  "pages/01-inputs/02-checks_and_switches/_localized/it/03-switch.md": {
+    "original": "25d9b90b15c12c727c9bdb22283409c1d99ad34bf9efaaac0aaf856076e6b4b4",
+    "translation": "d85823a76fa12488053b0b7398af1a52e27e9da94a31d184475e214aa092342c"
+  },
+  "pages/01-inputs/02-checks_and_switches/_localized/it/02-checkbox_text.md": {
+    "original": "e00680cab3a61285cab0be93246996d983ecce5114b7b357c7164e0343416aa1",
+    "translation": "33b263fedf6667550ea8015fd4d2d5648e03886e74316feff32aeaf79f3e7ea1"
+  },
+  "pages/01-inputs/02-checks_and_switches/_localized/it/03-checkbox_tree.md": {
+    "original": "0f504b5e3573ba1f7798a7ea53a1bf06f3d6101664067b6087195e3d51f872ad",
+    "translation": "eb65b51659948ae3eb2260dbcff060f24a8b687a3acaaf64fb408d2c832cfb47"
+  },
+  "pages/01-inputs/02-checks_and_switches/_localized/it/01-checkbox.md": {
+    "original": "c1a7db69aa57287780ae920c129d2f5724df9813af639ca8ceb42249de9d6293",
+    "translation": "bec647fa694283b4f8dc0bd7d76f6a7caac037ad3eed77ac956a0d6c9ee6c55a"
+  },
+  "pages/01-inputs/09-tree/_localized/it/05-checkboxes.md": {
+    "original": "23f50cc264f935c01249b00b1f676f4c1abac903ab6a65fcb85d18d81a53d09a",
+    "translation": "b95dea61c43327b15fa40e0a364456017890e6c41053116f1b1c9e7d9d0aff3d"
+  },
+  "pages/01-inputs/09-tree/_localized/it/01-basics.md": {
+    "original": "3dfc24fb54dba437145a449a8cf38c4ba01422b6be0e510646c6721888d986c2",
+    "translation": "15b391449e62f3254ec76cdd577cc9374a227662707468bd740febd300c0a51a"
+  },
+  "pages/01-inputs/09-tree/_localized/it/06-row_actions.md": {
+    "original": "0149e23d6609468db2f36a09bf7f067460fef8a006a2e49c07c825be99134971",
+    "translation": "e3eda09626e9384f22b37f3dd11ba1ed96daf122ddd7f9463464da3558841c40"
+  },
+  "pages/01-inputs/09-tree/_localized/it/02-labels_and_classes.md": {
+    "original": "bf43ea75b93dc2f1f855879a6a8daa2018d9b9e84c6468cf2e09056d1271f046",
+    "translation": "eb16e0c25d210818fe9d53335ab86e482097430e1cc29f63f0b97210b8679372"
+  },
+  "pages/01-inputs/09-tree/_localized/it/04-internal_drag.md": {
+    "original": "90796cbdf7baab3950b1313421e5427da83ed66d5d18a7fdcbffb9d5da69e1c7",
+    "translation": "54321b2a9efbf7100632aba7b982fe6b4359c30c65ab3bc577728bfec782d035"
+  },
+  "pages/01-inputs/09-tree/_localized/it/03-callbacks_and_icons.md": {
+    "original": "a448dd878f12c7f6fc918e6d48f7e3f6dcb86c9fc1fc7011545b128a6cc45c57",
+    "translation": "88b106b88fd73cf13bb870718b30e55f620175ff446fd59262295d2c6712ce8f"
+  },
+  "pages/01-inputs/05-numbers_and_sliders/_localized/it/02-vertical_slider.md": {
+    "original": "2d0b9b94a82f29f5ee64fbc80dd56a939f4248797d77ea80f38469d5a0e61284",
+    "translation": "9fd0696fba81eb9c798e6362694bda3194916f25fff05ed794a92c6d878808b5"
+  },
+  "pages/01-inputs/05-numbers_and_sliders/_localized/it/03-number_textbox.md": {
+    "original": "0531dc841d1d9aebe4be69779d160f3fd85dbed48f01b7e0de33a78bf8d02eca",
+    "translation": "676648ce90484bf74fbbbfe583f0191b811c90a94db39c97242b78f3d1c6cbee"
+  },
+  "pages/01-inputs/05-numbers_and_sliders/_localized/it/01-horizontal_slider.md": {
+    "original": "a9c01fec9f2381f4f2e22d7e630856257ccd26e877222ce8b27651473be526f0",
+    "translation": "71a4511f2ba04c003263f7f6f349dc336669398441d1c699a36a94addd9d6b95"
+  },
+  "pages/01-inputs/05-numbers_and_sliders/_localized/it/05-star_rating.md": {
+    "original": "22f19bbffdb3764fb5d03b0d35c0e457154c56656bcac61976ed97c1d14c6183",
+    "translation": "6e08fb2100fc6768045a1a6a1e78d4bed807e718a2f8e278e0a4b6a3d817c884"
+  },
+  "pages/01-inputs/05-numbers_and_sliders/_localized/it/04-rotary_knob.md": {
+    "original": "93930960842ebbcf6c7b20d842b4ad1e6614925d1dd5ceee4a8f7344a6c6cc69",
+    "translation": "7acc87272367d4e23cd9359d8c5f84ff56f9d844934584c2a48369b60f4edfa7"
+  },
+  "pages/01-inputs/06-dates_and_times/_localized/it/03-date_calendar.md": {
+    "original": "4fa626a16cd2bee6970e33e318c4f899e353bacaba4868d8f23e2a431334858b",
+    "translation": "74120524f825eb7fd19f594a3a8db177ab793441e621e8d6775e87c93f7e6317"
+  },
+  "pages/01-inputs/06-dates_and_times/_localized/it/01-date_textbox.md": {
+    "original": "6ffe43f3d4a761af583390e9a154feb2731d80fcf1dc321c064e2255fee9bd66",
+    "translation": "4da0df5efe0ccec89c72d3c96d7dcd0dcda6fa7ceb1a30c6d01d47100102078e"
+  },
+  "pages/01-inputs/06-dates_and_times/_localized/it/02-time_textbox.md": {
+    "original": "95069d0744c6af4a56e7827167b4f3754ce867e26c0dc0e97d8a145aae4127aa",
+    "translation": "de714d2b494b11d3be22d466821f9906b588c21e1361566982848ab8c1e07ee8"
+  },
+  "pages/01-inputs/01-text/_localized/it/02-text_box_area.md": {
+    "original": "cc6f127d65d4cacc6cc75a02dc03e263df987f1d31402e33fe239107c7b025a7",
+    "translation": "a951e661a373b0d9c8e2337ef36d971804e4f04e3372a393450eab10d963390a"
+  },
+  "pages/01-inputs/01-text/_localized/it/03-passwordbox.md": {
+    "original": "ff6e9a497177af0502efd369fd6bdf0e5b87ac87df6a99cdf0eadc8365712df6",
+    "translation": "daf84a79d98db51021c44d2a5d4f50048abfa3702cd969a0a20f6313ca2e553a"
+  },
+  "pages/01-inputs/01-text/_localized/it/01-textbox.md": {
+    "original": "7fe8468dc7b8a5fd249edb247d834fbadc48c57edd66d3b524b497b15e5fcefc",
+    "translation": "95f5d624b6acb0533e0fd1fa4945c577bf96de549499d73eafc63b1c4ce05250"
+  },
+  "pages/01-inputs/07-forms_and_validation/_localized/it/01-validation.md": {
+    "original": "c313f88f6e8edb2764a66e8038219af515b541fe63e668ec255b471943d6c08c",
+    "translation": "b7a4a6f3e4a5c3545a6cd6d37ac15f72ef1d70614ee05febc915816d28df33f9"
+  },
+  "pages/01-inputs/07-forms_and_validation/_localized/it/05-form_state.md": {
+    "original": "f5be3973d01c0b2c0eb8272cbd7200d72912234a37f12d793ca9953d04da75fc",
+    "translation": "86a008c7bc27efb1349f1f473a306ab6738c504a945876000891b969c6284eec"
+  },
+  "pages/01-inputs/07-forms_and_validation/_localized/it/04-validation_engine.md": {
+    "original": "d41fb0bf812db900f9b0a73aed3d16770c37d6e6b1368b2010b69d0009be8950",
+    "translation": "4cf14e46063c397d7d46fbe933a37b035b20c22689d1dfcab17ed6f5f9a1cc9a"
+  },
+  "pages/01-inputs/07-forms_and_validation/_localized/it/06-multi_value_editor.md": {
+    "original": "55b07f09ef11d85ebd45451833f6d897d4d39bbad814138ea9d385a4caae6c42",
+    "translation": "832f24990bb250db3141b2718ce131c7326cffd3624e5fd3f3b2665c2b1b2b0c"
+  },
+  "pages/01-inputs/07-forms_and_validation/_localized/it/02-formlet.md": {
+    "original": "dd7ed90420063defe94428b45003d936e25d89639615bfd17f22c953434a0080",
+    "translation": "7fd0abb2134532d0e589fb139bc50c6788c27f768f952a89dffc1e340af2a9ec"
+  },
+  "base/sales-insights/_localized/it/README.md": {
+    "original": "474561284b5b0f86955201ac2a1c40ab85d3d54c0c662c775c183063a7c403f6",
+    "translation": "943bac4d38f0f00ac3ce6efe42093b3d1fd4c569d9efb543a244a8c50d079f64"
+  },
+  "base/pages/80-database/_localized/it/01-customers.md": {
+    "original": "10b62519d2d9df10eecb63c571b475cc852d9f11e752af0b1df6e6c2ff03b5c1",
+    "translation": "39620fecb60c8f0bc7c026f81f1f8791716fcbf6a85fb3ad78592bac5f6dca55"
+  },
+  "base/pages/80-database/_localized/it/README.md": {
+    "original": "766a2b5bf9d1296bcb3f532a701c3d349c20aae8e4bf65aa15f47ed84e7af26a",
+    "translation": "7dcb3ba20d12123e1d74b044dc8daf99e391909361337acadf473c061ac15a81"
+  },
+  "base/pages/80-database/_localized/it/00-index.md": {
+    "original": "766a2b5bf9d1296bcb3f532a701c3d349c20aae8e4bf65aa15f47ed84e7af26a",
+    "translation": "faa4bcf8ef06ea6551939425e7dbb4503a01add550b024fe74be633fbcd41124"
+  },
+  "base/pages/83-selection-trials/_localized/it/02-jsonl.md": {
+    "original": "4d1afb32a1b0506ce615ea458c5f5e174d328fac2134d3e3ada8ad4a096cccf7",
+    "translation": "f9158770811d83890868fb218815f75269f34ca6f5fe09f67bf60ccb33a9a026"
+  },
+  "base/pages/83-selection-trials/_localized/it/00-index.md": {
+    "original": "ef78a5a77d77bc6eb0817c162b56d1f36421b2c8e8a90a1bd9ec97e7c1d77ca5",
+    "translation": "0b10fe0d8fb80bcf4f9102311fd2e53529ad665147b854a1e3c90dbfb918570f"
+  },
+  "pages/05-menus/_localized/it/15_named_slots.md": {
+    "original": "b6d64dde81e41ed0b519a8e6e419d1a630567c348529b6b513e24eef225c29a0",
+    "translation": "7ee46c3bc206c2cb152278c48f4b1dfac967f71b82f1bf911fd2b1a7499210ba"
+  },
+  "pages/05-containers/_localized/it/10-stack_buttons.md": {
+    "original": "3be8eeb5ec4b217f6be8a2325030d99abb39e1b0cbaaea315e8b81792e669781",
+    "translation": "9a5a3241d6bfb36afd1954b24f0e29a4bfbc564fc7e85cc053fdfa4d2f69984d"
+  }
+}

@@ -1,6 +1,16 @@
 use gramlot_rust_server::{kw,recipe::{el,El,Pane,AttrValue}};
-#[path="../../../base/cached_selection.rs"] mod cached_selection;
-pub use cached_selection::PAGE_STORE;
+use gramlot_rust_server::{virtual_selection::VirtualSelectionStore,page_store::{Factory,PageStore}};
+#[path="../../../base/database.rs"] mod database;
+const FIELDS:[&str;10]=["id","customer_name","state","invoice_number","invoice_date","product_code","description","quantity","unit_price","tot_price"];
+const LIMITS:[i64;11]=[100,500,1000,2000,5000,10000,20000,50000,100000,200000,500000];
+const COLUMNS:&str="$id,@invoice_id.@customer_id.account_name AS customer_name,@invoice_id.@customer_id.state AS state,@invoice_id.inv_number AS invoice_number,@invoice_id.date AS invoice_date,@product_id.code AS product_code,@product_id.description AS description,$quantity,$unit_price,$tot_price";
+pub const PAGE_STORE:Option<Factory>=Some(store);
+fn store()->PageStore {
+    VirtualSelectionStore {
+        source: || database::model().map_err(|e|e.to_string()), table: "invc.invoice_row",
+        fields:&FIELDS,columns:COLUMNS,order_by:"$id",limits:&LIMITS,threshold:100,group_by:Some("state")
+    }.into_store()
+}
 pub fn main()->Vec<El> {
     let mut root=Vec::new();
     let mut n1 = root.main(kw! { datapath: "trial", padding: "16px" });
@@ -37,7 +47,7 @@ pub fn main()->Vec<El> {
     let mut n32 = n10.div(kw! { padding: "8px 10px", background: "var(--gramlot-surface-subtle)", border_radius: "6px", border: "1px solid var(--gramlot-border)" });
     n32.div(kw! { font_size: "12px", color: "var(--gramlot-text-secondary)" }).set_text("Server sort");
     n32.div(kw! { format: "0.00", mask: "{} ms", id: "trial-sort_ms", font_weight: 600 }).set_text("^.metrics.sort_ms");
-    let mut n35 = n1.frameGrid(kw! { storepath: ".selection.rows", rowMode: "attributes", height: "460px", border: "1px solid var(--gramlot-border)", overflow: "hidden" });
+    let mut n35 = n1.frameGrid(kw! { datapath:"trial",table:"invc.invoice_row",groupable:true,storepath: ".selection.rows", rowMode: "attributes", height: "460px", border: "1px solid var(--gramlot-border)", overflow: "hidden" });
     let mut n36 = n35.top();
     let mut n37 = n36.menu(kw! { presentation: "bar", padding: "4px 8px", aria_label: "Selection trial tools" });
     let mut n38 = n37.menuline(kw! { group: true });

@@ -90,9 +90,7 @@
           ],
           "sourceFiles": [
             "base/selection_trial.py",
-            "base/cached_selection.js",
             "base/report_data.js",
-            "base/cached_selection.rs",
             "base/database.rs"
           ],
           "folder": "01-invoice_rows"

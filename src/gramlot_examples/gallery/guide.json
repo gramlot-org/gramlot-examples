@@ -290,6 +290,10 @@
             ]
           },
           {
+            "title": "Named slots for a packing list",
+            "variants": ["menu-named-slots"]
+          },
+          {
             "title": "Commands in page regions",
             "variants": [
               "menu-05"
@@ -343,6 +347,10 @@
               "l07",
               "l08"
             ]
+          },
+          {
+            "title": "One Stack, three controls",
+            "variants": ["layout-stack-buttons"]
           },
           {
             "title": "Modal and floating windows",

@@ -41,7 +41,7 @@ class Page(MultiFramePage):
                                   gap="6px", padding="1px 10px", min_width=0,
                                   class_="gramlot-index-header")
         header.menu(id="multiframe-menubar", presentation="bar", aria_label="Gallery",
-                    slots="brand,sections,*,search,settings", icon_size=20, labelPosition="tooltip")
+                    slots="brand,sections,*,search,languageSelector,settings", icon_size=20, labelPosition="tooltip")
         captions = Bag()
         for record in self.frames:
             captions.set_item(record["code"], record["caption"])
@@ -89,7 +89,7 @@ class Page(MultiFramePage):
         pass
 
     def center(self, pane):
-        pane.dataController(func="setupSoftness", _onStart=True)
+        pane.dataController(func="setupGalleryBars", _onStart=True)
         stack = pane.stackContainer(node_label="frames", height="100%", selectedPage="^.active")
         choices = Bag()
         for record, tree in zip(self.frames, self.search_trees, strict=True):
