@@ -52,6 +52,19 @@ fn settings(parent: &mut Child<'_>) {
     );
 }
 
+fn language_selector(bar: &mut Child<'_>, index: &'static str) {
+    let mut line = bar.menuline(kw!{icon:"globe",caption:"^_gramlot.language",
+        aria_label:"Language",labelPosition:"beside"});
+    let mut choices = line.menu(kw!{});
+    choices.dataController(kw!{func:"gramlot.languageSelector.mount",_onBuilt:true});
+    for language in items(&sections(index)[0], "languages") {
+        let code = language[0].as_str().unwrap();
+        choices.menuline(kw!{caption:language[1].as_str().unwrap(),
+            checked:format!("^_gramlot.language:={{}}=='{code}'"),
+            action:"gramlot.languageSelector.choose",parameters:serde_json::json!({"code":code})});
+    }
+}
+
 fn home(index: &'static str) -> Vec<El> {
     let catalog = sections(index);
     let urls: Vec<_> = catalog
@@ -96,7 +109,8 @@ fn home(index: &'static str) -> Vec<El> {
             placeholder:"Search all galleries",aria_label:"Search all galleries",
             width:"var(--gallery-search-width, clamp(12rem, 32vw, 22rem))",
             style:"--gramlot-field-radius:var(--gramlot-comp-search-bar-container-shape)"});
-        menu.menuline(kw!{id:"multiframe-settings-button",caption:"Settings",icon:"settings",
+        language_selector(&mut menu, index);
+        menu.menuline(kw!{id:"multiframe-settings-button",tooltip:"Settings",icon:"settings",
             checked:"^.settingsOpen",action:"gramlot.frameManager.toggleSettings"});
     },|pane,targets|{
         let mut choices=Vec::new();
@@ -152,8 +166,9 @@ pub fn index(index: &'static str, path: &str) -> Vec<El> {
         |pane| {
             let mut tools = pane.menu(kw! {presentation:"bar",aria_label:"Gallery tools",
                 hidden:"^index.standalone:=!{}"});
+            language_selector(&mut tools, index);
             tools.menuline(
-                kw! {id:"index-settings-button",caption:"Settings",icon:"settings",
+                kw! {id:"index-settings-button",tooltip:"Settings",icon:"settings",
                 checked:"^.settingsOpen",action:"gramlot_index.indexToggleSettings"},
             );
         },

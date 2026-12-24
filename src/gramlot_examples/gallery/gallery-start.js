@@ -11,6 +11,10 @@ export class GalleryStart extends MultiFramePage {
         bar.spacer({flex: 1});
     }
 
+    opensettings(bar, options = {}) {
+        return super.opensettings(bar, {...options, caption:'', tooltip:'Settings'});
+    }
+
     menubar(bar) {
         this.galleryFrames(bar);
         this.opensettings(bar);

@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {sourceRoot, resolveSourceFiles} from '../src/gramlot_examples/index.js';
 import {collections} from '../src/gramlot_examples/gallery/collections.js';
 import {offlineLesson, directory} from '../src/gramlot_examples/gallery/serverless.js';
+import {galleryTranslations} from '../src/gramlot_examples/gallery/localized.js';
 import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.js';
 
 const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
@@ -30,6 +31,9 @@ for (const section of catalog) {
 const version = join(root,'gallery/dist/revision.json');
 catalog[0].revision = existsSync(version) ? JSON.parse(readFileSync(version)).label : 'unversioned';
 catalog[0].logo = logo;
+const languages = JSON.parse(readFileSync(new URL('./languages.json', import.meta.resolve('@gramlot/gramlot')), 'utf8'));
+catalog[0].languages = Object.entries(languages);
+writeFileSync(join(out, 'translations.json'), JSON.stringify(galleryTranslations(Object.keys(languages))));
 catalog[0].sourceIcons = sourceIcons;
 const paths = new Set();
 

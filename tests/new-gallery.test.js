@@ -222,6 +222,10 @@ test('the index pages and the start page', async () => {
     assert.deepEqual(bar.getValue().getNodes().map(item => item.attr.id || item.label.split('_')[0]),
         ['gallery-brand', 'gallery-sections', 'spacer', 'gallery-search-group', 'menuline', 'multiframe-settings-button']);
     assert.equal(bar.getValue().getNodes().at(-2).attr.icon, 'globe');
+    const gear = bar.getValue().getNodes().at(-1).attr;
+    assert.equal(gear.icon, 'settings');
+    assert.equal(gear.tooltip, 'Settings');
+    assert.ok(!gear.caption);
     const search = builder.source.getNodeByAttr('id', 'gallery-search');
     assert.ok(search.label.startsWith('callbackSelect'));
     assert.equal(search.getAttr('callback'), 'searchGalleries');

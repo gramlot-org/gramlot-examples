@@ -49,6 +49,9 @@ class Page(MultiFramePage):
         header.dataFormula(".activeCaption", formula="captions.getItem(active)",
                            captions="^.captions", active="^.active", _init=True)
 
+    def slot_settings(self, bar):
+        self.opensettings(bar, tooltip="Settings").set_attr({"caption": ""})
+
     def slot_brand(self, bar):
         header = bar.menuline(group=True, id="gallery-brand")
         header.img(src=LOGO, alt="", width="40px", height="40px", max_block_size="40px", flex_shrink=0)

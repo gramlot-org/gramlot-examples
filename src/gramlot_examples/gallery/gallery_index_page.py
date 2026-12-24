@@ -18,7 +18,7 @@ class GalleryIndexPage(IndexPage):
         super().left(pane)
         tools = pane.menu(presentation="bar", slots="languageSelector", aria_label="Gallery tools",
                           hidden="^index.standalone:=!{}")
-        tools.menuline(id="index-settings-button", caption="Settings", icon="settings",
+        tools.menuline(id="index-settings-button", tooltip="Settings", icon="settings",
                        checked="^.settingsOpen", action="gramlot_index.indexToggleSettings")
 
     def center(self, pane):
