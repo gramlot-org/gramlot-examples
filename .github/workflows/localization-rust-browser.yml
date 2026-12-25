@@ -47,10 +47,12 @@ jobs:
           npm --prefix core/tools/gramlot-tools-inspector install --ignore-scripts --package-lock=false
           npm --prefix core/js run build
           node --test core/js/tests/iframe.test.js
-          npm install --no-save --package-lock=false --no-audit --no-fund --install-links=false "$PWD/core/js" @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest playwright@latest
+          archive=$(cd core/js && npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
+          sha256sum "$RUNNER_TEMP/$archive"
+          npm install --no-save --package-lock=false --no-audit --no-fund "$RUNNER_TEMP/$archive" @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest playwright@latest
           npm ls --depth=0
           npm run build
-          test "$(realpath node_modules/@gramlot/gramlot)" = "$PWD/core/js"
+          cmp node_modules/@gramlot/gramlot/dist/gramlot.min.js core/js/dist/gramlot.min.js
           export GRAMLOT_EXAMPLES=$PWD
           runtime="$RUNNER_TEMP/guide"
           node scripts/prepare-guide-rust.mjs "$runtime"
