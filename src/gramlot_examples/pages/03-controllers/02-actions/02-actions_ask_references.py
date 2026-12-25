@@ -23,9 +23,10 @@ class Page(GalleryPage):
         main_content.button("Legacy askIf", id="legacy-askif", name="=.name",
                             action="this.SET('.result', 'Hello ' + name)",
                             ask=dict(msg="askIf=false alone still asks in legacy semantics.", askIf="false"))
-        main_content.p("^.result", id="result")
-        main_content.h2("Pass the element, without looking up an ID")
-        target = main_content.p("Original text", id="reference-target")
+        main_content.p("No action yet::[en]", hidden="^.result:=!!{}")
+        main_content.p("^.result", id="result", hidden="^.result:=!{}")
+        main_content.h2("Pass the element, without looking up an ID::[en]")
+        target = main_content.p("Original text::[en]", id="reference-target")
         main_content.button("Use Source reference", id="source-reference").dataController(func="changeSource", target=target)
         main_content.button("Read DOM reference", id="dom-reference").dataController(
             func="describeDom", target=target)

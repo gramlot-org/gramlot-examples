@@ -13,6 +13,26 @@ capacity() {
     test "$(df -Pm "$path" | awk 'END {print $4}')" -ge "$1"
   done
 }
+# Resolve the registry versions before packaging, then verify the installed image against that snapshot.
+system_version=$(npm view systeminformation dist-tags.latest)
+echo "systeminformation $(jq -er .dependencies.systeminformation package.json) stable $system_version"
+test "$(jq -er .dependencies.systeminformation package.json)" = "$system_version"
+release=$(jq -er .version package.json)
+for mod in "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/server" "$GRAMLOT_JS_SERVER/serverless" "$ASQUEEL_JS" "$PWD"; do
+  name=$(jq -er .name "$mod/package.json")
+  actual=$(jq -er .version "$mod/package.json")
+  latest=$(npm view "$name" dist-tags.latest)
+  echo "$name $actual stable $latest"
+  if [[ "$name" == @gramlot/* ]]; then
+    # Gramlot packages share MAJOR.MINOR. A separate patch must be the current stable release.
+    [[ "$actual" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+    test "${actual%.*}" = "${release%.*}"
+    [[ "$actual" == "$release" || "$actual" == "$latest" ]]
+    test "$actual" = "$(printf '%s\n' "$latest" "$actual" | sort -V | tail -1)"
+  else
+    test "$actual" = "$latest"
+  fi
+done
 capacity 9216
 export GALLERY_SERVERLESS_DIR="$work/exports"
 npm run build
@@ -62,6 +82,7 @@ build_image() {
 }
 downloads="gallery_downloads=$GALLERY_SERVERLESS_DIR"
 build_image node "$local_dir/Dockerfile.node" --build-context "$downloads" "$work/node"
+test "$(docker run --rm gramlot-gallery-node:local node -p "require('/app/node_modules/systeminformation/package.json').version")" = "$system_version"
 cp "$RUNNER_TEMP/stable.txt" "$stage/stable.txt"
 sed -e '/^COPY --from=gramlot_examples/d' \
   -e 's@/build/examples @@' \
@@ -82,19 +103,6 @@ build_image rust "$work/rust/Dockerfile" "$work/rust"
 capacity 2048
 apps=(node rust python)
 docker run --rm gramlot-gallery-node:local npm ls --depth=0
-test "$(docker run --rm gramlot-gallery-node:local node -p "require('/app/node_modules/systeminformation/package.json').version")" = "$(npm view systeminformation dist-tags.latest)"
-for mod in "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/server" "$GRAMLOT_JS_SERVER/serverless" "$ASQUEEL_JS" "$PWD"; do
-  name=$(jq -er .name "$mod/package.json")
-  actual=$(jq -er .version "$mod/package.json")
-  latest=$(npm view "$name" dist-tags.latest)
-  echo "$name $actual stable $latest"
-  if [[ "$name" == @gramlot/* ]]; then
-    test "$actual" = "$(jq -er .version package.json)"
-    test "$actual" = "$(printf '%s\n' "$latest" "$actual" | sort -V | tail -1)"
-  else
-    test "$actual" = "$latest"
-  fi
-done
 for app in "${apps[@]}"; do
   image="gramlot-gallery-$app:local"
   docker image inspect -f '{{.Id}}' "$image" > "$OUT/$app.id"

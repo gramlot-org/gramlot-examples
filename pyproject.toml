@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gramlot-examples"
-version = "0.7.0"
+version = "0.7.1"
 description = "Gramlot example pages, the gallery page and its catalogue."
 readme = "README.md"
 license = "Apache-2.0"
@@ -33,7 +33,7 @@ Issues = "https://github.com/gramlot-org/gramlot-examples/issues"
 
 [tool.hatch.build]
 # The gallery bundle is built by `npm run build` and is not tracked.
-artifacts = ["src/gramlot_examples/gallery/dist/*"]
+artifacts = ["src/gramlot_examples/start/guide_labels_aux.js", "src/gramlot_examples/gallery/guide_labels.js", "src/gramlot_examples/gallery/dist/*"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gramlot_examples"]

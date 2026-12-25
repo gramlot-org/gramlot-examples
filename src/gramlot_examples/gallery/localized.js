@@ -48,6 +48,19 @@ export function galleryLocalizer(language) {
     };
 }
 
+/** Prepare the same resolved literals for the native Gallery host. */
+export function galleryTranslations(languages) {
+    const literals = new Set(PACKAGES.flatMap(name => [...catalog(name).keys()]).map(key => {
+        const [source, context, text] = JSON.parse(key);
+        return text + '::[' + source + (context ? '/' + context : '') + ']';
+    }));
+    return Object.fromEntries(languages.map(code => {
+        const translate = galleryLocalizer(code);
+        const entries = [...literals].map(key => [key, translate(key)]).filter(([, value]) => value !== null);
+        return [code, Object.fromEntries(entries)];
+    }));
+}
+
 /** The path, relative to `root`, of the `language` text of `path`; `path` when it has none. */
 export function markdownPath(root, path, language) {
     if (typeof language !== 'string' || !/^[a-z]{2,3}$/.test(language)) return path;

@@ -45,14 +45,15 @@ pub fn main() -> Vec<El> {
             ask: json!({"msg":"askIf=false alone still asks in legacy semantics.","askIf":"false"}),
         })
         .set_text("Legacy askIf");
-    page_main.p(kw! { id: "result" }).set_text("^.result");
+    page_main.p(kw! { hidden: "^.result:=!!{}" }).set_text("No action yet::[en]");
+    page_main.p(kw! { id: "result", hidden: "^.result:=!{}" }).set_text("^.result");
     page_main
         .h2(kw! {})
-        .set_text("Pass the element, without looking up an ID");
+        .set_text("Pass the element, without looking up an ID::[en]");
     page_main
         .p(kw! { id: "reference-target" })
         .with_reference(&target_1)
-        .set_text("Original text");
+        .set_text("Original text::[en]");
     let mut button_2 = page_main.button(kw! { id: "source-reference" });
     button_2.set_text("Use Source reference");
     button_2.dataController(kw! { func: "changeSource", target: target_1.node_attr() });

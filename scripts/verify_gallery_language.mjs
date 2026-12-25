@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+
+const browser = await chromium.launch({executablePath:process.env.CHROME});
+try {
+    for (const origin of process.argv.slice(2)) {
+        const page = await browser.newPage({locale:'en-US', viewport:{width:1407, height:820}});
+        page.setDefaultTimeout(12000);
+        try {
+            await page.goto(new URL('/', origin).href);
+            const bar = page.locator('#multiframe-menubar');
+            const gear = bar.locator('#multiframe-settings-button');
+            await gear.waitFor();
+            for (const position of ['beside', 'below', 'auto', 'tooltip']) {
+                await page.evaluate(value => gramlot.data.setItem('multiframe.style.labelPosition', value), position);
+                await gear.locator('button[aria-label="Settings"]').waitFor();
+                assert.equal(await gear.locator('.menu-caption').textContent(), '', position);
+                assert.ok(await gear.locator('.icon').isVisible(), position);
+            }
+            await gear.click();
+            await page.locator('#multiframe-settings').waitFor();
+            await gear.click();
+            await bar.locator('[aria-label="Language"]').first().click();
+            await page.getByText('Italiano', {exact:true}).filter({visible:true}).first().click();
+            await page.waitForURL(/lang=it/);
+            await bar.locator('#gallery-search input[placeholder="Cerca in tutte le gallerie"]').waitFor();
+            assert.equal(await page.locator('html').getAttribute('lang'), 'it');
+            await page.goto(new URL('/', origin).href);
+            await bar.locator('#gallery-search input[placeholder="Cerca in tutte le gallerie"]').waitFor();
+            const index = page.frameLocator('iframe[src="/gallery/"]');
+            await index.getByText('Panoramica', {exact:true}).first().waitFor();
+            await index.locator('#index-navigation-search[placeholder="Ricerca"]').waitFor();
+            await index.getByText('Associazione dei dati', {exact:true}).first().waitFor();
+            await page.goto(new URL('/gallery/?lang=ar', origin).href);
+            await page.locator('html[lang=ar][dir=rtl]').waitFor();
+            await page.locator('#index-navigation-search[placeholder="البحث"]').waitFor();
+            await page.getByText('نظرة عامة', {exact:true}).first().waitFor();
+            await page.locator('main h1').getByText('القاعدة', {exact:true}).first().waitFor();
+            await page.locator('main').getByText('ربط البيانات', {exact:true}).first().waitFor();
+            await page.getByText(/أنشئ واجهات واربطها بالبيانات/).first().waitFor();
+            await page.goto(new URL('/gallery/03-controllers/02-actions/02-actions_ask_references?wrapper=data,gallery&lang=de', origin).href);
+            await page.getByText('Bestätigungen und Empfänger', {exact:true}).first().waitFor();
+            await page.getByText(/^Führen Sie eine Aktion direkt/).first().waitFor();
+            await page.getByText('Noch keine Aktion', {exact:true}).first().waitFor();
+            await page.getByText('Das Element übergeben, ohne eine ID nachzuschlagen', {exact:true}).first().waitFor();
+            await page.getByText('Originaltext', {exact:true}).first().waitFor();
+            await page.getByText('Beschreibung', {exact:true}).first().click();
+            await page.getByText(/Gib unter .*Empfänger.* einen Namen ein/).first().waitFor();
+            console.log(origin, 'language selection and icon-only settings passed');
+        } finally {
+            await page.close();
+        }
+    }
+} finally {
+    await browser.close();
+}

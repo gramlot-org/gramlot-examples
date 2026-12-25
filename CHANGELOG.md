@@ -7,6 +7,14 @@ MAJOR.MINOR version of the core.
 
 ## [Unreleased]
 
+## [0.7.1] — 2026-12-24
+
+### Fixed
+
+- Select the interface language in the Rust Gallery and keep the settings gear icon-only in all three Galleries.
+- Translate guide navigation, overview cards, lesson headings and introductions from the shared catalogues.
+- Include available localized Markdown in Rust and add the German description of the action confirmation lesson.
+
 ## [0.7.0] — 2026-12-24
 
 ### Added
