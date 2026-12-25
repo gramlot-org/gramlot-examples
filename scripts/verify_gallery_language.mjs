@@ -1,12 +1,46 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
+async function verifySearch(page, origin) {
+    const path = '/gallery/00-html_svg/01-html_basics/01-hello_world';
+    for (const query of ['你好，Gramlot！', '包含文本和列表的首页', 'e01', '概览']) {
+        await page.goto(new URL('/?lang=zh', origin).href);
+        const search = page.locator('#gallery-search input');
+        await search.waitFor();
+        const keys = await page.evaluate(() => gramlot.data.getItem('multiframe.searchIndex')
+            .getNodes().map(row => row.attr.key));
+        const count = new Set(keys).size;
+        console.log('Search index', keys.length, 'rows,', count, 'distinct destinations');
+        assert.equal(count, keys.length);
+        if (process.env.EXPECTED_TARGETS) assert.equal(count, Number(process.env.EXPECTED_TARGETS));
+        await search.click();
+        await search.fill(query);
+        const options = page.locator('[role=option]:visible');
+        const result = options.filter({hasText:query === '概览' ? query :
+            '你好，Gramlot！ · e01 · 包含文本和列表的首页'}).first();
+        await result.waitFor();
+        assert.ok(!(await result.innerText()).includes('::['));
+        console.log('visible option', query, await result.innerText());
+        if (query === '概览') continue;
+        const opened = page.waitForEvent('framenavigated', frame => frame.url().includes(path));
+        await result.click();
+        const lesson = await opened;
+        assert.equal(new URL(lesson.url()).pathname, path);
+        assert.equal(new URL(lesson.url()).searchParams.get('wrapper'), 'data,gallery');
+        await lesson.locator('body').getByText(/Gramlot/).first().waitFor({state:'visible'});
+        console.log('opened', query, lesson.url());
+    }
+    console.log(origin, 'translated search and lesson navigation passed');
+}
+
 const browser = await chromium.launch({executablePath:process.env.CHROME});
 try {
     for (const origin of process.argv.slice(2)) {
         const page = await browser.newPage({locale:'en-US', viewport:{width:1407, height:820}});
         page.setDefaultTimeout(12000);
         try {
+            await verifySearch(page, origin);
+            if (process.env.SEARCH_ONLY === '1') continue;
             await page.goto(new URL('/', origin).href);
             const bar = page.locator('#multiframe-menubar');
             const gear = bar.locator('#multiframe-settings-button');

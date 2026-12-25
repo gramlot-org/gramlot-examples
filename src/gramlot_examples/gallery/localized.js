@@ -4,6 +4,7 @@ import {join, posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 // The packages that own the catalogues the Gallery reads. The catalogues stay separate.
+export const sourceLanguage = 'en';
 const PACKAGES = ['@gramlot/gramlot-examples', '@gramlot/gramlot'];
 
 // A qualified literal: `text::[source]` or `text::[source/context]`.

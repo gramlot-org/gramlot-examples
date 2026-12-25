@@ -85,7 +85,11 @@ gramlot.addProxy('logic', {
         const rows = [];
         for (const item of node.GET('.searchIndex').getNodes()) {
             const id = item.attr.key;
-            const name = item.getValue();
+            const {code, description, trail} = item.attr;
+            const parts = [item.getValue()];
+            if (code) parts.push(code, description);
+            parts.push(trail.join(' › '));
+            const name = parts.join(' · ');
             if (_id != null) {
                 if (id === _id) {
                     rows.push({id, name});
@@ -94,9 +98,9 @@ gramlot.addProxy('logic', {
                 continue;
             }
             const title = name.toLowerCase();
-            const text = title + ' ' + id.slice(id.indexOf('|') + 1).split('?')[0].toLowerCase();
+            const text = title;
             if (!words.every(word => text.includes(word))) continue;
-            const rank = title.split(' · ')[1] === query ? 0 : title.startsWith(query) ? 1 : 2;
+            const rank = code?.toLowerCase() === query ? 0 : title.startsWith(query) ? 1 : 2;
             rows.push({id, name, rank});
         }
         rows.sort((a, b) => a.rank - b.rank);

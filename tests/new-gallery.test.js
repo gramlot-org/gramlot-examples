@@ -235,7 +235,10 @@ test('the index pages and the start page', async () => {
     assert.deepEqual(new Set(keys.map(key => key.split('|')[0])), new Set(page.frames.map(frame => frame.code)));
     assert.equal(new Set(keys).size, keys.length);
     assert.ok(!keys.some(key => key.includes('02-visual_source')));
-    assert.ok(rows.some(row => row.value.includes('e01 · A first page with text and lists · Base › HTML and SVG')));
+    const first = rows.find(row => row.attr.code === 'e01');
+    assert.equal(first.value, 'Hello, Gramlot!::[en]');
+    assert.equal(first.attr.description, 'A first page with text and lists::[en]');
+    assert.deepEqual(first.attr.trail, ['Base::[en]', 'HTML and SVG::[en]']);
     for (const {code} of page.frames) {
         const child = builder.source.getNodeByAttr('id', `multiframe-${code}-iframe`);
         assert.equal(child.getAttr('onStarted'), `this.SET('.ready.${code}', true)`);

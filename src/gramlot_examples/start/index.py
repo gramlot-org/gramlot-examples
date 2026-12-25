@@ -16,11 +16,14 @@ def search_choices(branch, frame, path):
         if isinstance(item.value, Bag):
             yield from search_choices(item.value, frame, [*path, item.attr["title"]])
         else:
-            for variant in json.loads(item.attr.get("variants", "[]")):
-                yield f"{frame}|{variant['url']}", f"{variant['title']} · {variant['key']} · {item.attr['title']} · {' › '.join(path)}"
+            trail = [f"{title}::[en]" for title in path]
             if "variants" in item.attr:
-                continue
-            yield f"{frame}|{item.attr['url']}", f"{item.attr['title']}  ·  {' › '.join(path)}"
+                for variant in json.loads(item.attr["variants"]):
+                    yield f"{variant['title']}::[en]", dict(
+                        key=f"{frame}|{variant['url']}", code=variant["key"],
+                        description=f"{item.attr['title']}::[en]", trail=trail)
+            else:
+                yield f"{item.attr['title']}::[en]", dict(key=f"{frame}|{item.attr['url']}", trail=trail)
 
 
 class Page(MultiFramePage):
@@ -104,8 +107,8 @@ class Page(MultiFramePage):
                          border=0, copy_paths="_gramlot.settings")
             if tree is None:
                 continue
-            for key, label in search_choices(tree, code, [record["caption"]]):
-                choices.set_item(f"r{len(choices)}", label, key=key)
+            for title, attributes in search_choices(tree, code, [record["caption"]]):
+                choices.set_item(f"r{len(choices)}", title, _attributes=attributes)
             child = pane.value.get_node_by_attr("id", f"{self.shell_id}-{code}-iframe")
             child.set_attr({"onStarted": f"this.SET('.ready.{code}', true)"})
             pane.dataController(func="openSearchResult", choice="^.searchChoice", frame=code,

@@ -117,18 +117,23 @@ fn home(index: &'static str) -> Vec<El> {
         for (i,section) in catalog.iter().enumerate(){
             let code=format!("frame_{i}");
             let mount=section["mount"].as_str().unwrap();
-            let mut add=|url:String,label:String|{
-                choices.push(BagNode::new(format!("r{}",choices.len()),Value::String(label))
-                    .attr("key",format!("{code}|{url}")));
+            let mark=|text:&str| format!("{text}::[en]");
+            let mut add=|url:String,label:&str,trail:&[String],lesson:Option<(&str,&str)>|{
+                let mut row=BagNode::new(format!("r{}",choices.len()),Value::String(mark(label)))
+                    .attr("key",format!("{code}|{url}")).attr("trail",serde_json::json!(trail));
+                if let Some((key,description))=lesson {
+                    row=row.attr("code",key).attr("description",mark(description));
+                }
+                choices.push(row);
             };
-            add(format!("#{mount}"),format!("Overview · {}",title(section)));
+            add(format!("#{mount}"),"Overview",&[mark(title(section))],None);
             for group in items(section,"groups"){
-                let trail=format!("{} › {}",title(section),title(group));
-                add(format!("#{mount}-{}",group["key"].as_str().unwrap()),format!("Overview · {trail}"));
+                let trail=[mark(title(section)),mark(title(group))];
+                add(format!("#{mount}-{}",group["key"].as_str().unwrap()),"Overview",&trail,None);
                 for entry in items(group,"pages"){
                     for v in items(entry,"variants"){
-                        add(lesson_url(v["url"].as_str().unwrap()),format!("{} · {} · {} · {trail}",
-                            title(v),v["key"].as_str().unwrap(),title(entry)));
+                        add(lesson_url(v["url"].as_str().unwrap()),title(v),&trail,
+                            Some((v["key"].as_str().unwrap(),title(entry))));
                     }
                 }
             }

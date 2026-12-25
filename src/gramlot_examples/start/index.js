@@ -12,11 +12,15 @@ import {Page as Examples} from '../examples_gallery/pages/index.js';
 function* searchChoices(branch, frame, path) {
     for (const item of branch.getNodes()) {
         if (item.value instanceof Bag) yield* searchChoices(item.value, frame, [...path, item.attr.title]);
-        else if (item.attr.variants) {
-            for (const v of JSON.parse(item.attr.variants)) {
-                yield [`${frame}|${v.url}`, `${v.title} · ${v.key} · ${item.attr.title} · ${path.join(' › ')}`];
-            }
-        } else yield [`${frame}|${item.attr.url}`, `${item.attr.title}  ·  ${path.join(' › ')}`];
+        else {
+            const trail = path.map(title => title + '::[en]');
+            if (item.attr.variants) {
+                for (const v of JSON.parse(item.attr.variants)) {
+                    yield [v.title + '::[en]', {key:frame + '|' + v.url, code:v.key,
+                        description:item.attr.title + '::[en]', trail}];
+                }
+            } else yield [item.attr.title + '::[en]', {key:frame + '|' + item.attr.url, trail}];
+        }
     }
 }
 
@@ -103,8 +107,8 @@ export class Page extends GalleryStart {
                 title:caption, width:'100%', height:'100%', display:'block', border:0, copy_paths:'_gramlot.settings'});
             const tree = this.searchTrees[i];
             if (!tree) continue;
-            for (const [key, label] of searchChoices(tree, code, [caption])) {
-                choices.setItem(`r${count++}`, label, {key});
+            for (const [title, attributes] of searchChoices(tree, code, [caption])) {
+                choices.setItem(`r${count++}`, title, attributes);
             }
             const child = pane.value.getNodeByAttr('id', `${this.constructor.shellId}-${code}-iframe`);
             child.setAttr({onStarted:`this.SET('.ready.${code}', true)`});

@@ -1,0 +1,57 @@
+name: Rust Gallery search trial
+on:
+  push:
+    branches: [feat/localization-rust-browser]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: gramlot-org/gramlot-rust-server
+          ref: c6dde98e3c5426702980708ffecfb11ba2dd39bc
+          path: native
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Build once and verify localized search in Chromium
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git -C native rev-parse HEAD
+          (while true; do df -k --output=used . | tail -1 >> "$RUNNER_TEMP/space"; sleep 2; done) &
+          monitor=$!
+          trap 'kill "$monitor"; awk "NR==1 {base=\$1} \$1>max {max=\$1} END{print \"peak KiB\",max,\"growth KiB\",max-base}" "$RUNNER_TEMP/space"' EXIT
+          rustup update stable --no-self-update
+          rustup default stable
+          rustc --version
+          cargo --version
+          node --version
+          npm install --no-save --package-lock=false --no-audit --no-fund @gramlot/gramlot@latest @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest playwright@latest
+          npm ls --depth=0
+          npm run build
+          npm run build:serverless
+          export GRAMLOT_EXAMPLES=$PWD
+          runtime="$RUNNER_TEMP/guide"
+          node scripts/prepare-guide-rust.mjs "$runtime"
+          export GRAMLOT_GALLERY_CATALOG="$runtime/catalog.json"
+          export GRAMLOT_GALLERY_ROUTES="$runtime/routes.rs"
+          node native/prepare.mjs "$PWD/node_modules/@gramlot/gramlot" "$runtime" "$GRAMLOT_EXAMPLES"
+          cargo tree --manifest-path native/gallery/Cargo.toml | grep -E 'gramlot-|genro-|asqueel v'
+          cargo build --manifest-path native/gallery/Cargo.toml --target-dir "$RUNNER_TEMP/target"
+          binary="$RUNNER_TEMP/target/debug/gramlot-rust-gallery"
+          sha256sum "$binary" "$runtime/translations.json" "$runtime/catalog.json"
+          npx --no-install playwright install chromium --only-shell
+          "$binary" "$runtime/runtime.json" &
+          server=$!
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8049/?lang=zh' -o /dev/null
+          SEARCH_ONLY=1 EXPECTED_TARGETS=198 node scripts/verify_gallery_language.mjs http://127.0.0.1:8049/
+          kill "$server"

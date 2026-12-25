@@ -127,7 +127,10 @@ def test_the_index_pages_and_the_start_page():
     assert {key.split("|")[0] for key in keys} == {frame["code"] for frame in page.frames}
     assert len(set(keys)) == len(keys)
     assert not any("02-visual_source" in key for key in keys)
-    assert any("e01 · A first page with text and lists · Base › HTML and SVG" in row.value for row in rows)
+    first = next(row for row in rows if row.attr.get("code") == "e01")
+    assert first.value == "Hello, Gramlot!::[en]"
+    assert first.attr["description"] == "A first page with text and lists::[en]"
+    assert first.attr["trail"] == ["Base::[en]", "HTML and SVG::[en]"]
     for frame in page.frames:
         child = builder.source.get_node_by_attr("id", f"multiframe-{frame['code']}-iframe")
         assert child.attr["onStarted"] == f"this.SET('.ready.{frame['code']}', true)"
