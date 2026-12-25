@@ -75,7 +75,7 @@ export async function verifyIndex(index,section,language) {
     });
     assert.deepEqual(rendered,expected.map(({group,page,variants})=>({
         group:group.key,heading:group.title,path:variants[0].key,title:page.title,
-        variants:variants.map(v=>({key:v.key,title:v.title,url:'/'+v.path+'?wrapper=data,gallery'}))
+        variants:variants.map(v=>({key:v.key,title:v.title,tags:v.tags ?? [],url:'/'+v.path+'?wrapper=data,gallery'}))
     })), language+' '+section.title+' ordered variants');
     return expected;
 }
