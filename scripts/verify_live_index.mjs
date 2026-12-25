@@ -70,8 +70,16 @@ try {
         await search.fill(tag);
         await page.getByText(title,{exact:false}).first().waitFor();
         await search.press('Escape');
-        await frame.getByText(heading,{exact:true}).last().click();
+        const filter = frame.locator('#index-navigation-search');
+        await filter.fill(tag);
+        const row = frame.locator('[role="treeitem"][data-path="html.e01"]');
+        await row.waitFor();
+        assert.equal((await row.innerText()).trim(), heading);
+        await row.click();
         await frame.waitForFunction(()=>gramlot.data.getItem('index.navigationSelection')==='html.e01');
+        await filter.fill('');
+        const lesson = frame.frameLocator('iframe[src*="01-hello_world"]').first();
+        await lesson.locator('.gallery-lesson-header h2').filter({hasText:heading}).waitFor();
         assert.equal(count(), 0);
     }
     await replace(guide, originals.get(guide));

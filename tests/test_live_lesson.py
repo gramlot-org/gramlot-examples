@@ -41,6 +41,28 @@ class LiveLessonTest(unittest.TestCase):
         self.assertEqual(json.loads(self.public.read_bytes()), dict(self.data, revision=3))
         self.assertEqual(list(self.public.parent.iterdir()), [self.public])
 
+    def test_index_tracks_guide_and_card_without_reimport(self):
+        guide = self.root / "gallery/guide.json"
+        sections = json.loads(guide.read_bytes())
+        page = next(page for section in sections for group in section["groups"]
+                    for page in group["pages"] if "e01" in page["variants"])
+        page["title"] = "Live heading"
+        guide.write_text(json.dumps(sections))
+        card = self.base.with_suffix(".json")
+        before = json.loads(card.read_bytes())
+        card.write_text(json.dumps(dict(before, title="Live title", tags=["unique"])))
+        data = snapshot("e01", self.root)
+        self.assertEqual(data["index"]["path"], self.data["index"]["path"])
+        self.assertEqual(data["index"]["title"], "Live title")
+        self.assertEqual(data["index"]["heading"], "Live heading")
+        self.assertEqual(data["index"]["tags"], ["unique"])
+        self.assertEqual(data["index"]["labels"]["heading"], {})
+        activate(self.store, data, 0)
+        card.write_text(json.dumps(dict(before, tags="invalid")))
+        with self.assertRaises(ValueError):
+            snapshot("e01", self.root)
+        self.assertEqual(json.loads(self.public.read_bytes())["index"], data["index"])
+
     def test_racing_writers(self):
         def write(summary):
             try:

@@ -88,7 +88,7 @@ class GalleryPage(Page):
             if body.startswith(prefix + summary):
                 body = body[len(prefix + summary):].strip()
         texts.set_item("explanation", body or "Open Code to compare the source with the result in Example.")
-        live = card["key"] in os.getenv("GRAMLOT_LIVE_LESSONS", "").split(",")
+        live = bool(card.get("key")) and card["key"] in os.getenv("GRAMLOT_LIVE_LESSONS", "").split(",")
         if live:
             texts.set_item("liveKey", card["key"])
             if os.getenv("GRAMLOT_LIVE_CODE") == "1":
