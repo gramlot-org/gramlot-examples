@@ -28,9 +28,34 @@ async function verifySearch(page, origin) {
         assert.equal(new URL(lesson.url()).pathname, path);
         assert.equal(new URL(lesson.url()).searchParams.get('wrapper'), 'data,gallery');
         await lesson.locator('body').getByText(/Gramlot/).first().waitFor({state:'visible'});
-        console.log('opened', query, lesson.url());
+        assert.equal(new URL(lesson.url()).searchParams.get('lang'), 'zh');
+        await lesson.locator('html[lang=zh][dir=ltr]').waitFor();
+        const index = lesson.parentFrame();
+        assert.equal(new URL(index.url()).searchParams.get('lang'), 'zh');
+        await index.locator('html[lang=zh]').waitFor();
+        console.log('opened', query, index.url(), lesson.url());
+        if (query === 'e01') {
+            await lesson.getByRole('tab', {name:'说明', exact:true}).click();
+            await lesson.getByText(/inherits from Gramlot/).first().waitFor();
+            console.log('Chinese UI: English original visible');
+        }
     }
     console.log(origin, 'translated search and lesson navigation passed');
+}
+
+async function verifyResources(page, origin) {
+    for (const [language, path, tab, text] of [
+        ['it', '00-html_svg/01-html_basics/01-hello_world', 'Descrizione', /eredita dalla pagina base/],
+        ['de', '03-controllers/02-actions/02-actions_ask_references', 'Beschreibung', /Gib unter .*Empfänger.* einen Namen ein/],
+    ]) {
+        await page.goto(new URL('/gallery/' + path + '?wrapper=data,gallery&lang=' + language, origin).href);
+        await page.getByRole('tab', {name:tab, exact:true}).click();
+        await page.getByText(text).first().waitFor();
+        console.log('Translated lesson visible', language, path);
+    }
+    await page.goto(new URL('/?lang=ar', origin).href);
+    await page.frameLocator('iframe[src="/gallery/?lang=ar"]').locator('html[lang=ar][dir=rtl]').waitFor();
+    console.log('Arabic index inherits RTL');
 }
 
 const browser = await chromium.launch({executablePath:process.env.CHROME});
@@ -39,6 +64,7 @@ try {
         const page = await browser.newPage({locale:'en-US', viewport:{width:1407, height:820}});
         page.setDefaultTimeout(12000);
         try {
+            await verifyResources(page, origin);
             await verifySearch(page, origin);
             if (process.env.SEARCH_ONLY === '1') continue;
             await page.goto(new URL('/', origin).href);
@@ -61,7 +87,7 @@ try {
             assert.equal(await page.locator('html').getAttribute('lang'), 'it');
             await page.goto(new URL('/', origin).href);
             await bar.locator('#gallery-search input[placeholder="Cerca in tutte le gallerie"]').waitFor();
-            const index = page.frameLocator('iframe[src="/gallery/"]');
+            const index = page.frameLocator('iframe[src="/gallery/?lang=it"]');
             await index.getByText('Panoramica', {exact:true}).first().waitFor();
             await index.locator('#index-navigation-search[placeholder="Ricerca"]').waitFor();
             await index.getByText('Associazione dei dati', {exact:true}).first().waitFor();

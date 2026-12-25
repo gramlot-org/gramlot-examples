@@ -1,4 +1,4 @@
-name: Rust Gallery search trial
+name: Rust Gallery language and resources trial
 on:
   push:
     branches: [feat/localization-rust-browser]
@@ -18,6 +18,12 @@ jobs:
           ref: c6dde98e3c5426702980708ffecfb11ba2dd39bc
           path: native
           persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: gramlot-org/gramlot
+          ref: beaa719132bb6b818cf2b0efdeb9474fc1db3aac
+          path: core
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '26'
@@ -35,13 +41,20 @@ jobs:
           rustc --version
           cargo --version
           node --version
-          npm install --no-save --package-lock=false --no-audit --no-fund @gramlot/gramlot@latest @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest playwright@latest
+          git -C core rev-parse HEAD
+          npm --prefix core/js ci --ignore-scripts --no-audit --no-fund
+          npm --prefix core/tools/gramlot-builder install --ignore-scripts --package-lock=false
+          npm --prefix core/tools/gramlot-tools-inspector install --ignore-scripts --package-lock=false
+          npm --prefix core/js run build
+          node --test core/js/tests/iframe.test.js
+          npm install --no-save --package-lock=false --no-audit --no-fund --install-links=false "$PWD/core/js" @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest playwright@latest
           npm ls --depth=0
           npm run build
-          npm run build:serverless
+          test "$(realpath node_modules/@gramlot/gramlot)" = "$PWD/core/js"
           export GRAMLOT_EXAMPLES=$PWD
           runtime="$RUNNER_TEMP/guide"
           node scripts/prepare-guide-rust.mjs "$runtime"
+          echo "c19cd717578f4028d5a37545fd0491832e416a99ce5b0793f011d42f225cfe34  $runtime/translations.json" | sha256sum --check
           export GRAMLOT_GALLERY_CATALOG="$runtime/catalog.json"
           export GRAMLOT_GALLERY_ROUTES="$runtime/routes.rs"
           node native/prepare.mjs "$PWD/node_modules/@gramlot/gramlot" "$runtime" "$GRAMLOT_EXAMPLES"
@@ -53,5 +66,8 @@ jobs:
           "$binary" "$runtime/runtime.json" &
           server=$!
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8049/?lang=zh' -o /dev/null
+          curl -fsS http://127.0.0.1:8049/assets/gramlot.js -o "$RUNNER_TEMP/served.js"
+          cmp "$RUNNER_TEMP/served.js" core/js/dist/gramlot.min.js
+          sha256sum "$RUNNER_TEMP/served.js"
           SEARCH_ONLY=1 EXPECTED_TARGETS=198 node scripts/verify_gallery_language.mjs http://127.0.0.1:8049/
           kill "$server"
