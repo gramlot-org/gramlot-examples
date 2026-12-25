@@ -37,7 +37,7 @@ def navigation(mount, unavailable=(), titles=None):
         branch.set_item("overview", None, title="Overview", url=f"#{mount}-{group['key']}",
                         intro=group["intro"], heading=group["title"])
         for page in group["pages"]:
-            variants = [dict(key=k, title=LESSONS[k]["title"], url=lesson_url("/" + LESSONS[k]["path"]))
+            variants = [dict(key=k, title=LESSONS[k]["title"], tags=LESSONS[k].get("tags", []), url=lesson_url("/" + LESSONS[k]["path"]))
                         for k in page["variants"] if LESSONS[k]["path"] not in unavailable]
             if variants:
                 if titles is not None:

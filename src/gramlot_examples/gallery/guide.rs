@@ -139,7 +139,8 @@ fn home(index: &'static str) -> Vec<El> {
         pane.dataSetter(kw!{destination_path:".searchIndex",value:search});
     },|parent|{
         settings(parent);
-        parent.dataController(kw!{func:"setupGalleryBars",_onStart:true});
+        parent.dataController(kw!{func:"setupGalleryBars",_onStart:true,
+            liveKeys:std::env::var("GRAMLOT_LIVE_LESSONS").unwrap_or_default()});
     })
 }
 
@@ -173,7 +174,8 @@ pub fn index(index: &'static str, path: &str) -> Vec<El> {
             );
         },
         |shell, tree| {
-            shell.dataController(kw! {func:"gramlot.gallery_index.mountGuide",_onStart:true});
+            shell.dataController(kw! {func:"gramlot.gallery_index.mountGuide",_onStart:true,
+                liveKeys:std::env::var("GRAMLOT_LIVE_LESSONS").unwrap_or_default()});
             shell.dataController(
                 kw! {func:"gramlot.gallery_index.closePhoneDrawer",active:"^.active",_onStart:true},
             );
@@ -232,6 +234,8 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         .is_ok_and(|keys| keys.split(',').any(|item| !key.is_empty() && item == key));
     if live {
         offline = None;
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.heading",value:heading});
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.variantTitle",value:variant_title});
         body.dataSetter(kw! {destination_path:"_gramlot.gallery.liveKey",value:key});
         body.dataSetter(kw! {destination_path:"_gramlot.gallery.liveHost",value:"rust"});
         body.dataSetter(kw! {destination_path:"_gramlot.gallery.summary",value:summary});
@@ -246,7 +250,7 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         kw! {role:"toolbar",aria_label:"Lesson",display:"flex",align_items:"center",
         flex_wrap:"wrap",gap:"0.35rem 0.75rem",padding:"6px 0.75rem"},
     );
-    bar.h2(kw! {title:format!("{variant_title}::[en]"),margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(format!("{heading}::[en]"));
+    bar.h2(kw! {title:if live { "^.variantTitle".to_owned() } else { format!("{variant_title}::[en]") },margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(if live { "^.heading".to_owned() } else { format!("{heading}::[en]") });
     let mut actions = bar.div(
         kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
         gap:"0.25rem",margin_left:"auto",style:"--gramlot-button-padding:4px"},

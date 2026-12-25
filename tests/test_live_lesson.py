@@ -15,6 +15,8 @@ class LiveLessonTest(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
+        (self.root / "gallery").mkdir()
+        shutil.copyfile(ROOT / "gallery/guide.json", self.root / "gallery/guide.json")
         self.store = self.root / "store"
         self.public = self.store / "public/e01.json"
         path = Path("pages") / LESSONS["e01"]["path"].split("/", 1)[1]

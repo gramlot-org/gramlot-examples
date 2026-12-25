@@ -1,4 +1,5 @@
 """Catalogue navigation for the galleries."""
+import os
 from gramlot import IndexPage
 
 from .catalog_navigation import INDEX, lesson_url
@@ -30,7 +31,8 @@ class GalleryIndexPage(IndexPage):
     def behavior(self, shell):
         shell.value.get_node("frame.left.tree").set_attr(**{"class": "tree-inset", "searchAttributes": "tags"})
         if self.navigation_selection == "overview":
-            shell.dataController(func="gramlot.gallery_index.mountGuide", _onStart=True)
+            shell.dataController(func="gramlot.gallery_index.mountGuide", _onStart=True,
+                                 liveKeys=os.getenv("GRAMLOT_LIVE_LESSONS", ""))
         else:
             super().behavior(shell)
         shell.dataController(func="gramlot.gallery_index.closePhoneDrawer", active="^.active", _onStart=True)

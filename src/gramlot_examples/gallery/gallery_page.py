@@ -104,6 +104,9 @@ class GalleryPage(Page):
                 texts.set_item(f"helper_{index}", path.read_text())
         direct = lesson_url(f"/{self.lesson_gallery.code}/{lesson}")
         title = getattr(self.application, "gallery_titles", {}).get(direct, card["title"])
+        if live:
+            texts.set_item("heading", title)
+            texts.set_item("variantTitle", card["title"])
         root.dataSetter("_gramlot.gallery", texts)
         root.dataController("gramlot.gallery_view?.mount()",
                             _init=True)
@@ -112,7 +115,7 @@ class GalleryPage(Page):
             class_="gallery-lesson-header", border_bottom="1px solid var(--gramlot-border)")
         bar = header.div(role="toolbar", aria_label="Lesson", display="flex", align_items="center",
                          flex_wrap="wrap", gap="0.35rem 0.75rem", padding="6px 0.75rem")
-        bar.h2(title + "::[en]", title=card["title"] + "::[en]", margin="0", font_size="1.08rem", line_height="1.3", overflow_wrap="anywhere")
+        bar.h2("^.heading" if live else title + "::[en]", title="^.variantTitle" if live else card["title"] + "::[en]", margin="0", font_size="1.08rem", line_height="1.3", overflow_wrap="anywhere")
         actions = bar.div(class_="gallery-lesson-actions", display="flex", align_items="center",
                           gap="0.25rem", margin_left="auto", style="--gramlot-button-padding:4px")
         header.p("^.summary" if live else summary + "::[en]", margin="0", padding="0.5rem 0.75rem", line_height="1.45",

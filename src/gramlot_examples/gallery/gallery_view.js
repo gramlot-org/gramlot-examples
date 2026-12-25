@@ -22,6 +22,11 @@ function watchLesson(gallery, key, frame) {
             if (typeof text !== 'string' || typeof update.summary !== 'string') return;
             gallery.setItem('summary', update.summaries?.[language] ?? update.summary);
             gallery.setItem('explanation', text);
+            if (update.index) {
+                const {labels, heading, title} = update.index;
+                gallery.setItem('heading', labels.heading[language] ?? heading);
+                gallery.setItem('variantTitle', labels.title[language] ?? title);
+            }
             if (host && host !== 'rust' && update.code?.[host] && typeof original === 'string') {
                 const expected = update.code[host];
                 if (!fingerprint) {

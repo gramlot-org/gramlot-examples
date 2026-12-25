@@ -44,6 +44,35 @@ def code_hashes(base, py, js):
     return {"python": digest(py.replace("\r\n", "\n").encode()), "javascript": digest(js.encode())}
 
 
+@lru_cache(maxsize=2)
+def guide_entries(raw):
+    return {key: (section, group, page) for section in json.loads(raw)
+            for group in section["groups"] for page in group["pages"] for key in page["variants"]}
+
+
+@lru_cache(maxsize=512)
+def translations(text):
+    languages = {field for package in PACKAGES
+                 for row in catalog(package).get(("en", None, text), ())
+                 for field in row if re.fullmatch("[a-z]{2,3}", field) and field != "key"}
+    return {lang: gallery_localizer(lang)(text + "::[en]") for lang in languages}
+
+
+def metadata(root, key, card):
+    section, group, page = guide_entries(read(root / "gallery/guide.json", root))[key]
+    fields = dict(title=card["title"], heading=page["title"], hint=page.get("hint", ""),
+                  group=group["title"], intro=group["intro"], section=section["title"],
+                  overview=section["intro"])
+    tags = card.get("tags", [])
+    if not isinstance(tags, list) or not all(isinstance(item, str) for item in tags):
+        raise ValueError("Invalid tags")
+    if not all(isinstance(value, str) and (name == "hint" or value.strip()) for name, value in fields.items()):
+        raise ValueError("Invalid guide labels")
+    return dict(fields, tags=tags, mount=section["mount"], groupKey=group["key"],
+                variants=page["variants"], path=LESSONS[key]["path"],
+                labels={name: translations(text) for name, text in fields.items()})
+
+
 def snapshot(key, root=ROOT, code=False):
     if not KEY.fullmatch(key) or key not in LESSONS:
         raise ValueError("Unknown lesson")
@@ -68,11 +97,8 @@ def snapshot(key, root=ROOT, code=False):
         if not body:
             body = "Open Code to compare the source with the result in Example."
         texts[language] = lesson_links(lesson, body, lambda name: (pages / name).is_file())
-    languages = {field for package in PACKAGES
-                 for row in catalog(package).get(("en", None, summary), ())
-                 for field in row if re.fullmatch("[a-z]{2,3}", field) and field != "key"}
-    summaries = {lang: gallery_localizer(lang)(summary + "::[en]") for lang in languages}
-    data = {"schema": 1, "key": key, "summary": summary, "summaries": summaries, "texts": texts}
+    data = {"schema": 1, "key": key, "summary": summary, "summaries": translations(summary),
+            "texts": texts, "index": metadata(root, key, card)}
     if code:
         # Only digests are exposed. The trusted servers load their own source files.
         data["code"] = code_hashes(base, read(base.with_suffix(".py"), root), read(base.with_suffix(".js"), root))
@@ -184,7 +210,7 @@ def main():
                 print(f"{args.key} revision {revision}", flush=True)
                 last = data
             previous_error = None
-        except (ValueError, KeyError, OSError, SyntaxError) as exc:
+        except (ValueError, KeyError, TypeError, OSError, SyntaxError) as exc:
             if not args.watch:
                 raise
             if str(exc) != previous_error:

@@ -1,6 +1,7 @@
 from genro_bag import Bag
 from gramlot import MultiFramePage
 import json
+import os
 from gramlot_examples.gallery.source_icons import LOGO
 from gramlot_examples.database_gallery.pages.index import Page as Database
 from gramlot_examples.asqueel_gallery.pages.index import Page as Asqueel
@@ -93,7 +94,7 @@ class Page(MultiFramePage):
         pass
 
     def center(self, pane):
-        pane.dataController(func="setupGalleryBars", _onStart=True)
+        pane.dataController(func="setupGalleryBars", _onStart=True, liveKeys=os.getenv("GRAMLOT_LIVE_LESSONS", ""))
         stack = pane.stackContainer(node_label="frames", height="100%", selectedPage="^.active")
         choices = Bag()
         for record, tree in zip(self.frames, self.search_trees, strict=True):
