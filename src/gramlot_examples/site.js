@@ -81,6 +81,10 @@ class GalleryServer extends GramlotFileServer {
 }
 
 export async function applications(server, remoteEdit = false) {
+    if (process.env.GRAMLOT_EDITORIAL_KEYS && (remoteEdit || process.env.GRAMLOT_LIVE_CODE ||
+        process.env.GRAMLOT_LIVE_DIR || process.env.GRAMLOT_LIVE_LESSONS)) {
+        throw new Error('Editorial mode cannot enable source editing or preview files');
+    }
     const adapter = (await import(`@gramlot/gramlot-js-server/${server}`))[ADAPTERS[server]];
     const gallery = galleryApplicationClass(adapter);
     const mobile = mobileApplication(server);

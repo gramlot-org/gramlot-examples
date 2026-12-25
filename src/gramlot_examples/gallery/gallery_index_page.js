@@ -87,7 +87,7 @@ function createEntry(node, entry) {
 
 gramlot.addProxy('gallery_index', {
     selectPage(node, {path}) { node.SET("index.navigationSelection", path); },
-    mountGuide(node, {liveKeys = ''} = {}) {
+    mountGuide(node, {liveKeys = '', approvedOnly = false} = {}) {
         // The enclosing gallery already provides Settings in its header.
         node.SET('index.standalone', window.parent === window);
         const search = node.parentNode.value.getNode('frame.left').value.forEach(item => {
@@ -95,7 +95,7 @@ gramlot.addProxy('gallery_index', {
         }, {deep:true});
         search.setAttr({placeholder:label('Search'), aria_label:label('Search')});
         translateNavigation(node.GET('.navigation'));
-        if (liveKeys) gramlot.galleryLabels.watchIndex(liveKeys, entry => updateNavigation(node.GET('.navigation'), entry));
+        if (liveKeys) gramlot.galleryLabels.watchIndex(liveKeys, approvedOnly, entry => updateNavigation(node.GET('.navigation'), entry));
         mountIndexPage(gramlot.src.renderer, node.parentNode, undefined, undefined,
             {createEntry:entry => createEntry(node, entry)});
     },

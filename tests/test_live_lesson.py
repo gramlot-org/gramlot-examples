@@ -29,6 +29,15 @@ class LiveLessonTest(unittest.TestCase):
         shutil.copyfile(ROOT / localized, self.root / localized)
         self.data = snapshot("e01", self.root)
 
+    def test_production_cannot_use_preview_or_remote_edit(self):
+        from gramlot_examples.site import applications
+        with patch.dict("os.environ", {"GRAMLOT_EDITORIAL_KEYS": "e01"}):
+            with self.assertRaisesRegex(ValueError, "Editorial mode"):
+                applications("uvicorn", remote_edit=True)
+            for name in ("GRAMLOT_LIVE_CODE", "GRAMLOT_LIVE_DIR", "GRAMLOT_LIVE_LESSONS"):
+                with patch.dict("os.environ", {name: "1"}), self.assertRaisesRegex(ValueError, "Editorial mode"):
+                    applications("uvicorn")
+
     def test_edit_and_rollback(self):
         self.assertEqual(activate(self.store, self.data, 0), 1)
         self.assertEqual(activate(self.store, self.data, 1), 1)

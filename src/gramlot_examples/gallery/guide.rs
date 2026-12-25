@@ -7,6 +7,15 @@ use gramlot_rust_server::{
 use serde_json::Value;
 use std::sync::OnceLock;
 
+fn live_keys() -> String {
+    std::env::var("GRAMLOT_EDITORIAL_KEYS").ok().filter(|s| !s.is_empty())
+        .or_else(|| std::env::var("GRAMLOT_LIVE_LESSONS").ok()).unwrap_or_default()
+}
+
+fn editorial() -> bool {
+    std::env::var("GRAMLOT_EDITORIAL_KEYS").is_ok_and(|s| !s.is_empty())
+}
+
 fn sections(index: &'static str) -> &'static [Value] {
     static DATA: OnceLock<Vec<Value>> = OnceLock::new();
     DATA.get_or_init(|| {
@@ -140,7 +149,7 @@ fn home(index: &'static str) -> Vec<El> {
     },|parent|{
         settings(parent);
         parent.dataController(kw!{func:"setupGalleryBars",_onStart:true,
-            liveKeys:std::env::var("GRAMLOT_LIVE_LESSONS").unwrap_or_default()});
+            liveKeys:live_keys(),approvedOnly:editorial()});
     })
 }
 
@@ -175,7 +184,7 @@ pub fn index(index: &'static str, path: &str) -> Vec<El> {
         },
         |shell, tree| {
             shell.dataController(kw! {func:"gramlot.gallery_index.mountGuide",_onStart:true,
-                liveKeys:std::env::var("GRAMLOT_LIVE_LESSONS").unwrap_or_default()});
+                liveKeys:live_keys(),approvedOnly:editorial()});
             shell.dataController(
                 kw! {func:"gramlot.gallery_index.closePhoneDrawer",active:"^.active",_onStart:true},
             );
@@ -230,10 +239,13 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             }
         }
     }
-    let live = std::env::var("GRAMLOT_LIVE_LESSONS")
-        .is_ok_and(|keys| keys.split(',').any(|item| !key.is_empty() && item == key));
+    let live = !key.is_empty() && live_keys().split(',').any(|item| item == key);
     if live {
-        offline = None;
+        if editorial() {
+            body.dataSetter(kw! {destination_path:"_gramlot.gallery.approvedOnly",value:true});
+        } else {
+            offline = None;
+        }
         body.dataSetter(kw! {destination_path:"_gramlot.gallery.heading",value:heading});
         body.dataSetter(kw! {destination_path:"_gramlot.gallery.variantTitle",value:variant_title});
         body.dataSetter(kw! {destination_path:"_gramlot.gallery.liveKey",value:key});

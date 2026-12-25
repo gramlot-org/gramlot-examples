@@ -1,7 +1,8 @@
 // Only explicitly selected hosted lessons subscribe. Keep each request serial so
 // slow responses cannot overwrite a more recent edit. Offline pages never poll.
 function watchLesson(gallery, key, frame) {
-    const host = gallery.getItem('liveHost');
+    const approved = gallery.getItem('approvedOnly') === true;
+    const host = approved ? null : gallery.getItem('liveHost');
     const original = host ? gallery.getItem(host) : null;
     const storageKey = 'gallery.live.' + host + '.' + key;
     let revision = 0, timer, stopped = false, fingerprint;
@@ -15,7 +16,8 @@ function watchLesson(gallery, key, frame) {
             });
             if (!response.ok) throw new Error('Missing live lesson ' + key);
             const update = await response.json();
-            if (stopped || update.schema !== 1 || update.key !== key ||
+            if (approved && !gramlot.galleryEditorial.approvedLesson(update, key)) return;
+            if (stopped || (!approved && update.schema !== 1) || update.key !== key ||
                 !Number.isSafeInteger(update.revision) || update.revision <= revision) return;
             const language = gramlot.data.getItem('_gramlot.language') || 'en';
             const text = update.texts[language] ?? update.texts.en;

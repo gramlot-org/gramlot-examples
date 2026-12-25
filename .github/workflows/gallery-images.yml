@@ -58,10 +58,10 @@ jobs:
           : "${ASQUEEL_RS_REPO:?Set the GALLERY_ASQUEEL_RS_REPO repository variable}"
           : "${BAG_RS_REPO:?Set the GALLERY_BAG_RS_REPO repository variable}"
           mkdir "$OUT"
-          : "${CORE_REF:=af25c53f3a6820d450db0b29cf2f1cc3cdf9eede}"
-          : "${JS_REF:=deca779ac0765fdac65888b55f6def0d63a639c4}"
-          : "${PY_REF:=66e55503adb8b1185031057ee3907a4f05b14427}"
-          : "${RUST_REF:=80e51084ccdb9566307675f16348d41d33350c3f}"
+          : "${CORE_REF:=df10b9d4271ccb1ca19ecac8f92a62445a42572a}"
+          : "${JS_REF:=1087cdf6ee568d25170b1c7fd7f8914d51e5ac47}"
+          : "${PY_REF:=e1ae9c45a5324b7d5574622fb9a802b15346221b}"
+          : "${RUST_REF:=1f6d383dcf499320981df097077457e73adbd004}"
           : "${ASQUEEL_JS_REF:=4b846e5a0af7df35a8793c2a74136d2d75725018}"
           : "${ASQUEEL_RS_REF:=410ed596f8ef5f87aed29149d3db252ab6b1c74b}"
           : "${BAG_RS_REF:=c3ad1e70e7aa10a70837ffc5f6caf8b372edecc7}"
@@ -152,7 +152,7 @@ jobs:
           cp -R "$local_dir/." "$stage/"
           sed -i '\|:/gallery-shared/|d' "$stage/compose.yaml"
           if grep -Eq '^[[:space:]]+- .*:/gallery-shared' "$stage/compose.yaml"; then exit 1; fi
-          bash "$stage/test-images.sh"
+          GALLERY_CHECK_EDITORIAL=1 bash "$stage/test-images.sh"
       - name: Seal tested image manifests and record artifact sizes
         run: |
           (while true; do df -Pm . | tail -1 >> "$RUNNER_TEMP/space.log"; sleep 10; done) &
@@ -163,6 +163,12 @@ jobs:
           sha256sum -c SHA256SUMS --quiet
           cat *.digest serverless.sha256
           du -sb */ ../serverless.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: editorial-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate/editorial
+          retention-days: 3
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: offline-${{ github.sha }}-${{ github.run_attempt }}

@@ -1,6 +1,6 @@
 // Installed in both generated label resources. The lesson URL remains the identity
 // of each result, even if a translated title or the list of tags changes.
-function watchIndex(keys, apply) {
+function watchIndex(keys, approved, apply) {
     for (const key of new Set(keys.split(','))) {
         if (!/^[a-zA-Z0-9_-]+$/.test(key)) continue;
         let revision = 0, last, timer, stopped = false;
@@ -13,7 +13,8 @@ function watchIndex(keys, apply) {
                 });
                 if (!response.ok) throw new Error('Missing live metadata for ' + key);
                 const row = await response.json();
-                if (stopped || row.schema !== 1 || row.key !== key || !row.index ||
+                if (approved && !gramlot.galleryEditorial.approvedLesson(row, key)) return;
+                if (stopped || (!approved && row.schema !== 1) || row.key !== key || !row.index ||
                     !Number.isSafeInteger(row.revision) || row.revision <= revision) return;
                 const signature = JSON.stringify(row.index);
                 if (signature !== last) {

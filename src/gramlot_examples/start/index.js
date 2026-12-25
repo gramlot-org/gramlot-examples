@@ -93,7 +93,8 @@ export class Page extends GalleryStart {
     }
 
     center(pane) {
-        pane.dataController({func:'setupGalleryBars', _onStart:true, liveKeys:process.env.GRAMLOT_LIVE_LESSONS ?? ''});
+        pane.dataController({func:'setupGalleryBars', _onStart:true, liveKeys:process.env.GRAMLOT_EDITORIAL_KEYS || process.env.GRAMLOT_LIVE_LESSONS || '',
+            approvedOnly:Boolean(process.env.GRAMLOT_EDITORIAL_KEYS)});
         const stack = pane.stackContainer({node_label:'frames', height:'100%', selectedPage:'^.active'});
         const choices = new Bag();
         let count = 0;

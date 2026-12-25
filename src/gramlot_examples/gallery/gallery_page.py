@@ -41,7 +41,7 @@ class GalleryPage(Page):
 
     # The file ``foo.js`` is the JavaScript version of the lesson: the browser file is ``foo_aux.js``.
     js_auto_requires = "{page}_aux"
-    js_requires = "gallery_page,gallery_view"
+    js_requires = "gallery_page,editorial,gallery_view"
     css_requires = "tree-inset"
 
     # The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
@@ -88,10 +88,14 @@ class GalleryPage(Page):
             if body.startswith(prefix + summary):
                 body = body[len(prefix + summary):].strip()
         texts.set_item("explanation", body or "Open Code to compare the source with the result in Example.")
-        live = bool(card.get("key")) and card["key"] in os.getenv("GRAMLOT_LIVE_LESSONS", "").split(",")
+        approved = os.getenv("GRAMLOT_EDITORIAL_KEYS")
+        keys = approved or os.getenv("GRAMLOT_LIVE_LESSONS", "")
+        live = bool(card.get("key")) and card["key"] in keys.split(",")
         if live:
             texts.set_item("liveKey", card["key"])
-            if os.getenv("GRAMLOT_LIVE_CODE") == "1":
+            if approved:
+                texts.set_item("approvedOnly", True)
+            elif os.getenv("GRAMLOT_LIVE_CODE") == "1":
                 texts.set_item("liveHost", "python")
             texts.set_item("summary", summary)
         helpers = []
@@ -145,7 +149,7 @@ class GalleryPage(Page):
             else:
                 file.codeMirror(value=f"^.{name}", language=language, readonly=True, height="100%", box_height="100%")
 
-        if not live and not self.lesson_gallery.remote_edit:
+        if (not live or approved) and not self.lesson_gallery.remote_edit:
             from .serverless import downloads
             offline = downloads(f"{self.lesson_gallery.code}/{lesson}")[0].get(f"{self.lesson_gallery.code}/{lesson}")
             if offline:

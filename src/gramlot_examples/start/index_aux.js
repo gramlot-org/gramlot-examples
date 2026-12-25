@@ -72,8 +72,8 @@ function updateBars(doc) {
 }
 
 gramlot.addProxy('logic', {
-    setupGalleryBars(node, {liveKeys = ''} = {}) {
-        if (liveKeys) gramlot.galleryLabels.watchIndex(liveKeys, entry => {
+    setupGalleryBars(node, {liveKeys = '', approvedOnly = false} = {}) {
+        if (liveKeys) gramlot.galleryLabels.watchIndex(liveKeys, approvedOnly, entry => {
             for (const item of node.GET('.searchIndex').getNodes()) {
                 const url = item.attr.key.split('|')[1].split('?')[0];
                 if (url === '/' + entry.path) {

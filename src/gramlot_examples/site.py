@@ -42,6 +42,10 @@ ADAPTERS = {"kajenn": "Application", "uvicorn": "Application", "django": "Pages"
 
 def applications(server, remote_edit=False):
     """Each section owns its files. The application owns the page IDs, RPC and channel."""
+    editorial = os.getenv("GRAMLOT_EDITORIAL_KEYS")
+    if editorial and (remote_edit or any(os.getenv(name) for name in
+                                        ("GRAMLOT_LIVE_CODE", "GRAMLOT_LIVE_DIR", "GRAMLOT_LIVE_LESSONS"))):
+        raise ValueError("Editorial mode cannot enable source editing or preview files")
     adapter = getattr(importlib.import_module(f"gramlot_py_server.{server}"), ADAPTERS[server])
     gallery = gallery_application_class(adapter)
     mobile = mobile_application(server)
@@ -132,7 +136,9 @@ def applications(server, remote_edit=False):
 
     mounts = [dict(code="galleries", mount="", pages=START, app_class=InvoiceGallery if invoices else Galleries,
                    remote_edit=remote_edit)]
-    if os.getenv("GRAMLOT_LIVE_CODE") == "1":
+    if editorial:
+        mounts[0]["reload"] = False
+    elif os.getenv("GRAMLOT_LIVE_CODE") == "1":
         mounts[0]["reload"] = True
     if folder := os.getenv("GRAMLOT_LIVE_DIR"):
         mounts[0]["assets"] = {

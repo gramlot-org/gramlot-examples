@@ -94,7 +94,8 @@ class Page(MultiFramePage):
         pass
 
     def center(self, pane):
-        pane.dataController(func="setupGalleryBars", _onStart=True, liveKeys=os.getenv("GRAMLOT_LIVE_LESSONS", ""))
+        pane.dataController(func="setupGalleryBars", _onStart=True, liveKeys=os.getenv("GRAMLOT_EDITORIAL_KEYS") or os.getenv("GRAMLOT_LIVE_LESSONS", ""),
+                            approvedOnly=bool(os.getenv("GRAMLOT_EDITORIAL_KEYS")))
         stack = pane.stackContainer(node_label="frames", height="100%", selectedPage="^.active")
         choices = Bag()
         for record, tree in zip(self.frames, self.search_trees, strict=True):

@@ -1,0 +1,11 @@
+# Mount the whole reviewed directory read-only. Never expose a general file server.
+location = /gallery-live/e01.json {
+    alias /gallery-editorial/e01.json;
+    default_type application/json;
+    etag off;
+    if_modified_since off;
+    open_file_cache off;
+    add_header Cache-Control "no-store" always;
+    limit_except GET { deny all; }
+}
+location ^~ /gallery-live/ { return 404; }

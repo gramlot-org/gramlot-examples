@@ -73,3 +73,22 @@ test('unsaved native code prevents a reload until the draft is discarded', async
     await view.refresh(changed);
     assert.equal(view.reloads(),1);
 });
+
+test('editorial mode refuses public editing and developer reload', async () => {
+    const {applications} = await import('../src/gramlot_examples/site.js');
+    const before = {...process.env};
+    try {
+        process.env.GRAMLOT_EDITORIAL_KEYS = 'e01';
+        await assert.rejects(applications('node',true), /Editorial mode/);
+        for (const name of ['GRAMLOT_LIVE_CODE','GRAMLOT_LIVE_DIR','GRAMLOT_LIVE_LESSONS']) {
+            process.env[name] = '1';
+            await assert.rejects(applications('node'), /Editorial mode/);
+            delete process.env[name];
+        }
+    } finally {
+        for (const key of ['GRAMLOT_EDITORIAL_KEYS','GRAMLOT_LIVE_CODE','GRAMLOT_LIVE_DIR','GRAMLOT_LIVE_LESSONS']) {
+            if (before[key] === undefined) delete process.env[key];
+            else process.env[key] = before[key];
+        }
+    }
+});

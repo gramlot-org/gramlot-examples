@@ -32,7 +32,8 @@ class GalleryIndexPage(IndexPage):
         shell.value.get_node("frame.left.tree").set_attr(**{"class": "tree-inset", "searchAttributes": "tags"})
         if self.navigation_selection == "overview":
             shell.dataController(func="gramlot.gallery_index.mountGuide", _onStart=True,
-                                 liveKeys=os.getenv("GRAMLOT_LIVE_LESSONS", ""))
+                                 liveKeys=os.getenv("GRAMLOT_EDITORIAL_KEYS") or os.getenv("GRAMLOT_LIVE_LESSONS", ""),
+                                 approvedOnly=bool(os.getenv("GRAMLOT_EDITORIAL_KEYS")))
         else:
             super().behavior(shell)
         shell.dataController(func="gramlot.gallery_index.closePhoneDrawer", active="^.active", _onStart=True)

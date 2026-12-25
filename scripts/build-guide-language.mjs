@@ -22,9 +22,10 @@ for (const code of Object.keys(languages)) {
     translations[code] = Object.fromEntries([...labels].map(text => [text, translate(text+'::[en]')])
         .filter(([text, value]) => value !== null && value !== text));
 }
+const editorial = readFileSync(new URL('../src/gramlot_examples/gallery/editorial.js', import.meta.url), 'utf8');
 const indexSource = readFileSync(new URL('./live-index.js', import.meta.url), 'utf8');
 function writeLabels(file, rows) {
-    const script = `${indexSource}
+    const script = `${editorial}\n${indexSource}
 const labels = ${JSON.stringify(rows)};
 gramlot.addProxy('galleryLabels', {
     watchIndex,

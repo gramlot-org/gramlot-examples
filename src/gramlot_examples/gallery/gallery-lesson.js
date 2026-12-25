@@ -84,7 +84,7 @@ export const galleryLesson = Base => class extends Base {
             if (name === 'javascript' && this.remoteEdit) this.javascriptEditor(file, lesson, language);
             else file.codeMirror({value: `^.${name}`, language, readonly: true, height: '100%', box_height: '100%'});
         }
-        const offline = !texts.getItem('liveKey') && this.offlineLesson?.(lesson);
+        const offline = (!live || texts.getItem('approvedOnly')) && this.offlineLesson?.(lesson);
         if (offline) {
             const pane = files.contentPane({title:'Serverless', pageName:'serverless', icon:icons.serverless ?? '', icon_size:16, overflow:'auto',
                 padding:'12px', height:'100%'});
