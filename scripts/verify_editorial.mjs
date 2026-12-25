@@ -1,6 +1,6 @@
 // Test the exact consumer in a browser. Only the isolated fixture can change files.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+import {chromium, request} from 'playwright';
 import {readFile, writeFile, rename, mkdir, unlink} from 'node:fs/promises';
 import {join} from 'node:path';
 
@@ -30,7 +30,7 @@ async function project(origin, data) {
 }
 
 async function guard(origin) {
-    const api = await browser.request.newContext({baseURL:origin});
+    const api = await request.newContext({baseURL:origin});
     try {
         const response = await api.get(file, {headers:{'If-Modified-Since':'Sun, 01 Jan 2040 00:00:00 GMT'}});
         assert.equal(response.status(),200);
