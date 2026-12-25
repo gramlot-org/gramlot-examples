@@ -14,6 +14,12 @@ async function verifySearch(page, origin) {
         assert.equal(count, keys.length);
         if (process.env.EXPECTED_TARGETS) assert.equal(count, Number(process.env.EXPECTED_TARGETS));
         await search.click();
+        if (query === 'e01') {
+            await search.fill('zzzzxyz-nothing');
+            await page.locator('#gallery-search [role=status]:visible').waitFor();
+            await page.getByText('没有结果', {exact:true}).first().waitFor();
+            console.log('Chinese empty search message passed');
+        }
         await search.fill(query);
         const options = page.locator('[role=option]:visible');
         const result = options.filter({hasText:query === '概览' ? query :

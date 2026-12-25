@@ -15,13 +15,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot-rust-server
-          ref: c6dde98e3c5426702980708ffecfb11ba2dd39bc
+          ref: 4bcf825b4bf02967216e849c5336f7c42759ab3c
           path: native
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot
-          ref: beaa719132bb6b818cf2b0efdeb9474fc1db3aac
+          ref: b88619d8c789c205ba0b700baa8fb17579b8e403
           path: core
           persist-credentials: false
       - uses: actions/setup-node@v6
@@ -56,7 +56,9 @@ jobs:
           export GRAMLOT_EXAMPLES=$PWD
           runtime="$RUNNER_TEMP/guide"
           node scripts/prepare-guide-rust.mjs "$runtime"
-          echo "c19cd717578f4028d5a37545fd0491832e416a99ce5b0793f011d42f225cfe34  $runtime/translations.json" | sha256sum --check
+          cp .github/fixtures/quantity-forms.json "$runtime/"
+          node -e "require('node:assert/strict').equal(require(process.argv[1]).zh['No results::[en]'], '没有结果')" "$runtime/translations.json"
+          echo "b8a22ee551afc4fc6cd1a5d1896117c30f8307e8920b780fca6ea7255b0f8e8f  $runtime/quantity-forms.json" | sha256sum --check
           export GRAMLOT_GALLERY_CATALOG="$runtime/catalog.json"
           export GRAMLOT_GALLERY_ROUTES="$runtime/routes.rs"
           node native/prepare.mjs "$PWD/node_modules/@gramlot/gramlot" "$runtime" "$GRAMLOT_EXAMPLES"
