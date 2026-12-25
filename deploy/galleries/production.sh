@@ -83,13 +83,17 @@ capacity 2048
 apps=(node rust python)
 docker run --rm gramlot-gallery-node:local npm ls --depth=0
 test "$(docker run --rm gramlot-gallery-node:local node -p "require('/app/node_modules/systeminformation/package.json').version")" = "$(npm view systeminformation dist-tags.latest)"
+release=$(jq -er .version package.json)
 for mod in "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/server" "$GRAMLOT_JS_SERVER/serverless" "$ASQUEEL_JS" "$PWD"; do
   name=$(jq -er .name "$mod/package.json")
   actual=$(jq -er .version "$mod/package.json")
   latest=$(npm view "$name" dist-tags.latest)
   echo "$name $actual stable $latest"
   if [[ "$name" == @gramlot/* ]]; then
-    test "$actual" = "$(jq -er .version package.json)"
+    # Gramlot packages share MAJOR.MINOR. A separate patch must be the current stable release.
+    [[ "$actual" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+    test "${actual%.*}" = "${release%.*}"
+    [[ "$actual" == "$release" || "$actual" == "$latest" ]]
     test "$actual" = "$(printf '%s\n' "$latest" "$actual" | sort -V | tail -1)"
   else
     test "$actual" = "$latest"
