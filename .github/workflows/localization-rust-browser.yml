@@ -21,12 +21,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot
-          ref: b88619d8c789c205ba0b700baa8fb17579b8e403
+          ref: 3beffaf058f7b63a6b66c203b98d60eb4728a5b2
           path: core
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '26'
+          check-latest: true
           package-manager-cache: false
       - name: Build once and verify localized search in Chromium
         run: |
