@@ -120,6 +120,11 @@ export function galleryPageClass(Base) {
 
         lessonTexts(lesson, card) {
             const texts = new Bag();
+            if (process.env.GRAMLOT_LIVE_LESSONS?.split(',').includes(card.key)) {
+                texts.setItem('liveKey', card.key);
+                if (process.env.GRAMLOT_LIVE_CODE === '1') texts.setItem('liveHost', 'javascript');
+                texts.setItem('summary', card.description);
+            }
             const files = [['explanation', '.md'], ...this.constructor.codeFiles.map(([caption, suffix]) => [caption.toLowerCase(), suffix])];
             for (const [name, suffix] of files) {
                 const resource = suffix === '.md' ? markdownPath(this.lessonGallery.pagesRoot, lesson + suffix, this.language) : lesson + suffix;

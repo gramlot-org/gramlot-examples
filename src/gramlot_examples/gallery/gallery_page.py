@@ -1,5 +1,6 @@
 """The page class of the lessons of the galleries."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -87,6 +88,12 @@ class GalleryPage(Page):
             if body.startswith(prefix + summary):
                 body = body[len(prefix + summary):].strip()
         texts.set_item("explanation", body or "Open Code to compare the source with the result in Example.")
+        live = card["key"] in os.getenv("GRAMLOT_LIVE_LESSONS", "").split(",")
+        if live:
+            texts.set_item("liveKey", card["key"])
+            if os.getenv("GRAMLOT_LIVE_CODE") == "1":
+                texts.set_item("liveHost", "python")
+            texts.set_item("summary", summary)
         helpers = []
         if "sourceFiles" in card:
             from gramlot_examples import resolve_source_files, source_root
@@ -108,7 +115,7 @@ class GalleryPage(Page):
         bar.h2(title + "::[en]", title=card["title"] + "::[en]", margin="0", font_size="1.08rem", line_height="1.3", overflow_wrap="anywhere")
         actions = bar.div(class_="gallery-lesson-actions", display="flex", align_items="center",
                           gap="0.25rem", margin_left="auto", style="--gramlot-button-padding:4px")
-        header.p(summary + "::[en]", margin="0", padding="0.5rem 0.75rem", line_height="1.45",
+        header.p("^.summary" if live else summary + "::[en]", margin="0", padding="0.5rem 0.75rem", line_height="1.45",
                  background="var(--gramlot-surface-subtle)", border_top="1px solid var(--gramlot-border)")
         actions.a(id="gallery-direct-link", href=direct, target="_blank", rel="noopener", hidden=True)
         actions.button(aria_label="Direct link", icon="link", title="Open this variant in a new tab",
@@ -135,7 +142,7 @@ class GalleryPage(Page):
             else:
                 file.codeMirror(value=f"^.{name}", language=language, readonly=True, height="100%", box_height="100%")
 
-        if not self.lesson_gallery.remote_edit:
+        if not live and not self.lesson_gallery.remote_edit:
             from .serverless import downloads
             offline = downloads(f"{self.lesson_gallery.code}/{lesson}")[0].get(f"{self.lesson_gallery.code}/{lesson}")
             if offline:

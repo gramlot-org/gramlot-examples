@@ -228,6 +228,14 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             }
         }
     }
+    let live = std::env::var("GRAMLOT_LIVE_LESSONS")
+        .is_ok_and(|keys| keys.split(',').any(|item| !key.is_empty() && item == key));
+    if live {
+        offline = None;
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.liveKey",value:key});
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.liveHost",value:"rust"});
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.summary",value:summary});
+    }
     body.dataSetter(kw!{destination_path:"_gramlot.gallery.panel",value:"example"});
     body.dataController(kw! {script:"gramlot.gallery_view?.mount()",
         _init:true});
@@ -257,22 +265,25 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             action:"document.getElementById('gallery-offline-file').click()"});
     }
     header.p(kw! {margin:"0",padding:"0.5rem 0.75rem",line_height:"1.45",background:"var(--gramlot-surface-subtle)",
-        border_top:"1px solid var(--gramlot-border)"}).set_text(format!("{summary}::[en]"));
+        border_top:"1px solid var(--gramlot-border)"}).set_text(if live { "^.summary".to_owned() } else { format!("{summary}::[en]") });
+    let detail = files
+        .iter()
+        .find(|(ext, _)| *ext == ".md")
+        .map_or("Open Code to compare the source with the result in Example.::[en]", |v| v.1);
+    if live {
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.explanation",value:detail.split("::[en").next().unwrap_or(detail)});
+    }
     let mut tabs = body.tabContainer(kw! {tabMode:"underline",selectedPage:"^_gramlot.gallery.panel",flex:1,min_height:0});
     let mut example =
         tabs.contentPane(kw! {title:"Example",pageName:"example",overflow:"auto",height:"100%"});
     for child in nodes {
         example.append_element(child);
     }
-    let detail = files
-        .iter()
-        .find(|(ext, _)| *ext == ".md")
-        .map_or("Open Code to compare the source with the result in Example.::[en]", |v| v.1);
     tabs.contentPane(
         kw! {title:"Description",pageName:"explanation",overflow:"auto",height:"100%"},
     )
     .pre(kw! {padding:"1rem",white_space:"pre-wrap"})
-    .set_text(detail);
+    .set_text(if live { "^_gramlot.gallery.explanation" } else { detail });
     let mut code = tabs.contentPane(kw! {title:"Code",pageName:"code",height:"100%"});
     let mut sources = code.tabContainer(kw! {id:"gallery-sources",tabMode:"underline",height:"100%",
         selectedPage:"^_gramlot.gallery.sourceLanguage"});

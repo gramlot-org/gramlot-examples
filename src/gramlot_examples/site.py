@@ -14,6 +14,7 @@ import importlib
 import json
 from dataclasses import replace
 import os
+import re
 from importlib.resources import files
 from pathlib import Path
 
@@ -131,6 +132,13 @@ def applications(server, remote_edit=False):
 
     mounts = [dict(code="galleries", mount="", pages=START, app_class=InvoiceGallery if invoices else Galleries,
                    remote_edit=remote_edit)]
+    if os.getenv("GRAMLOT_LIVE_CODE") == "1":
+        mounts[0]["reload"] = True
+    if folder := os.getenv("GRAMLOT_LIVE_DIR"):
+        mounts[0]["assets"] = {
+            f"/gallery-live/{key}.json": {"file": Path(folder) / f"{key}.json", "type": "application/json"}
+            for key in os.getenv("GRAMLOT_LIVE_LESSONS", "").split(",") if re.fullmatch(r"[a-zA-Z0-9_-]+", key)
+        }
     if mobile is not None:
         mounts.append(mobile)
     if server in WEBSOCKET_SERVERS:

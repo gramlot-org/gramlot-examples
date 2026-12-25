@@ -11,6 +11,19 @@ from .collections import collections as gallery_collections
 MARKDOWN_FILE_LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|/)(?P<path>[^)\s#]+)\.md(?:#[^)\s]*)?\)", re.IGNORECASE)
 
 
+def lesson_links(lesson, text, exists):
+    def address(link):
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(lesson), link["path"]))
+        path = re.sub(r"(^|/)README$", rf"\g<1>{INDEX}", path)
+        suffixes = (".py", ".md") if posixpath.basename(path) == INDEX else (".py",)
+        if path.startswith("../") or not any(exists(path + suffix) for suffix in suffixes):
+            return link[0]
+        if posixpath.basename(path) == INDEX and not exists(path + ".py"):
+            path = f"{INDEX}#{path}"
+        return f']({lesson_url(path)} "gallery")'
+    return MARKDOWN_FILE_LINK.sub(address, text)
+
+
 def gallery_application_class(adapter_class):
     """Return the application class of a gallery for ``adapter_class``.
 
@@ -56,17 +69,7 @@ class LessonFiles:
         the pages folder. The path of a link starts from the folder of ``lesson``. The file ``README.md`` of
         a folder is the text of the introduction ``00-index`` of that folder. A link to the Markdown file
         ``00-index.md`` of a folder is the path of that introduction. A link to another file does not change."""
-        def address(link):
-            path = posixpath.normpath(posixpath.join(posixpath.dirname(lesson), link["path"]))
-            path = re.sub(r"(^|/)README$", rf"\g<1>{INDEX}", path)
-            suffixes = (".py", ".md") if posixpath.basename(path) == INDEX else (".py",)
-            if path.startswith("../") or not any(self.storage.node(f"{self.code}:{path}{suffix}").exists()
-                                                 for suffix in suffixes):
-                return link[0]
-            if posixpath.basename(path) == INDEX and not self.storage.node(f"{self.code}:{path}.py").exists():
-                path = f"{INDEX}#{path}"
-            return f']({lesson_url(path)} "gallery")'
-        return MARKDOWN_FILE_LINK.sub(address, text)
+        return lesson_links(lesson, text, lambda path: self.storage.node(f"{self.code}:{path}").exists())
 
     def lesson_document(self, lesson):
         """Return the Python file of ``lesson``: its ``content``, its ``revision`` and ``writable``.

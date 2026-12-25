@@ -54,7 +54,7 @@ export const galleryLesson = Base => class extends Base {
         bar.h2((lessonTitle ?? card.title) + '::[en]', {title:card.title + '::[en]', margin:'0', font_size:'1.08rem', line_height:'1.3', overflow_wrap:'anywhere'});
         const actions = bar.div({class:'gallery-lesson-actions', display:'flex', align_items:'center',
             gap:'0.25rem', margin_left:'auto', style:'--gramlot-button-padding:4px'});
-        header.p(card.description + '::[en]', {margin:'0', padding:'0.5rem 0.75rem', line_height:'1.45',
+        header.p(texts.getItem('liveKey') ? '^.summary' : card.description + '::[en]', {margin:'0', padding:'0.5rem 0.75rem', line_height:'1.45',
             background:'var(--gramlot-surface-subtle)', border_top:'1px solid var(--gramlot-border)'});
         if (direct) {
             actions.a({id:'gallery-direct-link', href:direct, target:'_blank', rel:'noopener', hidden:true});
@@ -79,7 +79,7 @@ export const galleryLesson = Base => class extends Base {
             if (name === 'javascript' && this.remoteEdit) this.javascriptEditor(file, lesson, language);
             else file.codeMirror({value: `^.${name}`, language, readonly: true, height: '100%', box_height: '100%'});
         }
-        const offline = this.offlineLesson?.(lesson);
+        const offline = !texts.getItem('liveKey') && this.offlineLesson?.(lesson);
         if (offline) {
             const pane = files.contentPane({title:'Serverless', pageName:'serverless', icon:icons.serverless ?? '', icon_size:16, overflow:'auto',
                 padding:'12px', height:'100%'});

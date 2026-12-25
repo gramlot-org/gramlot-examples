@@ -133,8 +133,14 @@ export async function applications(server, remoteEdit = false) {
     const directory = process.env.GRAMLOT_SITE_ICON_DIRECTORY ?? join(process.env.XDG_STATE_HOME ??
         join(homedir(), '.local', 'state'), 'gramlot', 'newgallery', 'icons');
     const mounts = [{code: 'galleries', mount: '', pages: START, appClass: Galleries, remoteEdit,
-        server: new GalleryServer(START, {collections, reload: remoteEdit, siteIconDirectory: directory}),
+        server: new GalleryServer(START, {collections, reload: remoteEdit || process.env.GRAMLOT_LIVE_CODE === '1',
+            siteIconDirectory: directory}),
         ...(db ? {db} : {})}];
+    if (process.env.GRAMLOT_LIVE_DIR) {
+        const keys = (process.env.GRAMLOT_LIVE_LESSONS ?? '').split(',').filter(key => /^[a-zA-Z0-9_-]+$/.test(key));
+        mounts[0].assets = Object.fromEntries(keys.map(key => [`/gallery-live/${key}.json`,
+            {file:join(process.env.GRAMLOT_LIVE_DIR, key + '.json'), type:'application/json'}]));
+    }
     if (mobile) mounts.push(mobile);
     return mounts;
 }
