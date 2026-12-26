@@ -1,195 +1,178 @@
-name: Test gallery images
-
+# REVIEW ONLY. For a separate, temporary branch based on the verified head.
+# On that branch only, replace .github/workflows/gallery-images.yml. No push event.
+# Pin final workflow artifact IDs and SHA-256 values after independent review.
+name: Verify or promote only the tested Gallery images
 on:
   workflow_dispatch:
-  push:
-    branches: [develop]
-
-permissions:
-  contents: read
-
+    inputs:
+      action:
+        description: Verify only, merge only, or copy images after merge
+        type: choice
+        options: [verify, merge, promote]
+        default: verify
+        required: true
+      confirmation:
+        description: For a write action enter its name followed by a space and the full tested SHA
+        required: false
+        type: string
+permissions: {}
+concurrency:
+  group: gallery-96-promotion
+  cancel-in-progress: false
+env:
+  PR: '96'
+  BASE: 8e4425b7502b20ef1be1d279649720c94c008e0a
+  REVISION: 80b74f9208696f49c6945752e969d0131cc5dac7
+  TREE: 751f1d3e84797170eda1514e0951372877be96ae
+  TESTS: '51783349937'
+  RUN: '51783346724'
+  TEST_ATTEMPT: '1'
+  IMAGE_ATTEMPT: '1'
+  TEST_JOBS: '["Against gramlot main (informative)","Browser check of every page (Chromium)","Documentation","JavaScript (bun)","JavaScript (node)","Python 3.11","Python 3.12","deployment-contract"]'
+  IMAGE_JOBS: '["galleries"]'
+  DISTRIBUTIONS_ARCHIVE_SHA: '284603b1daeed96641686e270ed4856757ac6b93204cd1fed531d073f070302c'
+  IMAGE_ARTIFACT: '17849272782'
+  IMAGE_ARCHIVE_SHA: '0d1c65cf795e5f72fe8a1307d5856ec12f3f40792f77daf491e2d05c0d02661c'
+  OFFLINE_ARCHIVE_SHA: '73ca9250d993694a45196a0ea9f381bdf7ca8e93be0b647795cdacd88a75434e'
+  EDITORIAL_ARCHIVE_SHA: '26396add65cdb6c005da02744b41642c11d9a1807eb6e8362ccf6ad30616a04a'
+  PYTHON_DIGEST: 'sha256:e2ce015344c57b880e03eced4b84764f03700b43e09dfdc224a43a10305604b3'
+  NODE_DIGEST: 'sha256:1bf4da84f15198a1b3afa8ac0869094e3bd0227e41b1cbf9da89ef6f4aae11ad'
+  RUST_DIGEST: 'sha256:358eb1ad081d2aa1bd52b7a3cabb54cd003f782bf1b538b7bbeb4dfa6483848c'
+  GH_REPO: gramlot-org/gramlot-examples
 jobs:
-  galleries:
+  verify:
+    if: github.repository == 'gramlot-org/gramlot-examples' && github.ref == 'refs/heads/codex/gallery-promote-96'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 10
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: gramlot/gramlot-examples
-    env:
-      GRAMLOT_JS: ${{ github.workspace }}/gramlot/gramlot/js
-      GRAMLOT_JS_SERVER: ${{ github.workspace }}/gramlot/gramlot-js-server
-      GRAMLOT_PY_SERVER: ${{ github.workspace }}/gramlot/gramlot-py-server
-      GRAMLOT_RUST_SERVER: ${{ github.workspace }}/gramlot/gramlot-rust-server
-      ASQUEEL_JS: ${{ github.workspace }}/asqueel/asqueel-js
+      actions: read
+      pull-requests: read
     steps:
-      - name: Check capacity
-        working-directory: ${{ github.workspace }}
+      - name: Gate on exact PR, tree, source, runs and artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ inputs.action }}
+          CONFIRMATION: ${{ inputs.confirmation }}
         run: |
-          df -Pm . | tail -1 > "$RUNNER_TEMP/space.log"
-          echo "OUT=$RUNNER_TEMP/candidate" >> "$GITHUB_ENV"
-          test "$(uname -m)" = x86_64
-          df -h .
-          test "$(df -Pm . | awk 'END {print $4}')" -ge 12288
+          set -euo pipefail
+          if [[ "$ACTION" != verify ]]; then test "$CONFIRMATION" = "$ACTION $REVISION"; fi
+          test "$(gh api "repos/$GH_REPO/git/commits/$REVISION" --jq .tree.sha)" = "$TREE"
+          gh api "repos/$GH_REPO/pulls/$PR" > pr.json
+          jq -e '.head.sha==env.REVISION and .head.repo.full_name==env.GH_REPO and .base.ref=="develop" and .draft==false' pr.json
+          if [[ "$ACTION" = promote ]]; then
+            jq -e '.merged==true' pr.json
+            merge=$(jq -er .merge_commit_sha pr.json)
+            test "$(gh api "repos/$GH_REPO/commits/develop" --jq .sha)" = "$merge"
+            test "$(gh api "repos/$GH_REPO/git/commits/$merge" --jq .tree.sha)" = "$TREE"
+          else
+            jq -e '.state=="open" and .base.sha==env.BASE and .mergeable==true' pr.json
+            test "$(gh api "repos/$GH_REPO/commits/develop" --jq .sha)" = "$BASE"
+            test "$(gh api "repos/$GH_REPO/commits/$(jq -er .merge_commit_sha pr.json)" --jq .commit.tree.sha)" = "$TREE"
+          fi
+          for pair in "$TESTS:tests.yml" "$RUN:gallery-images.yml"; do
+            id=${pair%:*}
+            if [[ "$id" == "$TESTS" ]]; then
+              attempt="$TEST_ATTEMPT"
+              expected="$TEST_JOBS"
+            else
+              attempt="$IMAGE_ATTEMPT"
+              expected="$IMAGE_JOBS"
+            fi
+            gh api "repos/$GH_REPO/actions/runs/$id" | jq -e --arg attempt "$attempt" --arg path ".github/workflows/${pair#*:}" '
+              .path==$path and .head_sha==env.REVISION and .head_repository.full_name==env.GH_REPO and
+              .head_branch=="codex/gallery-instant" and .event=="workflow_dispatch" and .conclusion=="success" and
+              (.run_attempt|tostring)==$attempt'
+            gh api "repos/$GH_REPO/actions/runs/$id/attempts/$attempt/jobs?per_page=100" | jq -e --argjson expected "$expected" '
+              .total_count==(.jobs|length) and ([.jobs[].name]|sort)==($expected|sort) and
+              all(.jobs[]; .conclusion=="success" and all(.steps[]; .conclusion!="failure"))'
+          done
+          gh api "repos/$GH_REPO/actions/runs/$RUN/artifacts" > artifacts.json
+          check() {
+            jq -e --arg n "$1" --arg d "sha256:$2" --arg id "${3:-}" '
+              [.artifacts[] | select(.name==$n and .expired==false and .digest==$d and
+                ($id=="" or (.id|tostring)==$id))] | length==1' artifacts.json
+          }
+          check "images-$RUN-$IMAGE_ATTEMPT" "$IMAGE_ARCHIVE_SHA" "$IMAGE_ARTIFACT"
+          check "offline-$REVISION-$IMAGE_ATTEMPT" "$OFFLINE_ARCHIVE_SHA"
+          check "distributions-$IMAGE_ATTEMPT" "$DISTRIBUTIONS_ARCHIVE_SHA"
+          check "editorial-$REVISION-$IMAGE_ATTEMPT" "$EDITORIAL_ARCHIVE_SHA"
+          for digest in "$PYTHON_DIGEST" "$NODE_DIGEST" "$RUST_DIGEST"; do
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          done
+  merge:
+    if: inputs.action == 'merge'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the reviewed SHA through the PR API without bypass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/develop" --jq .sha)" = "$BASE"
+          gh api -X PUT "repos/$GH_REPO/pulls/$PR/merge" -f sha="$REVISION" -f merge_method=merge > result.json
+          jq -e '.merged==true' result.json
+          merge=$(jq -er .sha result.json)
+          test "$(gh api "repos/$GH_REPO/git/commits/$merge" --jq .tree.sha)" = "$TREE"
+          echo "Merge $merge verified tree $TREE" >> "$GITHUB_STEP_SUMMARY"
+  promote:
+    if: inputs.action == 'promote'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      packages: write
+      actions: read
+      contents: read
+    steps:
+      - name: Verify the pinned archive and every local manifest without candidate execution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends skopeo
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          path: gramlot/gramlot-examples
-          persist-credentials: false
-
-      # These public Rust sources can be overridden for a candidate build.
-      - name: Check out the candidate source repositories
-        env:
-          RUST_REPO: ${{ vars.GALLERY_RUST_REPO || 'gramlot-org/gramlot-rust-server' }}
-          ASQUEEL_RS_REPO: ${{ vars.GALLERY_ASQUEEL_RS_REPO || 'asqueel-org/asqueel-rs' }}
-          BAG_RS_REPO: ${{ vars.GALLERY_BAG_RS_REPO || 'genro-org/genro-bag-rs' }}
-          CORE_REF: ${{ vars.GALLERY_CORE_REF }}
-          JS_REF: ${{ vars.GALLERY_JS_REF }}
-          PY_REF: ${{ vars.GALLERY_PY_REF }}
-          RUST_REF: ${{ vars.GALLERY_RUST_REF }}
-          ASQUEEL_JS_REF: ${{ vars.GALLERY_ASQUEEL_JS_REF }}
-          ASQUEEL_RS_REF: ${{ vars.GALLERY_ASQUEEL_RS_REF }}
-          BAG_RS_REF: ${{ vars.GALLERY_BAG_RS_REF }}
-          TOOLBOX_REF: ${{ vars.GALLERY_TOOLBOX_REF }}
-        run: |
-          : "${RUST_REPO:?Set the GALLERY_RUST_REPO repository variable}"
-          : "${ASQUEEL_RS_REPO:?Set the GALLERY_ASQUEEL_RS_REPO repository variable}"
-          : "${BAG_RS_REPO:?Set the GALLERY_BAG_RS_REPO repository variable}"
-          mkdir "$OUT"
-          : "${CORE_REF:=df10b9d4271ccb1ca19ecac8f92a62445a42572a}"
-          : "${JS_REF:=1087cdf6ee568d25170b1c7fd7f8914d51e5ac47}"
-          : "${PY_REF:=e1ae9c45a5324b7d5574622fb9a802b15346221b}"
-          : "${RUST_REF:=1f6d383dcf499320981df097077457e73adbd004}"
-          : "${ASQUEEL_JS_REF:=4b846e5a0af7df35a8793c2a74136d2d75725018}"
-          : "${ASQUEEL_RS_REF:=410ed596f8ef5f87aed29149d3db252ab6b1c74b}"
-          : "${BAG_RS_REF:=c3ad1e70e7aa10a70837ffc5f6caf8b372edecc7}"
-          : "${TOOLBOX_REF:=85ae0d4495f3e610da413a032cf37baf404da381}"
-          if [[ "$GITHUB_REF" == refs/heads/develop ]]; then
-            CORE_REF=develop PY_REF=develop RUST_REF=develop JS_REF=develop
-          fi
-          echo "$GITHUB_REPOSITORY $GITHUB_SHA" > "$OUT/sources"
-          source_checkout() {
-            local repo="$1" ref="$2" dest="$GITHUB_WORKSPACE/$3"
-            [[ "$repo" =~ ^[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+$ && "$repo" != */.. && "$repo" != */. ]] || return 1
-            [[ "$ref" =~ ^[0-9a-f]{40}$ || "$ref" == develop ]] || return 1
-            git init -q "$dest"
-            git -C "$dest" fetch --depth=1 -- "https://github.com/$repo.git" "$ref"
-            git -C "$dest" checkout -q --detach FETCH_HEAD
-            [[ "$ref" == develop ]] || test "$(git -C "$dest" rev-parse HEAD)" = "$ref"
-            printf '%s %s\n' "$repo" "$(git -C "$dest" rev-parse HEAD)" >> "$OUT/sources"
-          }
-          modules=genro_ng/meta-genro-modules/sub-projects
-          source_checkout gramlot-org/gramlot "$CORE_REF" gramlot/gramlot
-          source_checkout gramlot-org/gramlot-js-server "$JS_REF" gramlot/gramlot-js-server
-          source_checkout gramlot-org/gramlot-py-server "$PY_REF" gramlot/gramlot-py-server
-          source_checkout "$RUST_REPO" "$RUST_REF" gramlot/gramlot-rust-server
-          source_checkout asqueel-org/asqueel-js "$ASQUEEL_JS_REF" asqueel/asqueel-js
-          source_checkout "$ASQUEEL_RS_REPO" "$ASQUEEL_RS_REF" asqueel/asqueel-rs
-          source_checkout "$BAG_RS_REPO" "$BAG_RS_REF" "$modules/genro-bag-rs"
-          source_checkout genro-org/genro-toolbox "$TOOLBOX_REF" "$modules/genro-toolbox"
-          test -f "$GITHUB_WORKSPACE/$modules/genro-toolbox/rs/Cargo.toml"
-          node -e "if (!require(process.env.ASQUEEL_JS + '/package.json').exports['./adapters/postgres']) throw Error('Asqueel JS must export its PostgreSQL adapter')"
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '22'
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
-        with:
-          python-version: '3.12'
-
-      - name: Resolve current stable Python dependencies
-        id: stable
-        run: |
-          version=$(jq -er .version package.json)
-          latest=$(curl -fsSL --retry 3 https://pypi.org/pypi/gramlot-examples/json | jq -er .info.version)
-          echo "Examples $version, latest stable $latest"
-          test "$version" = "$(printf '%s\n' "$latest" "$version" | sort -V | tail -1)"
-          echo "gramlot-examples==$version" >> "$RUNNER_TEMP/stable.txt"
-          for dep in kajenn-db asqueel gramlot gramlot-py-server asqueel-migration; do
-            v=$(curl -fsSL --retry 3 "https://pypi.org/pypi/$dep/json" | jq -er .info.version)
-            case "$dep" in
-              gramlot|gramlot-py-server)
-                candidate=$(python -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1],"rb"))["project"]["version"])' "../$dep/pyproject.toml")
-                test "$candidate" = "$(printf '%s\n' "$v" "$candidate" | sort -V | tail -1)"
-                v=$candidate ;;
-              kajenn-db) test "$(printf '%s\n' 0.12.0 "$v" | sort -V | tail -1)" = "$v" ;;
-            esac
-            echo "$dep==$v" | tee -a "$RUNNER_TEMP/stable.txt"
-          done
-          python -m pip install --dry-run --ignore-installed -c "$RUNNER_TEMP/stable.txt" 'kajenn-db[asqueel]' 'asqueel[postgresql,migration]'
-      - name: Prepare the shared runtime and Chromium
-        run: |
-          install=(npm install --no-save --package-lock=false --no-audit --no-fund --install-links=false)
-          "${install[@]}" --prefix "$GRAMLOT_JS"
-          "${install[@]}" --prefix "$GRAMLOT_JS/../tools/gramlot-builder"
-          npm --prefix "$GRAMLOT_JS" run build
-          "${install[@]}" --prefix "$ASQUEEL_JS" --omit=dev
-          "${install[@]}" --prefix "$GRAMLOT_JS_SERVER" "$GRAMLOT_JS" "$PWD" "$ASQUEEL_JS"
-          "${install[@]}" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless" "$GRAMLOT_JS_SERVER/server" "$ASQUEEL_JS" playwright
-          "${install[@]}" --prefix "$GRAMLOT_RUST_SERVER" "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/serverless"
-          npx --no-install playwright install --with-deps chromium
-          # Tree RPC results carry the candidate Gramlot resolver class.
-          python -m pip install "$GRAMLOT_JS/.."
-
-      - name: Build packages, verify offline galleries and build three Linux images
-        run: |
-          cat "$OUT/sources"
-          (while true; do df -Pm . | tail -1 >> "$RUNNER_TEMP/space.log"; sleep 10; done) &
-          monitor=$!
-          trap 'kill "$monitor" || true; awk "NR==1 {start=\$4; low=\$4} \$4<low {low=\$4} END {print \"Sampled delta MiB\", start-low, \"min free MiB\", low}" "$RUNNER_TEMP/space.log"' EXIT
-          time bash deploy/galleries/production.sh
-      - name: Test the three images on PostgreSQL and Chromium
-        timeout-minutes: 30
-        run: |
-          (while true; do df -Pm . | tail -1 >> "$RUNNER_TEMP/space.log"; sleep 10; done) &
-          monitor=$!
-          trap 'kill "$monitor" || true; awk "NR==1 {start=\$4; low=\$4} \$4<low {low=\$4} END {print \"Sampled delta MiB\", start-low, \"min free MiB\", low}" "$RUNNER_TEMP/space.log"' EXIT
-          local_dir=deploy/galleries/local
-          stage=$(mktemp -d "$PWD"/deploy/galleries/candidate.XXXXXXXX)
-          # Keep fixture scripts at the same relative depth. Only password volumes remain.
-          cp -R "$local_dir/." "$stage/"
-          sed -i '\|:/gallery-shared/|d' "$stage/compose.yaml"
-          if grep -Eq '^[[:space:]]+- .*:/gallery-shared' "$stage/compose.yaml"; then exit 1; fi
-          GALLERY_CHECK_EDITORIAL=1 bash "$stage/test-images.sh"
-      - name: Seal tested image manifests and record artifact sizes
-        run: |
-          (while true; do df -Pm . | tail -1 >> "$RUNNER_TEMP/space.log"; sleep 10; done) &
-          monitor=$!
-          trap 'kill "$monitor" || true; awk "NR==1 {start=\$4; low=\$4} \$4<low {low=\$4} END {print \"Sampled delta MiB\", start-low, \"min free MiB\", low}" "$RUNNER_TEMP/space.log"' EXIT
-          bash deploy/galleries/seal.sh
-          cd "$OUT/images"
+          gh api "repos/$GH_REPO/actions/artifacts/$IMAGE_ARTIFACT/zip" > bundle.zip
+          echo "$IMAGE_ARCHIVE_SHA  bundle.zip" | sha256sum -c -
+          unzip -q bundle.zip -d bundle
+          cd bundle
+          grep -Fx "$GITHUB_REPOSITORY $REVISION" sources
           sha256sum -c SHA256SUMS --quiet
-          cat *.digest serverless.sha256
-          du -sb */ ../serverless.zip
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: editorial-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/candidate/editorial
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: offline-${{ github.sha }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/candidate/serverless.zip
-            ${{ runner.temp }}/candidate/serverless.sha256
-          retention-days: 3
-          if-no-files-found: error
-          compression-level: 0
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        id: upload
-        with:
-          name: images-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/candidate/images
-          retention-days: 3
-          if-no-files-found: error
-          compression-level: 0
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: distributions-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/candidate/distributions
-          retention-days: 3
-          if-no-files-found: error
-          compression-level: 0
+          for app in python node rust; do
+            ref="${app^^}_DIGEST"
+            test "$(cat "$app.digest")" = "${!ref}"
+            test "$(skopeo manifest-digest "$app/manifest.json")" = "${!ref}"
+            config=$(jq -er '.config.digest | select(test("^sha256:[0-9a-f]{64}$")) | split(":")[1]' "$app/manifest.json")
+            test "$(sha256sum "$app/$config" | cut -d' ' -f1)" = "$config"
+            test "$(jq -er '.config.Labels["org.opencontainers.image.revision"]' "$app/$config")" = "$REVISION"
+          done
+      - name: Copy existing images without rebuilding or mutating previous tags
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd bundle
+          auth="$RUNNER_TEMP/registry.json"
+          trap 'rm -f "$auth"' EXIT
+          echo "$TOKEN" | skopeo login --authfile "$auth" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          unset TOKEN
+          tag="$REVISION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          for app in python node rust; do
+            repo="ghcr.io/$GITHUB_REPOSITORY_OWNER/gramlot-gallery-$app"
+            skopeo list-tags --authfile "$auth" "docker://$repo" | jq -e --arg tag "$tag" '(.Tags|index($tag))==null'
+          done
+          for app in python node rust; do
+            repo="ghcr.io/$GITHUB_REPOSITORY_OWNER/gramlot-gallery-$app"
+            ref="${app^^}_DIGEST"
+            digest="${!ref}"
+            skopeo copy --authfile "$auth" --preserve-digests "dir:$app" "docker://$repo:$tag"
+            skopeo inspect --authfile "$auth" --raw "docker://$repo:$tag" > remote.json
+            test "$(skopeo manifest-digest remote.json)" = "$digest"
+            echo "$repo@$digest" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          cat sources serverless.sha256 >> "$GITHUB_STEP_SUMMARY"
