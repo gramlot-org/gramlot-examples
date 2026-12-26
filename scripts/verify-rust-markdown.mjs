@@ -2,6 +2,13 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {guide, lessons} from '../src/gramlot_examples/gallery/guide.js';
+
+// The source-less nested customer iframe has a profile but no lesson tabs.
+const pages = guide.flatMap(section => section.groups.flatMap(group => group.pages));
+const urls = new Set(pages.filter(page => !page.runtimes || page.runtimes.includes('rs'))
+    .flatMap(page => page.variants.map(key => '/' + lessons.get(key).path)));
+assert.equal(urls.size, 184);
 const root = 'src/gramlot_examples';
 const manifest = JSON.parse(readFileSync(join(root, 'resources/localization/markdown.json')));
 const rows = JSON.parse(readFileSync(join(process.argv[2], 'translations.json')));
@@ -22,7 +29,8 @@ for (const [file, info] of Object.entries(manifest)) {
     else parts.splice(pages, 1);
     const path = parts.join('/');
     const url = '/' + path + '/' + name.slice(0,-3);
-    if (!Object.hasOwn(profiles, url)) continue;
+    if (!urls.has(url)) continue;
+    assert.ok(Object.hasOwn(profiles, url), url);
     const matches = Object.keys(rows[lang]).filter(k => k.endsWith('::[en' + url + ']'));
     assert.equal(matches.length, 1, file);
     assert.equal(rows[lang][matches[0]], raw.toString().trim(), file);
