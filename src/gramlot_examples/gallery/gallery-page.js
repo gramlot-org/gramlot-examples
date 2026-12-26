@@ -39,7 +39,7 @@ export function galleryPageClass(Base) {
         // The browser logic in `gallery_page.js`, beside this file.
         static sourceIcons = {...sourceIcons, serverless:logo};
         static module_url = import.meta.url;
-        static js_requires = 'gallery_page,gallery_view';
+        static js_requires = 'gallery_page,editorial,gallery_view';
         static css_requires = 'tree-inset';
 
         get lessonGallery() {
@@ -120,6 +120,13 @@ export function galleryPageClass(Base) {
 
         lessonTexts(lesson, card) {
             const texts = new Bag();
+            const approved = process.env.GRAMLOT_EDITORIAL_KEYS;
+            if ((approved || process.env.GRAMLOT_LIVE_LESSONS)?.split(',').includes(card.key)) {
+                texts.setItem('liveKey', card.key);
+                if (approved) texts.setItem('approvedOnly', true);
+                else if (process.env.GRAMLOT_LIVE_CODE === '1') texts.setItem('liveHost', 'javascript');
+                texts.setItem('summary', card.description);
+            }
             const files = [['explanation', '.md'], ...this.constructor.codeFiles.map(([caption, suffix]) => [caption.toLowerCase(), suffix])];
             for (const [name, suffix] of files) {
                 const resource = suffix === '.md' ? markdownPath(this.lessonGallery.pagesRoot, lesson + suffix, this.language) : lesson + suffix;

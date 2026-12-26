@@ -19,11 +19,30 @@ function translateNavigation(branch) {
     }
 }
 
+function updateNavigation(navigation, entry) {
+    const branch = navigation.getNode(entry.groupKey);
+    if (!branch || navigation.getNode('overview').attr.url !== '#' + entry.mount) return;
+    for (const item of branch.value.getNodes()) {
+        const choices = variants(item);
+        const variant = choices.find(v => v.key === entry.key && v.url.split('?')[0] === '/' + entry.path);
+        if (!variant) continue;
+        navigation.getNode('overview').setAttr({heading:entry.section, intro:entry.overview});
+        branch.setAttr({title:entry.group});
+        branch.value.getNode('overview').setAttr({heading:entry.group, intro:entry.intro});
+        variant.title = entry.title;
+        variant.tags = entry.tags;
+        const tags = choices.flatMap(v => [v.key, v.title, ...(v.tags ?? [])]);
+        item.setAttr({title:entry.heading, hint:entry.hint, variants:JSON.stringify(choices),
+            tags:tags.join(' '), description:entry.hint || choices.map(v => v.title).join(' · ')});
+        return;
+    }
+}
+
 function overview(pane, entry, navigation) {
-    const {heading, intro} = entry.node.attr;
+    const binding = '^index.navigation.' + entry.path + '?';
     const main = pane.main({padding:'1.25rem', max_width:'62rem', overflow:'auto', height:'100%', box_sizing:'border-box'});
-    main.h1(heading);
-    main.p(intro);
+    main.h1(binding + 'heading');
+    main.p(binding + 'intro');
     const group = entry.path.split('.')[0];
     const home = group === 'overview';
     if (group === 'grid') {
@@ -39,10 +58,13 @@ function overview(pane, entry, navigation) {
         if (child.label === 'overview') continue;
         const path = home ? child.label+'.overview' : group+'.'+child.label;
         const item = list.div({min_width:0});
-        item.button(child.attr.title).dataController({func:"gramlot.gallery_index.selectPage", path});
-        const text = home ? child.value.getNode('overview').attr.intro :
-            child.attr.hint || variants(child).map(v => v.title).join(' · ');
-        item.p((child.attr.server ? label('Server') + ' · ' : '') + text, {margin:'0.45rem 0'});
+        item.button('^index.navigation.' + (home ? child.label : path) + '?title').dataController({func:"gramlot.gallery_index.selectPage", path});
+        if (!home && !child.attr.description) {
+            child.setAttr({description:child.attr.hint || variants(child).map(v => v.title).join(' · ')});
+        }
+        const text = item.p({margin:'0.45rem 0'});
+        if (child.attr.server) text.span(label('Server') + ' · ');
+        text.span('^index.navigation.' + path + (home ? '?intro' : '?description'));
     }
 }
 
@@ -65,7 +87,7 @@ function createEntry(node, entry) {
 
 gramlot.addProxy('gallery_index', {
     selectPage(node, {path}) { node.SET("index.navigationSelection", path); },
-    mountGuide(node) {
+    mountGuide(node, {liveKeys = '', approvedOnly = false} = {}) {
         // The enclosing gallery already provides Settings in its header.
         node.SET('index.standalone', window.parent === window);
         const search = node.parentNode.value.getNode('frame.left').value.forEach(item => {
@@ -73,6 +95,7 @@ gramlot.addProxy('gallery_index', {
         }, {deep:true});
         search.setAttr({placeholder:label('Search'), aria_label:label('Search')});
         translateNavigation(node.GET('.navigation'));
+        if (liveKeys) gramlot.galleryLabels.watchIndex(liveKeys, approvedOnly, entry => updateNavigation(node.GET('.navigation'), entry));
         mountIndexPage(gramlot.src.renderer, node.parentNode, undefined, undefined,
             {createEntry:entry => createEntry(node, entry)});
     },

@@ -72,7 +72,20 @@ function updateBars(doc) {
 }
 
 gramlot.addProxy('logic', {
-    setupGalleryBars(node) {
+    setupGalleryBars(node, {liveKeys = '', approvedOnly = false} = {}) {
+        if (liveKeys) gramlot.galleryLabels.watchIndex(liveKeys, approvedOnly, entry => {
+            for (const item of node.GET('.searchIndex').getNodes()) {
+                const url = item.attr.key.split('|')[1].split('?')[0];
+                if (url === '/' + entry.path) {
+                    item.setAttr({tags:entry.tags.join(' ')});
+                    item.setValue([entry.title, entry.key, entry.heading, entry.section + ' › ' + entry.group].join(' · '));
+                } else if (url === '#' + entry.mount) {
+                    item.setValue('Overview · ' + entry.section);
+                } else if (url === '#' + entry.mount + '-' + entry.groupKey) {
+                    item.setValue('Overview · ' + entry.section + ' › ' + entry.group);
+                }
+            }
+        });
         const captions = node.GET('.captions');
         for (const item of captions.getNodes()) {
             captions.setItem(item.label, gramlot.galleryLabels.text(item.getValue()));
@@ -94,7 +107,7 @@ gramlot.addProxy('logic', {
                 continue;
             }
             const title = name.toLowerCase();
-            const text = title + ' ' + id.slice(id.indexOf('|') + 1).split('?')[0].toLowerCase();
+            const text = title + ' ' + (item.attr.tags ?? '').toLowerCase() + ' ' + id.slice(id.indexOf('|') + 1).split('?')[0].toLowerCase();
             if (!words.every(word => text.includes(word))) continue;
             const rank = title.split(' · ')[1] === query ? 0 : title.startsWith(query) ? 1 : 2;
             rows.push({id, name, rank});

@@ -39,3 +39,6 @@ editable_id=$(docker compose run -d --no-deps -p 127.0.0.1::8080 python gramlot-
 editable_url=$(origin "$(docker port "$editable_id" 8080/tcp)")
 node ../../../scripts/verify_python_remote_edit.mjs "$editable_url" "$python_url"
 sh check-images.sh "$python_url" "$node_url" "$rust_url"
+if [ "${GALLERY_CHECK_EDITORIAL:-}" = 1 ]; then
+    bash check-editorial.sh
+fi

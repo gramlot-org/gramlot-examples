@@ -28,7 +28,7 @@ export function navigation(mount, unavailable = new Set(), byUrl) {
             intro:group.intro, heading:group.title});
         for (const page of group.pages) {
             const variants = page.variants.map(k => lessons.get(k)).filter(v => !unavailable.has(v.path))
-                .map(({key, title, path}) => ({key, title, url:lessonUrl('/' + path)}));
+                .map(({key, title, path, tags = []}) => ({key, title, tags, url:lessonUrl('/' + path)}));
             for (const variant of variants) byUrl?.set(variant.url, page.title);
             if (variants.length) branch.setItem(variants[0].key, null, {
                 title:page.title, url:variants[0].url, variants:JSON.stringify(variants),
