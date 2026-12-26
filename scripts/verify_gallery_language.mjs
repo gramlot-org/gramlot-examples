@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 
 async function verifySearch(page, origin) {
     const path = '/gallery/00-html_svg/01-html_basics/01-hello_world';
-    for (const query of ['你好，Gramlot！', '包含文本和列表的首页', 'e01', '概览']) {
+    for (const query of ['你好，Gramlot！', '包含文本和列表的首页', 'e01', 'heading', '概览']) {
         await page.goto(new URL('/?lang=zh', origin).href);
         const search = page.locator('#gallery-search input');
         await search.waitFor();

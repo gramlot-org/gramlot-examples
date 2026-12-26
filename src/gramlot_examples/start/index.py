@@ -1,6 +1,7 @@
 from genro_bag import Bag
 from gramlot import MultiFramePage
 import json
+import os
 from gramlot_examples.gallery.source_icons import LOGO
 from gramlot_examples.database_gallery.pages.index import Page as Database
 from gramlot_examples.asqueel_gallery.pages.index import Page as Asqueel
@@ -20,7 +21,7 @@ def search_choices(branch, frame, path):
             if "variants" in item.attr:
                 for variant in json.loads(item.attr["variants"]):
                     yield f"{variant['title']}::[en]", dict(
-                        key=f"{frame}|{variant['url']}", code=variant["key"],
+                        key=f"{frame}|{variant['url']}", code=variant["key"], tags=" ".join(variant["tags"]),
                         description=f"{item.attr['title']}::[en]", trail=trail)
             else:
                 yield f"{item.attr['title']}::[en]", dict(key=f"{frame}|{item.attr['url']}", trail=trail)
@@ -96,7 +97,8 @@ class Page(MultiFramePage):
         pass
 
     def center(self, pane):
-        pane.dataController(func="setupGalleryBars", _onStart=True)
+        pane.dataController(func="setupGalleryBars", _onStart=True, liveKeys=os.getenv("GRAMLOT_EDITORIAL_KEYS") or os.getenv("GRAMLOT_LIVE_LESSONS", ""),
+                            approvedOnly=bool(os.getenv("GRAMLOT_EDITORIAL_KEYS")))
         stack = pane.stackContainer(node_label="frames", height="100%", selectedPage="^.active")
         choices = Bag()
         for record, tree in zip(self.frames, self.search_trees, strict=True):

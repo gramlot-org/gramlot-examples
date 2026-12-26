@@ -236,6 +236,7 @@ test('the index pages and the start page', async () => {
     assert.equal(new Set(keys).size, keys.length);
     assert.ok(!keys.some(key => key.includes('02-visual_source')));
     const first = rows.find(row => row.attr.code === 'e01');
+    assert.ok(first.attr.tags.split(' ').includes('heading'));
     assert.equal(first.value, 'Hello, Gramlot!::[en]');
     assert.equal(first.attr.description, 'A first page with text and lists::[en]');
     assert.deepEqual(first.attr.trail, ['Base::[en]', 'HTML and SVG::[en]']);
@@ -482,7 +483,7 @@ for (const remoteEdit of [false, true]) {
 }
 
 test('GalleryPage is a page class with browser logic and framework styles', () => {
-    assert.ok(GalleryPage.js_requires === 'gallery_page,gallery_view' && GalleryPage.css_requires === 'tree-inset');
+    assert.ok(GalleryPage.js_requires === 'gallery_page,editorial,gallery_view' && GalleryPage.css_requires === 'tree-inset');
     assert.equal(GalleryPage.js_auto_requires, '{page}_aux');
     assert.equal(typeof GalleryPage.prototype.wrapperData, 'function');
     assert.equal(typeof GalleryPage.prototype.wrapperGallery, 'function');

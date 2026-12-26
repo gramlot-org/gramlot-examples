@@ -128,6 +128,7 @@ def test_the_index_pages_and_the_start_page():
     assert len(set(keys)) == len(keys)
     assert not any("02-visual_source" in key for key in keys)
     first = next(row for row in rows if row.attr.get("code") == "e01")
+    assert "heading" in first.attr["tags"].split()
     assert first.value == "Hello, Gramlot!::[en]"
     assert first.attr["description"] == "A first page with text and lists::[en]"
     assert first.attr["trail"] == ["Base::[en]", "HTML and SVG::[en]"]

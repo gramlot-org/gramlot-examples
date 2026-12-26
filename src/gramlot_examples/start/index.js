@@ -16,7 +16,7 @@ function* searchChoices(branch, frame, path) {
             const trail = path.map(title => title + '::[en]');
             if (item.attr.variants) {
                 for (const v of JSON.parse(item.attr.variants)) {
-                    yield [v.title + '::[en]', {key:frame + '|' + v.url, code:v.key,
+                    yield [v.title + '::[en]', {key:frame + '|' + v.url, code:v.key, tags:v.tags.join(' '),
                         description:item.attr.title + '::[en]', trail}];
                 }
             } else yield [item.attr.title + '::[en]', {key:frame + '|' + item.attr.url, trail}];
@@ -97,7 +97,8 @@ export class Page extends GalleryStart {
     }
 
     center(pane) {
-        pane.dataController({func:'setupGalleryBars', _onStart:true});
+        pane.dataController({func:'setupGalleryBars', _onStart:true, liveKeys:process.env.GRAMLOT_EDITORIAL_KEYS || process.env.GRAMLOT_LIVE_LESSONS || '',
+            approvedOnly:Boolean(process.env.GRAMLOT_EDITORIAL_KEYS)});
         const stack = pane.stackContainer({node_label:'frames', height:'100%', selectedPage:'^.active'});
         const choices = new Bag();
         let count = 0;

@@ -7,6 +7,15 @@ use gramlot_rust_server::{
 use serde_json::Value;
 use std::sync::OnceLock;
 
+fn live_keys() -> String {
+    std::env::var("GRAMLOT_EDITORIAL_KEYS").ok().filter(|s| !s.is_empty())
+        .or_else(|| std::env::var("GRAMLOT_LIVE_LESSONS").ok()).unwrap_or_default()
+}
+
+fn editorial() -> bool {
+    std::env::var("GRAMLOT_EDITORIAL_KEYS").is_ok_and(|s| !s.is_empty())
+}
+
 fn sections(index: &'static str) -> &'static [Value] {
     static DATA: OnceLock<Vec<Value>> = OnceLock::new();
     DATA.get_or_init(|| {
@@ -118,11 +127,11 @@ fn home(index: &'static str) -> Vec<El> {
             let code=format!("frame_{i}");
             let mount=section["mount"].as_str().unwrap();
             let mark=|text:&str| format!("{text}::[en]");
-            let mut add=|url:String,label:&str,trail:&[String],lesson:Option<(&str,&str)>|{
+            let mut add=|url:String,label:&str,trail:&[String],lesson:Option<(&str,&str,&str)>|{
                 let mut row=BagNode::new(format!("r{}",choices.len()),Value::String(mark(label)))
                     .attr("key",format!("{code}|{url}")).attr("trail",serde_json::json!(trail));
-                if let Some((key,description))=lesson {
-                    row=row.attr("code",key).attr("description",mark(description));
+                if let Some((key,description,tags))=lesson {
+                    row=row.attr("code",key).attr("description",mark(description)).attr("tags",tags);
                 }
                 choices.push(row);
             };
@@ -133,7 +142,7 @@ fn home(index: &'static str) -> Vec<El> {
                 for entry in items(group,"pages"){
                     for v in items(entry,"variants"){
                         add(lesson_url(v["url"].as_str().unwrap()),title(v),&trail,
-                            Some((v["key"].as_str().unwrap(),title(entry))));
+                            Some((v["key"].as_str().unwrap(),title(entry),v["tags"].as_str().unwrap())));
                     }
                 }
             }
@@ -144,7 +153,8 @@ fn home(index: &'static str) -> Vec<El> {
         pane.dataSetter(kw!{destination_path:".searchIndex",value:search});
     },|parent|{
         settings(parent);
-        parent.dataController(kw!{func:"setupGalleryBars",_onStart:true});
+        parent.dataController(kw!{func:"setupGalleryBars",_onStart:true,
+            liveKeys:live_keys(),approvedOnly:editorial()});
     })
 }
 
@@ -178,7 +188,8 @@ pub fn index(index: &'static str, path: &str) -> Vec<El> {
             );
         },
         |shell, tree| {
-            shell.dataController(kw! {func:"gramlot.gallery_index.mountGuide",_onStart:true});
+            shell.dataController(kw! {func:"gramlot.gallery_index.mountGuide",_onStart:true,
+                liveKeys:live_keys(),approvedOnly:editorial()});
             shell.dataController(
                 kw! {func:"gramlot.gallery_index.closePhoneDrawer",active:"^.active",_onStart:true},
             );
@@ -233,6 +244,21 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             }
         }
     }
+    let bundle = editorial() && live_keys() == "*";
+    let live = !key.is_empty() && (bundle || live_keys().split(',').any(|item| item == key));
+    if live {
+        if editorial() {
+            body.dataSetter(kw! {destination_path:"_gramlot.gallery.editorialBundle",value:bundle});
+            body.dataSetter(kw! {destination_path:"_gramlot.gallery.approvedOnly",value:true});
+        } else {
+            offline = None;
+        }
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.heading",value:heading});
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.variantTitle",value:variant_title});
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.liveKey",value:key});
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.liveHost",value:"rust"});
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.summary",value:summary});
+    }
     body.dataSetter(kw!{destination_path:"_gramlot.gallery.panel",value:"example"});
     body.dataController(kw! {script:"gramlot.gallery_view?.mount()",
         _init:true});
@@ -243,7 +269,7 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
         kw! {role:"toolbar",aria_label:"Lesson",display:"flex",align_items:"center",
         flex_wrap:"wrap",gap:"0.35rem 0.75rem",padding:"6px 0.75rem"},
     );
-    bar.h2(kw! {title:format!("{variant_title}::[en]"),margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(format!("{heading}::[en]"));
+    bar.h2(kw! {title:if live { "^.variantTitle".to_owned() } else { format!("{variant_title}::[en]") },margin:"0",font_size:"1.08rem",line_height:"1.3",overflow_wrap:"anywhere"}).set_text(if live { "^.heading".to_owned() } else { format!("{heading}::[en]") });
     let mut actions = bar.div(
         kw! {class:"gallery-lesson-actions",display:"flex",align_items:"center",
         gap:"0.25rem",margin_left:"auto",style:"--gramlot-button-padding:4px"},
@@ -262,22 +288,25 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             action:"document.getElementById('gallery-offline-file').click()"});
     }
     header.p(kw! {margin:"0",padding:"0.5rem 0.75rem",line_height:"1.45",background:"var(--gramlot-surface-subtle)",
-        border_top:"1px solid var(--gramlot-border)"}).set_text(format!("{summary}::[en]"));
+        border_top:"1px solid var(--gramlot-border)"}).set_text(if live { "^.summary".to_owned() } else { format!("{summary}::[en]") });
+    let detail = files
+        .iter()
+        .find(|(ext, _)| *ext == ".md")
+        .map_or("Open Code to compare the source with the result in Example.::[en]", |v| v.1);
+    if live {
+        body.dataSetter(kw! {destination_path:"_gramlot.gallery.explanation",value:detail.split("::[en").next().unwrap_or(detail)});
+    }
     let mut tabs = body.tabContainer(kw! {tabMode:"underline",selectedPage:"^_gramlot.gallery.panel",flex:1,min_height:0});
     let mut example =
         tabs.contentPane(kw! {title:"Example",pageName:"example",overflow:"auto",height:"100%"});
     for child in nodes {
         example.append_element(child);
     }
-    let detail = files
-        .iter()
-        .find(|(ext, _)| *ext == ".md")
-        .map_or("Open Code to compare the source with the result in Example.::[en]", |v| v.1);
     tabs.contentPane(
         kw! {title:"Description",pageName:"explanation",overflow:"auto",height:"100%"},
     )
     .pre(kw! {padding:"1rem",white_space:"pre-wrap"})
-    .set_text(detail);
+    .set_text(if live { "^_gramlot.gallery.explanation" } else { detail });
     let mut code = tabs.contentPane(kw! {title:"Code",pageName:"code",height:"100%"});
     let mut sources = code.tabContainer(kw! {id:"gallery-sources",tabMode:"underline",height:"100%",
         selectedPage:"^_gramlot.gallery.sourceLanguage"});

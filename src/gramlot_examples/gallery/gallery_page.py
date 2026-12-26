@@ -1,5 +1,6 @@
 """The page class of the lessons of the galleries."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -40,7 +41,7 @@ class GalleryPage(Page):
 
     # The file ``foo.js`` is the JavaScript version of the lesson: the browser file is ``foo_aux.js``.
     js_auto_requires = "{page}_aux"
-    js_requires = "gallery_page,gallery_view"
+    js_requires = "gallery_page,editorial,gallery_view"
     css_requires = "tree-inset"
 
     # The files of the Code panel: the title of the tab, the suffix of the file and the language of the text.
@@ -87,6 +88,17 @@ class GalleryPage(Page):
             if body.startswith(prefix + summary):
                 body = body[len(prefix + summary):].strip()
         texts.set_item("explanation", body or "Open Code to compare the source with the result in Example.")
+        approved = os.getenv("GRAMLOT_EDITORIAL_KEYS")
+        keys = approved or os.getenv("GRAMLOT_LIVE_LESSONS", "")
+        live = bool(card.get("key")) and (approved == "*" or card["key"] in keys.split(","))
+        if live:
+            texts.set_item("liveKey", card["key"])
+            if approved:
+                texts.set_item("approvedOnly", True)
+                texts.set_item("editorialBundle", approved == "*")
+            elif os.getenv("GRAMLOT_LIVE_CODE") == "1":
+                texts.set_item("liveHost", "python")
+            texts.set_item("summary", summary)
         helpers = []
         if "sourceFiles" in card:
             from gramlot_examples import resolve_source_files, source_root
@@ -97,6 +109,9 @@ class GalleryPage(Page):
                 texts.set_item(f"helper_{index}", path.read_text())
         direct = lesson_url(f"/{self.lesson_gallery.code}/{lesson}")
         title = getattr(self.application, "gallery_titles", {}).get(direct, card["title"])
+        if live:
+            texts.set_item("heading", title)
+            texts.set_item("variantTitle", card["title"])
         root.dataSetter("_gramlot.gallery", texts)
         root.dataController("gramlot.gallery_view?.mount()",
                             _init=True)
@@ -105,10 +120,10 @@ class GalleryPage(Page):
             class_="gallery-lesson-header", border_bottom="1px solid var(--gramlot-border)")
         bar = header.div(role="toolbar", aria_label="Lesson", display="flex", align_items="center",
                          flex_wrap="wrap", gap="0.35rem 0.75rem", padding="6px 0.75rem")
-        bar.h2(title + "::[en]", title=card["title"] + "::[en]", margin="0", font_size="1.08rem", line_height="1.3", overflow_wrap="anywhere")
+        bar.h2("^.heading" if live else title + "::[en]", title="^.variantTitle" if live else card["title"] + "::[en]", margin="0", font_size="1.08rem", line_height="1.3", overflow_wrap="anywhere")
         actions = bar.div(class_="gallery-lesson-actions", display="flex", align_items="center",
                           gap="0.25rem", margin_left="auto", style="--gramlot-button-padding:4px")
-        header.p(summary + "::[en]", margin="0", padding="0.5rem 0.75rem", line_height="1.45",
+        header.p("^.summary" if live else summary + "::[en]", margin="0", padding="0.5rem 0.75rem", line_height="1.45",
                  background="var(--gramlot-surface-subtle)", border_top="1px solid var(--gramlot-border)")
         actions.a(id="gallery-direct-link", href=direct, target="_blank", rel="noopener", hidden=True)
         actions.button(aria_label="Direct link", icon="link", title="Open this variant in a new tab",
@@ -135,7 +150,7 @@ class GalleryPage(Page):
             else:
                 file.codeMirror(value=f"^.{name}", language=language, readonly=True, height="100%", box_height="100%")
 
-        if not self.lesson_gallery.remote_edit:
+        if (not live or approved) and not self.lesson_gallery.remote_edit:
             from .serverless import downloads
             offline = downloads(f"{self.lesson_gallery.code}/{lesson}")[0].get(f"{self.lesson_gallery.code}/{lesson}")
             if offline:

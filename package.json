@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@gramlot/gramlot": ">=0.6.3",
-    "systeminformation": "6.4.0"
+    "systeminformation": "6.4.1"
   },
   "bin": {
     "gramlot-gallery": "./src/gramlot_examples/site.js"
@@ -138,6 +138,7 @@
     "src/gramlot_examples/gallery/gallery-application.js",
     "src/gramlot_examples/gallery/gallery-index-page.js",
     "src/gramlot_examples/gallery/gallery_page.js",
+    "src/gramlot_examples/gallery/editorial.js",
     "src/gramlot_examples/gallery/gallery_view.js",
     "src/gramlot_examples/gallery/gallery_index_page.js",
     "src/gramlot_examples/gallery/logic-source.js",

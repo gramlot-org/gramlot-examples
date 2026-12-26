@@ -63,7 +63,7 @@ function register(key, path, title, source) {
     const data = existsSync(base+'_data.tytx') ? 'Some(include_str!('+quote(base+'_data.tytx')+'))' : 'None';
     const args = [url, title, base+'.rs'].map(quote);
     routes.push('lesson!('+[...args, data, card.presentation === 'content'].join(', ')+')');
-    const profile = profiles[url] = {css:[], js:[{url:'/gallery/gallery_view.js',group:null}], resources:{}};
+    const profile = profiles[url] = {css:[], js:['/gallery/editorial.js','/gallery/gallery_view.js'].map(url=>({url,group:null})), resources:{}};
     if (/^pagestore-|^ai-|^chat-|^system-monitor-01$|^nested-branch$|^asqueel-only-/.test(key))
         profile.websocketUrl = '/gramlot/store';
     if (key === 'asqueel-only-01') profile.collections = ['selection_trial'];
@@ -100,7 +100,7 @@ function register(key, path, title, source) {
         mkdirSync(downloads, {recursive:true});
         for (const ext of ['.html','.grmlt']) copyFileSync(directory+offline.stem+ext, join(downloads,offline.stem+ext));
     }
-    return {key,title:card.title,description:card.description,url,requiresDb,offline};
+    return {key,title:card.title,description:card.description,tags:(card.tags ?? []).join(' '),url,requiresDb,offline};
 }
 const sources = [];
 const appAssets = {

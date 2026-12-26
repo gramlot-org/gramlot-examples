@@ -43,6 +43,11 @@ export const galleryLesson = Base => class extends Base {
         texts.setItem('explanation', body || 'Open Code to compare the source with the result in Example.');
         const direct = this.lessonGallery && lessonUrl('/' + this.lessonGallery.code + '/' + lesson);
         const lessonTitle = this.application?.galleryTitles?.get(direct);
+        const live = texts.getItem('liveKey');
+        if (live) {
+            texts.setItem('heading', lessonTitle ?? card.title);
+            texts.setItem('variantTitle', card.title);
+        }
         root.dataSetter({destination_path: '_gramlot.gallery', value: texts});
         root.dataController({script:'gramlot.gallery_view?.mount()',
             _init:true});
@@ -51,10 +56,10 @@ export const galleryLesson = Base => class extends Base {
             class:'gallery-lesson-header', border_bottom:'1px solid var(--gramlot-border)'});
         const bar = header.div({role:'toolbar', aria_label:'Lesson', display:'flex', align_items:'center',
             flex_wrap:'wrap', gap:'0.35rem 0.75rem', padding:'6px 0.75rem'});
-        bar.h2((lessonTitle ?? card.title) + '::[en]', {title:card.title + '::[en]', margin:'0', font_size:'1.08rem', line_height:'1.3', overflow_wrap:'anywhere'});
+        bar.h2(live ? '^.heading' : (lessonTitle ?? card.title) + '::[en]', {title:live ? '^.variantTitle' : card.title + '::[en]', margin:'0', font_size:'1.08rem', line_height:'1.3', overflow_wrap:'anywhere'});
         const actions = bar.div({class:'gallery-lesson-actions', display:'flex', align_items:'center',
             gap:'0.25rem', margin_left:'auto', style:'--gramlot-button-padding:4px'});
-        header.p(card.description + '::[en]', {margin:'0', padding:'0.5rem 0.75rem', line_height:'1.45',
+        header.p(texts.getItem('liveKey') ? '^.summary' : card.description + '::[en]', {margin:'0', padding:'0.5rem 0.75rem', line_height:'1.45',
             background:'var(--gramlot-surface-subtle)', border_top:'1px solid var(--gramlot-border)'});
         if (direct) {
             actions.a({id:'gallery-direct-link', href:direct, target:'_blank', rel:'noopener', hidden:true});
@@ -79,7 +84,7 @@ export const galleryLesson = Base => class extends Base {
             if (name === 'javascript' && this.remoteEdit) this.javascriptEditor(file, lesson, language);
             else file.codeMirror({value: `^.${name}`, language, readonly: true, height: '100%', box_height: '100%'});
         }
-        const offline = this.offlineLesson?.(lesson);
+        const offline = (!live || texts.getItem('approvedOnly')) && this.offlineLesson?.(lesson);
         if (offline) {
             const pane = files.contentPane({title:'Serverless', pageName:'serverless', icon:icons.serverless ?? '', icon_size:16, overflow:'auto',
                 padding:'12px', height:'100%'});

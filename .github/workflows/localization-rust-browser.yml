@@ -77,3 +77,9 @@ jobs:
           sha256sum "$RUNNER_TEMP/served.js"
           SEARCH_ONLY=1 EXPECTED_TARGETS=198 node scripts/verify_gallery_language.mjs http://127.0.0.1:8049/
           kill "$server"
+          wait "$server" || test "$?" -eq 143
+          GRAMLOT_EDITORIAL_KEYS='*' "$binary" "$runtime/runtime.json" &
+          server=$!
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8049/?lang=zh' -o /dev/null
+          node scripts/verify_localized_edition.mjs http://127.0.0.1:8049/
+          kill "$server"
