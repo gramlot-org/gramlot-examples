@@ -3,7 +3,7 @@ import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 export class Page extends GalleryPage {
     main(root) {
         const pane = root.div({datapath:'sample', max_width:'56rem'});
-        for (const [caption,choice] of [['Tutti',''],['John','john'],['John e Fred','john,fred']]) {
+        for (const [caption,choice] of [['All',''],['John','john'],['John and Fred','john,fred']]) {
             pane.button(caption, {action:"this.SET('.setFilter', choice)",choice});
         }
         const frame = pane.frameGrid({storepath:'.customers',rowMode:'attributes',

@@ -59,6 +59,7 @@ jobs:
           node scripts/prepare-guide-rust.mjs "$runtime"
           cp .github/fixtures/quantity-forms.json "$runtime/"
           node -e "require('node:assert/strict').equal(require(process.argv[1]).zh['No results::[en]'], '没有结果')" "$runtime/translations.json"
+          node -e "require('node:assert/strict').equal(require(process.argv[1]).zh['GET value::[en]'], '用 GET 读取值')" "$runtime/translations.json"
           echo "b8a22ee551afc4fc6cd1a5d1896117c30f8307e8920b780fca6ea7255b0f8e8f  $runtime/quantity-forms.json" | sha256sum --check
           export GRAMLOT_GALLERY_CATALOG="$runtime/catalog.json"
           export GRAMLOT_GALLERY_ROUTES="$runtime/routes.rs"

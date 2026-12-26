@@ -11,9 +11,9 @@ pub fn main() -> Vec<El> {
     }
     let mut filters = pane.groupBox(kw! { lbl: "Set filter" });
     for (label, names) in [
-        ("Tutti", ""),
+        ("All", ""),
         ("John", "John"),
-        ("John e Fred", "John,Fred"),
+        ("John and Fred", "John,Fred"),
     ] {
         filters
             .button(kw! { action: "filterSets", names: names })

@@ -6,9 +6,9 @@ pub fn main() -> Vec<El> {
     let mut page = Vec::new();
     let mut page_div = page.div(kw! { datapath: "sample", max_width: "56rem" });
     for (label, choice) in [
-        ("Tutti", ""),
+        ("All", ""),
         ("John", "john"),
-        ("John e Fred", "john,fred"),
+        ("John and Fred", "john,fred"),
     ] {
         page_div
             .button(kw! { action: "this.SET('.setFilter', choice)", choice: choice })

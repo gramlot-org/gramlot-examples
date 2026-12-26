@@ -7,7 +7,7 @@ export class Page extends GalleryPage {
             pane.button('Add ' + seller, {action:'addSet', seller});
         }
         const filters = pane.groupBox({lbl:'Set filter'});
-        for (const [label,names] of [['Tutti',''],['John','John'],['John e Fred','John,Fred']]) {
+        for (const [label,names] of [['All',''],['John','John'],['John and Fred','John,Fred']]) {
             filters.button(label, {action:'filterSets', names});
         }
         const frame = pane.frameGrid({storepath:'.customers', structpath:'.structure',
