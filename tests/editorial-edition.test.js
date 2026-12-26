@@ -68,3 +68,23 @@ test('Failed editions stay pinned and cannot introduce code, drafts or corrupt o
         assert.equal(f.calls.filter(url=>url.endsWith('manifest.json')).length,1);
     }
 });
+
+test('A slow Markdown render and a late build callback cannot replace approved text',async()=>{
+    const script=readFileSync(new URL('../src/gramlot_examples/gallery/gallery_page.js',import.meta.url),'utf8');
+    const target={ownerDocument:{defaultView:{}},querySelectorAll:()=>[]};
+    let resolve,proxy,approved=false;
+    const pending=new Promise(done=>{resolve=done;});
+    const gallery={getItem:k=>({approvedOnly:approved,liveKey:'e01'})[k]};
+    const gramlot={addProxy:(_,p)=>{proxy=p;},dom:{getDomNode:()=>target},
+        data:{getItem:k=>k==='_gramlot.gallery'?gallery:'it'},
+        galleryEditorial:{load:async(keys,key,apply)=>apply({texts:{it:'Nuovo',en:'New'}})}};
+    runInNewContext(script.replace(/^import .*$/m,''),{gramlot,renderMarkdownHtml:text=>text==='slow'?pending:text});
+    const old=proxy.showExplanation(null,{text:'slow'});
+    approved=true;
+    await proxy.showExplanation(null,{text:'New'});
+    resolve('Obsolete');
+    await old;
+    assert.equal(target.innerHTML,'Nuovo');
+    await proxy.showExplanation(null,{text:'Embedded'});
+    assert.equal(target.innerHTML,'Nuovo');
+});

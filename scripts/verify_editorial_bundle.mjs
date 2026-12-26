@@ -114,7 +114,7 @@ async function open(origin,locale,previous) {
     await frame.frameLocator('iframe[src*="'+lessonPath+'"]').first().locator('.gallery-lesson-header').waitFor();
     const lesson=page.frames().find(f=>f.url().includes(lessonPath));
     await lesson.waitForFunction(()=>window.gramlot?.data?.getItem('_gramlot.gallery.editorialBundle')===true);
-    await lesson.evaluate(()=>gramlot.data.setItem('_gramlot.gallery.panel','explanation'));
+    await lesson.getByRole('tab',{name:/^(Description|Descrizione)$/}).click();
     const navigation=f=>{if([page.mainFrame(),frame,lesson].includes(f)) errors.push('navigation');};
     page.on('framenavigated',navigation);
     const check=async (revision,row)=>{
@@ -142,6 +142,7 @@ async function open(origin,locale,previous) {
         assert.equal(requests.filter(path=>path===name(row.body)).length,1);
         assert.ok(requests.every(path=>path==='manifest.json'||path.startsWith('objects/')));
         if(index.tags.includes('bundletest')){
+            await lesson.getByText(expected.text,{exact:true}).first().waitFor();
             const search=page.locator('#gallery-search input').first();
             await search.fill('bundletest');
             await page.getByRole('option').filter({hasText:expected.title}).first().waitFor();
