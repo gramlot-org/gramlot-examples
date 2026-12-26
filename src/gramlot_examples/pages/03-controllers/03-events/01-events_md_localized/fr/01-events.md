@@ -35,7 +35,7 @@ Ajouter `connect_onfocus="this.SET('.key', 'focused')"` à l'entrée, rechargez 
 
 ## Le même exemple dans les étapes
 
-Pour la plupart des éditions de champ, le `value` pointeur de b04 remplace un gestionnaire d'entrée-vers-données créé par l'auteur. Cette leçon d'événement reste utile quand la charge utile de l'événement elle-même compte. Les deux sont des mécanismes 0.2.0, non des jalons de version distincts.
+Pour modifier la plupart des champs, le pointeur `value` de b04 remplace le gestionnaire qui copie la saisie dans Data. Cette leçon reste utile pour exploiter les données de l’événement lui-même. Les deux mécanismes sont disponibles dans la version 0.2.0.
 
 ## Limites et étape suivante
 

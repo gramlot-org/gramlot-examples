@@ -15,7 +15,7 @@ Editar la dirección de entrega de un pedido mientras su dirección de facturaci
 ## Referencia heredada
 
 GenroPy `test_grouplets/01_grouplet_basics.py` demuestra editores de dirección y contacto completos, rutas de valor explícitas y grouplets simultáneos. El caso anidado también utiliza la lección composition/relative-scope de `08_grouplet_edge_cases.py` y
-`resources/grouplets/examples/recursive_grouplet.py`. Estos ejemplos utilizan `@source` methods explícitas de Gramlot; no reclaman que el cargador de recursos heredado o las pestañas recursivas perezosas hayan sido portadas.
+`resources/grouplets/examples/recursive_grouplet.py`. Estos ejemplos usan métodos `@source` explícitos de Gramlot. Esto no implica que se hayan migrado el cargador de recursos anterior o las pestañas recursivas de carga diferida.
 
 ## Límite
 

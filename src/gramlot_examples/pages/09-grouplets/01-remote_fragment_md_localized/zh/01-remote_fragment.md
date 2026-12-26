@@ -15,7 +15,7 @@
 ## 遗留参考
 
 GenroPy `test_grouplets/01_grouplet_basics.py` 演示完整的地址和联系方式编辑器、显式值路径和同时 grouplets。嵌套情况还使用了 `08_grouplet_edge_cases.py` 和
-`resources/grouplets/examples/recursive_grouplet.py`的组合/相对作用域课程。这些示例使用显式 Gramlot `@source` 方法；它们不声称遗留资源加载器或延迟递归选项卡已被移植。
+`resources/grouplets/examples/recursive_grouplet.py`. 这些示例显式使用 Gramlot 的 `@source` 方法。这并不表示旧版资源加载器或按需加载的递归选项卡已完成移植。
 
 ## 边界
 

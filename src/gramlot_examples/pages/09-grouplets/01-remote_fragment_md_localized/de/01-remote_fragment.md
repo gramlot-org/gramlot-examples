@@ -15,7 +15,7 @@ Dies ist ein bearbeitbares Geschäftsszenario mit vollständigen Feldern und ein
 ## Alte Referenz
 
 GenroPy `test_grouplets/01_grouplet_basics.py` zeigt vollständige Adress- und Kontakt-Editoren, explizite Wertpfade und gleichzeitige Grouplets. Der verschachtelte Fall verwendet auch die Komposition-/Relative-Scope-Lektion von `08_grouplet_edge_cases.py` und
-`resources/grouplets/examples/recursive_grouplet.py`. Diese Beispiele verwenden explizite Gramlot `@source` Methoden; sie beanspruchen nicht den Legacy-Resource-Loader oder das Portieren von lazy rekursiven Registerkarten.
+`resources/grouplets/examples/recursive_grouplet.py`. Diese Beispiele verwenden explizite `@source`-Methoden von Gramlot. Daraus folgt nicht, dass der frühere Ressourcenlader oder die bei Bedarf geladenen rekursiven Registerkarten portiert wurden.
 
 ## Grenze
 

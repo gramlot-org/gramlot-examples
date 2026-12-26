@@ -15,7 +15,7 @@ Edite o endereço de entrega de um pedido enquanto seu endereço de cobrança pe
 ## Referência legada
 
 GenroPy `test_grouplets/01_grouplet_basics.py` demonstra editores completos de endereço e contato, caminhos de valor explícitos e grouplets simultâneos. O caso aninhado também usa a lição composição/escopo relativo de `08_grouplet_edge_cases.py` e
-`resources/grouplets/examples/recursive_grouplet.py`. Estes exemplos usam métodos explícitos de Gramlot `@source` sem pressupor a migração do carregador de recursos antigo ou das abas recursivas sob demanda.
+`resources/grouplets/examples/recursive_grouplet.py`. Estes exemplos usam métodos `@source` explícitos de Gramlot. Isso não significa que o carregador de recursos antigo ou as abas recursivas de carregamento sob demanda tenham sido migrados.
 
 ## Limite
 

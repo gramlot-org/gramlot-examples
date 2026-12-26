@@ -15,7 +15,7 @@ Cambia el tipo de cliente, edita los detalles de contacto y vuelve al tipo anter
 ## Referencia heredada
 
 GenroPy `test_grouplets/01_grouplet_basics.py` demuestra editores completos de direcciones y contactos, rutas de valor explícitas y grouplets simultáneos. El caso anidado también utiliza la lección de composición/ámbito relativo de `08_grouplet_edge_cases.py` y
-`resources/grouplets/examples/recursive_grouplet.py`. Estos ejemplos utilizan métodos explícitos de `@source` Gramlot; no reclaman que el cargador de recursos heredado o las pestañas recursivas perezosas hayan sido portadas.
+`resources/grouplets/examples/recursive_grouplet.py`. Estos ejemplos usan métodos `@source` explícitos de Gramlot. Esto no implica que se hayan migrado el cargador de recursos anterior o las pestañas recursivas de carga diferida.
 
 ## Límite
 

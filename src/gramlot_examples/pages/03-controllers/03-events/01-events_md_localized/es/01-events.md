@@ -35,7 +35,7 @@ Añade `connect_onfocus="this.SET('.key', 'focused')"` a la entrada, recarga y e
 
 ## El mismo ejemplo en diferentes etapas
 
-Para la mayoría de ediciones de campo, el `value` pointer de b04 reemplaza un manejador de entrada a Data creado por el autor. Esta lección de evento sigue siendo útil cuando la carga del evento en sí importa. Ambos son mecanismos 0.2.0, no hitos de lanzamiento separados.
+Para editar la mayoría de los campos, el puntero `value` de b04 sustituye al manejador que copia la entrada en Data. Esta lección resulta útil cuando importan los datos del propio evento. Ambos mecanismos están disponibles en la versión 0.2.0.
 
 ## Límites y próximo paso
 

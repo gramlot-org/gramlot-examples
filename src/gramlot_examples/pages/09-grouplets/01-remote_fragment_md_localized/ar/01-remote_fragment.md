@@ -15,7 +15,7 @@
 ## مرجع قديم
 
 GenroPy `test_grouplets/01_grouplet_basics.py` يوضح محررات العنوان والاتصال الكاملة وعرض القيم الصريح والمجموعات المتزامنة. تستخدم الحالة المتداخلة أيضًا درس composition/relative-scope من `08_grouplet_edge_cases.py` و
-`resources/grouplets/examples/recursive_grouplet.py`. تستخدم هذه الأمثلة طرق Gramlot الصريحة؛ `@source` فهي لا تؤكد أن محمل الموارد القديم أو الألسنة التكراري البطيء قد تم نقلهما.
+`resources/grouplets/examples/recursive_grouplet.py`. تستخدم هذه الأمثلة أساليب `@source` المعرَّفة صراحةً في Gramlot. ولا يعني ذلك نقل آلية تحميل الموارد القديمة أو علامات التبويب المتداخلة التي تُحمَّل عند الطلب.
 
 ## الحد
 

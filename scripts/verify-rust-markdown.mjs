@@ -17,7 +17,10 @@ for (const [file, info] of Object.entries(manifest)) {
     const raw = readFileSync(join(root, file));
     assert.equal(hash(raw), info.sha256, file);
     assert.equal(hash(readFileSync(source)), info.original_sha256, source);
-    const path = parts.join('/').replace(/^pages$/, 'gallery').replace(/\/pages$/, '');
+    const pages = parts.indexOf('pages');
+    if (pages === 0) parts[0] = 'gallery';
+    else parts.splice(pages, 1);
+    const path = parts.join('/');
     const url = '/' + path + '/' + name.slice(0,-3);
     if (!Object.hasOwn(profiles, url)) continue;
     const matches = Object.keys(rows[lang]).filter(k => k.endsWith('::[en' + url + ']'));
@@ -26,5 +29,5 @@ for (const [file, info] of Object.entries(manifest)) {
     checked++;
 }
 assert.equal(Object.keys(manifest).length, 2248);
-assert.ok(checked >= 100 * 8);
+assert.equal(checked, 184 * 8);
 console.log('Rust registered Markdown variants', checked, 'out of', Object.keys(manifest).length);

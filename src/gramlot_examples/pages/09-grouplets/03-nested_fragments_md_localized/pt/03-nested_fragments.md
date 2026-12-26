@@ -15,7 +15,7 @@ Edite o contato do site, endereço e notas de acesso, então recarregue a seçã
 ## Referência legada
 
 GenroPy `test_grouplets/01_grouplet_basics.py` demonstra editores completos de endereço e contato, caminhos de valores explícitos e agrupamentos simultâneos. O caso aninhado também utiliza a lição de composição/escopo relativo de `08_grouplet_edge_cases.py` e
-`resources/grouplets/examples/recursive_grouplet.py`. Estes exemplos usam métodos explícitos de `@source` Gramlot; eles não reclamam do carregador de recursos legado ou das abas recursivas preguiçosas terem sido portadas.
+`resources/grouplets/examples/recursive_grouplet.py`. Estes exemplos usam métodos `@source` explícitos de Gramlot. Isso não significa que o carregador de recursos antigo ou as abas recursivas de carregamento sob demanda tenham sido migrados.
 
 ## Limite
 

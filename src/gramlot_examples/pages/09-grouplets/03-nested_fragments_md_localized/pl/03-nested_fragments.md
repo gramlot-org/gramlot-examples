@@ -15,7 +15,7 @@ Edytuj dane kontaktowe witryny, adres i notatki dostępu, następnie przeładuj 
 ## Dokumentacja starszej wersji
 
 GenroPy `test_grouplets/01_grouplet_basics.py` demonstruje pełne edytory adresów i kontaktów, jawne ścieżki wartości i jednoczesne grupki. Przypadek zagnieżdżony również wykorzystuje lekcję dotyczącą kompozycji/zakresu względnego z `08_grouplet_edge_cases.py` i
-`resources/grouplets/examples/recursive_grouplet.py`. Te przykłady używają jawnych metod Gramlot; `@source` nie rością sobie praw do starszego ładowarki zasobów ani leniwych rekurencyjnych kart, które zostały przeniesione.
+`resources/grouplets/examples/recursive_grouplet.py`. W tych przykładach użyto jawnie zadeklarowanych metod `@source` w Gramlot. Nie oznacza to, że przeniesiono dawny mechanizm ładowania zasobów lub rekurencyjne karty ładowane na żądanie.
 
 ## Granica
 

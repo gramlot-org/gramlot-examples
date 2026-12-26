@@ -15,7 +15,7 @@ Edytuj adres dostawy zamówienia, podczas gdy jego adres rozliczeniowy pozostaje
 ## Odniesienie do starszej wersji
 
 GenroPy `test_grouplets/01_grouplet_basics.py` pokazuje pełne edytory adresów i kontaktów, jawne ścieżki wartości oraz równoczesne użycie kilku komponentów grouplet. Przykład zagnieżdżony wykorzystuje również zasady kompozycji i ścieżek względnych z `08_grouplet_edge_cases.py` oraz
-`resources/grouplets/examples/recursive_grouplet.py`. Te przykłady korzystają z jawnie zadeklarowanych metod Gramlot `@source`. Nie oznacza to, że przeniesiono dawny mechanizm ładowania zasobów lub rekurencyjne karty ładowane na żądanie.
+`resources/grouplets/examples/recursive_grouplet.py`. W tych przykładach użyto jawnie zadeklarowanych metod `@source` w Gramlot. Nie oznacza to, że przeniesiono dawny mechanizm ładowania zasobów lub rekurencyjne karty ładowane na żądanie.
 
 ## Granica
 

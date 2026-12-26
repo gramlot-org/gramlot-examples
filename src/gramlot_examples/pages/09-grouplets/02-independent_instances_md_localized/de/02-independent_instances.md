@@ -15,7 +15,7 @@ Bearbeiten Sie die Lieferadresse einer Bestellung, während die Rechnungsadresse
 ## Legacyreferenz
 
 GenroPy `test_grouplets/01_grouplet_basics.py` zeigt vollständige Adressen- und Kontakteditoren, explizite Wertpfade und gleichzeitige Grouplets. Der verschachtelte Fall nutzt auch die Lektion zur Komposition/relativem Geltungsbereich von `08_grouplet_edge_cases.py` und
-`resources/grouplets/examples/recursive_grouplet.py`. Diese Beispiele verwenden explizite Gramlot `@source` Methoden; sie beanspruchen nicht den Legacy-Ressourcenlader oder Lazy-Tabs mit rekursiver Navigation.
+`resources/grouplets/examples/recursive_grouplet.py`. Diese Beispiele verwenden explizite `@source`-Methoden von Gramlot. Daraus folgt nicht, dass der frühere Ressourcenlader oder die bei Bedarf geladenen rekursiven Registerkarten portiert wurden.
 
 ## Grenze
 

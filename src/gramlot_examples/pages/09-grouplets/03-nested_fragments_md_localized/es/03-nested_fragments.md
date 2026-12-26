@@ -15,7 +15,7 @@ Edite el contacto del sitio, la dirección y las notas de acceso, luego recargue
 ## Referencia heredada
 
 GenroPy `test_grouplets/01_grouplet_basics.py` demuestra editores de direcciones y contactos completos, rutas de valor explícitas y grouplets simultáneos. El caso anidado también utiliza la lección de composición/ámbito relativo de `08_grouplet_edge_cases.py` y
-`resources/grouplets/examples/recursive_grouplet.py`. Estos ejemplos usan métodos explícitos de Gramlot `@source` sin presuponer la migración del antiguo cargador de recursos ni de las pestañas recursivas de carga diferida.
+`resources/grouplets/examples/recursive_grouplet.py`. Estos ejemplos usan métodos `@source` explícitos de Gramlot. Esto no implica que se hayan migrado el cargador de recursos anterior o las pestañas recursivas de carga diferida.
 
 ## Límite
 

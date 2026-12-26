@@ -15,7 +15,7 @@ Modifiez l'adresse de livraison d'une commande tandis que son adresse de factura
 ## Référence héritée
 
 GenroPy `test_grouplets/01_grouplet_basics.py` démontre des éditeurs d'adresses et de contacts complets, des chemins de valeurs explicites et des grouplets simultanés. Le cas imbriqué utilise également la leçon composition/relative-scope de `08_grouplet_edge_cases.py` et
-`resources/grouplets/examples/recursive_grouplet.py`. Ces exemples utilisent des `@source` methods explicites de Gramlot ; ils ne revendiquent pas que le chargeur de ressources hérité ou les onglets récursifs paresseux aient été portés.
+`resources/grouplets/examples/recursive_grouplet.py`. Ces exemples utilisent des méthodes `@source` explicites de Gramlot. Cela ne signifie pas que l’ancien chargeur de ressources ou les onglets récursifs à chargement différé ont été portés.
 
 ## Limite
 

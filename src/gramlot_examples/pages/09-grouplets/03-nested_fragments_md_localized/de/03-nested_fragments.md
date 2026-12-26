@@ -15,7 +15,7 @@ Bearbeiten Sie die Standortkontakte, Adresse und Zugangshinweise, laden Sie dann
 ## Referenz für ältere Versionen
 
 GenroPy `test_grouplets/01_grouplet_basics.py` demonstriert vollständige Adress- und Kontaktbearbeiter, explizite Wertpfade und gleichzeitige Grouplets. Der verschachtelte Fall verwendet auch die Lektion zum Zusammensetzen/relativen Gültigkeitsbereich von `08_grouplet_edge_cases.py` und
-`resources/grouplets/examples/recursive_grouplet.py`. Diese Beispiele verwenden explizite Gramlot `@source` Methoden; sie beanspruchen nicht den Legacy-Ressourcen-Loader oder träge rekursive Registerkarten, die portiert worden wären.
+`resources/grouplets/examples/recursive_grouplet.py`. Diese Beispiele verwenden explizite `@source`-Methoden von Gramlot. Daraus folgt nicht, dass der frühere Ressourcenlader oder die bei Bedarf geladenen rekursiven Registerkarten portiert wurden.
 
 ## Grenze
 

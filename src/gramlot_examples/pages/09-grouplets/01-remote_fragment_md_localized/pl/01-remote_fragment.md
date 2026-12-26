@@ -15,7 +15,7 @@ Zmień typ klienta, edytuj szczegóły kontaktu i wróć do poprzedniego typu: j
 ## Odwołanie do starszej wersji
 
 GenroPy `test_grouplets/01_grouplet_basics.py` demonstruje pełne edytory adresów i kontaktów, jawne ścieżki wartości i jednoczesne grouplets. Zagnieżdżony przypadek również używa lekcji composition/relative-scope z `08_grouplet_edge_cases.py` i
-`resources/grouplets/examples/recursive_grouplet.py`. Te przykłady używają jawnych metod `@source` Gramlot; nie podlegają starszemu ładowaczowi zasobów ani leniwym recurencyjnym kartom, które zostały przeniesione.
+`resources/grouplets/examples/recursive_grouplet.py`. W tych przykładach użyto jawnie zadeklarowanych metod `@source` w Gramlot. Nie oznacza to, że przeniesiono dawny mechanizm ładowania zasobów lub rekurencyjne karty ładowane na żądanie.
 
 ## Granica
 

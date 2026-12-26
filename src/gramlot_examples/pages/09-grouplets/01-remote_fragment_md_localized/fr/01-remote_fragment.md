@@ -15,7 +15,7 @@ Changez le type de client, modifiez les coordonnées et revenez au type précéd
 ## Référence héritée
 
 GenroPy `test_grouplets/01_grouplet_basics.py` présente des éditeurs d'adresses et de contacts complets, des chemins de valeurs explicites et des grouplets simultanés. Le cas imbriqué utilise également la leçon de composition/portée relative de `08_grouplet_edge_cases.py` et
-`resources/grouplets/examples/recursive_grouplet.py`. Ces exemples utilisent des méthodes Gramlot explicites ; ils ne réclament pas le chargeur de ressources hérité ou les onglets récursifs paresseux qui ont été portés. `@source` méthodes ; ils ne réclament pas le chargeur de ressources hérité ou les onglets récursifs paresseux qui ont été portés.
+`resources/grouplets/examples/recursive_grouplet.py`. Ces exemples utilisent des méthodes `@source` explicites de Gramlot. Cela ne signifie pas que l’ancien chargeur de ressources ou les onglets récursifs à chargement différé ont été portés.
 
 ## Limite
 

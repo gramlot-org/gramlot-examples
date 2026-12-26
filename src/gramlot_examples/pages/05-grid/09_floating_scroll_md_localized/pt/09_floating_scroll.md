@@ -11,7 +11,6 @@ O painel flutuante é aberto com 1.000 registros já em um Bag residente. Seu ce
    role para longe e volte: essa linha mantém sua altura manual.
 4. Coloque o foco no corpo rolável e pressione End para alcançar **R1000**, depois Home para voltar.
    Apenas as linhas visíveis e uma margem são montadas.
-5. Pesquisa **limpe o filtro e classifique uma coluna. Feche e reabra o**, painel flutuante: o grade mantém sua visualização e alturas de linha.
-   O painel flutuante: o grade mantém sua visualização e alturas de linha.
+5. Pesquise **R0999**, limpe o filtro e ordene uma coluna. Feche e volte a abrir o painel flutuante. A grelha mantém a vista e as alturas das linhas.
 
 O identificador de redimensionamento também aceita teclas de seta (10 pixels ou 1 com Shift). As alturas de linha natural não vistas são estimadas até serem medidas; a extensão da barra de rolagem pode se ajustar conforme as linhas entram na viewport. Os dados permanecem totalmente residentes.
