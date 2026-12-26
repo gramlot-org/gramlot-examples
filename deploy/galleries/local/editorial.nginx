@@ -8,4 +8,19 @@ location = /gallery-live/e01.json {
     add_header Cache-Control "no-store" always;
     limit_except GET { deny all; }
 }
-location ^~ /gallery-live/ { return 404; }
+location = /gallery-live/manifest.json {
+    alias /gallery-editorial/manifest.json;
+    default_type application/json;
+    etag off;
+    if_modified_since off;
+    open_file_cache off;
+    add_header Cache-Control "no-store" always;
+    limit_except GET { deny all; }
+}
+location ~ "^/gallery-live/objects/([a-f0-9]{64})\.json$" {
+    alias /gallery-editorial/objects/$1.json;
+    default_type application/json;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    limit_except GET { deny all; }
+}
+location /gallery-live/ { return 404; }

@@ -48,15 +48,18 @@ async function guard(origin) {
     } finally { await api.dispose(); }
 }
 
-async function open(origin, locale) {
-    const page = await browser.newPage({locale, viewport:{width:1440,height:940}});
+async function open(origin, locale, old) {
+    const page = old?.page ?? await browser.newPage({locale, viewport:{width:1440,height:940}});
     page.setDefaultTimeout(20000);
     page.on('pageerror', error=>errors.push(error.message));
-    if (mock) await page.route('**/gallery-live/e01.json',route=>{
+    if (mock && !old) await page.route('**/gallery-live/e01.json',route=>{
         const body = payload.get(origin);
         return route.fulfill({status:body ? 200 : 404,contentType:'application/json',body:body || ''});
     });
-    await page.goto(origin);
+    let reads = 0;
+    page.on('request',req=>{ if(req.url()===origin+file) reads++; });
+    if (old) await page.reload();
+    else await page.goto(origin);
     await page.frameLocator('iframe[src*="/gallery/"]').first().locator('#index-navigation-search').waitFor({state:'attached'});
     const frame = page.frames().find(f=>new URL(f.url()).pathname === '/gallery/');
     await frame.waitForFunction(()=>window.gramlot?.data?.getItem('index.navigation')?.getNode('html.e01'));
@@ -65,10 +68,12 @@ async function open(origin, locale) {
     await frame.frameLocator(selector).first().locator('.gallery-lesson-header').waitFor();
     const lesson = page.frames().find(f=>f.url().includes('01-hello_world'));
     await lesson.waitForFunction(()=>window.gramlot?.data?.getItem('_gramlot.gallery.approvedOnly')===true);
-    await lesson.evaluate(()=>gramlot.data.setItem('_gramlot.gallery.panel','explanation'));
+    const description=lesson.getByRole('tab',{name:/^(Description|Descrizione)$/});
+    await description.click();
+    await lesson.waitForFunction(()=>gramlot.data.getItem('_gramlot.gallery.panel')==='explanation');
     let navigations = 0;
     page.on('framenavigated', f=>{if([page.mainFrame(),frame,lesson].includes(f)) navigations++;});
-    return {origin,page,frame,lesson,lang:locale.slice(0,2),count:()=>navigations};
+    return {origin,page,frame,lesson,lang:locale.slice(0,2),count:()=>navigations,reads:()=>reads};
 }
 
 async function verify(view, row) {
@@ -92,11 +97,16 @@ async function verify(view, row) {
         page.waitForFunction(({heading,title,tag})=>gramlot.data.getItem('multiframe.searchIndex')
             .getNodes().some(n=>n.attr.tags?.includes(tag) && n.getValue().includes(title) && n.getValue().includes(heading)),
             {heading,title,tag})
-    ]);
+    ]).catch(async error=>{
+        console.error(lang,await lesson.evaluate(()=>['liveRevision','heading','panel'].map(name=>
+            gramlot.data.getItem('_gramlot.gallery.'+name)).concat(document.body.innerText.slice(0,350))));
+        throw error;
+    });
     assert.equal(await frame.evaluate(()=>gramlot.data.getItem('index.navigationSelection')),'html.e01');
     assert.equal(await lesson.evaluate(()=>gramlot.data.getItem('_gramlot.gallery.panel')),'explanation');
     assert.equal(await lesson.evaluate(()=>Boolean(gramlot.data.getItem('_gramlot.gallery.revision'))),false);
     assert.equal(count(),0);
+    assert.equal(view.reads(),1);
 }
 
 try {
@@ -111,6 +121,7 @@ try {
             assert.equal(await lesson.evaluate(()=>gramlot.data.getItem('_gramlot.gallery.liveRevision') ?? null),null);
         }
         for (const origin of origins) await project(origin,baseline);
+        for (const [i,v] of views.entries()) views[i]=await open(v.origin,v.lang,v);
     }
     if (!mock) for (const origin of origins) await guard(origin);
     await check(baseline);
@@ -122,27 +133,33 @@ try {
         Object.assign(next.index,{title:'Editorial variant',heading:'Editorial heading',tags:['editorialcheck']});
         next.index.labels.title = next.index.labels.heading = {};
         const rollback = {...baseline,revision:next.revision+1};
-        const start = performance.now();
-        await project(origins[0],next);
-        await check(next,[views[0]]);
-        await check(baseline,[views[1]]);
-        await project(origins[1],next);
+        for (const origin of origins) await project(origin,next);
+        const b=await open(origins[0],'en-US');
+        await verify(b,next);
+        await views[0].page.bringToFront();
+        await views[0].page.waitForTimeout(1250);
+        await check(baseline);
+        for (const [i,v] of views.entries()) views[i]=await open(v.origin,v.lang,v);
         await check(next);
-        console.log('Two staggered projections converged in ms',Math.round(performance.now()-start));
         const search = views[0].page.locator('#gallery-search input').first();
         await search.fill('editorialcheck');
         await views[0].page.getByText('Editorial variant',{exact:false}).first().waitFor();
         await search.press('Escape');
-        for (const bad of [baseline, '{', {...rollback,status:'draft'}, {...rollback,code:{python:'invalid'}},
+        for (const bad of ['{', {...rollback,status:'draft'}, {...rollback,code:{python:'invalid'}},
                            {...rollback,index:{}}]) {
             await project(origins[0],bad);
-            await views[0].lesson.waitForTimeout(typeof bad==='string' ? 2400 : 650);
-            await check(next);
+            const invalid=await open(origins[0],'en-US');
+            assert.equal(await invalid.lesson.evaluate(()=>gramlot.data.getItem('_gramlot.gallery.liveRevision')??null),null);
+            assert.equal(invalid.reads(),1);
+            await invalid.page.close();
         }
         for (const origin of origins) await project(origin,rollback);
+        const c=await open(origins[0],'en-US');
+        await verify(c,rollback);
+        await check(next);
+        for (const [i,v] of views.entries()) views[i]=await open(v.origin,v.lang,v);
         await check(rollback);
-        assert.ok(!(await views[0].lesson.locator('body').innerText()).includes('Editorial probe'));
-        console.log('Stale, malformed, draft and executable updates rejected. Rollback preserved selection and language.');
+        console.log('Pinned e01, invalid input, explicit reload and rollback passed');
     }
     assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

@@ -239,9 +239,11 @@ pub fn lesson(index: &'static str, path: &str, nodes: Vec<El>, files: &[(&str, &
             }
         }
     }
-    let live = !key.is_empty() && live_keys().split(',').any(|item| item == key);
+    let bundle = editorial() && live_keys() == "*";
+    let live = !key.is_empty() && (bundle || live_keys().split(',').any(|item| item == key));
     if live {
         if editorial() {
+            body.dataSetter(kw! {destination_path:"_gramlot.gallery.editorialBundle",value:bundle});
             body.dataSetter(kw! {destination_path:"_gramlot.gallery.approvedOnly",value:true});
         } else {
             offline = None;

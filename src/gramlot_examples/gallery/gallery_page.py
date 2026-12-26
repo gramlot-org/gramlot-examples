@@ -90,11 +90,12 @@ class GalleryPage(Page):
         texts.set_item("explanation", body or "Open Code to compare the source with the result in Example.")
         approved = os.getenv("GRAMLOT_EDITORIAL_KEYS")
         keys = approved or os.getenv("GRAMLOT_LIVE_LESSONS", "")
-        live = bool(card.get("key")) and card["key"] in keys.split(",")
+        live = bool(card.get("key")) and (approved == "*" or card["key"] in keys.split(","))
         if live:
             texts.set_item("liveKey", card["key"])
             if approved:
                 texts.set_item("approvedOnly", True)
+                texts.set_item("editorialBundle", approved == "*")
             elif os.getenv("GRAMLOT_LIVE_CODE") == "1":
                 texts.set_item("liveHost", "python")
             texts.set_item("summary", summary)
