@@ -57,6 +57,7 @@ jobs:
           export GRAMLOT_EXAMPLES=$PWD
           runtime="$RUNNER_TEMP/guide"
           node scripts/prepare-guide-rust.mjs "$runtime"
+          node scripts/verify-rust-markdown.mjs "$runtime"
           cp .github/fixtures/quantity-forms.json "$runtime/"
           node -e "require('node:assert/strict').equal(require(process.argv[1]).zh['No results::[en]'], '没有结果')" "$runtime/translations.json"
           node -e "require('node:assert/strict').equal(require(process.argv[1]).zh['GET value::[en]'], '用 GET 读取值')" "$runtime/translations.json"

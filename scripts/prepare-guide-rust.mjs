@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {sourceRoot, resolveSourceFiles} from '../src/gramlot_examples/index.js';
 import {collections} from '../src/gramlot_examples/gallery/collections.js';
 import {offlineLesson, directory} from '../src/gramlot_examples/gallery/serverless.js';
-import {galleryTranslations, markdownPath} from '../src/gramlot_examples/gallery/localized.js';
+import {galleryTranslations} from '../src/gramlot_examples/gallery/localized.js';
 import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.js';
 
 const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
@@ -34,6 +34,17 @@ catalog[0].logo = logo;
 const languages = JSON.parse(readFileSync(new URL('./languages.json', import.meta.resolve('@gramlot/gramlot')), 'utf8'));
 catalog[0].languages = Object.entries(languages);
 const translations = galleryTranslations(Object.keys(languages));
+// Trial only: use the reviewed manifest without distributing the local library.
+const manifest = JSON.parse(readFileSync(join(root, 'resources/localization/markdown.json')));
+const resources = new Map();
+for (const path of Object.keys(manifest)) {
+    const parts = path.split('/');
+    const name = parts.pop();
+    const lang = parts.pop();
+    const folder = parts.pop();
+    if (folder !== name.slice(0, -3) + '_md_localized') throw Error(path);
+    resources.set(lang + '/' + [...parts, name].join('/'), path);
+}
 
 // Native pages are compiled once. Resolve the same Markdown resources as the
 // hosted pages, keeping the lesson path as context for identical English texts.
@@ -45,8 +56,8 @@ function explanation(base, url, card) {
     }
     const key = (body || 'Open Code to compare the source with the result in Example.') + '::[en' + url + ']';
     for (const [language, rows] of Object.entries(translations)) {
-        const path = markdownPath(root, original, language);
-        if (path !== original) rows[key] = readFileSync(join(root, path), 'utf8').trim();
+        const path = resources.get(language + "/" + original);
+        if (path) rows[key] = readFileSync(join(root, path), 'utf8').trim();
     }
     return key;
 }

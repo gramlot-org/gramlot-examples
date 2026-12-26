@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
@@ -42,14 +43,26 @@ async function verifySearch(page, origin) {
         console.log('opened', query, index.url(), lesson.url());
         if (query === 'e01') {
             await lesson.getByRole('tab', {name:'说明', exact:true}).click();
-            await lesson.getByText(/inherits from Gramlot/).first().waitFor();
-            console.log('Chinese UI: English original visible');
+            await lesson.getByText(/继承自 Gramlot/).first().waitFor();
+            assert.equal(await lesson.getByText(/inherits from Gramlot/).count(), 0);
+            console.log('Chinese lesson body visible');
         }
     }
     console.log(origin, 'translated search and lesson navigation passed');
 }
 
 async function verifyResources(page, origin) {
+    for (const language of ['it','es','fr','de','ar','zh','pl','pt']) {
+        const path = '00-html_svg/01-html_basics/02-data_bindings';
+        const expected = readFileSync(new URL('../src/gramlot_examples/pages/' + path +
+            '_md_localized/' + language + '/02-data_bindings.md', import.meta.url), 'utf8').trim();
+        await page.goto(new URL('/gallery/' + path + '?wrapper=data,gallery&lang=' + language, origin).href);
+        await page.getByRole('tab').nth(1).click();
+        const body = page.locator('pre:visible').filter({hasText:expected.split('\n')[0]}).first();
+        await body.waitFor();
+        assert.equal((await body.textContent()).trim(), expected);
+        console.log('Rust explanation matches full Markdown', language);
+    }
     for (const [language, path, tab, text] of [
         ['it', '00-html_svg/01-html_basics/01-hello_world', 'Descrizione', /eredita dalla pagina base/],
         ['de', '03-controllers/02-actions/02-actions_ask_references', 'Beschreibung', /Gib unter .*Empfänger.* einen Namen ein/],

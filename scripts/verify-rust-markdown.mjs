@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+const root = 'src/gramlot_examples';
+const manifest = JSON.parse(readFileSync(join(root, 'resources/localization/markdown.json')));
+const rows = JSON.parse(readFileSync(join(process.argv[2], 'translations.json')));
+const profiles = JSON.parse(readFileSync(join(process.argv[2], 'lesson-profiles.json')));
+let checked = 0;
+const hash = data => createHash('sha256').update(data).digest('hex');
+for (const [file, info] of Object.entries(manifest)) {
+    const parts = file.split('/');
+    const name = parts.pop();
+    const lang = parts.pop();
+    parts.pop();
+    const source = join(root, ...parts, name);
+    const raw = readFileSync(join(root, file));
+    assert.equal(hash(raw), info.sha256, file);
+    assert.equal(hash(readFileSync(source)), info.original_sha256, source);
+    const path = parts.join('/').replace(/^pages$/, 'gallery').replace(/\/pages$/, '');
+    const url = '/' + path + '/' + name.slice(0,-3);
+    if (!Object.hasOwn(profiles, url)) continue;
+    const matches = Object.keys(rows[lang]).filter(k => k.endsWith('::[en' + url + ']'));
+    assert.equal(matches.length, 1, file);
+    assert.equal(rows[lang][matches[0]], raw.toString().trim(), file);
+    checked++;
+}
+assert.equal(Object.keys(manifest).length, 2248);
+assert.ok(checked >= 100 * 8);
+console.log('Rust registered Markdown variants', checked, 'out of', Object.keys(manifest).length);

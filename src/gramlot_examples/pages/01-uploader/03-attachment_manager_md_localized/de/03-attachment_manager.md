@@ -1,0 +1,9 @@
+# Anhänge
+
+Wählen Sie eine oder mehrere kleine Dateien vor dem Speichern des Datensatzes. Sie verbleiben in der Browser-Warteschlange. Klicken Sie auf **Datensatz speichern**: die Dateien in der Warteschlange werden automatisch hochgeladen. Wählen Sie einen hochgeladenen Anhang in der Liste aus, um eine Text- oder unterstützte Rasterbildvorschau anzuzeigen, oder entfernen Sie ihn mit **Anhang entfernen**. Weitere Dateien, die nach dem Speichern ausgewählt werden, werden automatisch hochgeladen.
+
+Dies ist eine speicherinterne Demonstration im Besitz der Anwendung, kein permanenter Speicher: Der Datensatz und die Dateien sind nur in der aktuellen Sitzung der Seite zugänglich; das Neuladen führt zum Zugriffsverlust, und die Daten verbleiben im Speicher, bis der Prozess oder Worker beendet wird. Jede Datei ist auf 1 MiB begrenzt. Die Anwendung bindet den Datensatz an seine Seitensitzung, nutzt den wiederverwendbaren Anhang-Manager und stellt seine eigenen Upload-, Listen-, Vorschau- und Entfernungsvorgänge bereit. Sie ist öffentlich und hat keine Anmeldung; echte Anwendungen müssen ihre eigene authentifizierte Identität, Datensatzberechtigung und persistente Speicherung bereitstellen.
+
+Der Uploader liest die gespeicherte Datensatz-ID aus dem gemeinsamen Kontext-Bag der Anwendung, wenn jeder Upload beginnt. Dateispezifische Metadaten bleiben separat.
+
+Uploads benötigen einen Server, der sie akzeptiert. Der Kajenn-Server und der Python-Uvicorn-Server von `gramlot-gallery` akzeptieren Uploads. Der serverlose Export akzeptiert sie ebenfalls. Die gehosteten öffentlichen Galerien, die anderen Python-Server und der Node.js/Bun-Server nicht: dort **Upload** markiert jede Datei mit „Upload ist in dieser Umgebung nicht verfügbar“. Die Zeile oben auf der Seite gibt an, welcher Fall zutrifft; das Auswählen von Dateien und das Bearbeiten der Warteschlange funktionieren in beiden.
