@@ -3,8 +3,7 @@ import {guide, lessons} from '../src/gramlot_examples/gallery/guide.js';
 import {galleryLocalizer} from '../src/gramlot_examples/gallery/localized.js';
 
 // The browser builds the overview and the tree from Data, outside Source localization.
-const labels = new Set(['Overview', 'Server', 'Search', 'Charts · From grid to snapshots',
-    'Open a group and choose a lesson. Switch variants to compare the results, explanations and code. Use Search to find a widget or lesson key.']);
+const labels = new Set(JSON.parse(readFileSync(new URL('./guide-labels.json', import.meta.url), 'utf8')));
 for (const section of guide) {
     for (const group of [section, ...section.groups]) {
         labels.add(group.title).add(group.intro);

@@ -2669,3 +2669,4 @@
 {"dict": "en", "key": "Low", "it": "Minimo", "es": "Mínimo", "fr": "Plus bas", "de": "Tiefstwert", "ar": "الأدنى", "zh": "最低价", "pl": "Minimum", "pt": "Mínimo"}
 {"dict": "en", "key": "Open", "it": "Apertura", "es": "Apertura", "fr": "Ouverture", "de": "Eröffnung", "ar": "الافتتاح", "zh": "开盘价", "pl": "Otwarcie", "pt": "Abertura"}
 {"dict": "en", "key": "Period", "it": "Periodo", "es": "Periodo", "fr": "Période", "de": "Zeitraum", "ar": "الفترة", "zh": "周期", "pl": "Okres", "pt": "Período"}
+{"dict": "en", "key": "Demo index (0–137)", "it": "Indice delle demo (0–137)", "es": "Índice de demostraciones (0–137)", "fr": "Index des démos (0–137)", "de": "Demo-Index (0–137)", "ar": "فهرس العروض (0–137)", "zh": "示例索引 (0–137)", "pl": "Indeks przykładów (0–137)", "pt": "Índice de demonstrações (0–137)"}

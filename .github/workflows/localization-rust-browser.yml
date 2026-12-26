@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot
-          ref: 63040929e38c1c638957dff9089e1117acae446f
+          ref: 3fa5685ea9aa8fd47aa9c028478b1a58d0a53c48
           path: core
           persist-credentials: false
       - uses: actions/setup-node@v6
