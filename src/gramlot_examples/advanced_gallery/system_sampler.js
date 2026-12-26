@@ -1,9 +1,17 @@
-import si from 'systeminformation';
-
-const panels = ['cores','memory','processes','network','cpu','disk','capacity','interfaces','memory_history','process_memory'];
-export const initialControl = () => ({running:true, interval:'0.1', window:'300', process_limit:'20', panels:Object.fromEntries(panels.map((p,i)=>[p,i<4]))});
 const round = value => Math.round(value * 100) / 100;
 const gib = bytes => round(bytes / 2**30);
+
+async function measurements() {
+    try {
+        return (await import('systeminformation')).default;
+    } catch (error) {
+        if (!['ERR_MODULE_NOT_FOUND','MODULE_NOT_FOUND'].includes(error.code) ||
+            !/['"]systeminformation['"]/.test(error.message)) throw error;
+        throw Object.assign(new Error(
+            'System monitor needs systeminformation. Install it on the server with npm install systeminformation@latest, then restart the Gallery.',
+            {cause:error}), {code:'MONITOR_UNAVAILABLE'});
+    }
+}
 
 /** Cross-platform measurements. Histories and counter baselines belong to one page. */
 export class SystemSampler {
@@ -15,6 +23,7 @@ export class SystemSampler {
         const start = performance.now(), seconds = (start-this.started)/1000;
         const window = Number(control.getItem('window')), limit = Number(control.getItem('process_limit'));
         if (![60,300,900].includes(window)||![0,10,20,50].includes(limit)) throw new Error('Invalid history window or process limit');
+        const si = this.library ??= await measurements();
         const visible = name => control.getItem('panels.'+name);
         const metrics = {};
         const delta = (key, values) => {

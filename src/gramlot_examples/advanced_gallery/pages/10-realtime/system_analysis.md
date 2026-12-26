@@ -8,6 +8,11 @@
 
 ## Try it
 
+On Node or Bun, the server needs the optional `systeminformation` package for
+this example. Install it on the server with `npm install systeminformation@latest`
+or `bun add systeminformation@latest` and restart the Gallery. Only the first
+measurement loads it. If it is missing, this page shows an installation hint.
+
 CPU cores, memory, processes and network activity start open. Move, resize or
 maximize their windows. **Add panel** opens the other views. **Stop** disables
 readings; **Play** enables them again. Close a window to stop its readings unless

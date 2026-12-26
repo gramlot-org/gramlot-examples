@@ -1,6 +1,8 @@
 import {PageStore as BasePageStore, Bag} from '@gramlot/gramlot/page';
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
-import {SystemSampler, initialControl} from '../../system_sampler.js';
+
+const panels = ['cores','memory','processes','network','cpu','disk','capacity','interfaces','memory_history','process_memory'];
+const initialControl = () => ({running:true, unavailable:false, interval:'0.1', window:'300', process_limit:'20', panels:Object.fromEntries(panels.map((p,i)=>[p,i<4]))});
 
 export class Page extends GalleryPage {
     main(root) {
@@ -11,7 +13,7 @@ export class Page extends GalleryPage {
         n1.dataBinder({"destination_path": ".metrics", "server_path": "metrics"});
         n1.dataBinder({"destination_path": ".error", "server_path": "error"});
         n1.h2("System monitor", {"margin": "0 0 8px"});
-        const n7 = n1.menu({"presentation": "bar", "label": "Sampling controls", "icon_size": 20, "labelPosition": "tooltip", "padding": "4px 8px", "background": "var(--gramlot-surface-subtle)"});
+        const n7 = n1.menu({hidden: "^.control.unavailable", "presentation": "bar", "label": "Sampling controls", "icon_size": 20, "labelPosition": "tooltip", "padding": "4px 8px", "background": "var(--gramlot-surface-subtle)"});
         n7.menuline({"caption": "Play", "tooltip": "Play sampling", "icon": "play", "disabled": "^.control.running", "action": "this.SET('.control.running', true)"});
         n7.menuline({"caption": "Stop", "tooltip": "Stop sampling", "icon": "stop", "disabled": "^.control.running:={} === false", "action": "this.SET('.control.running', false)"});
         const n10 = n7.menuline({"group": true, "gap": "8px"});
@@ -146,7 +148,6 @@ export class Page extends GalleryPage {
 
 export class PageStore extends BasePageStore {
     main(root) {
-        this.sampler = new SystemSampler();
         this.data.setItem('control', new Bag(initialControl()));
         this.data.setItem('metrics', new Bag({samples: 0}));
         this.data.setItem('error', '');
@@ -158,6 +159,11 @@ export class PageStore extends BasePageStore {
         try {
             if (!['0.1','0.25','0.5','1'].includes(interval)) throw new Error('Invalid sampling interval');
             if (this.data.getItem('control.running')) {
+                if (!this.sampler) {
+                    const {SystemSampler} = await import('../../system_sampler.js');
+                    if (this.closed) return;
+                    this.sampler = new SystemSampler();
+                }
                 const result = await this.sampler.sample(this.data.getItem('control'));
                 if (this.closed) return;
                 if (!this.data.getItem('control.running')) {this.sampler.resetRates(); this.timer=setTimeout(()=>this.sample(),100); return;}
@@ -167,11 +173,15 @@ export class PageStore extends BasePageStore {
                     this.data.setItem('metrics.' + key, data);
                 }
                 this.data.setItem('error', '');
-            } else this.sampler.resetRates();
+            } else this.sampler?.resetRates();
         } catch (error) {
             if (this.closed) return;
             this.data.setItem('error', error.message);
             this.data.setItem('control.running', false);
+            if (error.code === 'MONITOR_UNAVAILABLE') {
+                this.data.setItem('control.unavailable', true);
+                return;
+            }
             interval = '1';
         }
         this.timer = setTimeout(() => this.sample(), Number(interval) * 1000);

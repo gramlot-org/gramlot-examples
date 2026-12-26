@@ -79,6 +79,10 @@ npm install @gramlot/gramlot-examples @gramlot/gramlot-js-server
 npx gramlot-gallery
 ```
 
+Only the JavaScript **System monitor** needs `systeminformation`. To enable it,
+run `npm install systeminformation@latest` on the server and restart the Gallery.
+The first measurement loads the package.
+
 The [guide](docs/030-using-the-gallery.md#ge-030-015) lists the options and the servers.
 
 Clone the examples to keep an editable copy. Install Python 3.11 or newer,

@@ -139,6 +139,13 @@ npx gramlot-gallery
 With Bun, use `bunx --bun gramlot-gallery --server bun`. The options `--host`,
 `--port` and `--remote-edit` are the same as in Python.
 
+For **System monitor** on Node or Bun, install the optional package on the
+server with `npm install systeminformation@latest` or `bun add systeminformation@latest`
+and restart the server. Only the first measurement loads it. If it is absent,
+the monitor displays installation instructions and stops sampling. The other
+lessons remain available. Measurements describe the server, so enable them
+only for audiences allowed to see its process and resource information.
+
 ### From the source
 
 Use a clone of the repository to change the lessons and keep your changes:
