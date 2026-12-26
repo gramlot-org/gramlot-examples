@@ -1,5 +1,7 @@
 # Live lesson preview
 
+> Local developer experiments only. For approved hosted content use [document editions](editorial.md). Never enable preview polling or code reload on a hosted site.
+
 This experimental mode is off by default. It targets existing lesson keys. One
 trusted writer prepares a small JSON file for each enabled lesson. Each visible
 lesson checks its own file every 250 ms and writes changes through Gramlot Data.

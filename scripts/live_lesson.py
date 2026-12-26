@@ -59,7 +59,15 @@ def translations(text):
 
 
 def metadata(root, key, card):
-    section, group, page = guide_entries(read(root / "gallery/guide.json", root))[key]
+    entry = guide_entries(read(root / "gallery/guide.json", root)).get(key)
+    if entry is None:
+        # Legacy direct links have a card but do not belong in navigation or search.
+        title = card["title"]
+        section = dict(title=title, intro=title, mount=LESSONS[key]["path"].split("/")[0])
+        group = dict(title=title, intro=title, key="direct")
+        page = dict(title=title, variants=[key])
+    else:
+        section, group, page = entry
     fields = dict(title=card["title"], heading=page["title"], hint=page.get("hint", ""),
                   group=group["title"], intro=group["intro"], section=section["title"],
                   overview=section["intro"])

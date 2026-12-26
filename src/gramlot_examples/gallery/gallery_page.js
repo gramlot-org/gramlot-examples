@@ -1,5 +1,7 @@
 import {renderMarkdownHtml} from '@gramlot/gramlot';
 
+const rendering = new WeakMap();
+
 /**
  * The browser methods of GalleryPage (gallery_page.py): the proxy `gramlot.gallery`.
  *
@@ -22,9 +24,23 @@ gramlot.addProxy('gallery', {
     },
 
     async showExplanation(node, {text, target: source, lesson}) {
-        if (!text) return;
         const target = gramlot.dom.getDomNode(source);
-        target.innerHTML = await renderMarkdownHtml(text, target.ownerDocument);
+        const token = Symbol();
+        rendering.set(target, token);
+        // The build callback can carry the embedded Markdown even after the
+        // edition has resolved. Use the same pinned object as the header.
+        const gallery = gramlot.data.getItem('_gramlot.gallery');
+        if (gallery?.getItem('approvedOnly') === true) {
+            const key = gallery.getItem('liveKey');
+            const keys = gallery.getItem('editorialBundle') === true ? '*' : key;
+            await gramlot.galleryEditorial.load(keys, key, row => {
+                text = row.texts[gramlot.data.getItem('_gramlot.language')] ?? row.texts.en;
+            });
+        }
+        if (!text || rendering.get(target) !== token) return;
+        const html = await renderMarkdownHtml(text, target.ownerDocument);
+        if (rendering.get(target) !== token) return;
+        target.innerHTML = html;
         const view = target.ownerDocument.defaultView;
         for (const anchor of target.querySelectorAll('a[href]')) {
             const url = anchor.getAttribute('href');

@@ -121,9 +121,12 @@ export function galleryPageClass(Base) {
         lessonTexts(lesson, card) {
             const texts = new Bag();
             const approved = process.env.GRAMLOT_EDITORIAL_KEYS;
-            if ((approved || process.env.GRAMLOT_LIVE_LESSONS)?.split(',').includes(card.key)) {
+            if ((approved === '*' && card.key) || (approved || process.env.GRAMLOT_LIVE_LESSONS)?.split(',').includes(card.key)) {
                 texts.setItem('liveKey', card.key);
-                if (approved) texts.setItem('approvedOnly', true);
+                if (approved) {
+                    texts.setItem('approvedOnly', true);
+                    texts.setItem('editorialBundle', approved === '*');
+                }
                 else if (process.env.GRAMLOT_LIVE_CODE === '1') texts.setItem('liveHost', 'javascript');
                 texts.setItem('summary', card.description);
             }
