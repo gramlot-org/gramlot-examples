@@ -57,9 +57,18 @@ jobs:
         runtime: [node, bun]
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve the latest stable Node release
+        id: stable_node
+        run: |
+          set -euo pipefail
+          version=$(curl -fsSL --retry 3 https://nodejs.org/dist/index.json |
+            jq -er '[.[].version | select(test("^v[0-9]+[.][0-9]+[.][0-9]+$"))] | max_by(ltrimstr("v") | split(".") | map(tonumber))')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
-          node-version: "current"
+          node-version: ${{ steps.stable_node.outputs.version }}
+      - name: Verify the installed Node release
+        run: test "$(node --version)" = "${{ steps.stable_node.outputs.version }}"
       - if: matrix.runtime == 'bun'
         uses: oven-sh/setup-bun@v2
       - name: Install source dependencies
