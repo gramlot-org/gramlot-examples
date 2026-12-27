@@ -1,0 +1,103 @@
+/** Exercise every mounted guide variant in every configured language. */
+import assert from 'node:assert/strict';
+import {readFileSync, appendFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import MarkdownIt from '@gramlot/gramlot/markdown';
+import {guide, lessons} from '../src/gramlot_examples/gallery/guide.js';
+
+const root = 'src/gramlot_examples';
+const read = file => readFileSync(join(root, file), 'utf8').trim();
+const {sourceLanguage, languages} = JSON.parse(read('resources/localization/config.json'));
+const locales = [sourceLanguage, ...languages];
+const translations = new Map(read('resources/localization/localization.jsonl').split('\n')
+    .filter(Boolean).map(line => JSON.parse(line)).filter(row => row.dict === sourceLanguage && !row.context)
+    .map(row => [row.key,row]));
+const markdown = new MarkdownIt({html:true});
+const [runtime, origin, report] = process.argv.slice(2);
+const cases = guide.flatMap(section => section.groups.flatMap(group => group.pages
+    .filter(page => !page.runtimes || page.runtimes.includes(runtime))
+    .flatMap(page => page.variants.map(key => ({...lessons.get(key), heading:page.title})))));
+assert.equal(cases.length, {py:185,js:185,rs:184}[runtime]);
+assert.equal(new Set(cases.map(item => item.path)).size, cases.length);
+assert.equal(new Set(locales).size, 9);
+const clean = value => value.replace(/\s+/gu,' ').trim();
+function match(label, actual, expected) {
+    if (!expected || !actual || clean(actual) !== clean(expected)) {
+        throw Error(label + ' mismatch: ' + JSON.stringify([actual?.slice(0,120), expected?.slice(0,120)]));
+    }
+}
+async function check(page, item, lang) {
+    const [mount,...parts] = item.path.split('/');
+    const name = parts.pop();
+    const base = join(mount === 'gallery' ? '' : mount, 'pages', ...parts, name);
+    const card = JSON.parse(read(base + '.json'));
+    const original = lang === sourceLanguage;
+    const translate = text => original ? text : translations.get(text)?.[lang];
+    let body = read(original ? base+'.md' : join(base+'_md_localized',lang,name+'.md'));
+    if (original || runtime !== 'rs') {
+        for (const prefix of ['# '+card.title+'\n','**Try this:** '+card.description,card.description]) {
+            if (body.startsWith(prefix)) body = body.slice(prefix.length).trim();
+        }
+    }
+    const url = new URL('/'+item.path+'?wrapper=data,gallery&lang='+lang,origin);
+    const response = await page.goto(url.href,{waitUntil:'domcontentloaded'});
+    assert.ok(response.ok(), 'HTTP '+response.status());
+    assert.equal(new URL(page.url()).pathname,url.pathname);
+    await page.waitForFunction(() => ['started','failed'].includes(window.gramlot?.state));
+    assert.equal(await page.evaluate(() => window.gramlot.state),'started');
+    assert.equal(await page.locator('html').getAttribute('lang'),lang);
+    const header = page.locator('.gallery-lesson-header:visible').first();
+    await header.waitFor();
+    const title = header.locator('h2');
+    match('heading',await title.textContent(),translate(item.heading));
+    match('title',await title.getAttribute('title'),translate(card.title));
+    match('description',await header.locator('p').textContent(),translate(card.description));
+    const tab = page.getByRole('tab').nth(1);
+    await tab.click();
+    if (runtime === 'rs') {
+        const pre = page.locator('pre:visible').first();
+        await pre.waitFor();
+        assert.ok((await pre.textContent()).trim() === body,'Rust Markdown mismatch');
+    } else {
+        const view = page.locator('.example-page:visible').first();
+        await view.waitFor();
+        await view.locator(':scope > *').first().waitFor({state:'attached'});
+        const [actual,expected] = await view.evaluate((node,html) => [
+            node.textContent, new DOMParser().parseFromString(html,'text/html').body.textContent,
+        ],markdown.render(body));
+        match('rendered Markdown',actual,expected);
+    }
+}
+const browser = await chromium.launch();
+let failed = 0;
+try {
+    for (const lang of locales) {
+        const queue = [...cases];
+        const start = failed;
+        await Promise.all(Array.from({length:4},async () => {
+            const context = await browser.newContext({locale:'en-US',viewport:{width:1440,height:940}});
+            try {
+                while (queue.length) {
+                    const item = queue.shift();
+                    const errors = new Set();
+                    const page = await context.newPage();
+                    page.setDefaultTimeout(15000);
+                    page.on('pageerror', e => errors.add(e.message));
+                    page.on('console', m => { if (m.type()==='error') errors.add(m.text().slice(0,220)); });
+                    page.on('response', r => {
+                        if (r.status()>=400) errors.add(r.status()+' '+new URL(r.url()).pathname);
+                    });
+                    try { await check(page,item,lang); }
+                    catch (e) { errors.add(e.message.slice(0,400)); }
+                    finally { await page.close(); }
+                    const result = {runtime,lang,key:item.key,path:item.path,errors:[...errors]};
+                    appendFileSync(report,JSON.stringify(result)+'\n');
+                    if (errors.size && ++failed <= 15) console.error(result);
+                }
+            } finally { await context.close(); }
+        }));
+        console.log(runtime,lang,cases.length,'lessons, failures',failed-start);
+    }
+} finally { await browser.close(); }
+assert.equal(failed,0);

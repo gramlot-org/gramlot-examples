@@ -7,7 +7,15 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150
+    services:
+      postgres:
+        image: postgres:17
+        ports: ['5432:5432']
+        env:
+          POSTGRES_DB: test_invoice_pg_xl
+          POSTGRES_PASSWORD: synthetic-local-test
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -53,11 +61,11 @@ jobs:
           node --test core/js/tests/iframe.test.js
           archive=$(cd core/js && npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
           sha256sum "$RUNNER_TEMP/$archive"
-          npm install --no-save --package-lock=false --no-audit --no-fund "$RUNNER_TEMP/$archive" @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest playwright@latest
+          npm install --no-save --package-lock=false --no-audit --no-fund "$RUNNER_TEMP/$archive" @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest playwright@latest pg@latest
           npm ls --depth=0
           npm run build
           cmp node_modules/@gramlot/gramlot/dist/gramlot.min.js core/js/dist/gramlot.min.js
-          python -m pip install -q './core[localization,test]' '.[kajenn,uvicorn,django,flask,fastapi,test,chat]' httpx
+          python -m pip install -q './core[localization,test]' '.[kajenn,uvicorn,django,flask,fastapi,test,chat,asqueel,system-monitor]' httpx
           python -m pip check
           python -m pip list | grep -E 'gramlot|genro|tree-sitter'
           python scripts/localize.py --check
@@ -118,9 +126,19 @@ jobs:
           node scripts/verify_localized_edition.mjs http://127.0.0.1:8049/
           kill "$server"
 
+          wait "$server" || test "$?" -eq 143
+      - name: Verify all lessons in every language with synthetic invoices
+        run: bash scripts/qualify-localized.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gallery-language-results
+          path: ${{ runner.temp }}/languages.jsonl
+          retention-days: 3
+          if-no-files-found: warn
       - name: Show host errors
         if: failure()
         run: |
-          for f in "$RUNNER_TEMP/python.log" "$RUNNER_TEMP/node.log"; do
+          for f in "$RUNNER_TEMP/python.log" "$RUNNER_TEMP/node.log" "$RUNNER_TEMP/rust.log"; do
             if test -f "$f"; then tail -50 "$f"; fi
           done
