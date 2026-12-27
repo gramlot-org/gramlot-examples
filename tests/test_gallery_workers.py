@@ -61,7 +61,9 @@ async def test_gallery_workers(workers, monkeypatch, tmp_path):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("workers", [False, True])
-async def test_mobile_only(workers, monkeypatch, tmp_path):
+@pytest.mark.parametrize("immutable", [False, True])
+async def test_mobile_only(workers, immutable, monkeypatch, tmp_path):
+    monkeypatch.setenv("GRAMLOT_IMMUTABLE_CATALOG", "1" if immutable else "0")
     from gramlot_examples.mobile import mobile_root
     if mobile_root() is None:
         pytest.skip("Prepare the public mobile module for this integration test")
@@ -85,6 +87,13 @@ async def test_mobile_only(workers, monkeypatch, tmp_path):
         assert (await client.get("/mobile-application/catalog.json")).status_code == 200
         assert (await client.get("/mobile-application/unknown")).status_code == 404
         prefix = "/mobile-application/"
+        data = (mobile_root() / "catalog.json").read_bytes()
+        assert (await client.get(prefix + "catalog.json")).content == data
+        header = await client.head(prefix + "catalog.json")
+        assert header.status_code == 200 and not header.content
+        assert (await client.post(prefix + "catalog.json")).status_code == 405
+        if not workers:
+            assert bool(server.applications["mobile_application"]._catalog) == immutable
         provider = prefix + "device-provider.js"
         head = await client.head(provider)
         assert head.status_code == 200 and not head.content

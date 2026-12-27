@@ -9,6 +9,8 @@ for role, code in (("primary", None), ("gallery", "galleries"), ("mobile", "mobi
     env = {}
     if role != "mobile":
         env["GRAMLOT_EDITORIAL_KEYS"] = "*"
+    else:
+        env["GRAMLOT_IMMUTABLE_CATALOG"] = "1"
     if code:
         args = ["python", "-m", "kajenn.remote", "--wait"]
         env.update(KAJENN_KBUS_PARENT=f"wss://{code}@primary:9443/kbus",

@@ -57,10 +57,11 @@ done
 """
 
 
-async def main():
+async def main(label=None):
     before = pods()
     paths = [locate(before[r]) for r in ROLES]
     samples, times = [], []
+    endpoints = {"rpc": [], "catalog": []}
     phase = "ready"
     start = time.monotonic()
 
@@ -93,7 +94,15 @@ async def main():
                 return page
             ids = await asyncio.gather(*(pages(c) for c in clients))
             assert len(set(ids)) == 20
+            await sample()
+            first = samples[-1]
             phase = "load"
+
+            async def timed(key, call):
+                t = time.monotonic()
+                response = await call
+                endpoints[key].append((time.monotonic()-t)*1000)
+                return response
 
             async def user(c, page):
                 for i in range(30):
@@ -101,8 +110,8 @@ async def main():
                     payload = to_tytx(dict(id=str(i), pageId=page, contentType="data",
                                           name="with_vat", params=dict(price=100+i, rate=20)))
                     rpc, catalog = await asyncio.gather(
-                        c.post("/gramlot/rpc", content=payload, headers={"content-type":"application/json"}),
-                        c.get("/mobile-application/catalog.json"))
+                        timed("rpc", c.post("/gramlot/rpc", content=payload, headers={"content-type":"application/json"})),
+                        timed("catalog", c.get("/mobile-application/catalog.json")))
                     assert rpc.status_code == catalog.status_code == 200
                     reply = read_answer(rpc.text)[0]
                     assert reply["id"] == str(i) and reply["value"] == (100+i)*120/100
@@ -112,6 +121,8 @@ async def main():
 
             await asyncio.gather(*(user(c, page) for c,page in zip(clients,ids)))
             phase = "settled"
+            await sample()
+            last = samples[-1]
             await asyncio.sleep(2)
         finally:
             phase = "end"
@@ -133,9 +144,12 @@ async def main():
                              (rows[-1]["s"]-rows[0]["s"]),2))
         if role != "all":
             summary[role]["lifetime_peak"] = mib(get(samples[-1],"peak"))
-    print(json.dumps(summary),flush=True)
-    Path("results",sys.argv[1]+".json").write_text(json.dumps(dict(
-        summary=summary, pods=before, samples=samples, pair_latency_ms=times)))
+    summary["cpu_ms"] = {r: (last[r]["cpu_us"]-first[r]["cpu_us"])/1000 for r in ROLES}
+    summary["endpoint_p95"] = {k: sorted(v)[569] for k,v in endpoints.items()}
+    print(label,summary["cpu_ms"],summary["p95_ms"],flush=True)
+    Path("results",(label or sys.argv[1])+".json").write_text(json.dumps(dict(
+        summary=summary, pods=before, samples=samples, pair_latency_ms=times, endpoints=endpoints)))
+    return samples[-1]["mobile"]["peak"]
 
 
 if __name__ == "__main__":
