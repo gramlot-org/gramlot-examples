@@ -18,7 +18,7 @@ const [runtime, origin, report] = process.argv.slice(2);
 const cases = guide.flatMap(section => section.groups.flatMap(group => group.pages
     .filter(page => !page.runtimes || page.runtimes.includes(runtime))
     .flatMap(page => page.variants.map(key => ({...lessons.get(key), heading:page.title})))));
-assert.equal(cases.length, {py:185,js:185,rs:184}[runtime]);
+assert.equal(cases.length, {py:184,js:184,rs:183}[runtime]);
 assert.equal(new Set(cases.map(item => item.path)).size, cases.length);
 assert.equal(new Set(locales).size, 9);
 const clean = value => value.replace(/\s+/gu,' ').trim();

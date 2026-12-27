@@ -24,8 +24,7 @@ test('documentation tools have no extra inspector and retain the full collection
         export const writeFile=async(path,text)=>{writes.set(path,text);};
         export const buildDirectory=async(options)=>{exports.push(options);};`;
     const fixture = `export function buildGallery() {
-        const entries=[{key:'text',title:'Text'},{key:'typst_editor',title:'Typst'},
-            {key:'visual_source',title:'Visual editor',presentation:'tool'}];
+        const entries=[{key:'text',title:'Text'},{key:'typst_editor',title:'Typst',presentation:'tool'}];
         // The documentation gallery pages exported for the core manual.
         const documentation=['documentation-01-name','documentation-02-triangle','documentation-03-many'];
         return {families:[{examples:entries}],routes:Object.fromEntries([...entries.map(e=>e.key),...documentation].map(key=>[key,
@@ -43,15 +42,15 @@ test('documentation tools have no extra inspector and retain the full collection
         }}]});
     const result = await import(await moduleUrl('bundle', bundled.outputFiles[0].text));
     const ordinary = result.exports.find(item => item.pages.text);
-    const visual = result.exports.find(item => item.output.endsWith('/visual_source'));
+    const typst = result.exports.find(item => item.output.endsWith('/typst_editor'));
     assert.ok(ordinary);
-    assert.ok(visual, 'Visual editor has its own standard exporter invocation');
-    assert.equal(ordinary.pages.visual_source, undefined);
+    assert.ok(typst, 'Typst editor has its own standard exporter invocation');
+    assert.ok(!result.exports.some(item => item.output.endsWith('/visual_source')));
     assert.deepEqual(ordinary.collections.map(item=>item.grammar.grammar.name),['layout']);
-    assert.deepEqual(visual.collections.map(item=>item.grammar.grammar.name),['layout']);
-    assert.deepEqual(Object.keys(visual.pages),['index']);
+    assert.deepEqual(typst.collections.map(item=>item.grammar.grammar.name),['layout']);
+    assert.deepEqual(Object.keys(typst.pages),['index']);
     for (const [pagePath, expected] of [[ordinary.pages.text,['inspector','example','script']],
-                                      [visual.pages.index,['example']]]) {
+                                      [typst.pages.index,['example']]]) {
         const {Page} = await import(await moduleUrl('lesson', result.writes.get(pagePath)));
         const calls=[];
         await new Page().main({example(){calls.push('example');},script(){calls.push('script');},

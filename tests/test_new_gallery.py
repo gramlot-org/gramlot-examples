@@ -96,7 +96,7 @@ def test_the_index_pages_and_the_start_page():
     lessons = lambda branch: sum(lessons(node.value) if isinstance(node.value, Bag) else node.attr["title"] != "Overview"
                                  for node in branch.nodes)
     shown = lambda folder: lessons(module_of(EXAMPLES / folder / "index.py").Page.navigation)
-    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 16, 12, 4]
+    assert [shown(f"{folder}/pages") for folder in ("tutorial_gallery", "chart_gallery", "advanced_gallery", "documentation_gallery")] == [4, 16, 11, 4]
     assert shown("pages") == 82
     start = module_of(REPOSITORY / "src/gramlot_examples/start/index.py").Page
     assert issubclass(start, MultiFramePage)
@@ -546,7 +546,13 @@ async def site_on(server, applications):
     if server in ("uvicorn", "fastapi"):
         built = site.applications if server == "uvicorn" else site.state.gramlot_pages.values()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=site), base_url="http://test") as client:
-            yield client, {application.code: application for application in built}
+            # ASGITransport does not run lifespan. Release the pages before the test loop ends.
+            mounted = {application.code: application for application in built}
+            try:
+                yield client, mounted
+            finally:
+                for application in mounted.values():
+                    application.shutdown()
     elif server == "flask":
         with httpx.Client(transport=httpx.WSGITransport(app=site), base_url="http://test") as client:
             yield ThreadClient(client), {application.code: application

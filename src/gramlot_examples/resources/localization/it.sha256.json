@@ -143,10 +143,6 @@
     "original": "8373c0a3b64d3a50dc0f43f151a15a1e7ce3d4485592ecd7031cd8bc52f4e52e",
     "translation": "a5e8311fed7f2624a7464cbcc643b2b4f54942f6c43cebdf476ec22e7515513d"
   },
-  "trials/visual_editor_chat/_localized/it/README.md": {
-    "original": "79eb9084880f50131e368fe86c91110897a358f47982b75972cb57210de38684",
-    "translation": "b2b6dfbeac41f21a97c7d22767cb342f962323f02f8620bac8f6ffe118a66c51"
-  },
   "trials/chat/_localized/it/README.md": {
     "original": "ceaffa1928a9e2e10d960215af3ce9f3475e4eb98c3a4293c67c882d43d896e7",
     "translation": "b05131dfb151e79c7d3fb15311ba19d2e202140ba24b28843d655382a25f05eb"
@@ -164,8 +160,8 @@
     "translation": "38b87cc50bde3d1c237384af7f6ec8b261a881b5e08b4e16bec10ab6dc078d67"
   },
   "trials/ai/_localized/it/README.md": {
-    "original": "55ed87bf3fdadb7260d38d175d79b19f802a5651d5389d31188f5143b540b1e7",
-    "translation": "08de26899ac8d2ccdc2db83a3b1c3fecf1209584cf93f43fe83d0baea94a8f20"
+    "original": "d0d8aad57f9536328592c2d419dd5428d6caa7778031e170d8eb4146b6c6dbe9",
+    "translation": "7132710f8b549b22122eaaf4372d07fe557384e4bd7e337d3f875fc4028d2ed1"
   },
   "trials/menu/_localized/it/README.md": {
     "original": "6390325cd5dcd60c95446a6e543f226029c2e991559a0740800ce47f634b7846",
@@ -327,13 +323,9 @@
     "original": "9c20587c72988a20eeec3750d3a88122f46918dd57619514645e28da9c5974b3",
     "translation": "14c53bb02ab2878cb22d25be736ba23c45a690fdc11adcc59dd6bfb1736ca303"
   },
-  "advanced_gallery/pages/93-ai/_localized/it/02-visual_editor.md": {
-    "original": "7c8b2fd4493830bf13a6265c213f3cdbad61950776382143571aa7692d1ec659",
-    "translation": "301dbbbdec68fa311485910d8a98f9bcbd81a6b0a25bb980652272a7a4046387"
-  },
   "advanced_gallery/pages/93-ai/_localized/it/00-index.md": {
-    "original": "d03cbf4007c64e6b2f7a007c962f50ef62547a547ef5bcf87fda56750caae242",
-    "translation": "dd61e1c4b1c83874c5fc352ad3dad5681e603699685e318dbc7f31fa81b3778c"
+    "original": "3cad4a3613e6c7939fb015ed09c9084a3c304fdb270bf3acb669677799db1818",
+    "translation": "4f8796e9c348268a14ab63aaaf93de882d9e8550c6945e3e05b8c7c0f24edaa0"
   },
   "advanced_gallery/pages/92-chat/_localized/it/01-echo.md": {
     "original": "9f4cd1a0a8ab3f178dc12f8f9c6aac8f231263d28108ed9d454d56581b2bfd8c",
@@ -430,10 +422,6 @@
   "pages/00-html_svg/_localized/it/README.md": {
     "original": "affee27f6ec6bba5d0d6ee05cbaa307fa70d8da3f501031c67cac338cd3e240d",
     "translation": "3cb9d1a7de79c0019d64a84db642f1daf3a3c25d83de2b427bc5e78b0d02fb2a"
-  },
-  "pages/07-tools/_localized/it/02-visual_source.md": {
-    "original": "2bfcad671dc501a5b8c49df69687843176410fef024d3c2d7fa107d1d7a406c5",
-    "translation": "ac17fd92577606a6646f2c44fbcae8a3d105319898f734fc9d5661cad881e34a"
   },
   "pages/07-tools/_localized/it/01-live_source.md": {
     "original": "ccbf81798c50f394bc0a578d605d7cd30affda647bafed22ff43596e81b5e754",

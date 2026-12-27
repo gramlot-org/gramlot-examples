@@ -49,7 +49,6 @@ class GalleryServer extends GramlotFileServer {
         const target = lessonAliases.get(path.replace(/^\/+|\/+$/g, ''));
         if (!target) return super.openPage(path, options);
         const page = await super.openPage('/' + target, options);
-        if (target === 'gallery/07-tools/02-visual_source') return page;
         const script = `<script nonce="${page.nonce}">${aliasDefaults}</script>`;
         return {...page, html:page.html.replace('</head>', () => script + '</head>')};
     }

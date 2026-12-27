@@ -2316,7 +2316,7 @@ environments. Run `npm run build` locally. CI runs
 For a lesson or overview the host selects
 `<name>_md_localized/<language>/<name>.md` beside the original. If the
 variant is unavailable the original is used. The reviewed manifest covers
-281 sources in eight target languages. Translated folders are excluded
+279 sources in eight target languages. Translated folders are excluded
 from navigation discovery. Rust prepares the lesson Markdown
 with the original path as translation context. The Gallery resolves guide
 headings, cards and navigation labels from its catalogues. The selector
