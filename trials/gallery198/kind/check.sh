@@ -12,6 +12,7 @@ for i in {1..60}; do
   sleep .5
 done
 curl -fsS http://127.0.0.1:8198/mobile-application/catalog.json >/dev/null
+python trials/gallery198/kind/rollback.py prime
 python trials/gallery198/kind/measure.py before
 python trials/gallery198/kind/rollback.py
 python trials/gallery198/kind/measure.py after
