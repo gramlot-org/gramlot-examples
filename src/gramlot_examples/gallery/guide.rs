@@ -207,10 +207,7 @@ pub fn data(data: Option<&str>, nodes: Vec<El>) -> Vec<El> {
     if let Some(text) = data {
         let bag = gramlot_rust_server::bag::read_bag(text.trim()).expect("validated lesson data");
         for n in bag.nodes() {
-            let value = match &n.value {
-                genro_bag::Value::Bag(b) => AttrValue::try_from(b.clone()).unwrap(),
-                v => AttrValue::from(gramlot_rust_server::bag::encode_field(v).unwrap()),
-            };
+            let value = AttrValue::from(n.value.clone());
             page.dataSetter(kw! {destination_path:n.label.as_str(),value:value});
         }
     }

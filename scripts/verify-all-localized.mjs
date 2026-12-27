@@ -50,12 +50,39 @@ async function check(page, item, lang) {
     await page.waitForFunction(() => ['started','failed'].includes(window.gramlot?.state));
     assert.equal(await page.evaluate(() => window.gramlot.state),'started');
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
+    const fixture = {
+        w10:['exact','9007199254740993.25'],
+        w11:['date','2026-10-16T00:00:00.000Z'],
+        w12:['time','1970-01-01T09:30:00.000Z'],
+        w17:['date','2026-10-16T00:00:00.000Z'],
+        l03:['date','2026-10-18T00:00:00.000Z'],
+        l05:['appointment','2026-10-18T00:00:00.000Z'],
+    }[item.key];
+    if (fixture) {
+        const [field, expected] = fixture;
+        const actual = await page.evaluate(field => {
+            const value = window.gramlot.data.getItem(field);
+            if (field === 'exact') return typeof value === 'object' ? value.toString() : null;
+            return value instanceof Date ? value.toISOString() : null;
+        },field);
+        assert.equal(actual,expected,field + ' must keep its type and value');
+    }
     const header = page.locator('.gallery-lesson-header:visible').first();
     await header.waitFor();
     const title = header.locator('h2');
     match('heading',await title.textContent(),translate(item.heading));
     match('title',await title.getAttribute('title'),translate(card.title));
     match('description',await header.locator('p').textContent(),translate(card.description));
+    if (item.key === 'code_mirror_options') {
+        await page.locator('#demo-editor .cm-content').waitFor();
+        await page.locator('.gramlot-editor-options-button button').click();
+        const dialog = page.locator('gramlot-dialog dialog[open]');
+        await dialog.waitFor();
+        await page.locator('gramlot-dialog .gramlot-editor-settings').waitFor();
+        assert.equal(await page.evaluate(() => window.gramlot.data.getItem('editorDemo.document.optionsOpen')),true);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({state:'hidden'});
+    }
     if (item.key === 'html_editor') {
         const preview = page.locator('gramlot-html-preview iframe');
         await preview.waitFor({state:'attached'});
