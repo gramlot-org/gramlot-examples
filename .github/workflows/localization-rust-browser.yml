@@ -1,4 +1,4 @@
-name: Rust Gallery language and resources trial
+name: Three Gallery localization trial
 on:
   push:
     branches: [feat/localization-rust-browser]
@@ -21,9 +21,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot
-          ref: 3fa5685ea9aa8fd47aa9c028478b1a58d0a53c48
+          ref: 751a1a83b7f13a0630e040dc45aaff87ec989a14
           path: core
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
       - uses: actions/setup-node@v6
         with:
           node-version: '26'
@@ -54,11 +57,20 @@ jobs:
           npm ls --depth=0
           npm run build
           cmp node_modules/@gramlot/gramlot/dist/gramlot.min.js core/js/dist/gramlot.min.js
+          python -m pip install -q './core[localization,test]' '.[kajenn,uvicorn,django,flask,fastapi,test,chat]' httpx
+          python -m pip check
+          python -m pip list | grep -E 'gramlot|genro|tree-sitter'
+          python scripts/localize.py --check
+          (cd core && python scripts/localize.py --check)
+          python -m pytest -q core/tests/test_gramlot_server.py core/tests/test_database_selectors.py core/tests/test_components.py
+          node --test core/js/tests/gramlot-server.test.js core/js/tests/database-selector-package.test.js
+          python -m pytest -q tests/test_gallery_localized.py tests/test_new_gallery.py
+          node --test tests/gallery-localized.test.js tests/new-gallery.test.js
           export GRAMLOT_EXAMPLES=$PWD
           runtime="$RUNNER_TEMP/guide"
           node scripts/prepare-guide-rust.mjs "$runtime"
           node scripts/verify-rust-markdown.mjs "$runtime"
-          cp .github/fixtures/quantity-forms.json "$runtime/"
+          cmp .github/fixtures/quantity-forms.json "$runtime/quantity-forms.json"
           node -e "require('node:assert/strict').equal(require(process.argv[1]).zh['No results::[en]'], '没有结果')" "$runtime/translations.json"
           node -e "require('node:assert/strict').equal(require(process.argv[1]).zh['GET value::[en]'], '用 GET 读取值')" "$runtime/translations.json"
           echo "b8a22ee551afc4fc6cd1a5d1896117c30f8307e8920b780fca6ea7255b0f8e8f  $runtime/quantity-forms.json" | sha256sum --check
@@ -70,13 +82,34 @@ jobs:
           binary="$RUNNER_TEMP/target/debug/gramlot-rust-gallery"
           sha256sum "$binary" "$runtime/translations.json" "$runtime/catalog.json"
           npx --no-install playwright install chromium --only-shell
+          export GRAMLOT_SITE_ICON_DIRECTORY="$RUNNER_TEMP/site-icons"
+          for mode in standard editorial; do
+            if [[ "$mode" == editorial ]]; then export GRAMLOT_EDITORIAL_KEYS='*'; fi
+            gramlot-gallery --port 8091 > "$RUNNER_TEMP/python.log" 2>&1 &
+            py=$!
+            node src/gramlot_examples/site.js --port 8092 > "$RUNNER_TEMP/node.log" 2>&1 &
+            js=$!
+            for port in 8091 8092; do
+              curl -fsS --retry 20 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/?lang=zh" -o /dev/null
+            done
+            hosts=(http://127.0.0.1:8091/ http://127.0.0.1:8092/)
+            if [[ "$mode" == standard ]]; then
+              SEARCH_ONLY=1 EXPECTED_TARGETS=200 node scripts/verify_gallery_language.mjs "${hosts[@]}"
+            else
+              node scripts/verify_localized_edition.mjs "${hosts[@]}"
+            fi
+            kill "$py" "$js"
+            wait "$py" || test "$?" -eq 143
+            wait "$js" || test "$?" -eq 143
+          done
+          unset GRAMLOT_EDITORIAL_KEYS
           "$binary" "$runtime/runtime.json" &
           server=$!
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8049/?lang=zh' -o /dev/null
           curl -fsS http://127.0.0.1:8049/assets/gramlot.js -o "$RUNNER_TEMP/served.js"
           cmp "$RUNNER_TEMP/served.js" core/js/dist/gramlot.min.js
           sha256sum "$RUNNER_TEMP/served.js"
-          SEARCH_ONLY=1 EXPECTED_TARGETS=198 node scripts/verify_gallery_language.mjs http://127.0.0.1:8049/
+          GALLERY_RUNTIME=rs SEARCH_ONLY=1 EXPECTED_TARGETS=198 node scripts/verify_gallery_language.mjs http://127.0.0.1:8049/
           kill "$server"
           wait "$server" || test "$?" -eq 143
           GRAMLOT_EDITORIAL_KEYS='*' "$binary" "$runtime/runtime.json" &
@@ -84,3 +117,10 @@ jobs:
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8049/?lang=zh' -o /dev/null
           node scripts/verify_localized_edition.mjs http://127.0.0.1:8049/
           kill "$server"
+
+      - name: Show host errors
+        if: failure()
+        run: |
+          for f in "$RUNNER_TEMP/python.log" "$RUNNER_TEMP/node.log"; do
+            if test -f "$f"; then tail -50 "$f"; fi
+          done

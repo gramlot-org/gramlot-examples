@@ -2307,10 +2307,17 @@ optional context and source text (`key`). Conflicting translations are errors.
 The eight target languages are Italian, Spanish, French, German, Arabic,
 Chinese, Polish and Portuguese. Server-specific catalogues remain separate.
 
-For a lesson or overview the host reads `_localized/<language>/<name>.md`
-when present. Otherwise it reads the original. Italian has 293 localized Markdown
-files. The German description of c20 is also available. Translated folders
-are excluded from navigation discovery. Rust prepares the lesson Markdown
+Python uses the published `genro-localization` package. Node and the Rust
+preparation step use `@genrojs/localization`. Install the corresponding
+development core first, then install the Gallery dependencies in both
+environments. Run `npm run build` locally. CI runs
+`python scripts/localize.py --check` without writing or calling a translator.
+
+For a lesson or overview the host selects
+`<name>_md_localized/<language>/<name>.md` beside the original. If the
+variant is unavailable the original is used. The reviewed manifest covers
+281 sources in eight target languages. Translated folders are excluded
+from navigation discovery. Rust prepares the lesson Markdown
 with the original path as translation context. The Gallery resolves guide
 headings, cards and navigation labels from its catalogues. The selector
 leaves code, paths, identifiers and arbitrary Data unchanged.

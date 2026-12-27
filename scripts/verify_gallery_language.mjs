@@ -58,10 +58,19 @@ async function verifyResources(page, origin) {
             '_md_localized/' + language + '/02-data_bindings.md', import.meta.url), 'utf8').trim();
         await page.goto(new URL('/gallery/' + path + '?wrapper=data,gallery&lang=' + language, origin).href);
         await page.getByRole('tab').nth(1).click();
-        const body = page.locator('pre:visible').filter({hasText:expected.split('\n')[0]}).first();
-        await body.waitFor();
-        assert.equal((await body.textContent()).trim(), expected);
-        console.log('Rust explanation matches full Markdown', language);
+        if (process.env.GALLERY_RUNTIME === 'rs') {
+            const body = page.locator('pre:visible').filter({hasText:expected.split('\n')[0]}).first();
+            await body.waitFor();
+            assert.equal((await body.textContent()).trim(), expected);
+        } else {
+            const headings = [...expected.matchAll(/^## (.+)$/gm)].map(match => match[1]);
+            assert.ok(headings.length);
+            for (const name of headings) {
+                await page.getByRole('heading', {name, exact:true}).first().waitFor();
+            }
+            assert.equal(await page.getByRole('heading', {name:'Try it', exact:true}).count(), 0);
+        }
+        console.log(origin, 'translated explanation checked', language);
     }
     for (const [language, path, tab, text] of [
         ['it', '00-html_svg/01-html_basics/01-hello_world', 'Descrizione', /eredita dalla pagina base/],
