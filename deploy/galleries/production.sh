@@ -14,9 +14,6 @@ capacity() {
   done
 }
 # Resolve the registry versions before packaging, then verify the installed image against that snapshot.
-system_version=$(npm view systeminformation dist-tags.latest)
-echo "systeminformation $(jq -er .dependencies.systeminformation package.json) stable $system_version"
-test "$(jq -er .dependencies.systeminformation package.json)" = "$system_version"
 release=$(jq -er .version package.json)
 for mod in "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/server" "$GRAMLOT_JS_SERVER/serverless" "$ASQUEEL_JS" "$PWD"; do
   name=$(jq -er .name "$mod/package.json")
@@ -82,7 +79,15 @@ build_image() {
 }
 downloads="gallery_downloads=$GALLERY_SERVERLESS_DIR"
 build_image node "$local_dir/Dockerfile.node" --build-context "$downloads" "$work/node"
-test "$(docker run --rm gramlot-gallery-node:local node -p "require('/app/node_modules/systeminformation/package.json').version")" = "$system_version"
+# System Analysis is opt-in. The standard image needs no monitor dependency.
+system_version=$(docker run --rm gramlot-gallery-node:local node -e "
+  const path = '/app/node_modules/systeminformation/package.json';
+  if (require('node:fs').existsSync(path)) console.log(require(path).version);
+")
+if [[ -n "$system_version" ]]; then
+  echo "Optional systeminformation $system_version"
+  test "$system_version" = "$(npm view systeminformation dist-tags.latest)"
+fi
 cp "$RUNNER_TEMP/stable.txt" "$stage/stable.txt"
 sed -e '/^COPY --from=gramlot_examples/d' \
   -e 's@/build/examples @@' \
