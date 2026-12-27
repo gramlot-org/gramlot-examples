@@ -8,6 +8,8 @@
 
 ## Probieren Sie es aus
 
+Unter Node oder Bun benötigt dieses Beispiel das optionale Paket `systeminformation`. Installieren Sie es auf dem Server mit `npm install systeminformation@latest` oder `bun add systeminformation@latest` und starten Sie die Galerie neu. Das Paket wird erst bei der ersten Messung geladen. Fehlt es, zeigt die Seite einen Installationshinweis an.
+
 CPU-Kerne, Speicher, Prozesse und Netzwerkaktivität starten offen. Verschieben, ändern Sie die Größe oder maximieren Sie ihre Fenster. **Panel hinzufügen** öffnet die anderen Views. **Stopp** deaktiviert Messwerte; **Abspielen** aktiviert sie wieder. Schließen Sie ein Fenster, um dessen Messwerte zu stoppen, es sei denn, ein anderes offenes Fenster benötigt denselben Handler.
 
 Jedes Fenster verwendet `constrainTo` mit der Source-Referenz des Arbeitsbereichs unterhalb der Steuerelemente. Prozentsätze beziehen sich auf den Arbeitsbereich, daher teilen sich die ersten vier Panels den verfügbaren Platz, und das Maximieren eines Panels hinterlässt die Sampling-Steuerelemente zugänglich.

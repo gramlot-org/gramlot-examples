@@ -9,6 +9,8 @@
 
 ## Prova
 
+Su Node o Bun questo esempio richiede il pacchetto facoltativo `systeminformation`. Installalo sul server con `npm install systeminformation@latest` o `bun add systeminformation@latest` e riavvia la Gallery. Il pacchetto viene caricato solo alla prima misurazione. Se manca, la pagina mostra come installarlo.
+
 CPU, memoria, processi e attività di rete sono inizialmente aperti. Sposta,
 ridimensiona o massimizza le finestre. **Aggiungi pannello** apre le altre viste.
 **Ferma** disabilita le letture; **Riproduci** le riattiva. Chiudi una finestra per

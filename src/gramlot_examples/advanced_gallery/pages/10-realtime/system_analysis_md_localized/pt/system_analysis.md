@@ -8,6 +8,8 @@
 
 ## Experimente
 
+No Node ou Bun, este exemplo requer o pacote opcional `systeminformation`. Instale-o no servidor com `npm install systeminformation@latest` ou `bun add systeminformation@latest` e reinicie a galeria. O pacote só é carregado na primeira medição. Se estiver ausente, a página mostra como instalá-lo.
+
 Núcleos de CPU, memória, processos e atividade de rede começam abertos. Mova, redimensione ou maximize suas janelas. **Adicionar painel** abre as outras visualizações. **Parar** desativa as leituras; **Reproduzir** as ativa novamente. Feche uma janela para parar suas leituras, a menos que outra janela aberta precise do mesmo manipulador.
 
 Cada janela usa `constrainTo` com a referência Source do espaço de trabalho abaixo dos controles. Os percentuais referem-se ao espaço de trabalho, portanto os quatro painéis iniciais compartilham o espaço disponível e maximizar um deixa os controles de amostragem acessíveis.

@@ -8,6 +8,8 @@
 
 ## Spróbuj
 
+W środowisku Node lub Bun ten przykład wymaga opcjonalnego pakietu `systeminformation`. Zainstaluj go na serwerze poleceniem `npm install systeminformation@latest` lub `bun add systeminformation@latest` i uruchom galerię ponownie. Pakiet ładuje się dopiero przy pierwszym pomiarze. Jeśli go brakuje, strona wyświetla instrukcję instalacji.
+
 Rdzenie CPU, pamięć, procesy i aktywność sieci otwierają się automatycznie. Możesz przesuwać, zmieniać rozmiar lub maksymalizować ich okna. **Dodaj panel** otwiera pozostałe widoki. **Wstrzymaj** wyłącza odczyty; **Odtwórz** włącza je ponownie. Zamknij okno, aby zatrzymać jego odczyty, chyba że inne otwarte okno potrzebuje tego samego handlera.
 
 Każde okno używa `constrainTo` z referencją Source obszaru roboczego poniżej kontrolek. Procenty odnoszą się do obszaru roboczego, więc cztery początkowe panele dzielą dostępną przestrzeń, a maksymalizacja jednego pozostawia kontrolki próbkowania dostępne.

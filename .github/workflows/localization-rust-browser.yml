@@ -23,13 +23,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot-rust-server
-          ref: 2f10b1d1cc292f9d7fb173454b36709117761292
+          ref: d6695fe0ce99a1d23cfec64ea3fc6272a9608c40
           path: native
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot
-          ref: 751a1a83b7f13a0630e040dc45aaff87ec989a14
+          ref: 63fd8a4fa5d6e70940081731d33805da127c7371
           path: core
           persist-credentials: false
       - uses: actions/setup-python@v6

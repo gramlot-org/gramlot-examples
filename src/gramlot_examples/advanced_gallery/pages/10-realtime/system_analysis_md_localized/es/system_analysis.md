@@ -8,6 +8,8 @@
 
 ## Pruébalo
 
+En Node o Bun, este ejemplo requiere el paquete opcional `systeminformation`. Instálalo en el servidor con `npm install systeminformation@latest` o `bun add systeminformation@latest` y reinicia la galería. El paquete se carga al realizar la primera medición. Si falta, la página indica cómo instalarlo.
+
 Los núcleos de CPU, memoria, procesos y actividad de red se abren. Mueve, redimensiona o maximiza sus ventanas. **Agregar panel** abre las otras vistas. **Stop** desactiva las lecturas; **Play** las activa de nuevo. Cierra una ventana para detener sus lecturas a menos que otra ventana abierta necesite el mismo manejador.
 
 Cada ventana utiliza `constrainTo` con la referencia Source del espacio de trabajo debajo de los controles. Los porcentajes se refieren al espacio de trabajo, por lo que los cuatro paneles iniciales comparten el espacio disponible y maximizar uno deja accesibles los controles de muestreo.

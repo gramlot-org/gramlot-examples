@@ -8,6 +8,8 @@
 
 ## Essayez
 
+Avec Node ou Bun, cet exemple nécessite le paquet facultatif `systeminformation`. Installez-le sur le serveur avec `npm install systeminformation@latest` ou `bun add systeminformation@latest`, puis redémarrez la galerie. Le paquet se charge uniquement à la première mesure. S’il manque, la page indique comment l’installer.
+
 Les cœurs CPU, la mémoire, les processus et l'activité réseau s'ouvrent. Déplacez, redimensionnez ou agrandissez leurs fenêtres. **Ajouter un panneau** ouvre les autres vues. **Arrêter** désactive les lectures ; **Lecture** les active à nouveau. Fermez une fenêtre pour arrêter ses lectures sauf si une autre fenêtre ouverte nécessite le même gestionnaire.
 
 Chaque fenêtre utilise `constrainTo` avec la référence Source de l'espace de travail sous les contrôles. Les pourcentages font référence à l'espace de travail, donc les quatre premiers panneaux partagent l'espace disponible et en agrandir un laisse les contrôles d'échantillonnage accessibles.
