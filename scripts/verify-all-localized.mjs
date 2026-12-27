@@ -40,6 +40,9 @@ async function check(page, item, lang) {
             if (body.startsWith(prefix)) body = body.slice(prefix.length).trim();
         }
     }
+    // When the English source repeats only the card, the wrapper gives a Code hint.
+    if (!body && original) body = 'Open Code to compare the source with the result in Example.';
+    assert.ok(body);
     const url = new URL('/'+item.path+'?wrapper=data,gallery&lang='+lang,origin);
     const response = await page.goto(url.href,{waitUntil:'domcontentloaded'});
     assert.ok(response.ok(), 'HTTP '+response.status());
@@ -53,6 +56,14 @@ async function check(page, item, lang) {
     match('heading',await title.textContent(),translate(item.heading));
     match('title',await title.getAttribute('title'),translate(card.title));
     match('description',await header.locator('p').textContent(),translate(card.description));
+    if (item.key === 'html_editor') {
+        const preview = page.locator('gramlot-html-preview iframe');
+        await preview.waitFor({state:'attached'});
+        assert.equal(await preview.getAttribute('sandbox'),'');
+        const doc = await preview.getAttribute('srcdoc');
+        assert.ok(doc.includes('document.body.dataset.executed'));
+        assert.equal(await preview.contentFrame().locator('body').getAttribute('data-executed'),null);
+    }
     const tab = page.getByRole('tab').nth(1);
     await tab.click();
     if (runtime === 'rs') {
@@ -81,17 +92,24 @@ try {
                 while (queue.length) {
                     const item = queue.shift();
                     const errors = new Set();
+                    let sandboxBlocks = 0;
                     const page = await context.newPage();
                     page.setDefaultTimeout(15000);
                     page.on('pageerror', e => errors.add(e.message));
-                    page.on('console', m => { if (m.type()==='error') errors.add(m.text().slice(0,220)); });
+                    page.on('console', m => {
+                        if (m.type() !== 'error') return;
+                        // This specific negative test puts a script in the sandbox on purpose.
+                        if (item.key === 'html_editor' && m.text().startsWith("Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed") &&
+                            m.text().includes('allow-scripts')) { sandboxBlocks++; return; }
+                        errors.add(m.text().slice(0,220));
+                    });
                     page.on('response', r => {
                         if (r.status()>=400) errors.add(r.status()+' '+new URL(r.url()).pathname);
                     });
                     try { await check(page,item,lang); }
                     catch (e) { errors.add(e.message.slice(0,400)); }
                     finally { await page.close(); }
-                    const result = {runtime,lang,key:item.key,path:item.path,errors:[...errors]};
+                    const result = {runtime,lang,key:item.key,path:item.path,sandboxBlocks,errors:[...errors]};
                     appendFileSync(report,JSON.stringify(result)+'\n');
                     if (errors.size && ++failed <= 15) console.error(result);
                 }

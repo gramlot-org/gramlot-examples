@@ -67,6 +67,8 @@ function register(key, path, title, source) {
     if (/^pagestore-|^ai-|^chat-|^system-monitor-01$|^nested-branch$|^asqueel-only-/.test(key))
         profile.websocketUrl = '/gramlot/store';
     if (key === 'asqueel-only-01') profile.collections = ['selection_trial'];
+    if (key === 'typst_editor') profile.collections = ['typst'];
+    if (key === 'qr-barcodes') profile.collections = ['barcodes'];
     if (key === 'w26') {
         profile.resources['/gallery/tree-inset.css'] = join(root, 'gallery/tree-inset.css');
         profile.css.push('/gallery/tree-inset.css');

@@ -23,5 +23,5 @@ pub static CATALOG: LazyLock<Catalog> = LazyLock::new(|| {
         .expect("validated gallery catalog")
 });
 pub fn url(family: &Family, lesson: &Lesson) -> String {
-    format!("/pages/{}/{}", family.folder, lesson.folder)
+    format!("/gallery/{}/{}", family.folder, lesson.folder)
 }
