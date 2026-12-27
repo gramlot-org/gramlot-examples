@@ -35,10 +35,43 @@ async def check_asset(client, rev, mobile):
 
 
 
+async def stress(client):
+    revisions = json.loads(Path("results/rollback.json").read_text())["revisions"]
+    current = pods()
+    assert current == revisions[-1]["pods"]
+    paths = {role: locate(pod) for role, pod in current.items()}
+    report = dict(pods=current, rounds=[], limit=100_000_000)
+
+    def snapshot():
+        return {role: cgroup(directory) for role, directory in paths.items()}
+
+    async def download():
+        start = time.monotonic()
+        response = await client.get("/mobile-application/device-provider.js", timeout=30)
+        assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+        assert int(response.headers["content-length"]) == len(response.content) == revisions[0]["size"]
+        assert hashlib.sha256(response.content).hexdigest() == revisions[0]["asset"]
+        return round(time.monotonic()-start, 4)
+
+    report["browser"] = snapshot()
+    for clients in (1, 1, 2, 4, 4):
+        times = await asyncio.gather(*(download() for _ in range(clients)))
+        report["rounds"].append(dict(seconds=times, pods=snapshot()))
+    assert pods() == current
+    peaks = [rev["after"]["peak"] for rev in revisions]
+    peaks.append(report["rounds"][-1]["pods"]["mobile"]["peak"])
+    report["mobile_peaks"] = peaks
+    Path("results/provider.json").write_text(json.dumps(report))
+    print("Mobile cgroup peaks (bytes)", peaks, flush=True)
+    assert max(peaks) < report["limit"], peaks
+
+
 async def main():
     start = time.monotonic()
     evidence = dict(revisions=[], calls=[], availability=[])
     async with httpx.AsyncClient(base_url=URL,timeout=8) as client:
+        if sys.argv[1:] == ["stress"]:
+            return await stress(client)
         if sys.argv[1:] == ["prime"]:
             fresh = pods()
             probe = await check_asset(client, "a", fresh["mobile"])

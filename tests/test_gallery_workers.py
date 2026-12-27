@@ -85,6 +85,13 @@ async def test_mobile_only(workers, monkeypatch, tmp_path):
         assert (await client.get("/mobile-application/catalog.json")).status_code == 200
         assert (await client.get("/mobile-application/unknown")).status_code == 404
         prefix = "/mobile-application/"
+        provider = prefix + "device-provider.js"
+        head = await client.head(provider)
+        assert head.status_code == 200 and not head.content
+        assert int(head.headers["content-length"]) == (mobile_root() / "assets/device-provider.js").stat().st_size
+        assert head.headers["cache-control"] == "no-store"
+        assert head.headers["content-type"].startswith("text/javascript")
+        assert (await client.post(provider)).status_code == 405
         for asset in ["device-provider.js", "barcode-test.png", "barcode-test-code128.png"]:
             assert (await client.get(prefix + asset)).content == (mobile_root() / "assets" / asset).read_bytes()
         entries = (await client.get(prefix + "catalog.json")).json()["entries"]

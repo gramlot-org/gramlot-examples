@@ -18,3 +18,4 @@ python trials/gallery198/kind/rollback.py
 python trials/gallery198/kind/measure.py after
 node trials/gallery198/mobile.mjs | tee results/mobile-kind.txt
 kubectl -n g198 rollout history deployment/mobile | tee results/history.txt
+python trials/gallery198/kind/rollback.py stress

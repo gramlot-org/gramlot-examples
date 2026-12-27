@@ -1,5 +1,9 @@
 """Importable Kajenn entry points for the local site and the isolated worker trial."""
+import asyncio
 import os
+from pathlib import Path
+
+from gramlot_py_server.base import NO_STORE, Reply
 
 from gramlot_py_server.kajenn import Application
 from kajenn.config.templates import DefaultConfiguration
@@ -19,7 +23,20 @@ class InvoiceGallery(_InvoiceGallery):
 
 
 class MobileApplication(mobile_classes(Application)):
-    pass
+    async def send_file(self, request, source, media_type, cache_control=NO_STORE):
+        # Keep dispatch and permissions in Gramlot. Only stream the registered bundle.
+        provider = self.assets.get("/device-provider.js")
+        if (request.method not in ("GET", "HEAD") or request.path != "/device-provider.js"
+                or not provider or source != Path(provider["file"])):
+            return await super().send_file(request, source, media_type, cache_control)
+
+        # Gramlot 0.7.1 uses this internal Reply adapter for collection resources.
+        from gramlot_py_server.collection_resources import _Asset
+
+        asset = _Asset(source, request.method == "HEAD")
+        length = await asyncio.to_thread(asset.length)
+        return Reply(200, b"", media_type,
+                     (("Content-Length", str(length)), ("Cache-Control", cache_control)), asset)
 
 
 class Site(DefaultConfiguration):
