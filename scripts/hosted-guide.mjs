@@ -79,3 +79,14 @@ export async function verifyIndex(index,section,language) {
     })), language+' '+section.title+' ordered variants');
     return expected;
 }
+
+// These two sections must stay in sync across the guide and the hosted images.
+export function verifyLessonKeys(mount, language, keys) {
+    assert.ok(['examples_gallery', 'advanced_gallery'].includes(mount));
+    const expected = mount === 'examples_gallery'
+        ? ['tutorial-01', 'tutorial-02', 'tutorial-03', 'tutorial-04', 'system-monitor-02', 'realtime-03', 'sieve']
+        : [...(language === 'Rust' ? [] : ['options-pane']),
+            'pagestore-01', 'pagestore-02', 'pagestore-03', 'pagestore-04', 'c19',
+            'chat-01', 'ai-01', 'system-monitor-01', 'signal-lab', 'signal-console'];
+    assert.deepEqual(keys, expected, language + ' ' + mount + ' lesson keys');
+}

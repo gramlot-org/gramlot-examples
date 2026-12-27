@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
+import {entries, languages, verifyLessonKeys} from '../scripts/hosted-guide.mjs';
 import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.js';
 
 test('each lesson has one location, a working source per language and an Overview per group', () => {
@@ -77,5 +78,15 @@ test('legacy links resolve directly to published lesson files', () => {
         const card = JSON.parse(readFileSync(new URL(file + '.json', root)));
         assert.ok(card.key && card.title, target);
         for (const ext of ['py', 'js']) assert.ok(existsSync(new URL(file + '.' + ext, root)), target + '.' + ext);
+    }
+});
+
+test('Examples and Advanced have the expected hosted lessons in every runtime', () => {
+    for (const mount of ['examples_gallery', 'advanced_gallery']) {
+        const section = guide.find(item => item.mount === mount);
+        for (const language of languages) {
+            const keys = entries(section, language).flatMap(entry => entry.variants.map(item => item.key));
+            verifyLessonKeys(mount, language, keys);
+        }
     }
 });
