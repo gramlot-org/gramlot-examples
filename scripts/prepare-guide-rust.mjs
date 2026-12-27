@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {sourceRoot, resolveSourceFiles} from '../src/gramlot_examples/index.js';
 import {collections} from '../src/gramlot_examples/gallery/collections.js';
 import {offlineLesson, directory} from '../src/gramlot_examples/gallery/serverless.js';
-import {galleryTranslations, markdownPath} from '../src/gramlot_examples/gallery/localized.js';
+import {galleryTranslations, galleryQuantityForms, markdownPath} from '../src/gramlot_examples/gallery/localized.js';
 import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.js';
 
 const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
@@ -67,6 +67,8 @@ function register(key, path, title, source) {
     if (/^pagestore-|^ai-|^chat-|^system-monitor-01$|^nested-branch$|^asqueel-only-/.test(key))
         profile.websocketUrl = '/gramlot/store';
     if (key === 'asqueel-only-01') profile.collections = ['selection_trial'];
+    if (key === 'typst_editor') profile.collections = ['typst'];
+    if (key === 'qr-barcodes') profile.collections = ['barcodes'];
     if (key === 'w26') {
         profile.resources['/gallery/tree-inset.css'] = join(root, 'gallery/tree-inset.css');
         profile.css.push('/gallery/tree-inset.css');
@@ -100,7 +102,7 @@ function register(key, path, title, source) {
         mkdirSync(downloads, {recursive:true});
         for (const ext of ['.html','.grmlt']) copyFileSync(directory+offline.stem+ext, join(downloads,offline.stem+ext));
     }
-    return {key,title:card.title,description:card.description,url,requiresDb,offline};
+    return {key,title:card.title,description:card.description,tags:(card.tags ?? []).join(' '),url,requiresDb,offline};
 }
 const sources = [];
 const appAssets = {
@@ -151,3 +153,4 @@ writeFileSync(join(out,'routes.rs'),`{
 }\n`);
 writeFileSync(join(out,'lesson-profiles.json'), JSON.stringify(profiles));
 writeFileSync(join(out, 'translations.json'), JSON.stringify(translations));
+writeFileSync(join(out, 'quantity-forms.json'), JSON.stringify(galleryQuantityForms(Object.keys(languages))));

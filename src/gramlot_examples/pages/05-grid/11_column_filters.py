@@ -4,7 +4,7 @@ from gramlot_examples.gallery import GalleryPage
 class Page(GalleryPage):
     def main(self, root):
         pane = root.div(datapath="sample", max_width="56rem")
-        for caption, value in (("Tutti", ""), ("John", "john"), ("John e Fred", "john,fred")):
+        for caption, value in (("All", ""), ("John", "john"), ("John and Fred", "john,fred")):
             pane.button(caption, action="this.SET('.setFilter', choice)", choice=value)
         frame = pane.frameGrid(storepath=".customers", rowMode="attributes",
                                searchOn="Customer:name", height="350px")

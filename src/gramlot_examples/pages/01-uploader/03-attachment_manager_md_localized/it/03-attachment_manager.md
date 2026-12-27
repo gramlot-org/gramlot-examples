@@ -1,0 +1,9 @@
+# Allegati
+
+Seleziona uno o più file di piccole dimensioni prima di salvare il record. Rimangono nella coda del browser. Fai clic su **Save record**: i file in coda verranno caricati automaticamente. Seleziona un allegato caricato nell’elenco per visualizzare un’anteprima di testo o di un’immagine raster supportata, oppure rimuovilo con **Remove attachment**. Gli altri file selezionati dopo il salvataggio verranno caricati automaticamente.
+
+Questa è una dimostrazione gestita dall’applicazione e basata sulla memoria, non un archivio permanente: il record e i file sono accessibili solo nella sessione corrente della pagina; se la ricarichi, non potrai più accedervi e i dati resteranno in memoria fino alla chiusura del processo o del Worker. Ogni file può avere dimensioni massime di 1 MiB. L’applicazione associa il record alla sessione della pagina, utilizza il gestore di allegati riutilizzabile e fornisce le proprie operazioni di caricamento, elenco, anteprima e rimozione. È pubblica e non richiede l’accesso; le applicazioni reali devono gestire autonomamente l’identità autenticata, le autorizzazioni sui record e l’archiviazione persistente.
+
+A ogni avvio del caricamento, l’uploader legge l’identificatore del record salvato dal Bag del contesto condiviso dell’applicazione. I metadati specifici del file restano separati.
+
+Per caricare i file è necessario un server che lo consenta. Il server Kajenn e il server Python Uvicorn di `gramlot-gallery` accettano i caricamenti. Anche l’esportazione serverless li accetta. Le gallerie pubbliche ospitate, gli altri server Python e il server Node.js/Bun non li accettano: in questi ambienti, facendo clic su **Upload**, ogni file viene contrassegnato con «Caricamento non disponibile in questo ambiente». La riga in cima alla pagina indica quale caso si applica; sia la selezione dei file che la modifica della coda funzionano in entrambi i casi.

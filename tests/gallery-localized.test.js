@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {Bag, GramlotBuilder} from '@gramlot/gramlot';
-import {galleryLocalizer, markdownPath} from '../src/gramlot_examples/gallery/localized.js';
+import {galleryLocalizer, galleryTranslations, galleryQuantityForms, markdownPath} from '../src/gramlot_examples/gallery/localized.js';
 
 const rows = name => readFileSync(fileURLToPath(import.meta.resolve(
     `${name}/resources/localization/localization.jsonl`)), 'utf8')
@@ -20,8 +20,18 @@ for (const name of ['@gramlot/gramlot-examples', '@gramlot/gramlot']) {
         for (const language of ['it', 'es', 'fr', 'de', 'ar', 'zh', 'pt', 'pl']) {
             const translate = galleryLocalizer(language);
             for (const row of translated) {
-                assert.ok(row[language]);
-                assert.equal(translate(marked(row)), row[language]);
+                if (row.key.includes('{#}')) {
+                    const rules = new Intl.PluralRules(language);
+                    const numbers = new Intl.NumberFormat(language, {useGrouping:'always'});
+                    for (const count of [0,1,2,3,5,11,22,101,1234,1000000]) {
+                        const form = row[language + '_' + rules.select(count)];
+                        assert.ok(form);
+                        assert.equal(translate(marked(row), {count}), form.replaceAll('{#}', numbers.format(count)));
+                    }
+                } else {
+                    assert.ok(row[language]);
+                    assert.equal(translate(marked(row)), row[language]);
+                }
             }
         }
         const localizer = galleryLocalizer('it');
@@ -44,8 +54,52 @@ test('source language and context belong to the identity', () => {
 test('markdownPath selects an existing translation', t => {
     const root = mkdtempSync(join(tmpdir(), 'gallery-localized-'));
     t.after(() => rmSync(root, {recursive: true}));
-    mkdirSync(join(root, 'family/_localized/it'), {recursive: true});
-    writeFileSync(join(root, 'family/_localized/it/lesson.md'), 'Lezione');
-    assert.equal(markdownPath(root, 'family/lesson.md', 'it'), 'family/_localized/it/lesson.md');
+    mkdirSync(join(root, 'family/lesson_md_localized/it'), {recursive: true});
+    writeFileSync(join(root, 'family/lesson_md_localized/it/lesson.md'), 'Lezione');
+    assert.equal(markdownPath(root, 'family/lesson.md', 'it'), 'family/lesson_md_localized/it/lesson.md');
     assert.equal(markdownPath(root, 'family/lesson.md', 'fr'), 'family/lesson.md');
+});
+
+test('native tables agree with direct lookup for both packages', () => {
+    const languages = ['it', 'es', 'fr', 'de', 'ar', 'zh', 'pt', 'pl'];
+    const tables = galleryTranslations(languages);
+    const keys = new Set(['@gramlot/gramlot-examples', '@gramlot/gramlot']
+        .flatMap(name => rows(name).map(marked)));
+    for (const language of languages) {
+        const lookup = galleryLocalizer(language);
+        // Native tables represent simple labels only. Quantity forms require a count.
+        const expected = {};
+        for (const key of keys) {
+            if (key.includes('{#}')) assert.equal(lookup(key), null);
+            else {
+                assert.ok(lookup(key));
+                expected[key] = lookup(key);
+            }
+        }
+        assert.deepEqual(tables[language], expected);
+    }
+});
+
+test('native quantity tables contain all requested forms and the source, without private parameters', () => {
+    const tables = galleryQuantityForms(['pl']);
+    const expected = {};
+    for (const row of rows('@gramlot/gramlot')) {
+        if (!row.key.includes('{#}')) continue;
+        expected[marked(row)] = Object.fromEntries(Object.entries(row)
+            .filter(([column]) => column.startsWith('pl_') || column.startsWith(row.dict + '_')));
+    }
+    assert.ok(Object.keys(expected).length > 0);
+    assert.deepEqual(tables, expected);
+});
+
+test('all reviewed lesson translations resolve through the published resource selector', () => {
+    const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
+    const manifest = JSON.parse(readFileSync(join(root, 'resources/localization/markdown.json'), 'utf8'));
+    assert.ok(Object.keys(manifest).length);
+    for (const relative of Object.keys(manifest)) {
+        const parts = relative.split('/');
+        const [folder, language, name] = parts.splice(-3);
+        assert.equal(folder, name.slice(0, -3) + '_md_localized');
+        assert.equal(markdownPath(root, [...parts, name].join('/'), language), relative);
+    }
 });

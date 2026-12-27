@@ -256,8 +256,8 @@ const CHECKS = {
         action('Reset');await tick();assert.equal(rows(),3);
         search.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
         const command=text=>[...dom.window.document.querySelectorAll('gramlot-button')].find(button=>button.textContent===text).control.click();
-        command('John e Fred');await tick();assert.equal(rows(),1);
-        command('Tutti');await tick();assert.equal(rows(),3);
+        command('John and Fred');await tick();assert.equal(rows(),1);
+        command('All');await tick();assert.equal(rows(),3);
         shadow.querySelector('.column-filter[data-field="category"]').click();await tick();action('Reset');await tick();
         search.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
         shadow.querySelector('.column-filter[data-field="joined"]').click();await tick();
@@ -291,14 +291,14 @@ const CHECKS = {
         assert.equal(data('sample.customers').toTytx(), before);
         const command = text => [...dom.window.document.querySelectorAll('gramlot-button')].find(button=>button.textContent===text).control.click();
         app.data.setItem('sample.sets.john','C1,C2');
-        command('John e Fred'); await tick();
+        command('John and Fred'); await tick();
         assert.deepEqual([...host.shadowRoot.querySelectorAll('tr[data-row]')].map(row=>row.dataset.row),['r1']);
         command('John'); await tick();
         assert.equal(host.shadowRoot.querySelectorAll('tr[data-row]').length,2);
         const search = dom.window.document.querySelector('gramlot-search-box').shadowRoot.querySelector('input');
         search.value='Birch';search.dispatchEvent(new dom.window.Event('input'));
         await new Promise(resolve=>setTimeout(resolve,150));
-        command('Tutti');await tick();
+        command('All');await tick();
         assert.deepEqual([...host.shadowRoot.querySelectorAll('tr[data-row]')].map(row=>row.dataset.row),['r2']);
         assert.equal(search.value,'Birch');
         assert.deepEqual([...host.shadowRoot.querySelectorAll('th[data-field]')].map(cell=>cell.dataset.field),['john','mark','fred','name']);

@@ -1,9 +1,25 @@
 """The Gallery localizer reads the distributed catalogues of the examples and of core."""
+import json
+from importlib.resources import files
+
+from babel import Locale
+from babel.numbers import format_decimal
 import pytest
 from genro_bag import Bag
 from gramlot import GramlotBuilder
 
-from gramlot_examples.gallery.localized import PACKAGES, catalog, gallery_localizer, markdown_path
+from gramlot_examples.gallery.localized import PACKAGES, gallery_localizer, markdown_path
+
+
+def catalog(package):
+    # Independent oracle: check the shipped rows, not the runtime's index.
+    resource = files(package).joinpath("resources/localization/localization.jsonl")
+    rows = {}
+    for line in resource.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            rows.setdefault((row["dict"], row.get("context"), row["key"]), []).append(row)
+    return rows
 
 
 def marked(identity):
@@ -19,8 +35,16 @@ def test_every_row_reaches_the_localizer(package, language):
     assert rows
     for identity, entries in rows.items():
         for row in entries:
-            assert row[language]
-            assert localizer(marked(identity)) == row[language]
+            if "{#}" in row["key"]:
+                locale = Locale.parse(language)
+                for count in (0, 1, 2, 3, 5, 11, 22, 101, 1234, 1000000):
+                    form = row[f"{language}_{locale.plural_form(count)}"]
+                    assert form
+                    expected = form.replace("{#}", format_decimal(count, locale=locale))
+                    assert localizer(marked(identity), {"count": count}) == expected
+            else:
+                assert row[language]
+                assert localizer(marked(identity)) == row[language]
 
 
 @pytest.mark.parametrize("package", PACKAGES)
@@ -43,8 +67,23 @@ def test_source_language_and_context_belong_to_the_identity():
 
 
 def test_markdown_path(tmp_path):
-    translated = tmp_path / "family/_localized/it/lesson.md"
+    translated = tmp_path / "family/lesson_md_localized/it/lesson.md"
     translated.parent.mkdir(parents=True)
     translated.write_text("Lezione", encoding="utf-8")
-    assert markdown_path(tmp_path, "family/lesson.md", "it") == "family/_localized/it/lesson.md"
+    assert markdown_path(tmp_path, "family/lesson.md", "it") == "family/lesson_md_localized/it/lesson.md"
     assert markdown_path(tmp_path, "family/lesson.md", "fr") == "family/lesson.md"
+
+
+def test_installed_lesson_translations_match_the_reviewed_manifest():
+    from hashlib import sha256
+
+    root = files("gramlot_examples")
+    manifest = json.loads(root.joinpath("resources/localization/markdown.json").read_text(encoding="utf-8"))
+    assert manifest
+    for relative, hashes in manifest.items():
+        directory, folder, language, name = relative.rsplit("/", 3)
+        assert folder == name[:-3] + "_md_localized"
+        original = directory + "/" + name
+        assert markdown_path(root, original, language) == relative
+        assert sha256(root.joinpath(relative).read_bytes()).hexdigest() == hashes["sha256"]
+        assert sha256(root.joinpath(original).read_bytes()).hexdigest() == hashes["original_sha256"]

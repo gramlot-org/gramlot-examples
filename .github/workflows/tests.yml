@@ -156,6 +156,8 @@ jobs:
           python -m pip install ./build/docs-dependencies/gramlot
           python -m pip install './build/docs-dependencies/gramlot-py-server[uvicorn,django,flask,fastapi,kajenn]'
           python -m pip install '.[test,chat]'
+      - name: Check generated metadata and UI translations
+        run: python scripts/localize.py --check
       - name: Test pages and build_gallery
         run: python -m pytest -q tests
 

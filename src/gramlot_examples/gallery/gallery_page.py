@@ -182,7 +182,7 @@ class GalleryPage(Page):
         pages = Path(self.lesson_gallery.pages_root)
         for path in sorted(pages.rglob(f"*/{INDEX}.md")):
             # Translated resources are not folders of the gallery.
-            if "_localized" in path.relative_to(pages).parts:
+            if any(part.endswith("_localized") for part in path.relative_to(pages).parts[:-1]):
                 continue
             key = path.relative_to(pages).with_suffix("").as_posix()
             resource = markdown_path(pages, f"{key}.md", self.language)

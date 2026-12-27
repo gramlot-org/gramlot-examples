@@ -58,7 +58,7 @@ try {
                     JSON.parse(item.attr.variants)[0].title === title && document.body.innerText.includes(heading);
             }, {heading,title,tag}),
             page.waitForFunction(({heading,title,tag})=>gramlot.data.getItem('multiframe.searchIndex')
-                .getNodes().some(n=>n.attr.tags===tag && n.getValue().includes(title) && n.getValue().includes(heading)),
+                .getNodes().some(n=>n.attr.tags===tag && n.getValue().includes(title) && n.attr.description===heading),
                 {heading,title,tag})
         ]);
     }));

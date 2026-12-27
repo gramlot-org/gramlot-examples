@@ -8,9 +8,9 @@ export const releaseBehaviors = {
         await grid.locator('tr[data-row=r1] td[data-field=fred] input').check();
         await grid.locator('tr[data-row=r2] td[data-field=john] input').check();
         assert.equal(await page.evaluate(() => gramlot.data.getItem('sample.sets.john')), 'C1,C2');
-        await page.getByRole('button', {name:'John e Fred', exact:true}).click();
+        await page.getByRole('button', {name:'John and Fred', exact:true}).click();
         await page.waitForFunction(() => document.querySelector('#customer-sets').shadowRoot.querySelectorAll('tbody tr').length === 1);
-        await page.getByRole('button', {name:'Tutti', exact:true}).click();
+        await page.getByRole('button', {name:'All', exact:true}).click();
         await page.waitForFunction(() => document.querySelector('#customer-sets').shadowRoot.querySelectorAll('tbody tr').length === 3);
     },
     async 'grid-primary-supplier'(page) {

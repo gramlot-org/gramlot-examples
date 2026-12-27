@@ -95,7 +95,7 @@ async function verify(view, row) {
                 item.attr.tags.includes(tag);
         },{title,heading,tag}),
         page.waitForFunction(({heading,title,tag})=>gramlot.data.getItem('multiframe.searchIndex')
-            .getNodes().some(n=>n.attr.tags?.includes(tag) && n.getValue().includes(title) && n.getValue().includes(heading)),
+            .getNodes().some(n=>n.attr.tags?.includes(tag) && n.getValue().includes(title) && n.attr.description===heading),
             {heading,title,tag})
     ]).catch(async error=>{
         console.error(lang,await lesson.evaluate(()=>['liveRevision','heading','panel'].map(name=>

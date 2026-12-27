@@ -353,7 +353,7 @@ def navigation_level(directory, families, rule, pages):
     for family in families:  # Families sharing a folder are listed under the key of the first one.
         groups.setdefault(family["folder"], family)
     parts = directory.split("/") if directory else []
-    if any(not re.fullmatch(r"[A-Za-z0-9_-]+", part) for part in parts):
+    if any(part.endswith("_localized") or not re.fullmatch(r"[A-Za-z0-9_-]+", part) for part in parts):
         raise ValueError("Invalid navigation directory")
     active = [family for family in families if parts and family["folder"] == parts[0]]
     roots = [family["path"] for family in active]
@@ -374,7 +374,7 @@ def navigation_level(directory, families, rule, pages):
         files.update({name:group["path"] for name,group in groups.items()})
     result = Bag()
     for name, child in sorted(files.items()):
-        if name.startswith((".", "_")) or child.is_symlink():
+        if name.startswith((".", "_")) or name.endswith("_localized") or child.is_symlink():
             continue
         relative = "/".join([*parts, name])
         if listed is not None:

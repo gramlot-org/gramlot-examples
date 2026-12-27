@@ -24,7 +24,7 @@ class NavigationDirectoryTests(unittest.TestCase):
 
 
     def test_directory_navigation_rejects_traversal(self):
-        for path in ["../", "/tmp", "html_svg/../../", "html_svg//nested"]:
+        for path in ["../", "/tmp", "html_svg/../../", "html_svg//nested", "00-html_svg/00-index_md_localized/it"]:
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Invalid navigation directory"):
                 navigation_directory(path)
 

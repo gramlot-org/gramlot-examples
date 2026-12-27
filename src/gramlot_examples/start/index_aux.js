@@ -77,12 +77,13 @@ gramlot.addProxy('logic', {
             for (const item of node.GET('.searchIndex').getNodes()) {
                 const url = item.attr.key.split('|')[1].split('?')[0];
                 if (url === '/' + entry.path) {
-                    item.setAttr({tags:entry.tags.join(' ')});
-                    item.setValue([entry.title, entry.key, entry.heading, entry.section + ' › ' + entry.group].join(' · '));
+                    item.setAttr({tags:entry.tags.join(' '), description:entry.heading,
+                        trail:[entry.section, entry.group]});
+                    item.setValue(entry.title);
                 } else if (url === '#' + entry.mount) {
-                    item.setValue('Overview · ' + entry.section);
+                    item.setAttr({trail:[entry.section]});
                 } else if (url === '#' + entry.mount + '-' + entry.groupKey) {
-                    item.setValue('Overview · ' + entry.section + ' › ' + entry.group);
+                    item.setAttr({trail:[entry.section, entry.group]});
                 }
             }
         });
@@ -98,7 +99,11 @@ gramlot.addProxy('logic', {
         const rows = [];
         for (const item of node.GET('.searchIndex').getNodes()) {
             const id = item.attr.key;
-            const name = item.getValue();
+            const {code, description, trail} = item.attr;
+            const parts = [item.getValue()];
+            if (code) parts.push(code, description);
+            parts.push(trail.join(' › '));
+            const name = parts.join(' · ');
             if (_id != null) {
                 if (id === _id) {
                     rows.push({id, name});
@@ -109,7 +114,7 @@ gramlot.addProxy('logic', {
             const title = name.toLowerCase();
             const text = title + ' ' + (item.attr.tags ?? '').toLowerCase() + ' ' + id.slice(id.indexOf('|') + 1).split('?')[0].toLowerCase();
             if (!words.every(word => text.includes(word))) continue;
-            const rank = title.split(' · ')[1] === query ? 0 : title.startsWith(query) ? 1 : 2;
+            const rank = code?.toLowerCase() === query ? 0 : title.startsWith(query) ? 1 : 2;
             rows.push({id, name, rank});
         }
         rows.sort((a, b) => a.rank - b.rank);

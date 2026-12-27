@@ -126,18 +126,23 @@ fn home(index: &'static str) -> Vec<El> {
         for (i,section) in catalog.iter().enumerate(){
             let code=format!("frame_{i}");
             let mount=section["mount"].as_str().unwrap();
-            let mut add=|url:String,label:String|{
-                choices.push(BagNode::new(format!("r{}",choices.len()),Value::String(label))
-                    .attr("key",format!("{code}|{url}")));
+            let mark=|text:&str| format!("{text}::[en]");
+            let mut add=|url:String,label:&str,trail:&[String],lesson:Option<(&str,&str,&str)>|{
+                let mut row=BagNode::new(format!("r{}",choices.len()),Value::String(mark(label)))
+                    .attr("key",format!("{code}|{url}")).attr("trail",serde_json::json!(trail));
+                if let Some((key,description,tags))=lesson {
+                    row=row.attr("code",key).attr("description",mark(description)).attr("tags",tags);
+                }
+                choices.push(row);
             };
-            add(format!("#{mount}"),format!("Overview · {}",title(section)));
+            add(format!("#{mount}"),"Overview",&[mark(title(section))],None);
             for group in items(section,"groups"){
-                let trail=format!("{} › {}",title(section),title(group));
-                add(format!("#{mount}-{}",group["key"].as_str().unwrap()),format!("Overview · {trail}"));
+                let trail=[mark(title(section)),mark(title(group))];
+                add(format!("#{mount}-{}",group["key"].as_str().unwrap()),"Overview",&trail,None);
                 for entry in items(group,"pages"){
                     for v in items(entry,"variants"){
-                        add(lesson_url(v["url"].as_str().unwrap()),format!("{} · {} · {} · {trail}",
-                            title(v),v["key"].as_str().unwrap(),title(entry)));
+                        add(lesson_url(v["url"].as_str().unwrap()),title(v),&trail,
+                            Some((v["key"].as_str().unwrap(),title(entry),v["tags"].as_str().unwrap())));
                     }
                 }
             }
@@ -202,10 +207,7 @@ pub fn data(data: Option<&str>, nodes: Vec<El>) -> Vec<El> {
     if let Some(text) = data {
         let bag = gramlot_rust_server::bag::read_bag(text.trim()).expect("validated lesson data");
         for n in bag.nodes() {
-            let value = match &n.value {
-                genro_bag::Value::Bag(b) => AttrValue::try_from(b.clone()).unwrap(),
-                v => AttrValue::from(gramlot_rust_server::bag::encode_field(v).unwrap()),
-            };
+            let value = AttrValue::from(n.value.clone());
             page.dataSetter(kw! {destination_path:n.label.as_str(),value:value});
         }
     }

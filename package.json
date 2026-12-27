@@ -17,6 +17,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
+    "@genrojs/localization": "*",
     "@gramlot/gramlot": ">=0.6.3"
   },
   "bin": {

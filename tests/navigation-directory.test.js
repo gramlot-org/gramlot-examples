@@ -20,7 +20,7 @@ test('filesystem navigation is one level per request, with independent directory
     for (const ext of ['.json','.md']) assert.ok(buildGallery().assets[`/pages/00-html_svg/06-nested/01-child${ext}`]);
     const routes = buildGallery().routes;
     for (const url of ['pages/00-index','pages/00-html_svg/00-index','pages/00-html_svg/06-nested/00-index','pages/00-html_svg/06-nested/01-child']) assert.ok(routes[url]);
-    for (const path of ['../', '/tmp', 'html_svg/../../', 'html_svg//nested']) assert.throws(()=>navigationDirectory(path), /Invalid navigation directory/);
+    for (const path of ['../', '/tmp', 'html_svg/../../', 'html_svg//nested', '00-html_svg/00-index_md_localized/it']) assert.throws(()=>navigationDirectory(path), /Invalid navigation directory/);
 });
 
 

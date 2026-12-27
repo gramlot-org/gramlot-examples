@@ -1,0 +1,152 @@
+name: Three Gallery localization
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    services:
+      postgres:
+        image: postgres:17
+        ports: ['5432:5432']
+        env:
+          POSTGRES_DB: test_invoice_pg_xl
+          POSTGRES_PASSWORD: synthetic-local-test
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: gramlot-org/gramlot-rust-server
+          ref: develop
+          path: native
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: gramlot-org/gramlot
+          ref: develop
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          check-latest: true
+          package-manager-cache: false
+      - name: Build once and verify localized search in Chromium
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git -C native rev-parse HEAD
+          (while true; do df -k --output=used . | tail -1 >> "$RUNNER_TEMP/space"; sleep 2; done) &
+          monitor=$!
+          trap 'kill "$monitor"; awk "NR==1 {base=\$1} \$1>max {max=\$1} END{print \"peak KiB\",max,\"growth KiB\",max-base}" "$RUNNER_TEMP/space"' EXIT
+          rustup update stable --no-self-update
+          rustup default stable
+          rustc --version
+          cargo --version
+          node --version
+          git -C core rev-parse HEAD
+          npm --prefix core/js ci --ignore-scripts --no-audit --no-fund
+          npm --prefix core/tools/gramlot-builder install --ignore-scripts --package-lock=false
+          npm --prefix core/tools/gramlot-tools-inspector install --ignore-scripts --package-lock=false
+          npm --prefix core/js run build
+          node --test core/js/tests/iframe.test.js
+          archive=$(cd core/js && npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
+          sha256sum "$RUNNER_TEMP/$archive"
+          npm install --no-save --package-lock=false --no-audit --no-fund "$RUNNER_TEMP/$archive" @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest playwright@latest pg@latest
+          npm ls --depth=0
+          npm run build
+          cmp node_modules/@gramlot/gramlot/dist/gramlot.min.js core/js/dist/gramlot.min.js
+          python -m pip install -q './core[localization,test]' '.[kajenn,uvicorn,django,flask,fastapi,test,chat,asqueel,system-monitor]' httpx
+          python -m pip check
+          python -m pip list | grep -E 'gramlot|genro|tree-sitter'
+          python scripts/localize.py --check
+          (cd core && python scripts/localize.py --check)
+          export GRAMLOT_EXAMPLES=$PWD
+          runtime="$RUNNER_TEMP/guide"
+          node scripts/prepare-guide-rust.mjs "$runtime"
+          node scripts/verify-rust-markdown.mjs "$runtime"
+          cmp .github/fixtures/quantity-forms.json "$runtime/quantity-forms.json"
+          node -e "require('node:assert/strict').equal(require(process.argv[1]).zh['No results::[en]'], '没有结果')" "$runtime/translations.json"
+          node -e "require('node:assert/strict').equal(require(process.argv[1]).zh['GET value::[en]'], '用 GET 读取值')" "$runtime/translations.json"
+          echo "b8a22ee551afc4fc6cd1a5d1896117c30f8307e8920b780fca6ea7255b0f8e8f  $runtime/quantity-forms.json" | sha256sum --check
+          export GRAMLOT_GALLERY_CATALOG="$runtime/catalog.json"
+          export GRAMLOT_GALLERY_ROUTES="$runtime/routes.rs"
+          node native/prepare.mjs "$PWD/node_modules/@gramlot/gramlot" "$runtime" "$GRAMLOT_EXAMPLES"
+          cargo tree --manifest-path native/gallery/Cargo.toml | grep -E 'gramlot-|genro-|asqueel v'
+          cargo build --manifest-path native/gallery/Cargo.toml --target-dir "$RUNNER_TEMP/target"
+          binary="$RUNNER_TEMP/target/debug/gramlot-rust-gallery"
+          sha256sum "$binary" "$runtime/translations.json" "$runtime/catalog.json"
+          npx --no-install playwright install chromium --only-shell
+          export GRAMLOT_SITE_ICON_DIRECTORY="$RUNNER_TEMP/site-icons"
+          for mode in standard editorial; do
+            if [[ "$mode" == editorial ]]; then export GRAMLOT_EDITORIAL_KEYS='*'; fi
+            gramlot-gallery --port 8091 > "$RUNNER_TEMP/python.log" 2>&1 &
+            py=$!
+            node src/gramlot_examples/site.js --port 8092 > "$RUNNER_TEMP/node.log" 2>&1 &
+            js=$!
+            for port in 8091 8092; do
+              curl -fsS --retry 20 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/?lang=zh" -o /dev/null
+            done
+            hosts=(http://127.0.0.1:8091/ http://127.0.0.1:8092/)
+            if [[ "$mode" == standard ]]; then
+              SEARCH_ONLY=1 EXPECTED_TARGETS=199 node scripts/verify_gallery_language.mjs "${hosts[@]}"
+            else
+              node scripts/verify_localized_edition.mjs "${hosts[@]}"
+            fi
+            kill "$py" "$js"
+            wait "$py" || test "$?" -eq 143
+            wait "$js" || test "$?" -eq 143
+          done
+          unset GRAMLOT_EDITORIAL_KEYS
+          "$binary" "$runtime/runtime.json" &
+          server=$!
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8049/?lang=zh' -o /dev/null
+          curl -fsS http://127.0.0.1:8049/assets/gramlot.js -o "$RUNNER_TEMP/served.js"
+          cmp "$RUNNER_TEMP/served.js" core/js/dist/gramlot.min.js
+          sha256sum "$RUNNER_TEMP/served.js"
+          GALLERY_RUNTIME=rs SEARCH_ONLY=1 EXPECTED_TARGETS=197 node scripts/verify_gallery_language.mjs http://127.0.0.1:8049/
+          kill "$server"
+          wait "$server" || test "$?" -eq 143
+          GRAMLOT_EDITORIAL_KEYS='*' "$binary" "$runtime/runtime.json" &
+          server=$!
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8049/?lang=zh' -o /dev/null
+          node scripts/verify_localized_edition.mjs http://127.0.0.1:8049/
+          kill "$server"
+
+          wait "$server" || test "$?" -eq 143
+      - name: Run installed server and catalog suites
+        id: suites
+        continue-on-error: true
+        run: |
+          failures=0
+          (cd core && python -m pytest -q tests/test_gramlot_server.py tests/test_database_selectors.py tests/test_components.py) || failures=1
+          (cd core/js && node --test tests/gramlot-server.test.js tests/database-selector-package.test.js) || failures=1
+          python -m pytest -q tests/test_gallery_localized.py tests/test_new_gallery.py tests/test_live_lesson.py || failures=1
+          node --test tests/gallery-localized.test.js tests/new-gallery.test.js || failures=1
+          exit "$failures"
+      - name: Verify all lessons in every language with synthetic invoices
+        run: bash scripts/qualify-localized.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gallery-language-results
+          path: ${{ runner.temp }}/languages.jsonl
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Require all server and catalog suites
+        if: steps.suites.outcome == 'failure'
+        run: exit 1
+      - name: Show host errors
+        if: failure()
+        run: |
+          for f in "$RUNNER_TEMP/python.log" "$RUNNER_TEMP/node.log" "$RUNNER_TEMP/rust.log"; do
+            if test -f "$f"; then tail -50 "$f"; fi
+          done
