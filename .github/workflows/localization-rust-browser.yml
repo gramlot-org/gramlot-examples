@@ -70,10 +70,6 @@ jobs:
           python -m pip list | grep -E 'gramlot|genro|tree-sitter'
           python scripts/localize.py --check
           (cd core && python scripts/localize.py --check)
-          python -m pytest -q core/tests/test_gramlot_server.py core/tests/test_database_selectors.py core/tests/test_components.py
-          node --test core/js/tests/gramlot-server.test.js core/js/tests/database-selector-package.test.js
-          python -m pytest -q tests/test_gallery_localized.py tests/test_new_gallery.py
-          node --test tests/gallery-localized.test.js tests/new-gallery.test.js
           export GRAMLOT_EXAMPLES=$PWD
           runtime="$RUNNER_TEMP/guide"
           node scripts/prepare-guide-rust.mjs "$runtime"
@@ -127,6 +123,16 @@ jobs:
           kill "$server"
 
           wait "$server" || test "$?" -eq 143
+      - name: Run installed server and catalog suites
+        id: suites
+        continue-on-error: true
+        run: |
+          failures=0
+          (cd core && python -m pytest -q tests/test_gramlot_server.py tests/test_database_selectors.py tests/test_components.py) || failures=1
+          (cd core/js && node --test tests/gramlot-server.test.js tests/database-selector-package.test.js) || failures=1
+          python -m pytest -q tests/test_gallery_localized.py tests/test_new_gallery.py || failures=1
+          node --test tests/gallery-localized.test.js tests/new-gallery.test.js || failures=1
+          exit "$failures"
       - name: Verify all lessons in every language with synthetic invoices
         run: bash scripts/qualify-localized.sh
       - uses: actions/upload-artifact@v7
@@ -136,6 +142,9 @@ jobs:
           path: ${{ runner.temp }}/languages.jsonl
           retention-days: 3
           if-no-files-found: warn
+      - name: Require all server and catalog suites
+        if: steps.suites.outcome == 'failure'
+        run: exit 1
       - name: Show host errors
         if: failure()
         run: |
