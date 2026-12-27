@@ -24,7 +24,7 @@ class LiveLessonTest(unittest.TestCase):
         self.base.parent.mkdir(parents=True)
         for suffix in (".md", ".json", ".py", ".js"):
             shutil.copyfile((ROOT / path).with_suffix(suffix), self.base.with_suffix(suffix))
-        localized = path.parent / "_localized/it" / (path.name + ".md")
+        localized = path.parent / (path.name + "_md_localized") / "it" / (path.name + ".md")
         (self.root / localized).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / localized, self.root / localized)
         self.data = snapshot("e01", self.root)
@@ -37,6 +37,15 @@ class LiveLessonTest(unittest.TestCase):
             for name in ("GRAMLOT_LIVE_CODE", "GRAMLOT_LIVE_DIR", "GRAMLOT_LIVE_LESSONS"):
                 with patch.dict("os.environ", {name: "1"}), self.assertRaisesRegex(ValueError, "Editorial mode"):
                     applications("uvicorn")
+
+    def test_published_translations(self):
+        data = snapshot("e01")
+        languages = set(json.loads((ROOT / "resources/localization/config.json").read_bytes())["languages"])
+        self.assertEqual(set(data["texts"]), languages | {"en"})
+        self.assertEqual(set(data["summaries"]), languages)
+        self.assertEqual(set(data["index"]["labels"]["title"]), languages)
+        self.assertNotEqual(data["texts"]["zh"], data["texts"]["en"])
+        self.assertEqual(set(self.data["texts"]), {"en", "it"})
 
     def test_edit_and_rollback(self):
         self.assertEqual(activate(self.store, self.data, 0), 1)

@@ -1,7 +1,6 @@
-name: Three Gallery localization trial
+name: Three Gallery localization
 on:
-  push:
-    branches: [feat/localization-rust-browser]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -23,13 +22,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot-rust-server
-          ref: d6695fe0ce99a1d23cfec64ea3fc6272a9608c40
+          ref: develop
           path: native
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot
-          ref: 63fd8a4fa5d6e70940081731d33805da127c7371
+          ref: develop
           path: core
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -130,7 +129,7 @@ jobs:
           failures=0
           (cd core && python -m pytest -q tests/test_gramlot_server.py tests/test_database_selectors.py tests/test_components.py) || failures=1
           (cd core/js && node --test tests/gramlot-server.test.js tests/database-selector-package.test.js) || failures=1
-          python -m pytest -q tests/test_gallery_localized.py tests/test_new_gallery.py || failures=1
+          python -m pytest -q tests/test_gallery_localized.py tests/test_new_gallery.py tests/test_live_lesson.py || failures=1
           node --test tests/gallery-localized.test.js tests/new-gallery.test.js || failures=1
           exit "$failures"
       - name: Verify all lessons in every language with synthetic invoices

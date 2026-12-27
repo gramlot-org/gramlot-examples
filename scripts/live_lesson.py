@@ -15,7 +15,7 @@ from pathlib import Path
 
 from gramlot_examples.gallery.gallery_application import lesson_links
 from gramlot_examples.gallery.guide import LESSONS, ROOT
-from gramlot_examples.gallery.localized import PACKAGES, catalog, gallery_localizer
+from gramlot_examples.gallery.localized import SOURCE_LANGUAGE, catalog, markdown_path
 
 KEY = re.compile(r"[A-Za-z0-9_-]+")
 LIMIT = 1024 * 1024
@@ -50,12 +50,13 @@ def guide_entries(raw):
             for group in section["groups"] for page in group["pages"] for key in page["variants"]}
 
 
+LANGUAGES = json.loads((ROOT / "resources/localization/config.json").read_bytes())["languages"]
+
+
 @lru_cache(maxsize=512)
 def translations(text):
-    languages = {field for package in PACKAGES
-                 for row in catalog(package).get(("en", None, text), ())
-                 for field in row if re.fullmatch("[a-z]{2,3}", field) and field != "key"}
-    return {lang: gallery_localizer(lang)(text + "::[en]") for lang in languages}
+    return {lang: value for lang in LANGUAGES
+            if (value := catalog().lookup(SOURCE_LANGUAGE, text, lang))}
 
 
 def metadata(root, key, card):
@@ -93,10 +94,10 @@ def snapshot(key, root=ROOT, code=False):
         raise ValueError("Invalid card")
     texts = {}
     md = base.with_suffix(".md")
-    paths = {"en": md}
-    for path in sorted((base.parent / "_localized").glob("*/" + md.name)):
-        language = path.parent.name
-        if language != "en" and re.fullmatch("[a-z]{2,3}", language):
+    paths = {SOURCE_LANGUAGE: md}
+    for language in LANGUAGES:
+        path = pages / markdown_path(pages, md.relative_to(pages).as_posix(), language)
+        if path != md:
             paths[language] = path
     for language, path in paths.items():
         body = read(path, root).replace("\r\n", "\n").strip()

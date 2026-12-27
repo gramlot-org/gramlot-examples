@@ -24,7 +24,11 @@ const raw = async path=>changes.get(path) ?? readFile(join(folder,path));
 const read = async path=>JSON.parse(await raw(path));
 const baseline = await read('manifest.json');
 assert.equal(hash(await raw(name(baseline.index))),baseline.index);
+assert.equal(baseline.schema,3);
+assert.ok((await raw(name(baseline.index))).length <= 800 * 1024);
 const entries = await read(name(baseline.index));
+const config = JSON.parse(await readFile(new URL('../src/gramlot_examples/resources/localization/config.json',import.meta.url)));
+const languages = [config.sourceLanguage, ...config.languages];
 assert.deepEqual(Object.keys(entries).sort(),[...lessons.keys()].sort());
 let validate;
 runInNewContext(await readFile(new URL('../src/gramlot_examples/gallery/editorial.js',import.meta.url),'utf8'),
@@ -34,6 +38,11 @@ for(const [id,{body,index}] of Object.entries(entries)){
     assert.equal(hash(bytes),body);
     assert.equal(index.path,lessons.get(id).path);
     const lesson=JSON.parse(bytes);
+    for(const lang of languages) assert.ok(lesson.texts[lang]?.trim(),id+' text '+lang);
+    for(const lang of config.languages) {
+        assert.ok(lesson.summaries[lang]?.trim(),id+' summary '+lang);
+        assert.ok(index.labels.title[lang]?.trim(),id+' title '+lang);
+    }
     assert.deepEqual(Object.keys(lesson).sort(),['key','summaries','summary','texts']);
     assert.ok(validate({...lesson,index,schema:2,status:'approved',revision:baseline.revision},id),id);
 }
