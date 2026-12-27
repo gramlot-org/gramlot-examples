@@ -126,7 +126,7 @@ class UpdaterTests(unittest.TestCase):
         here=Path(__file__).parent
         recipe=(here/'Dockerfile.python').read_text()
         self.assertIn("'gramlot-examples[asqueel,chat,system-monitor]'",recipe)
-        self.assertIn('GRAMLOT_DOCS_ROOT=/app/gramlot-docs',recipe)
+        self.assertNotIn('GRAMLOT_DOCS_ROOT',recipe)
         self.assertNotIn('API_KEY',recipe)
         self.assertNotIn('llm.env',(Path(__file__).parent/'Dockerfile.node').read_text())
     def test_websocket_route_is_https_python_only(self):

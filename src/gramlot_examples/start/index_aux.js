@@ -20,7 +20,7 @@ const lightBars = `
 :where(gramlot-tab-container, gramlot-tab-bar) {
     background-color: var(--gallery-bar);
 }
-:is(.gramlot-index-header, .gallery-variant-bar, .gramlot-grid-toolbar, .visual-editor-toolbar),
+:is(.gramlot-index-header, .gallery-variant-bar, .gramlot-grid-toolbar),
 :where(gramlot-menu[role=toolbar]:not(.gramlot-toolbar-graphite, .gramlot-toolbar-graphite *, .gramlot-index-header *)) {
     background-color: var(--gallery-bar);
     box-shadow: inset 0 -1px var(--gallery-edge);

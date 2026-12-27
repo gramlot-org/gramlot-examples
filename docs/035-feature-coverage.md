@@ -238,7 +238,6 @@ verification remain separate work.
 | Upload queue | **Exercise** | [upload_queue · Upload queue and metadata](../src/gramlot_examples/pages/01-uploader/02-upload_queue.md) | Choose files, edit metadata and start uploads. |
 | Attachments | **Exercise** | [attachment_manager · Attachments](../src/gramlot_examples/pages/01-uploader/03-attachment_manager.md) | Save the record, then upload, preview and remove attachments. |
 | Image editing | **Exercise** | [editable_image · Editable images](../src/gramlot_examples/pages/01-uploader/04-editable_image.md) | Frame an image and confirm its local or application upload result. |
-| Visual Source editor | **Exercise** | [visual_source · Visual editor](../src/gramlot_examples/pages/07-tools/02-visual_source.md) | Insert widgets, edit parameters and copy or import Source branches. |
 
 
 <a id="ge-035-020"></a>

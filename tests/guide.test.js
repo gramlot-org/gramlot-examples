@@ -31,7 +31,7 @@ test('each lesson has one location, a working source per language and an Overvie
             }
         }
     }
-    assert.equal(keys.size,185);
+    assert.equal(keys.size,184);
     assert.ok(keys.has('w19'));
 });
 

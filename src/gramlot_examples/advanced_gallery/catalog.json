@@ -124,27 +124,6 @@
             "providers.js"
           ],
           "folder": "01-chat"
-        },
-        {
-          "key": "ai-02",
-          "title": "Visual editor with assistant",
-          "description": "Describe a change in words: the assistant reads the Gramlot manuals and edits the Source of the visual editor one validated step at a time.",
-          "tags": [
-            "ai",
-            "llm",
-            "visual",
-            "editor",
-            "source",
-            "assistant"
-          ],
-          "requires": [
-            "endpoint",
-            "llm"
-          ],
-          "sourceFiles": [
-            "providers.js"
-          ],
-          "folder": "02-visual_editor"
         }
       ]
     },

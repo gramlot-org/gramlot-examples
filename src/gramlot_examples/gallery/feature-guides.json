@@ -88,10 +88,9 @@
             "id": "assistant_tasks",
             "label": "Use an AI provider",
             "title": "Use an AI provider",
-            "description": "With a configured provider, try image chat or ask the visual editor to change the page.",
+            "description": "With a configured provider, try image chat.",
             "examples": [
-              "ai-01",
-              "ai-02"
+              "ai-01"
             ],
             "status": "Exercise"
           }

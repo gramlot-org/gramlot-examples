@@ -7,7 +7,6 @@
   "advanced_gallery/pages/90-page_store/05_cross_page": "advanced_gallery/90-page_store/05_cross_page",
   "advanced_gallery/pages/92-chat/01-echo": "advanced_gallery/92-chat/01-echo",
   "advanced_gallery/pages/93-ai/01-chat": "advanced_gallery/93-ai/01-chat",
-  "advanced_gallery/pages/93-ai/02-visual_editor": "advanced_gallery/93-ai/02-visual_editor",
   "asqueel_gallery/pages/89-invoice-relations/01-invoice_relations": "asqueel_gallery/89-invoice-relations/01-invoice_relations",
   "asqueel_gallery/pages/89-invoice-relations/02-model_tree": "asqueel_gallery/89-invoice-relations/02-model_tree",
   "asqueel_gallery/pages/89-invoice-relations/03-customer_invoices": "asqueel_gallery/89-invoice-relations/03-customer_invoices",
@@ -85,7 +84,6 @@
   "gallery/pages/06-editors/04-markdown": "gallery/06-editors/04-markdown",
   "gallery/pages/06-editors/05-typst": "gallery/06-editors/05-typst",
   "gallery/pages/06-editors/06-drawing": "gallery/06-editors/06-drawing",
-  "gallery/pages/07-tools/02-visual_source": "gallery/07-tools/02-visual_source",
   "gallery/pages/07-tools/index": "gallery/07-tools/01-live_source",
   "gallery/pages/08-composition/01-color_maker": "gallery/08-composition/01-color_maker",
   "pages/07-tools/index": "gallery/07-tools/01-live_source"

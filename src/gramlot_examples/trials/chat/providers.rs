@@ -99,19 +99,14 @@ pub fn api(anthropic: bool, path: &str, body: Option<&Json>) -> Result<Json, Str
         .read_json()
         .map_err(|_| format!("{provider} returned an invalid response."))
 }
-pub fn models(images: bool) -> Result<&'static Models, String> {
+pub fn models() -> Result<&'static Models, String> {
     static CHAT: OnceLock<Models> = OnceLock::new();
-    static EDITOR: OnceLock<Models> = OnceLock::new();
-    let slot = if images { &CHAT } else { &EDITOR };
+    let slot = &CHAT;
     if let Some(m) = slot.get() {
         return Ok(m);
     }
     credential("ANTHROPIC_API_KEY")?;
-    credential(if images {
-        "OPENAI_API_KEY"
-    } else {
-        "GRAMLOT_DOCS_ROOT"
-    })?;
+    credential("OPENAI_API_KEY")?;
     let allowed = env::var("GRAMLOT_AI_MODELS").ok();
     let mut chat = Vec::new();
     let mut path = "v1/models?limit=100".to_string();
@@ -163,22 +158,20 @@ pub fn models(images: bool) -> Result<&'static Models, String> {
         return Err("No active Anthropic models are available for this key.".into());
     }
     let mut selected = Vec::new();
-    if images {
-        let result = api(false, "models", None)?;
-        let data = result["data"]
-            .as_array()
-            .ok_or("Invalid OpenAI model catalog")?;
-        for (id, name) in [
-            ("gpt-image-2.5-sunburst", "Sunburst 2.5"),
-            ("gpt-image-2.5-flare", "Flare 2.5"),
-        ] {
-            if data.iter().any(|v| v["id"] == id) {
-                selected.push((id.into(), name.into()))
-            }
+    let result = api(false, "models", None)?;
+    let data = result["data"]
+        .as_array()
+        .ok_or("Invalid OpenAI model catalog")?;
+    for (id, name) in [
+        ("gpt-image-2.5-sunburst", "Sunburst 2.5"),
+        ("gpt-image-2.5-flare", "Flare 2.5"),
+    ] {
+        if data.iter().any(|v| v["id"] == id) {
+            selected.push((id.into(), name.into()))
         }
-        if selected.is_empty() {
-            return Err("No supported GPT Image 2.5 models are available for this key.".into());
-        }
+    }
+    if selected.is_empty() {
+        return Err("No supported GPT Image 2.5 models are available for this key.".into());
     }
     let _ = slot.set(Models {
         chat,

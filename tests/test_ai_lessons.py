@@ -17,14 +17,13 @@ from gramlot_examples.gallery.collections import collections
 from gramlot_examples.trials.ai.environment import NOT_CONFIGURED
 from gramlot_examples.trials.chat import anthropic_chat, openai_images
 from gramlot_examples.trials.chat.anthropic_chat import EFFORTS
-from gramlot_examples.trials.visual_editor_chat import assistant
 from chat_server import ChatServer, settle
 
 PAGES = Path(gramlot_examples.__file__).parent / 'advanced_gallery/pages/93-ai'
 ANTHROPIC_SECRET = 'sk-ant-test-NEVER-IN-SOURCE-0123456789'
 OPENAI_SECRET = 'sk-openai-test-NEVER-IN-SOURCE-0123456789'
 VARIABLES = ('GRAMLOT_AI_MODELS', 'GRAMLOT_AI_MAX_MESSAGES', 'GRAMLOT_AI_MAX_IMAGES',
-             'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GRAMLOT_DOCS_ROOT')
+             'ANTHROPIC_API_KEY', 'OPENAI_API_KEY')
 
 
 def load(name):
@@ -35,7 +34,7 @@ def load(name):
 
 
 def clear_caches():
-    for factory in (anthropic_chat.get_provider, openai_images.get_images, assistant.get_assistant):
+    for factory in (anthropic_chat.get_provider, openai_images.get_images):
         factory.cache_clear()
 
 
@@ -74,7 +73,6 @@ def environment(monkeypatch, tmp_path):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(anthropic, 'Anthropic', Anthropic)
     monkeypatch.setattr(openai, 'OpenAI', OpenAI)
-    monkeypatch.setattr(assistant, 'DocumentationIndex', lambda core, examples: NS(index=lambda: {}))
     Anthropic.instances.clear()
     clear_caches()
     yield monkeypatch
@@ -84,7 +82,6 @@ def environment(monkeypatch, tmp_path):
 def configured(monkeypatch, **variables):
     monkeypatch.setenv('ANTHROPIC_API_KEY', ANTHROPIC_SECRET)
     monkeypatch.setenv('OPENAI_API_KEY', OPENAI_SECRET)
-    monkeypatch.setenv('GRAMLOT_DOCS_ROOT', '/unused/by/the/fake/index')
     for name, value in variables.items():
         monkeypatch.setenv(name, value)
 
@@ -141,33 +138,6 @@ def test_allow_list_without_an_active_model_is_an_explicit_error(environment):
     configured(environment, GRAMLOT_AI_MODELS='claude-retired')
     with pytest.raises(anthropic_chat.ChatError, match='GRAMLOT_AI_MODELS'):
         anthropic_chat.get_provider()
-    with pytest.raises(ValueError, match='GRAMLOT_AI_MODELS'):
-        assistant.get_assistant()
-
-
-def test_visual_editor_offers_and_accepts_only_allowed_models(environment):
-    configured(environment, GRAMLOT_AI_MODELS='claude-haiku-5-5')
-    module = load('02-visual_editor')
-    source = page_source(module)
-    assert 'claude-haiku-5-5' in source and 'claude-sonnet-5-5' not in source
-    chat = chat_of(module)
-    store = chat.store
-    try:
-        assert store.data.get_item('editing.model') == 'claude-haiku-5-5'
-        store.data.set_item('editing.model', 'claude-fable-5')
-        source_bag = GramlotBuilder()
-        source_bag.root.div(node_label='pageRoot')
-        store.data.set_item('editing.context', Bag(dict(run=1, source=source_bag.to_tytx(), selected='pageRoot', schema='{}')))
-        assert send(store, 'Add a title') is False
-        assert not Anthropic.instances[-1].calls
-        assert store.usage.messages == 0
-    finally:
-        chat.close()
-
-
-def test_visual_editor_without_the_variable_keeps_every_active_model(environment):
-    configured(environment)
-    assert set(assistant.get_assistant().models) == {'claude-fable-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'}
 
 
 # Session limits
@@ -211,20 +181,6 @@ def test_hosted_defaults_apply_when_only_the_model_list_is_set(environment):
         chat.close()
 
 
-def test_visual_editor_limit_answers_without_calling_the_model(environment):
-    configured(environment, GRAMLOT_AI_MAX_MESSAGES='0')
-    chat = chat_of(load('02-visual_editor'))
-    store = chat.store
-    try:
-        assert send(store, 'Add a title') is True
-        reply = store.data.get_item('chats.main.messages').nodes[-1].value
-        assert reply == 'This page session has reached its limit of 0 AI messages.'
-        assert not Anthropic.instances[-1].calls
-        assert store.data.get_item('editing.active') is False
-    finally:
-        chat.close()
-
-
 # Missing keys
 
 @pytest.mark.parametrize('missing', ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY'])
@@ -244,25 +200,9 @@ def test_chat_without_a_key_shows_the_not_configured_message(environment, missin
     assert not Anthropic.instances or not Anthropic.instances[-1].calls
 
 
-@pytest.mark.parametrize('missing', ['ANTHROPIC_API_KEY', 'GRAMLOT_DOCS_ROOT'])
-def test_visual_editor_without_configuration_shows_the_not_configured_message(environment, missing):
-    configured(environment)
-    environment.delenv(missing)
-    module = load('02-visual_editor')
-    source = page_source(module)
-    assert NOT_CONFIGURED in source and 'visual-editor-chat' not in source
-    chat = chat_of(module)
-    store = chat.store
-    try:
-        assert send(store, 'Add a title') is False
-    finally:
-        chat.close()
-    assert not Anthropic.instances
-
-
 # Keys never reach the page
 
-@pytest.mark.parametrize('name', ['01-chat', '02-visual_editor'])
+@pytest.mark.parametrize('name', ['01-chat'])
 def test_no_key_in_source_data_or_html(environment, name):
     configured(environment, GRAMLOT_AI_MODELS='claude-haiku-5-5')
     module = load(name)
@@ -281,7 +221,7 @@ def test_no_key_in_source_data_or_html(environment, name):
         chat.close()
 
 
-@pytest.mark.parametrize('lesson', ['01-chat', '02-visual_editor'])
+@pytest.mark.parametrize('lesson', ['01-chat'])
 def test_authentication_failure_during_startup_shows_safe_notice(environment, lesson):
     import httpx
     from gramlot_examples.trials.ai.environment import AUTH_FAILED

@@ -48,7 +48,7 @@ GALLERY_PYTHON_EDIT_FLAG=--remote-edit docker compose up -d python
 
 Open **Base → HTML basics → Hello, Gramlot! → Code → Python**. Change the heading in the source, click **Save**, then return to **Example** to see the result. Saving reloads the preview and resets its page state. The JavaScript and Rust tabs on the Python server are comparisons. Edits live in a disposable container workspace for that server process. To return to read-only mode and discard that workspace, run `docker compose up -d python` with the flag unset. Use this mode only for trusted local development; saving a Python lesson runs its code in the server container.
 
-On Node, the lesson's **Code → JavaScript** tab is read-only. Node's separate Visual Editor supports editing a specifically configured JavaScript file.
+On Node, the lesson's **Code → JavaScript** tab is read-only.
 
 ### Rebuilding a Rust lesson
 

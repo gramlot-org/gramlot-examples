@@ -11,7 +11,7 @@ use gramlot_rust_server::{
 use serde_json::json;
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
-    let models = match providers::models(true) {
+    let models = match providers::models() {
         Ok(models) => models,
         Err(error) => return providers::unavailable(&error),
     };
@@ -165,7 +165,7 @@ fn store() -> PageStore {
     let attachments = conversation::ChatFiles::default();
     let mut data = conversation::initial();
     // main and store see the same account model catalogue.
-    if let Ok(models) = providers::models(true) {
+    if let Ok(models) = providers::models() {
         data.set_item(
             "settings",
             bag(&[
@@ -234,7 +234,7 @@ fn answer(
     history: &mut Vec<Json>,
     usage: &mut providers::Usage,
 ) -> conversation::Reply {
-    let models = providers::models(true)?;
+    let models = providers::models()?;
     if text.chars().count() > 8000 {
         return Err("Enter a message between 1 and 8000 characters.".into());
     }
