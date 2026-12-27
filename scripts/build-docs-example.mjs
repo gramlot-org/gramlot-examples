@@ -54,14 +54,11 @@ export class Page extends BasePage {
         }
     }
 }`);
-const {typst_editor: typstPage, visual_source: visualPage, ...ordinaryPages} = pages;
+const {typst_editor: typstPage, ...ordinaryPages} = pages;
 const output = join(root, 'build/docs-source/_extra/playgrounds');
 await buildDirectory({pages: {index: indexPage, ...ordinaryPages}, output,
     assets: copied, collections});
 await buildDirectory({pages: {index: typstPage}, output: join(output, 'typst_editor'),
-    assets: copied, collections});
-
-await buildDirectory({pages: {index: visualPage}, output: join(output, 'visual_source'),
     assets: copied, collections});
 
 // The core manual embeds these pages across origins. Export the actual Page modules

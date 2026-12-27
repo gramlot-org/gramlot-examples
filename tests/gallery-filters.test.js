@@ -112,10 +112,10 @@ test('the Advanced catalogue declares the AI (LLM) filter and its AI lessons nee
     assert.deepEqual(filters, [{label: 'All'}, {label: 'AI (LLM)', any: ['llm']}]);
     assert.deepEqual(availableFilters({families: advancedFamilies(), filters}).map(rule => rule.label), filters.map(rule => rule.label));
     const lessons = advancedFamilies().flatMap(family => family.examples).filter(example => (example.requires ?? []).includes('llm'));
-    assert.deepEqual(lessons.map(example => example.key), ['ai-01', 'ai-02']);
+    assert.deepEqual(lessons.map(example => example.key), ['ai-01']);
     for (const example of lessons) assert.deepEqual(example.requires, ['endpoint', 'llm']);
     const listed = advancedFamilies().flatMap(family => family.examples).filter(example => filterMatches(filters.at(-1), example.requires));
-    assert.deepEqual(listed.map(example => example.key), ['ai-01', 'ai-02']);
+    assert.deepEqual(listed.map(example => example.key), ['ai-01']);
     // The common catalogue used by serverless exports has no AI lesson or filter.
     const common = buildGallery();
     assert.ok(!common.families.some(family => family.examples.some(example => (example.requires ?? []).includes('llm'))));

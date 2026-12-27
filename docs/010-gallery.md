@@ -1897,9 +1897,7 @@ no package publication or hosted-gallery deployment was performed.
 <a id="ge-010-955"></a>
 ## 955 · AI catalogue (LLM) — 2026-11-06
 
-The Advanced catalogue includes **AI chat with images** (`ai-01`) and
-**Visual editor with assistant** (`ai-02`) on Python, JavaScript and Rust.
-Both use `endpoint` and `llm`. See GE-040 section 030 for the editor.
+The Advanced catalogue includes **AI chat with images** (ai-01) on Python, JavaScript and Rust. It requires endpoint and llm.
 The serverless export uses the Base catalogue. Python installs the provider
 SDKs through `gramlot-examples[chat]`.
 
@@ -1909,20 +1907,18 @@ Configuration comes only from the server process environment:
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | Anthropic credential, read by the SDK | none: the lessons show “AI examples are not configured on this server.” |
 | `OPENAI_API_KEY` | OpenAI credential for `ai-01` images | none: `ai-01` shows the same message |
-| `GRAMLOT_DOCS_ROOT` | core `docs_llm` folder read by the `ai-02` assistant | none: `ai-02` shows the same message |
 | `GRAMLOT_AI_MODELS` | comma-separated Anthropic model IDs; the selectors list only these among the account's active models; any other model is rejected by the server | absent: every active model |
-| `GRAMLOT_AI_MAX_MESSAGES` | requests per page session (chat messages, `/image` commands, editor instructions) | 20 when `GRAMLOT_AI_MODELS` is set; otherwise no limit |
+| `GRAMLOT_AI_MAX_MESSAGES` | requests per page session (chat messages, `/image` commands) | 20 when `GRAMLOT_AI_MODELS` is set; otherwise no limit |
 | `GRAMLOT_AI_MAX_IMAGES` | generated images per page session | 5 when `GRAMLOT_AI_MODELS` is set; otherwise no limit |
 
 Keys never appear in Source, Data, HTML or logs. The limits are counted by the
 PageStore of the page: **New conversation** does not reset them; a new page (a
-reload) is a new session. A reached limit is shown in the chat notice (`ai-01`) or
-as the assistant reply (`ai-02`). The page code is in `trials/ai/environment.py`.
+reload) is a new session. A reached limit is shown in the chat notice (`ai-01`). The page code is in `trials/ai/environment.py`.
 
-Run locally with the keys in the environment and the core manuals:
+Run locally with the keys in the environment:
 
 ```sh
-GRAMLOT_DOCS_ROOT=/path/to/gramlot/docs_llm gramlot-gallery
+gramlot-gallery
 ```
 
 The public Python gallery loads the catalogue and reads the variables from a

@@ -28,14 +28,5 @@ export const toolBehaviors = {
         await page.waitForFunction(() => gramlot.data.getItem('imageDemo.localImage')?.startsWith('data:image/'));
         await widget.getByRole('button', {name:'Clear', exact:true}).click();
         await page.waitForFunction(() => !gramlot.data.getItem('imageDemo.localImage'));
-    },
-    async visual_source(page) {
-        const source = page.locator('#visual-source-tree');
-        await source.waitFor();
-        await page.getByRole('button', {name:'Catalogue', exact:true}).click();
-        await page.getByRole('searchbox', {name:'Search components', exact:true}).fill('tabContainer');
-        await page.locator('#visual-catalog [data-path$=".tabContainer"] > .row').dragTo(source.locator('[data-path="pageRoot"] > .row'));
-        await source.locator('[data-path="pageRoot.tabContainer_0"][aria-selected="true"]').waitFor();
-        assert.equal(await page.getByRole('heading', {name:'Required parameters', exact:true}).count(), 0);
     }
 };

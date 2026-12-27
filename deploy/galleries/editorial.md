@@ -34,7 +34,7 @@ run a build or change the server. Review the diff against the last accepted
 edition. Keep paths, keys, page membership and available runtimes unchanged.
 Code, new routes and offline downloads follow their own release process.
 
-The bundle covers all 185 guide variants plus eight existing catalog cards
+The bundle covers all 184 guide variants plus eight existing catalog cards
 for direct access where supported. It adds no routes or navigation items.
 Teaching sections can differ from the physical source folder.
 

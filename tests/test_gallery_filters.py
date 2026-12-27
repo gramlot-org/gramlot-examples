@@ -115,14 +115,14 @@ class GalleryFilterTests(unittest.TestCase):
         self.assertEqual(available_filters(gallery)[-1], {"label": "AI (LLM)", "any": ["llm"]})
         lessons = [example for family in gallery["families"] for example in family["examples"]
                    if "llm" in example.get("requires", [])]
-        self.assertEqual([example["key"] for example in lessons], ["ai-01", "ai-02"])
+        self.assertEqual([example["key"] for example in lessons], ["ai-01"])
         for example in lessons:
             self.assertEqual(example["requires"], ["endpoint", "llm"])
         labels = lambda bag: [node.label for node in bag.nodes]
-        self.assertEqual(labels(navigation_directory("", ADVANCED, "AI (LLM)")), ["ai-lessons"])
-        self.assertEqual(labels(navigation_directory("93-ai", ADVANCED, "AI (LLM)")), ["ai-01", "ai-02"])
-        # The group "server-demos" holds only the AI family under this filter: the tree shows the family.
-        self.assertEqual(labels(navigation_directory("server-demos", ADVANCED, "AI (LLM)")), ["ai-lessons"])
+        self.assertEqual(labels(navigation_directory("", ADVANCED, "AI (LLM)")), ["ai-01"])
+        self.assertEqual(labels(navigation_directory("93-ai", ADVANCED, "AI (LLM)")), ["ai-01"])
+        # A single matching lesson appears directly in the tree.
+        self.assertEqual(labels(navigation_directory("server-demos", ADVANCED, "AI (LLM)")), ["ai-01"])
         # The common catalogue used by serverless exports has no AI lesson or filter.
         common = build_gallery()
         self.assertNotIn("AI (LLM)", [rule["label"] for rule in available_filters(common)])

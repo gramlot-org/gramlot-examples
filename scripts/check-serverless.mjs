@@ -9,7 +9,7 @@ const excluded = {
     'file service': 'upload_queue attachment_manager editable_image',
     'database': 'base-asqueel-01 base-asqueel-04 base-asqueel-05 base-asqueel-03 base-asqueel-06 asqueel-relations-01 asqueel-relations-02 asqueel-relations-03 asqueel-only-01',
     'report endpoints': 'chart-reports-01 chart-reports-03 chart-reports-02 chart-reports-05 chart-reports-06',
-    'live service': 'pagestore-01 pagestore-02 pagestore-03 pagestore-04 chat-01 ai-01 ai-02 system-monitor-01',
+    'live service': 'pagestore-01 pagestore-02 pagestore-03 pagestore-04 chat-01 ai-01 system-monitor-01',
     'other pages or gallery settings': 'l08 gallery-tray c19 signal-console menu-11',
 };
 const skipped = new Set(Object.values(excluded).flatMap(keys=>keys.split(' ')));
