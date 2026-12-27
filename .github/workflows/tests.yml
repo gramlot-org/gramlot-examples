@@ -70,6 +70,10 @@ jobs:
         if: inputs.system_monitor == true
         run: |
           set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libnss3-tools nginx
+          npx playwright install --with-deps chromium
+          bash scripts/verify_monitor_tls.sh ${{ matrix.runtime }} absent
           stable=$(npm view systeminformation dist-tags.latest)
           npm install --prefix "$RUNNER_TEMP/monitor" --no-audit --no-fund --ignore-scripts "systeminformation@$stable"
           ln -s "$RUNNER_TEMP/monitor/node_modules/systeminformation" node_modules/systeminformation
@@ -78,6 +82,7 @@ jobs:
           echo "Testing systeminformation $stable"
           ${{ matrix.runtime }} scripts/verify_optional_monitor.mjs installed
           ${{ matrix.runtime }} scripts/verify_system_sampler.mjs
+          bash scripts/verify_monitor_tls.sh ${{ matrix.runtime }} installed
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
