@@ -28,7 +28,7 @@ for db in "$d/home/.pki/nssdb" "$d/home/.local/share/pki/nssdb"; do
     certutil -N --empty-password -d "sql:$db"
     certutil -A -n GalleryFixture -t 'C,,' -i "$d/ca.pem" -d "sql:$db"
 done
-site=src/gramlot_examples/site.js
+site=scripts/monitor_site.mjs
 if [[ $runtime == node ]]; then
     cat > "$d/nginx.conf" <<'CONF'
 pid nginx.pid;
@@ -58,13 +58,13 @@ http {
 CONF
     nginx -p "$d/" -c "$d/nginx.conf" -g 'daemon off;' &
     pids+=("$!")
-    GRAMLOT_TRUSTED_PROXY=127.0.0.1 node "$site" --host 127.0.0.1 --port 18382 &
+    GRAMLOT_TRUSTED_PROXY=127.0.0.1 node "$site" &
 elif [[ $runtime == bun ]]; then
-    bun --preload ./scripts/monitor_tls_bun.mjs "$site" --server bun --host 127.0.0.1 --port 18443 &
+    bun --preload ./scripts/monitor_tls_bun.mjs "$site" &
 else
     exit 2
 fi
 pids+=("$!")
 curl --cacert "$d/ca.pem" --retry 20 --retry-delay 1 --retry-all-errors \
-    --max-time 10 -fsS https://127.0.0.1:18443/ -o /dev/null
+    --max-time 10 -fsS https://127.0.0.1:18443/gallery/00-html_svg/01-html_basics/01-hello_world -o /dev/null
 node scripts/verify_monitor_tls.mjs "$mode"

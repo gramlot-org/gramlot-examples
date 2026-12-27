@@ -46,6 +46,43 @@ jobs:
       - run: python -m sphinx -W --keep-going -b html build/docs-source build/docs-site
       - run: python scripts/check_docs.py
 
+  monitor:
+    if: inputs.system_monitor == true
+    name: System Analysis (${{ matrix.runtime }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [node, bun]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "current"
+      - if: matrix.runtime == 'bun'
+        uses: oven-sh/setup-bun@v2
+      - name: Install source dependencies
+        run: python scripts/prepare_docs_dependencies.py
+      - name: Test the optional System monitor with real measurements
+        run: |
+          set -euo pipefail
+          ${{ matrix.runtime }} --version
+          ${{ matrix.runtime }} scripts/verify_optional_monitor.mjs absent
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libnss3-tools nginx
+          npx playwright install --with-deps chromium
+          bash scripts/verify_monitor_tls.sh ${{ matrix.runtime }} absent
+          stable=$(npm view systeminformation dist-tags.latest)
+          npm install --prefix "$RUNNER_TEMP/monitor" --no-audit --no-fund --ignore-scripts "systeminformation@$stable"
+          ln -s "$RUNNER_TEMP/monitor/node_modules/systeminformation" node_modules/systeminformation
+          trap 'unlink node_modules/systeminformation' EXIT
+          test "$(node -p "require('systeminformation/package.json').version")" = "$stable"
+          echo "Testing systeminformation $stable"
+          ${{ matrix.runtime }} scripts/verify_optional_monitor.mjs installed
+          ${{ matrix.runtime }} scripts/verify_system_sampler.mjs
+          bash scripts/verify_monitor_tls.sh ${{ matrix.runtime }} installed
+
   javascript:
     name: JavaScript (${{ matrix.runtime }})
     runs-on: ubuntu-latest
@@ -66,23 +103,6 @@ jobs:
         run: npm run build
       - name: Check Gallery discovery and the unavailable monitor without the optional package
         run: ${{ matrix.runtime }} scripts/verify_optional_monitor.mjs absent
-      - name: Test the optional System monitor with real measurements
-        if: inputs.system_monitor == true
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libnss3-tools nginx
-          npx playwright install --with-deps chromium
-          bash scripts/verify_monitor_tls.sh ${{ matrix.runtime }} absent
-          stable=$(npm view systeminformation dist-tags.latest)
-          npm install --prefix "$RUNNER_TEMP/monitor" --no-audit --no-fund --ignore-scripts "systeminformation@$stable"
-          ln -s "$RUNNER_TEMP/monitor/node_modules/systeminformation" node_modules/systeminformation
-          trap 'unlink node_modules/systeminformation' EXIT
-          test "$(node -p "require('systeminformation/package.json').version")" = "$stable"
-          echo "Testing systeminformation $stable"
-          ${{ matrix.runtime }} scripts/verify_optional_monitor.mjs installed
-          ${{ matrix.runtime }} scripts/verify_system_sampler.mjs
-          bash scripts/verify_monitor_tls.sh ${{ matrix.runtime }} installed
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
