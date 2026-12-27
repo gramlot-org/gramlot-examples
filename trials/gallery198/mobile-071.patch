@@ -1,0 +1,52 @@
+--- a/examples/mobile_application/page.py
++++ b/examples/mobile_application/page.py
+@@ -13,3 +13,3 @@
+     gramlots = [inputs, layout]
+-    css = ("/themes/gramlot-base/theme.css", "/themes/gramlot-compact/theme.css", "/themes/mela/theme.css", "/index.css")
++    css = ("/themes/gramlot-base/theme.css", "/themes/densities/compact.css", "/index.css")
+     push_register = None
+--- a/examples/mobile_application/pages/index.py
++++ b/examples/mobile_application/pages/index.py
+@@ -2,3 +2,3 @@
+ from gramlot import Page as BasePage
+-from mobile_application.page import EXAMPLES
++from mobile_application import CATALOG
+
+@@ -7,3 +7,3 @@
+     title = "Mobile application"
+-    css = ("/themes/gramlot-base/theme.css", "/themes/gramlot-compact/theme.css", "/themes/mela/theme.css")
++    css = ("/themes/gramlot-base/theme.css", "/themes/densities/compact.css")
+
+@@ -14,3 +14,6 @@
+         page.p("One page per example. Open them in Gramlot PoC to use the device; native plugins are unavailable in a browser.")
+-        for name, title in EXAMPLES:
++        for entry in CATALOG["entries"]:
++            if entry["requires"]:
++                continue
++            name, title = entry["path"], entry["title"]
+             card = page.section(class_="device-card")
+--- a/examples/mobile_application/pages/preview.py
++++ b/examples/mobile_application/pages/preview.py
+@@ -4,4 +4,4 @@
+ class Page(BasePage):
+-    title = "Mela · mobile preview"
+-    css = ("/themes/gramlot-base/theme.css", "/themes/gramlot-compact/theme.css", "/themes/mela/theme.css")
++    title = "Mobile preview"
++    css = ("/themes/gramlot-base/theme.css", "/themes/densities/compact.css")
+
+@@ -10,3 +10,3 @@
+         page=root.main(class_="stack", padding="24px", display="flex", flex_direction="column", align_items="center")
+-        page.h1("Mela · mobile preview")
++        page.h1("Mobile preview")
+         page.p("A Gramlot page in a 390 px iframe. Native plugins are available only in the app.", class_="muted")
+--- a/examples/mobile_application/pages/appearance.py
++++ b/examples/mobile_application/pages/appearance.py
+@@ -1,2 +1,2 @@
+-"""Mela appearance probe using ordinary Source, bindings and semantic button roles."""
++"""Mobile appearance probe using ordinary Source, bindings and semantic button roles."""
+ from mobile_application.page import DevicePage
+@@ -7,3 +7,3 @@
+     def example(self, page):
+-        page.p("Mela theme · follows the system light or dark appearance.", class_="note")
++        page.p("The base theme follows the system light or dark appearance.", class_="note")
+         card = page.section(class_="device-card")

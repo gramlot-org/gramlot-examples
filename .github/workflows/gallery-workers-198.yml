@@ -58,6 +58,7 @@ jobs:
       - name: Validate Node 26 compatibility of the device provider (gramlot-capacitor issue 3)
         working-directory: build/mobile
         run: |
+          git apply ../../trials/gallery198/mobile-071.patch
           npm pkg set engines.node='^24 || ^26'
           npm install --engine-strict --no-audit --no-fund
           mkdir -p .local
@@ -67,7 +68,7 @@ jobs:
           node --experimental-test-module-mocks --test tests/provider.test.mjs tests/motion-provider.test.mjs tests/sqlite-provider.test.mjs
       - name: Exercise local and remote processes, sample Linux memory and check Chromium
         env:
-          MEASURE: "no"
+          MEASURE: "yes"
         run: bash trials/gallery198/run.sh
       - name: Report peak disk usage
         if: always()
