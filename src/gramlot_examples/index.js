@@ -339,7 +339,7 @@ function navigationLevel(directory, families, rule, pages, extension) {
     const groups = new Map();
     for (const family of families) if (!groups.has(family.folder)) groups.set(family.folder, family);
     const parts = directory ? directory.split('/') : [];
-    if (parts.some(part => !/^[A-Za-z0-9_-]+$/.test(part))) throw new Error('Invalid navigation directory');
+    if (parts.some(part => part.endsWith('_localized') || !/^[A-Za-z0-9_-]+$/.test(part))) throw new Error('Invalid navigation directory');
     const active = families.filter(family => parts.length && family.folder === parts[0]);
     const roots = active.map(family => family.path);
     const listed = active.length && active.every(family => family.catalogOnly)
@@ -358,7 +358,7 @@ function navigationLevel(directory, families, rule, pages, extension) {
     if (!parts.length) for (const [name, group] of groups) files.set(name, group.path);
     const bag = new Bag();
     for (const [name, path] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
-        if (name.startsWith('.') || name.startsWith('_') || lstatSync(path).isSymbolicLink()) continue;
+        if (name.startsWith('.') || name.startsWith('_') || name.endsWith('_localized') || lstatSync(path).isSymbolicLink()) continue;
         const childPath = [...parts, name].join('/');
         if (listed) {
             const entry = [...suffix, basename(name, extname(name))].join('/');
