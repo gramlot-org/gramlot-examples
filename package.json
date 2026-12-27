@@ -11,24 +11,27 @@
   "scripts": {
     "build:serverless": "node scripts/check-serverless.mjs && node scripts/build-serverless.mjs",
     "test:serverless": "node scripts/verify_serverless_files.mjs",
-    "build": "node scripts/generate-catalog.mjs && node scripts/localize.mjs && node scripts/build-browser.mjs && node scripts/stamp-gallery.mjs",
+    "build": "node scripts/generate-catalog.mjs && node scripts/build-browser.mjs && node scripts/stamp-gallery.mjs",
     "catalog:check": "node scripts/generate-catalog.mjs --check",
     "test": "npm run catalog:check && node --test --test-concurrency=2 tests/*.test.js",
     "prepack": "npm run build"
   },
   "dependencies": {
     "@genrojs/localization": "*",
-    "@gramlot/gramlot": ">=0.6.3",
-    "systeminformation": "6.4.1"
+    "@gramlot/gramlot": ">=0.6.3"
   },
   "bin": {
     "gramlot-gallery": "./src/gramlot_examples/site.js"
   },
   "peerDependencies": {
+    "systeminformation": "*",
     "@asqueel/asqueel-js": "*",
     "@gramlot/gramlot-js-server": "*"
   },
   "peerDependenciesMeta": {
+    "systeminformation": {
+      "optional": true
+    },
     "@asqueel/asqueel-js": {
       "optional": true
     },

@@ -103,7 +103,7 @@ def test_provider_dependency_failure_is_not_hidden(monkeypatch):
         environment.provider_sdk('anthropic')
 
 
-def test_rejected_model_discovery_is_safe_for_chat(monkeypatch, tmp_path):
+def test_rejected_model_discovery_is_safe_for_chat(monkeypatch):
     import sys
     from types import SimpleNamespace
     from gramlot_examples.trials.chat.anthropic_chat import get_provider
@@ -118,10 +118,9 @@ def test_rejected_model_discovery_is_safe_for_chat(monkeypatch, tmp_path):
                           Anthropic=lambda **kwargs: SimpleNamespace(models=SimpleNamespace(list=reject)))
     monkeypatch.setitem(sys.modules, 'anthropic', sdk)
     monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-only')
-    for factory in (get_provider,):
-        factory.cache_clear()
-        with pytest.raises(Unavailable) as error:
-            factory()
-        assert str(error.value) == environment.AUTH_FAILED
-        assert error.value.__suppress_context__
-        assert factory.cache_info().currsize == 0
+    get_provider.cache_clear()
+    with pytest.raises(Unavailable) as error:
+        get_provider()
+    assert str(error.value) == environment.AUTH_FAILED
+    assert error.value.__suppress_context__
+    assert get_provider.cache_info().currsize == 0

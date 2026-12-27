@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
+import {entries, languages, verifyLessonKeys} from '../scripts/hosted-guide.mjs';
 import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.js';
 
 test('each lesson has one location, a working source per language and an Overview per group', () => {
     const keys = new Set();
-    assert.deepEqual(guide.map(s => s.groups.flatMap(g => g.pages).length), [82,5,16,12,7,4]);
+    assert.deepEqual(guide.map(s => s.groups.flatMap(g => g.pages).length), [82,5,16,11,7,4]);
     for (const section of guide) {
         const tree = navigation(section.mount);
         assert.equal(tree.getNodes()[0].label,'overview');
@@ -31,7 +32,7 @@ test('each lesson has one location, a working source per language and an Overvie
             }
         }
     }
-    assert.equal(keys.size,185);
+    assert.equal(keys.size,184);
     assert.ok(keys.has('w19'));
 });
 
@@ -77,5 +78,15 @@ test('legacy links resolve directly to published lesson files', () => {
         const card = JSON.parse(readFileSync(new URL(file + '.json', root)));
         assert.ok(card.key && card.title, target);
         for (const ext of ['py', 'js']) assert.ok(existsSync(new URL(file + '.' + ext, root)), target + '.' + ext);
+    }
+});
+
+test('Examples and Advanced have the expected hosted lessons in every runtime', () => {
+    for (const mount of ['examples_gallery', 'advanced_gallery']) {
+        const section = guide.find(item => item.mount === mount);
+        for (const language of languages) {
+            const keys = entries(section, language).flatMap(entry => entry.variants.map(item => item.key));
+            verifyLessonKeys(mount, language, keys);
+        }
     }
 });
