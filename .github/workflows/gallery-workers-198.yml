@@ -1,0 +1,80 @@
+name: Gallery workers 198 isolated pilot
+on:
+  push:
+    branches: [pilot/gallery-198-studio]
+permissions:
+  contents: read
+concurrency:
+  group: gallery-198-isolated
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record disk usage
+        run: |
+          mkdir -p results
+          git rev-parse HEAD > results/revision
+          df -B1 --output=used . | tail -1 > "$RUNNER_TEMP/disk"
+          RUNNER_TRACKING_ID='' nohup bash -c 'while sleep 2; do df -B1 --output=used . | tail -1; done' >> "$RUNNER_TEMP/disk" 2>/dev/null </dev/null &
+          echo $! > "$RUNNER_TEMP/sampler"
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.15.3"
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "26.15.1"
+          package-manager-cache: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: gramlot-org/gramlot-capacitor
+          ref: 993a0402651f6a7be227cbc686512143610055e0
+          path: build/mobile
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: gramlot-org/gramlot
+          ref: 870305e435ec22a2164f8ae32a483886fdaaf218
+          sparse-checkout: js/src
+          path: build/core
+          persist-credentials: false
+      - name: Install published runtimes and compile Gallery once
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q 'gramlot-py-server[kajenn]==0.7.1' gramlot==0.7.1 kajenn==0.11.0 kajenn-kbus==0.2.1 httpx psutil uvicorn websockets pytest pytest-asyncio
+          python -m pip check
+          python -c "import site, pathlib; pathlib.Path(site.getsitepackages()[0], 'gallery198.pth').write_text(str(pathlib.Path('src').resolve()))"
+          python -V > results/python.txt
+          python -m pip freeze >> results/python.txt
+          npm install --no-audit --no-fund --no-save @gramlot/gramlot@0.7.1 playwright@1.66.1
+          node -v > results/node.txt
+          npm ls --depth=0 >> results/node.txt
+          npm run build
+          npx playwright install chromium --only-shell
+      - name: Validate Node 26 compatibility of the device provider (gramlot-capacitor issue 3)
+        working-directory: build/mobile
+        run: |
+          npm pkg set engines.node='^24 || ^26'
+          npm install --engine-strict --no-audit --no-fund
+          mkdir -p .local
+          realpath ../core > .local/core-path
+          npm run device:build
+          npm ls --depth=0 >> ../../results/node.txt
+          node --experimental-test-module-mocks --test tests/provider.test.mjs tests/motion-provider.test.mjs tests/sqlite-provider.test.mjs
+      - name: Exercise local and remote processes, sample Linux memory and check Chromium
+        run: bash trials/gallery198/run.sh
+      - name: Report peak disk usage
+        if: always()
+        run: |
+          kill "$(cat "$RUNNER_TEMP/sampler")" || true
+          awk 'NR==1 {start=$1} $1>peak {peak=$1} END {print "peak bytes",peak,"delta bytes",peak-start}' "$RUNNER_TEMP/disk" | tee results/disk.txt
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: gallery-198-evidence
+          path: results/
+          retention-days: 2

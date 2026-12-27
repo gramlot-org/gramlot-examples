@@ -19,7 +19,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from gramlot.server import GramlotFileServer
-from gramlot_examples.mobile import mobile_application
+from gramlot_examples.mobile import mobile_application, mobile_root
 from gramlot_examples.gallery.guide import GUIDE, navigation as guide_navigation
 from gramlot_examples.gallery.gallery_application import LessonFolder, gallery_application_class
 
@@ -47,10 +47,37 @@ def applications(server, remote_edit=False):
                                         ("GRAMLOT_LIVE_CODE", "GRAMLOT_LIVE_DIR", "GRAMLOT_LIVE_LESSONS"))):
         raise ValueError("Editorial mode cannot enable source editing or preview files")
     adapter = getattr(importlib.import_module(f"gramlot_py_server.{server}"), ADAPTERS[server])
-    gallery = gallery_application_class(adapter)
     mobile = mobile_application(server)
-    navigation = {}
+    if server == "kajenn":
+        from gramlot_examples.kajenn_gallery import Galleries, InvoiceGallery
+    else:
+        Galleries, InvoiceGallery = gallery_classes(adapter)
     invoices = server == "kajenn" and os.environ.get("PGDATABASE")
+    mounts = [dict(code="galleries", mount="", pages=START, app_class=InvoiceGallery if invoices else Galleries,
+                   remote_edit=remote_edit)]
+    if editorial:
+        mounts[0]["reload"] = False
+    elif os.getenv("GRAMLOT_LIVE_CODE") == "1":
+        mounts[0]["reload"] = True
+    if folder := os.getenv("GRAMLOT_LIVE_DIR"):
+        mounts[0]["assets"] = {
+            f"/gallery-live/{key}.json": {"file": Path(folder) / f"{key}.json", "type": "application/json"}
+            for key in os.getenv("GRAMLOT_LIVE_LESSONS", "").split(",") if re.fullmatch(r"[a-zA-Z0-9_-]+", key)
+        }
+    if mobile is not None:
+        mounts.append(mobile)
+    if server in WEBSOCKET_SERVERS:
+        for mount in mounts:
+            mount["websocket"] = True
+    state = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
+    directory = os.environ.get("GRAMLOT_SITE_ICON_DIRECTORY", str(state / "gramlot" / "newgallery" / "icons"))
+    for mount in mounts:
+        mount["site_icon_directory"] = directory
+    return mounts
+
+
+def gallery_classes(adapter):
+    gallery = gallery_application_class(adapter)
 
     from gramlot_examples.gallery.localized import gallery_localizer
 
@@ -97,13 +124,13 @@ def applications(server, remote_edit=False):
 
     class Galleries(gallery):
         server_class = GalleryServer
-        gallery_navigation = navigation
-        show_mobile = mobile is not None
 
         def lesson_gallery(self, filename):
             return next(folder for folder in self.sections.values() if filename.is_relative_to(folder.pages_root))
 
         def add_storage_mount(self):
+            self.show_mobile = mobile_root() is not None
+            self.gallery_navigation = {}
             self.sections = {code: LessonFolder(self, code, EXAMPLES / folder)
                              for code, folder in GALLERIES.items()}
             host = self.gramlot_server
@@ -118,7 +145,7 @@ def applications(server, remote_edit=False):
             self.gallery_titles = {}
             for section in GUIDE:
                 code = section["mount"]
-                navigation[code] = guide_navigation(code, unavailable, self.gallery_titles)
+                self.gallery_navigation[code] = guide_navigation(code, unavailable, self.gallery_titles)
 
     class InvoiceGallery(Galleries):
         async def on_startup(self):
@@ -132,45 +159,16 @@ def applications(server, remote_edit=False):
             self.invoices.close()
             await super().on_remove()
 
-    mounts = [dict(code="galleries", mount="", pages=START, app_class=InvoiceGallery if invoices else Galleries,
-                   remote_edit=remote_edit)]
-    if editorial:
-        mounts[0]["reload"] = False
-    elif os.getenv("GRAMLOT_LIVE_CODE") == "1":
-        mounts[0]["reload"] = True
-    if folder := os.getenv("GRAMLOT_LIVE_DIR"):
-        mounts[0]["assets"] = {
-            f"/gallery-live/{key}.json": {"file": Path(folder) / f"{key}.json", "type": "application/json"}
-            for key in os.getenv("GRAMLOT_LIVE_LESSONS", "").split(",") if re.fullmatch(r"[a-zA-Z0-9_-]+", key)
-        }
-    if mobile is not None:
-        mounts.append(mobile)
-    if server in WEBSOCKET_SERVERS:
-        for mount in mounts:
-            mount["websocket"] = True
-    state = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
-    directory = os.environ.get("GRAMLOT_SITE_ICON_DIRECTORY", str(state / "gramlot" / "newgallery" / "icons"))
-    for mount in mounts:
-        mount["site_icon_directory"] = directory
-    return mounts
+    return Galleries, InvoiceGallery
 
 
-def kajenn_site(remote_edit=False):
-    """Return the configuration class of the Kajenn site."""
-    from kajenn.config.templates import DefaultConfiguration
+def kajenn_site(remote_edit=False, *, subprocess=False):
+    """Keep local hosting as the default. Remote editing stays local."""
+    from gramlot_examples.kajenn_gallery import Site, EditingSite, WorkerSite
 
-    class Site(DefaultConfiguration):
-        def applications_section(self, cfg):
-            if os.environ.get("PGDATABASE"):
-                from gramlot_py_server.gallery.base.service import invoice_model
-                from kajenn_db.asqueel import AsqueelDbHandler
-
-                cfg.databases(handler_class=AsqueelDbHandler).database(code="default", source=invoice_model())
-            section = cfg.applications()
-            for application in applications("kajenn", remote_edit):
-                section.application(**application).request(body="raw")
-
-    return Site
+    if subprocess and remote_edit:
+        raise ValueError("Remote workers cannot edit gallery sources")
+    return WorkerSite if subprocess else EditingSite if remote_edit else Site
 
 
 def main():
