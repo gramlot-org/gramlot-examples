@@ -1,4 +1,4 @@
-name: Gallery workers 198 isolated pilot
+name: Gallery prepared workers 198 kind trial
 on:
   push:
     branches: [pilot/gallery-198-studio]
@@ -10,18 +10,21 @@ concurrency:
 jobs:
   qualify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Record disk usage
         run: |
+          echo "KUBECONFIG=$RUNNER_TEMP/198.kubeconfig" >> "$GITHUB_ENV"
           mkdir -p results
           git rev-parse HEAD > results/revision
           df -B1 --output=used . | tail -1 > "$RUNNER_TEMP/disk"
           RUNNER_TRACKING_ID='' nohup bash -c 'while sleep 2; do df -B1 --output=used . | tail -1; done' >> "$RUNNER_TEMP/disk" 2>/dev/null </dev/null &
           echo $! > "$RUNNER_TEMP/sampler"
+      - name: Create the disposable Kubernetes 1.38 cluster
+        run: bash trials/gallery198/kind/cluster.sh
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.15.3"
@@ -66,10 +69,27 @@ jobs:
           npm run device:build
           npm ls --depth=0 >> ../../results/node.txt
           node --experimental-test-module-mocks --test tests/provider.test.mjs tests/motion-provider.test.mjs tests/sqlite-provider.test.mjs
-      - name: Exercise local and remote processes, sample Linux memory and check Chromium
-        env:
-          MEASURE: "yes"
-        run: bash trials/gallery198/run.sh
+      - name: Build once and load two local image revisions
+        run: bash trials/gallery198/kind/start.sh
+      - name: Measure each pod before and after the mobile rollback
+        run: bash trials/gallery198/kind/check.sh
+      - name: Inspect isolated resources on failure
+        if: failure()
+        run: |
+          if [ "$(kubectl config current-context)" = kind-g198 ]; then
+            kubectl -n g198 get pods -o wide || true
+            kubectl -n g198 get events --sort-by=.lastTimestamp | tail -22 || true
+            for role in primary gallery mobile; do
+              kubectl -n g198 logs deployment/"$role" --tail=35 --pod-running-timeout=3s 2>&1 | cut -c1-240 || true
+            done
+          fi
+      - name: Remove only the trial cluster
+        if: always()
+        run: |
+          if [ -x "$RUNNER_TEMP/bin/kind" ]; then
+            "$RUNNER_TEMP/bin/kind" delete cluster --name g198
+            test -z "$(docker ps -aq --filter label=io.x-k8s.kind.cluster=g198)"
+          fi
       - name: Report peak disk usage
         if: always()
         run: |
@@ -78,6 +98,6 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: gallery-198-evidence
+          name: gallery-198-kind-evidence
           path: results/
           retention-days: 2
