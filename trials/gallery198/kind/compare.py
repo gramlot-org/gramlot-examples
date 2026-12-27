@@ -16,7 +16,7 @@ def snapshot(paths):
     for role, line in zip(ROLES, rows.splitlines(), strict=True):
         current, peak, inactive, cpu, oom = map(int, line.split())
         assert not oom and current > 0
-        result[role] = dict(cpu=cpu, peak=peak)
+        result[role] = dict(cpu=cpu, peak=peak, current=current, working=current-inactive)
     return result
 
 

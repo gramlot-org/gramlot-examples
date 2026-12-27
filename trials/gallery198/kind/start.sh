@@ -15,19 +15,12 @@ sha256sum "$context/shared/public-module/mobile_application/assets/device-provid
 docker build --load --provenance=false -t gallery198:a -f "$trial/Dockerfile" "$context"
 mkdir "$RUNNER_TEMP/empty"
 docker build --load --provenance=false -t gallery198:b -f "$trial/variant.Dockerfile" "$RUNNER_TEMP/empty"
-for name in legacy stream; do
-  ref=095d7858cbf144465ed8572273f794c09fa5aafa
-  if [[ "$name" == stream ]]; then ref=788d2dac38464e9180a63f1636477b086894ff86; fi
-  git show "$ref:src/gramlot_examples/kajenn_gallery.py" > "$RUNNER_TEMP/empty/kajenn_gallery.py"
-  echo "$name $ref $(sha256sum "$RUNNER_TEMP/empty/kajenn_gallery.py" | cut -d' ' -f1)" >> results/references
-  docker build --load --provenance=false -t "gallery198:$name" -f "$trial/reference.Dockerfile" "$RUNNER_TEMP/empty"
-done
 lscpu | grep -E 'Model name|^CPU\(s\):' > results/host.txt
-docker image inspect --format '{{index .RepoTags 0}} {{.Id}} {{.Size}}' kindest/node:pilot198 gallery198:a gallery198:b gallery198:legacy gallery198:stream | tee results/images.txt
+docker image inspect --format '{{index .RepoTags 0}} {{.Id}} {{.Size}}' kindest/node:pilot198 gallery198:a gallery198:b | tee results/images.txt
 docker run --rm --network none gallery198:b sha256sum /app/shared/public-module/mobile_application/assets/device-provider.js | cut -d' ' -f1 > results/asset-b
 docker run --rm --network none gallery198:a python -m pip freeze > results/image-versions
 diff "$context/requirements.txt" results/image-versions
-kind load docker-image --name g198 gallery198:a gallery198:b gallery198:legacy gallery198:stream
+kind load docker-image --name g198 gallery198:a gallery198:b
 kubectl create namespace g198
 kubectl config set-context --current --namespace=g198
 keys=$(mktemp -d)

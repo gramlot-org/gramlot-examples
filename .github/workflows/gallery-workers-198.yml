@@ -14,7 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 5
           persist-credentials: false
       - name: Record disk usage
         run: |
@@ -72,7 +71,7 @@ jobs:
           node --experimental-test-module-mocks --test tests/provider.test.mjs tests/motion-provider.test.mjs tests/sqlite-provider.test.mjs
       - name: Build once and load two local image revisions
         run: bash trials/gallery198/kind/start.sh
-      - name: Measure each pod before and after the mobile rollback
+      - name: Verify rollback and run 15 minutes of concurrent mixed traffic
         run: bash trials/gallery198/kind/check.sh
       - name: Inspect isolated resources on failure
         if: failure()
