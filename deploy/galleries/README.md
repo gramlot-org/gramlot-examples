@@ -430,11 +430,7 @@ oggi e domani la provano solo quelli di softwell. poi faremo la registrazione e
 keycloak” and “mettiamo solo sonnet 5.5 e haiku per anthropic”.
 
 The Python host stages the packaged `ai` catalogue (GE-010 section 955): the AI
-chat with images and the visual editor with assistant, under the filter
-**AI (LLM)**. The JavaScript gallery and the offline ZIP do not contain them.
-The image installs `gramlot-examples[chat]` (Anthropic and OpenAI SDKs) and the
-core `docs_llm` manuals of the installed core release, taken from its public
-GitHub tag by `fetch-gramlot-docs.py` (`GRAMLOT_DOCS_ROOT=/app/gramlot-docs`).
+chat with images under **AI (LLM)**. The Python image installs the provider SDKs.
 The image contains no key.
 
 `update.py` gives the Python service only:
@@ -493,7 +489,6 @@ bound one session, not the total spend: the console caps below bound the total.
      install -m 644 "$0/deploy/galleries/update.py" automation/update.py &&
      install -m 644 "$0/deploy/galleries/test_update.py" automation/test_update.py &&
      install -m 644 "$0/deploy/galleries/serve-mobile.py" automation/serve-mobile.py &&
-     install -m 644 "$0/deploy/galleries/fetch-gramlot-docs.py" automation/fetch-gramlot-docs.py &&
      install -m 644 "$0/deploy/galleries/Dockerfile.python" automation/Dockerfile.python' "$REPO"
    sudo python3 automation/test_update.py
    ```

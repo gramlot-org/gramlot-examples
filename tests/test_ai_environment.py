@@ -76,7 +76,7 @@ def test_optional_clients_are_not_needed_to_import_lessons(monkeypatch):
     import subprocess
     import sys
 
-    for name in ('ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GRAMLOT_DOCS_ROOT'):
+    for name in ('ANTHROPIC_API_KEY', 'OPENAI_API_KEY'):
         monkeypatch.setenv(name, 'fixture')
     subprocess.run([sys.executable, '-c', """
 import sys
@@ -84,8 +84,7 @@ sys.modules['anthropic'] = sys.modules['openai'] = None
 from gramlot_examples.trials.ai.environment import NOT_CONFIGURED, Unavailable
 from gramlot_examples.trials.chat.anthropic_chat import get_provider
 from gramlot_examples.trials.chat.openai_images import get_images
-from gramlot_examples.trials.visual_editor_chat.assistant import get_assistant
-for factory in (get_provider, get_images, get_assistant):
+for factory in (get_provider, get_images):
     try:
         factory()
     except Unavailable as error:
@@ -104,11 +103,10 @@ def test_provider_dependency_failure_is_not_hidden(monkeypatch):
         environment.provider_sdk('anthropic')
 
 
-def test_rejected_model_discovery_is_safe_for_both_lessons(monkeypatch, tmp_path):
+def test_rejected_model_discovery_is_safe_for_chat(monkeypatch):
     import sys
     from types import SimpleNamespace
     from gramlot_examples.trials.chat.anthropic_chat import get_provider
-    from gramlot_examples.trials.visual_editor_chat import assistant
 
     class AuthenticationError(Exception):
         pass
@@ -120,12 +118,9 @@ def test_rejected_model_discovery_is_safe_for_both_lessons(monkeypatch, tmp_path
                           Anthropic=lambda **kwargs: SimpleNamespace(models=SimpleNamespace(list=reject)))
     monkeypatch.setitem(sys.modules, 'anthropic', sdk)
     monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-only')
-    monkeypatch.setenv('GRAMLOT_DOCS_ROOT', str(tmp_path))
-    monkeypatch.setattr(assistant, 'DocumentationIndex', lambda *args: None)
-    for factory in (get_provider, assistant.get_assistant):
-        factory.cache_clear()
-        with pytest.raises(Unavailable) as error:
-            factory()
-        assert str(error.value) == environment.AUTH_FAILED
-        assert error.value.__suppress_context__
-        assert factory.cache_info().currsize == 0
+    get_provider.cache_clear()
+    with pytest.raises(Unavailable) as error:
+        get_provider()
+    assert str(error.value) == environment.AUTH_FAILED
+    assert error.value.__suppress_context__
+    assert get_provider.cache_info().currsize == 0

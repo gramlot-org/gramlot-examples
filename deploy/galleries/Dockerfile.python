@@ -5,11 +5,8 @@ WORKDIR /app
 RUN pip install --no-cache-dir --upgrade 'gramlot-examples[asqueel,chat,system-monitor]' \
     && pip check \
     && useradd --uid 10001 --create-home gallery
-COPY container_proxy.py verify-public-proxy.py verify-public-database.py fetch-gramlot-docs.py /app/
-# The AI lessons' visual editor assistant reads the core manuals of the installed release.
-# API keys are not part of the image: the deployment passes them in the environment.
-RUN python /app/fetch-gramlot-docs.py /app/gramlot-docs
-ENV GRAMLOT_GALLERY_SHARED=/gallery-shared PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GRAMLOT_DOCS_ROOT=/app/gramlot-docs
+COPY container_proxy.py verify-public-proxy.py verify-public-database.py /app/
+ENV GRAMLOT_GALLERY_SHARED=/gallery-shared PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 USER gallery
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/gallery/', timeout=3).read()"

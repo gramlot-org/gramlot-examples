@@ -68,8 +68,6 @@ def applications(server, remote_edit=False):
             if not target:
                 return await super().open_page(path, owner=owner, prefix=prefix)
             page = await super().open_page("/" + target, owner=owner, prefix=prefix)
-            if target == "gallery/07-tools/02-visual_source":
-                return page
             script = f'<script nonce="{page.nonce}">{ALIAS_DEFAULTS}</script>'
             return replace(page, html=page.html.replace("</head>", script + "</head>", 1))
 

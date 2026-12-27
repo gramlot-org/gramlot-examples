@@ -1725,22 +1725,19 @@ no package publication or hosted-gallery deployment was performed.
 <a id="ge-010-955"></a>
 ## 955 · AI catalogue (LLM) — 2026-11-06
 
-The Advanced catalogue includes **AI chat with images** (`ai-01`) and
-**Visual editor with assistant** (`ai-02`) on Python, JavaScript and Rust.
-Both use `endpoint` and `llm`. See GE-040 section 030 for the editor.
+The Advanced catalogue includes **AI chat with images** (ai-01) on Python, JavaScript and Rust. It requires endpoint and llm.
 The serverless export uses the Base catalogue. Python installs the provider
 SDKs through `gramlot-examples[chat]`.
 
 Server environment only (`trials/ai/environment.py`):
 
-- `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` (ai-01), `GRAMLOT_DOCS_ROOT` (ai-02, core
-  `docs_llm`): missing → “AI examples are not configured on this server.”
+- `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` (ai-01): missing → “AI examples are not configured on this server.”
 - `GRAMLOT_AI_MODELS`: comma-separated Anthropic IDs; selectors list only these
   (intersected with active models); other models rejected server-side. Absent → all active.
 - `GRAMLOT_AI_MAX_MESSAGES` / `GRAMLOT_AI_MAX_IMAGES`: per page session; default 20 / 5
   when `GRAMLOT_AI_MODELS` is set, otherwise unlimited. New conversation does not reset them.
 
-Keys never reach Source, Data, HTML or logs. Local run: `GRAMLOT_DOCS_ROOT=… gramlot-gallery`. Hosted setup:
+Keys never reach Source, Data, HTML or logs. Local run: `gramlot-gallery`. Hosted setup:
 `deploy/galleries/README.md`, “AI lessons”.
 
 <a id="ge-010-form-state"></a>

@@ -275,7 +275,6 @@ These pages are for people modifying the interface itself. Inspect Source change
 | Lesson | Try this and observe the result | What you can now decide or explain |
 | --- | --- | --- |
 | [Live Source playground](../../src/gramlot_examples/pages/07-tools/01-live_source.py) | Create an item, change its content and remove it. Compare the Source tree and rendered page; removing the animated section also disposes its timer. | Edit the live Source tree and inspect the rendered result. |
-| [Visual editor](../../src/gramlot_examples/pages/07-tools/02-visual_source.py) | Open **Tools → Advanced tools → Visual editor**. This is a full-page tool. | Construct a page visually and edit widget parameters. |
 
 ### Composition and reuse
 
@@ -425,4 +424,3 @@ These are service-backed integrations. Follow the user request and the returned 
 | Lesson | Try this and observe the result | What you can now decide or explain |
 | --- | --- | --- |
 | [AI chat with images](../../src/gramlot_examples/advanced_gallery/pages/93-ai/01-chat.py) | Talk with an Anthropic model and ask it to draw: the server PageStore calls Anthropic and OpenAI, the page receives text and Source. | Receive model text and generated images through a PageStore. |
-| [Visual editor with assistant](../../src/gramlot_examples/advanced_gallery/pages/93-ai/02-visual_editor.py) | Describe a change in words: the assistant reads the Gramlot manuals and edits the Source of the visual editor one validated step at a time. | Inspect how an assistant edits a visual Source tree in validated steps. |
