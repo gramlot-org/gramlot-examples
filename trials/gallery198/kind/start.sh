@@ -27,10 +27,14 @@ trap 'rm -rf "$keys"' EXIT
 (
   cd "$keys"
   umask 077
-  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout ca.key -out ca.pem -subj /CN=pilot-198-ca 2>/dev/null
+  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout ca.key -out ca.pem -subj /CN=pilot-198-ca \
+    -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \
+    -addext "keyUsage=critical,keyCertSign,cRLSign" \
+    -addext "subjectKeyIdentifier=hash" 2>/dev/null
   openssl req -new -newkey rsa:2048 -nodes -keyout tls.key -out primary.csr -subj /CN=primary 2>/dev/null
-  printf 'subjectAltName=DNS:primary\nextendedKeyUsage=serverAuth\n' > san
+  printf 'subjectAltName=DNS:primary\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n' > san
   openssl x509 -req -in primary.csr -CA ca.pem -CAkey ca.key -CAcreateserial -out tls.crt -days 1 -extfile san
+  openssl verify -x509_strict -purpose sslserver -verify_hostname primary -CAfile ca.pem tls.crt
   openssl rand -hex 32 > galleries
   openssl rand -hex 32 > mobile_application
   kubectl create secret generic primary --from-file=tls.crt --from-file=tls.key --from-file=galleries --from-file=mobile_application
