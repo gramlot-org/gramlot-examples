@@ -36,6 +36,6 @@ for (const [file, info] of Object.entries(manifest)) {
     assert.equal(rows[lang][matches[0]], raw.toString().trim(), file);
     checked++;
 }
-assert.equal(Object.keys(manifest).length, 2232);
+assert.equal(Object.keys(manifest).length, 2240);
 assert.equal(checked, 184 * 8);
 console.log('Rust registered Markdown variants', checked, 'out of', Object.keys(manifest).length);
