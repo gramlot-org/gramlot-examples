@@ -38,4 +38,4 @@ try {
 } finally {
     await db.close();
 }
-console.log('PASS PostgreSQL reader, selectors and joined invoice rows', process.release.name, process.version);
+console.log('PASS PostgreSQL reader, selectors and joined invoice rows', process.versions.bun ? 'Bun ' + process.versions.bun : 'Node ' + process.version);
