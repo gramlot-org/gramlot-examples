@@ -8959,6 +8959,46 @@
     "original_sha256": "bb959770eb39cf1e4691a734e32a9b648578a9fedd061e0be3aea2b13b5bc817",
     "sha256": "0a893aaf7d1c0f876e8d38ae3b7ba774d0d840763c76017cde3a5a3bc803e6a3"
   },
+  "pages/05-grid/20_invoice_picker_md_localized/ar/20_invoice_picker.md": {
+    "managed": true,
+    "original_sha256": "b64eb5aac320df4748fdfb01402bfd8a05b9bf326ff2a9aaaaa52a3e03386b44",
+    "sha256": "e6983afd5e3ff407b2d15a9362d726cdea46ea9e3eedcc4258687247764ff99c"
+  },
+  "pages/05-grid/20_invoice_picker_md_localized/de/20_invoice_picker.md": {
+    "managed": true,
+    "original_sha256": "b64eb5aac320df4748fdfb01402bfd8a05b9bf326ff2a9aaaaa52a3e03386b44",
+    "sha256": "d3ee49dfa6adb45b8be50c334e4a3a8bd1f2dcfa2acff45e9ad3f6516ef05c7e"
+  },
+  "pages/05-grid/20_invoice_picker_md_localized/es/20_invoice_picker.md": {
+    "managed": true,
+    "original_sha256": "b64eb5aac320df4748fdfb01402bfd8a05b9bf326ff2a9aaaaa52a3e03386b44",
+    "sha256": "6b976e895e560484e36d36e2cc9e447083e1331917acaec660ba4e03ba1cb9d0"
+  },
+  "pages/05-grid/20_invoice_picker_md_localized/fr/20_invoice_picker.md": {
+    "managed": true,
+    "original_sha256": "b64eb5aac320df4748fdfb01402bfd8a05b9bf326ff2a9aaaaa52a3e03386b44",
+    "sha256": "e2920cad9d8b460588f4b4bf69a9d3f5cb748958db75bcdb3df96320cb598c48"
+  },
+  "pages/05-grid/20_invoice_picker_md_localized/it/20_invoice_picker.md": {
+    "managed": true,
+    "original_sha256": "b64eb5aac320df4748fdfb01402bfd8a05b9bf326ff2a9aaaaa52a3e03386b44",
+    "sha256": "db066c49585e76108e4e0dc0879317e4c6b1f4e5dafc4ba156db9b02a5f67a5a"
+  },
+  "pages/05-grid/20_invoice_picker_md_localized/pl/20_invoice_picker.md": {
+    "managed": true,
+    "original_sha256": "b64eb5aac320df4748fdfb01402bfd8a05b9bf326ff2a9aaaaa52a3e03386b44",
+    "sha256": "c4008186bb926ace76915ebf7abd756da75044c6fd94d2291d231c9ada248fc7"
+  },
+  "pages/05-grid/20_invoice_picker_md_localized/pt/20_invoice_picker.md": {
+    "managed": true,
+    "original_sha256": "b64eb5aac320df4748fdfb01402bfd8a05b9bf326ff2a9aaaaa52a3e03386b44",
+    "sha256": "6ccd9a6cb84bb4cd698abb663c9f545015b8b596b3e18bb7a04045bde48a1c2f"
+  },
+  "pages/05-grid/20_invoice_picker_md_localized/zh/20_invoice_picker.md": {
+    "managed": true,
+    "original_sha256": "b64eb5aac320df4748fdfb01402bfd8a05b9bf326ff2a9aaaaa52a3e03386b44",
+    "sha256": "bbad1d526f05778145aac6106aabb6be5c53a741f8a6bc9ad9dd8953d6e1d0c6"
+  },
   "pages/05-grid/README_md_localized/ar/README.md": {
     "managed": true,
     "original_sha256": "46aaa94ea50ad1a1ffe9070c124d77c5517aca3c7a832d6a6d88ddeba324bb3d",

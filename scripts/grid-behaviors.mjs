@@ -129,3 +129,18 @@ gridBehaviors['grid-toolbar-tools'] = async page => {
     assert.match(await page.locator('gramlot-grid tbody').innerText(), /Oak desk/);
     await page.getByRole('button', {name:'Print', exact:true}).waitFor();
 };
+
+gridBehaviors['invoice-picker'] = async page => {
+    await page.getByRole('tab', {name:'Invoice 104'}).click();
+    const button = name => page.getByRole('button', {name, exact:true});
+    const cell = name => page.getByRole('cell', {name, exact:true});
+    await button('Pick records').click();
+    const target = cell('Notebook');
+    await cell('Desk lamp').dragTo(target, {steps:14});
+    await page.getByRole('row', {name:/Totals 55.00 10.30 65.30/}).waitFor();
+    await cell('Desk chair').dragTo(target, {steps:14});
+    await page.getByRole('row', {name:/Totals 175.00 22.30 197.30/}).waitFor();
+    await button('Cancel').click();
+    await button('Discard').click();
+    await page.getByRole('row', {name:/Totals 10.00 0.40 10.40/}).waitFor();
+};

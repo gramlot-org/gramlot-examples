@@ -16,6 +16,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const REFERENCE = /^[0-9a-f]{32}$/;
 function normalize(value) {
     if (value == null) return null;
+    if (typeof value === 'string' && /^picker_[0-9a-f]{32}$/.test(value)) return 'picker_<reference>';
     if (typeof value === 'string') return REFERENCE.test(value) ? '<reference>' : value;
     // A civil time is a Date on 1970-01-01 UTC (TYTX H); a civil date is a Date at UTC midnight (TYTX D).
     if (value instanceof Date) return value.toISOString().startsWith('1970-01-01T') ? value.toISOString().slice(11, 19) : value.toISOString().slice(0, 10);
@@ -43,6 +44,7 @@ from gramlot.collection import grammar_document, collection_graph, page_collecti
 from gramlot_examples.gallery.guided_demo import guided_demo
 
 def normalize(v):
+    if isinstance(v, str) and re.fullmatch(r'picker_[0-9a-f]{32}', v): return 'picker_<reference>'
     if isinstance(v, str): return '<reference>' if re.fullmatch(r'[0-9a-f]{32}', v) else v
     if isinstance(v, (date, time)): return v.isoformat()
     if isinstance(v, Decimal): return format(v.normalize(), 'f')
