@@ -1,9 +1,8 @@
 use gramlot_rust_server::{
-    bag::{Bag, BagNode},
     kw,
     recipe::{Child, El, Pane},
 };
-use serde_json::{json, Value};
+use serde_json::json;
 
 pub fn main() -> Vec<El> {
     let mut page = Vec::new();
@@ -24,27 +23,6 @@ pub fn main() -> Vec<El> {
 
 fn invoice(mut pane: Child<'_>, code: &str) {
     let locked = code == "locked";
-    let catalog: Bag = [
-        ("P01", "Desk lamp", 45, 22),
-        ("P02", "Desk chair", 120, 10),
-        ("P03", "Oak desk", 350, 22),
-        ("P04", "Notebook", 5, 4),
-        ("P05", "Pen set", 12, 22),
-        ("P06", "Bookcase", 180, 10),
-        ("P07", "Retired shelf", 70, 22),
-    ]
-    .into_iter()
-    .map(|(id, name, price, rate)| {
-        BagNode::new(id, Value::Null)
-            .attr("id", id)
-            .attr("description", name)
-            .attr("unit_price", price)
-            .attr("vat_rate", rate)
-            .attr("status", if id == "P07" { "retired" } else { "active" })
-    })
-    .collect();
-    pane.dataSetter(kw! {destination_path:".lines.products", value:catalog});
-    pane.dataSetter(kw! {destination_path:".lines.rows", value:Bag::default()});
     pane.h2(kw! {}).set_text(if code == "existing" {
         "Invoice 104::[en]"
     } else {

@@ -130,7 +130,7 @@ gridBehaviors['grid-toolbar-tools'] = async page => {
     await page.getByRole('button', {name:'Print', exact:true}).waitFor();
 };
 
-gridBehaviors['invoice-picker'] = async page => {
+gridBehaviors['grid-invoice-picker'] = async page => {
     await page.getByRole('tab', {name:'Invoice 104'}).click();
     const button = name => page.getByRole('button', {name, exact:true});
     const cell = name => page.getByRole('cell', {name, exact:true});

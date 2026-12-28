@@ -518,7 +518,7 @@
           },
           {
             "title": "Invoice lines",
-            "variants": ["invoice-picker"]
+            "variants": ["grid-invoice-picker"]
           },
           {
             "title": "Formulas, running totals and totals",

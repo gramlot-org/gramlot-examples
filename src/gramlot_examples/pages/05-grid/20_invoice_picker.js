@@ -1,4 +1,3 @@
-import {Bag} from '@gramlot/gramlot';
 import {GalleryPage} from '@gramlot/gramlot-examples/gallery';
 
 export class Page extends GalleryPage {
@@ -11,16 +10,6 @@ export class Page extends GalleryPage {
     }
 
     invoice(pane, code) {
-        const catalog = new Bag();
-        for (const [id, description, unit_price, vat_rate] of [
-            ['P01','Desk lamp',45,22], ['P02','Desk chair',120,10],
-            ['P03','Oak desk',350,22], ['P04','Notebook',5,4],
-            ['P05','Pen set',12,22], ['P06','Bookcase',180,10], ['P07','Retired shelf',70,22]
-        ]) {
-            catalog.setItem(id, null, {id, description, unit_price, vat_rate, status:id === 'P07' ? 'retired' : 'active'});
-        }
-        pane.dataSetter({destination_path:'.lines.products', value:catalog});
-        pane.dataSetter({destination_path:'.lines.rows', value:new Bag()});
         const locked = code === 'locked';
         pane.h2(code === 'existing' ? 'Invoice 104::[en]' : 'Invoice · Studio Nord::[en]');
         pane.p(locked ? 'This invoice is read only.::[en]' :
