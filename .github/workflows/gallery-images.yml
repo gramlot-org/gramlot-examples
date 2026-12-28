@@ -61,7 +61,7 @@ jobs:
           : "${CORE_REF:=2744a890e779a46d7640c1ae03f44456886adebf}"
           : "${JS_REF:=1087cdf6ee568d25170b1c7fd7f8914d51e5ac47}"
           : "${PY_REF:=094df4c0d1726146d3bbddbba01f614429faf531}"
-          : "${RUST_REF:=568f89db25bb1657d42dff9948292d79d640fb0c}"
+          : "${RUST_REF:=331575ebbb972922ef975e76237c9ece0cfce773}"
           : "${ASQUEEL_JS_REF:=4f014508c285b64c64325c7580282cdc3871ca11}"
           : "${ASQUEEL_RS_REF:=16ddb2809f4e4dab84828a93c569e54abf273286}"
           : "${BAG_RS_REF:=c3ad1e70e7aa10a70837ffc5f6caf8b372edecc7}"
