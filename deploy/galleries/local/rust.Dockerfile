@@ -9,7 +9,9 @@ COPY source/ /src/
 ENV GRAMLOT_JS=/src/gramlot/core/js GRAMLOT_EXAMPLES=/src/gramlot/examples GRAMLOT_GALLERY_CATALOG=/src/prepared/catalog.json GRAMLOT_GALLERY_ROUTES=/src/prepared/routes.rs
 WORKDIR /src/gramlot/gramlot-rust-server/gallery
 RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/target \
-    cargo build --jobs 1 --target-dir /target && cp /target/debug/gramlot-rust-gallery /tmp/gallery && strip /tmp/gallery
+    expected=$(sed -n 's/^version = "\([^"]*\)".*/\1/p' /src/asqueel/asqueel-rs/Cargo.toml | head -1) && \
+    cargo tree --depth 1 --prefix none | grep -Fx "asqueel v$expected" && \
+    cargo build --locked --jobs 1 --target-dir /target && cp /target/debug/gramlot-rust-gallery /tmp/gallery && strip /tmp/gallery
 
 FROM rust-base
 COPY --from=build /tmp/gallery /usr/local/bin/gramlot-gallery

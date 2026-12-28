@@ -11,7 +11,7 @@ permissions:
 jobs:
   galleries:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 150
     permissions:
       contents: read
     defaults:
@@ -58,12 +58,12 @@ jobs:
           : "${ASQUEEL_RS_REPO:?Set the GALLERY_ASQUEEL_RS_REPO repository variable}"
           : "${BAG_RS_REPO:?Set the GALLERY_BAG_RS_REPO repository variable}"
           mkdir "$OUT"
-          : "${CORE_REF:=df10b9d4271ccb1ca19ecac8f92a62445a42572a}"
+          : "${CORE_REF:=2744a890e779a46d7640c1ae03f44456886adebf}"
           : "${JS_REF:=1087cdf6ee568d25170b1c7fd7f8914d51e5ac47}"
-          : "${PY_REF:=e1ae9c45a5324b7d5574622fb9a802b15346221b}"
-          : "${RUST_REF:=1f6d383dcf499320981df097077457e73adbd004}"
-          : "${ASQUEEL_JS_REF:=4b846e5a0af7df35a8793c2a74136d2d75725018}"
-          : "${ASQUEEL_RS_REF:=410ed596f8ef5f87aed29149d3db252ab6b1c74b}"
+          : "${PY_REF:=094df4c0d1726146d3bbddbba01f614429faf531}"
+          : "${RUST_REF:=568f89db25bb1657d42dff9948292d79d640fb0c}"
+          : "${ASQUEEL_JS_REF:=4f014508c285b64c64325c7580282cdc3871ca11}"
+          : "${ASQUEEL_RS_REF:=16ddb2809f4e4dab84828a93c569e54abf273286}"
           : "${BAG_RS_REF:=c3ad1e70e7aa10a70837ffc5f6caf8b372edecc7}"
           : "${TOOLBOX_REF:=85ae0d4495f3e610da413a032cf37baf404da381}"
           if [[ "$GITHUB_REF" == refs/heads/develop ]]; then
@@ -140,8 +140,9 @@ jobs:
           monitor=$!
           trap 'kill "$monitor" || true; awk "NR==1 {start=\$4; low=\$4} \$4<low {low=\$4} END {print \"Sampled delta MiB\", start-low, \"min free MiB\", low}" "$RUNNER_TEMP/space.log"' EXIT
           time bash deploy/galleries/production.sh
-      - name: Test the three images on PostgreSQL and Chromium
-        timeout-minutes: 30
+      - uses: oven-sh/setup-bun@v2
+      - name: Test PostgreSQL, Chromium and all localized lessons on the three images
+        timeout-minutes: 85
         run: |
           (while true; do df -Pm . | tail -1 >> "$RUNNER_TEMP/space.log"; sleep 10; done) &
           monitor=$!
