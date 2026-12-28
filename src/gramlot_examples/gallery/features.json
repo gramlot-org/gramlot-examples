@@ -873,6 +873,17 @@
         ]
       },
       {
+        "id": "behavior_grid_invoice_picker",
+        "title": "FrameGrid picker",
+        "label": "Picker",
+        "kind": "behavior",
+        "status": "Exercise",
+        "description": "Drag products into an invoice, keep the picker open and check quantities and totals.",
+        "examples": [
+          "grid-invoice-picker"
+        ]
+      },
+      {
         "id": "behavior_grid_row_formulas",
         "title": "Grid row formulas",
         "label": "Row formulas",

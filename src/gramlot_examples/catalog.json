@@ -1628,6 +1628,16 @@
             "ordering"
           ],
           "folder": "04_ordering"
+        },
+        {
+          "key": "grid-invoice-picker",
+          "title": "Invoice lines",
+          "description": "Choose products, edit quantities and save a test invoice.",
+          "tags": [
+            "grid",
+            "picker"
+          ],
+          "folder": "20_invoice_picker"
         }
       ]
     },

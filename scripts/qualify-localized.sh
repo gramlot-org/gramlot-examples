@@ -35,6 +35,6 @@ python - "$RUNNER_TEMP/languages.jsonl" <<'PY'
 import json,sys
 rows=[json.loads(line) for line in open(sys.argv[1])]
 print(len(rows), 'checks,', sum(bool(r['errors']) for r in rows), 'failed')
-assert len(rows)==len({(r['runtime'],r['lang'],r['path']) for r in rows})==4959
+assert len(rows)==len({(r['runtime'],r['lang'],r['path']) for r in rows})==4986
 PY
 exit "$status"

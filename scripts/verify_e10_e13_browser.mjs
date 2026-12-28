@@ -6,7 +6,13 @@
  * The renderers run in the browser: a page they refuse stops in the state `failed`.
  */
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
+
+// Only the core theme bootstrap may run inline before first paint.
+const themeScript = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3',
+    ['-c', "from gramlot.server.page_loading import LOADING_THEME_SCRIPT; print(LOADING_THEME_SCRIPT, end='')"],
+    {encoding:'utf8'});
 
 const bases = process.argv.slice(2);
 if (!bases.length) throw new Error('Pass at least one base URL');
@@ -84,10 +90,10 @@ async function playground(browser, base) {
             const toolbar = source.getItem('main.main_content.' + section).getNodes().find(node => node.nodeTag === 'menu');
             return toolbar.value.getNodes().map(command => command.getAttr('action'));
         });
-        return {scripts: document.querySelectorAll('script:not([src]):not([type])').length,
+        return {scripts: Array.from(document.querySelectorAll('script:not([src]):not([type])'), el => el.textContent),
             controller: motion.filter(node => node.nodeTag === 'dataController').map(node => [node.getAttr('func'), node.getAttr('_timing')]),
             globals: handlers.filter(code => /window\.gramlot/.test(code)).length, handlers: handlers.length};
-    }), {scripts: 0, controller: [['animate', 0.05]], globals: 0, handlers: 6});
+    }), {scripts: [themeScript], controller: [['animate', 0.05]], globals: 0, handlers: 6});
     const list = page.locator('.live-items li');
     assert.equal(await list.count(), 2);
     await page.getByRole('button', {name: 'Add item', exact: true}).click();

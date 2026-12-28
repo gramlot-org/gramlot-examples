@@ -8,7 +8,7 @@ import {guide, lessons} from '../src/gramlot_examples/gallery/guide.js';
 const pages = guide.flatMap(section => section.groups.flatMap(group => group.pages));
 const urls = new Set(pages.filter(page => !page.runtimes || page.runtimes.includes('rs'))
     .flatMap(page => page.variants.map(key => '/' + lessons.get(key).path)));
-assert.equal(urls.size, 183);
+assert.equal(urls.size, 184);
 const root = 'src/gramlot_examples';
 const manifest = JSON.parse(readFileSync(join(root, 'resources/localization/markdown.json')));
 const rows = JSON.parse(readFileSync(join(process.argv[2], 'translations.json')));
@@ -36,6 +36,6 @@ for (const [file, info] of Object.entries(manifest)) {
     assert.equal(rows[lang][matches[0]], raw.toString().trim(), file);
     checked++;
 }
-assert.equal(Object.keys(manifest).length, 2232);
-assert.equal(checked, 183 * 8);
+assert.equal(Object.keys(manifest).length, 2240);
+assert.equal(checked, 184 * 8);
 console.log('Rust registered Markdown variants', checked, 'out of', Object.keys(manifest).length);

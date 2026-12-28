@@ -1158,5 +1158,9 @@
   "pages/05-containers/_localized/it/10-stack_buttons.md": {
     "original": "3be8eeb5ec4b217f6be8a2325030d99abb39e1b0cbaaea315e8b81792e669781",
     "translation": "9a5a3241d6bfb36afd1954b24f0e29a4bfbc564fc7e85cc053fdfa4d2f69984d"
+  },
+  "pages/05-grid/_localized/it/20_invoice_picker.md": {
+    "original": "b64eb5aac320df4748fdfb01402bfd8a05b9bf326ff2a9aaaaa52a3e03386b44",
+    "translation": "db066c49585e76108e4e0dc0879317e4c6b1f4e5dafc4ba156db9b02a5f67a5a"
   }
 }

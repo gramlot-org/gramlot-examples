@@ -25,7 +25,8 @@ class BuildGalleryTests(unittest.TestCase):
     def test_common_gallery(self):
         gallery = build_gallery()
         self.assertEqual([family["key"] for family in gallery["families"]], ["html_svg", "components", "uploader", "binding", "controllers", "rpc", "layout", "grid", "charts", "presentation", "menus", "editors", "tools", "composition", "grouplets", "realtime"])
-        self.assertEqual(len(gallery["routes"]), 195)
+        self.assertEqual(len(gallery["routes"]), 196)
+        self.assertEqual(gallery["routes"]["grid-invoice-picker"]["data"].name, "20_invoice_picker_data.tytx")
         self.assertNotIn("pages/07-tools/02-visual_source", gallery["routes"])
         self.assertEqual(gallery["routes"]["canvas-svg"]["page"].name, "03-canvas_svg.py")
         self.assertEqual(gallery["routes"]["qr-barcodes"]["data"].name, "08-qr_barcodes_data.tytx")
