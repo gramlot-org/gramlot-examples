@@ -25,16 +25,4 @@ ASQUEEL_PG_DSN="host=$PGHOST user=gramlot_rust_reader password=$PGPASSWORD dbnam
     "$RUNNER_TEMP/target/debug/gramlot-rust-gallery" "$RUNNER_TEMP/guide/runtime.json" > "$RUNNER_TEMP/rust.log" 2>&1 &
 rs=$!
 trap 'kill "$py" "$js" "$rs" 2>/dev/null || true' EXIT
-status=0
-for target in py:8091 js:8092 rs:8049; do
-    origin="http://127.0.0.1:${target#*:}/"
-    curl -fsS --retry 12 --retry-connrefused --retry-delay 1 "$origin" -o /dev/null || { status=1; continue; }
-    node scripts/verify-all-localized.mjs "${target%:*}" "$origin" "$RUNNER_TEMP/languages.jsonl" || status=1
-done
-python - "$RUNNER_TEMP/languages.jsonl" <<'PY'
-import json,sys
-rows=[json.loads(line) for line in open(sys.argv[1])]
-print(len(rows), 'checks,', sum(bool(r['errors']) for r in rows), 'failed')
-assert len(rows)==len({(r['runtime'],r['lang'],r['path']) for r in rows})==4986
-PY
-exit "$status"
+bash scripts/check-localized-origins.sh http://127.0.0.1:8091 http://127.0.0.1:8092 http://127.0.0.1:8049

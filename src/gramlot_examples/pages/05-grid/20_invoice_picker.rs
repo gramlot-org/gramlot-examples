@@ -35,10 +35,9 @@ fn invoice(mut pane: Child<'_>, code: &str) {
     });
     let mut form = pane.div(kw! {form:true, _workspace:true, datapath:".lines",
     selfsubscribe_formStatus:"this.SET('#WORKSPACE.canSave',p_0.canSave)"});
-    let toolbar = if locked { "picker" } else { "picker,delrow" };
     let mut frame = form.frameGrid(kw! {
         storepath:".rows", rowMode:"values", height:"min(340px, 46vh)", disabled:locked,
-        toolbar:toolbar, picker:"product_id", picker_storepath:".products",
+        delrow:!locked, picker:"product_id", picker_storepath:".products",
         picker_identifier:"id", picker_columns:"id,description,unit_price,vat_rate",
         picker_searchOn:"id,description", picker_nodup:code != "repeat",
         picker_filter:json!({"columns":["status"],"dtype":"T","value":"^active$"}),

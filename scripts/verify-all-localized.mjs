@@ -1,4 +1,5 @@
 /** Exercise every mounted guide variant in every configured language. */
+import {gridBehaviors} from './grid-behaviors.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync, appendFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -90,6 +91,9 @@ async function check(page, item, lang) {
         const doc = await preview.getAttribute('srcdoc');
         assert.ok(doc.includes('document.body.dataset.executed'));
         assert.equal(await preview.contentFrame().locator('body').getAttribute('data-executed'),null);
+    }
+    if (original && item.key === 'grid-invoice-picker') {
+        await gridBehaviors[item.key](page);
     }
     const tab = page.getByRole('tab').nth(1);
     await tab.click();

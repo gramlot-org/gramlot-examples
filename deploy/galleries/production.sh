@@ -14,6 +14,9 @@ capacity() {
   done
 }
 # Resolve the registry versions before packaging, then verify the installed image against that snapshot.
+asql=$(sed -n 's/^asqueel==//p' "$RUNNER_TEMP/stable.txt")
+test "$asql" = "$(jq -er .version "$ASQUEEL_JS/package.json")"
+compiler=$(npm view @asqueel/asqueel-compiler dist-tags.latest)
 release=$(jq -er .version package.json)
 for mod in "$GRAMLOT_JS" "$GRAMLOT_JS_SERVER/server" "$GRAMLOT_JS_SERVER/serverless" "$ASQUEEL_JS" "$PWD"; do
   name=$(jq -er .name "$mod/package.json")
@@ -80,6 +83,19 @@ build_image() {
 downloads="gallery_downloads=$GALLERY_SERVERLESS_DIR"
 build_image node "$local_dir/Dockerfile.node" --build-context "$downloads" "$work/node"
 # System Analysis is opt-in. The standard image needs no monitor dependency.
+docker run --rm gramlot-gallery-node:local node --input-type=module -e '
+  import assert from "node:assert/strict";
+  import {createRequire} from "node:module";
+  import "@asqueel/asqueel-js";
+  const require = createRequire(import.meta.url);
+  const pkg = require("./node_modules/@asqueel/asqueel-js/package.json");
+  const compiler = createRequire(import.meta.resolve("@asqueel/asqueel-js"));
+  const native = compiler("@asqueel/asqueel-compiler");
+  assert.equal(native.supportsOptimization, true);
+  const version = createRequire(compiler.resolve("@asqueel/asqueel-compiler"))("./package.json").version;
+  console.log("Asqueel JS", pkg.version, "compiler", version);
+  assert.deepEqual([pkg.version, version], process.argv.slice(1));
+' "$asql" "$compiler"
 system_version=$(docker run --rm gramlot-gallery-node:local node -e "
   const path = '/app/node_modules/systeminformation/package.json';
   if (require('node:fs').existsSync(path)) console.log(require(path).version);
@@ -97,6 +113,12 @@ build_image python "$stage/Dockerfile.python" --build-context "stable_deps=$stag
   --build-context "gramlot_core=$GRAMLOT_JS/.." --build-context "gallery_packages=$OUT/distributions" \
   --build-context "gramlot_adapter=$GRAMLOT_PY_SERVER" deploy/galleries
 docker run --rm gramlot-gallery-python:local python -m pip freeze
+docker run --rm gramlot-gallery-python:local python -c '
+import asqueel, sys
+from importlib.metadata import version
+print(asqueel.__file__, version("asqueel"))
+assert version("asqueel") == sys.argv[1]
+' "$asql"
 python - "$work/rust" <<'PY'
 import os, runpy, sys
 from pathlib import Path

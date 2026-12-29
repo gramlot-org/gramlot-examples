@@ -40,5 +40,8 @@ editable_url=$(origin "$(docker port "$editable_id" 8080/tcp)")
 node ../../../scripts/verify_python_remote_edit.mjs "$editable_url" "$python_url"
 sh check-images.sh "$python_url" "$node_url" "$rust_url"
 if [ "${GALLERY_CHECK_EDITORIAL:-}" = 1 ]; then
+    docker compose run --rm --no-deps -T -v "$(command -v bun):/usr/local/bin/bun:ro" node bun /app/verify-node-database.mjs
+    (cd ../../.. && bash scripts/check-localized-origins.sh "$python_url" "$node_url" "$rust_url")
+    # The editorial replica test stops the three original services. Run it last.
     bash check-editorial.sh
 fi
