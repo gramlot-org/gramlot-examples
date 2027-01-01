@@ -111,7 +111,7 @@ jobs:
             done
             hosts=(http://127.0.0.1:8091/ http://127.0.0.1:8092/)
             if [[ "$mode" == standard ]]; then
-              SEARCH_ONLY=1 EXPECTED_TARGETS=199 node scripts/verify_gallery_language.mjs "${hosts[@]}"
+              SEARCH_ONLY=1 EXPECTED_TARGETS=200 node scripts/verify_gallery_language.mjs "${hosts[@]}"
             else
               node scripts/verify_localized_edition.mjs "${hosts[@]}"
             fi
@@ -126,7 +126,7 @@ jobs:
           curl -fsS http://127.0.0.1:8049/assets/gramlot.js -o "$RUNNER_TEMP/served.js"
           cmp "$RUNNER_TEMP/served.js" core/js/dist/gramlot.min.js
           sha256sum "$RUNNER_TEMP/served.js"
-          GALLERY_RUNTIME=rs SEARCH_ONLY=1 EXPECTED_TARGETS=197 node scripts/verify_gallery_language.mjs http://127.0.0.1:8049/
+          GALLERY_RUNTIME=rs SEARCH_ONLY=1 EXPECTED_TARGETS=198 node scripts/verify_gallery_language.mjs http://127.0.0.1:8049/
           kill "$server"
           wait "$server" || test "$?" -eq 143
           GRAMLOT_EDITORIAL_KEYS='*' "$binary" "$runtime/runtime.json" &

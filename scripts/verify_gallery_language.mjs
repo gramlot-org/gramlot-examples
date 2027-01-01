@@ -19,7 +19,10 @@ async function verifySearch(page, origin) {
         const count = new Set(keys).size;
         console.log('Search index', keys.length, 'rows,', count, 'distinct destinations');
         assert.equal(count, keys.length);
-        if (process.env.EXPECTED_TARGETS) assert.equal(count, Number(process.env.EXPECTED_TARGETS));
+        if (process.env.EXPECTED_TARGETS) {
+            assert.equal(count, Number(process.env.EXPECTED_TARGETS));
+            assert.equal(keys.filter(key => key.includes('/gallery/05-grid/20_invoice_picker')).length, 1);
+        }
         await search.click();
         if (query === 'e01') {
             await search.fill('zzzzxyz-nothing');
