@@ -19,7 +19,7 @@ Il record Data `event` alimenta il titolo, la visibilità degli speaker, la sele
 
 ```python
 header.h1("^.title", id="title")
-header.input(value="^.title", live=True, id="title-field")
+header.textbox(lbl="Event title", value="^.title", live=True, id="title-field")
 # In the hero:
 hero.p("^.title")
 ```
@@ -30,9 +30,9 @@ Python crea Source sul server; il corrispondente JavaScript lo crea su Node/Bun 
 
 ## Prova e prevedi il risultato
 
-1. Modifica Event title: il titolo e il testo dell’hero cambiano insieme.
-2. Deseleziona Sessions of Theo: la sua riga individuale e la sua scheda diventano invisibili, mantenendo lo spazio; la sessione congiunta resta visibile.
-3. Seleziona Hall: appare il suo anello e scompare quello di Studio. Seleziona Apri tutte le risposte: si aprono entrambe le risposte delle FAQ.
+1. Modifica Titolo dell'evento: il titolo e il testo dell’hero cambiano insieme.
+2. Deseleziona Sessioni di Theo: la sua riga individuale e la sua scheda diventano invisibili, mantenendo lo spazio; la sessione congiunta resta visibile.
+3. Seleziona Sala: appare il suo anello e scompare quello di Studio. Seleziona Apri tutte le risposte: si aprono entrambe le risposte delle FAQ.
 
 ## Modifica e verifica
 

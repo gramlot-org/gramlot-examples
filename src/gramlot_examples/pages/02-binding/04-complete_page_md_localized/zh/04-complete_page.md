@@ -19,7 +19,7 @@
 
 ```python
 header.h1("^.title", id="title")
-header.input(value="^.title", live=True, id="title-field")
+header.textbox(lbl="Event title", value="^.title", live=True, id="title-field")
 # In the hero:
 hero.p("^.title")
 ```
@@ -32,7 +32,7 @@ Python在服务器上构建Source；其JavaScript对应物在Node/Bun或独立Wo
 
 1. 编辑事件标题：标题和英雄文本一起改变。
 2. 取消选中Theo的会议：他的独有行和卡片变为不可见，同时保留空间；联合会议保持可见。
-3. 选择Hall：其圆环出现，Studio的消失。勾选打开所有答案：两个常见问题解答打开。
+3. 选择大厅：其圆环出现，工作室的消失。勾选打开所有答案：两个常见问题解答打开。
 
 ## 更改它并自己检查
 

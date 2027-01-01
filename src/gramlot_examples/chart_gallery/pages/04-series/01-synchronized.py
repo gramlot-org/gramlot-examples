@@ -7,10 +7,10 @@ class Page(GalleryPage):
     def main(self, root):
         pane = root.main(datapath='paired', padding='12px 20px')
         pane.p('Move over either plot and compare the two readings at second 6.')
+        pane.dataFormula(result_path='.choices', formula="'run:' + first + ',separate:' + second",
+                         first='Linked::[en]', second='Separate::[en]', _init=True)
         controls = pane.formlet(columns=1)
-        choice = controls.select(lbl='Cursor tracking', value='^.peer.syncKey')
-        choice.option('Linked', value='run')
-        choice.option('Separate', value='separate')
+        controls.filteringSelect(lbl='Cursor tracking', value='^.peer.syncKey', values='^.choices', validate_notnull=True)
         pane.chartView(engine='uplot', chartType='line', storepath='.rows', rowMode='values',
                        captionField='second', valueFields='speed',
                        seriesOptions='^.styles', engineOptions='^.options',

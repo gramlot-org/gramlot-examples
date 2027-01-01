@@ -26,8 +26,10 @@ const folder = key => new URL(`../src/gramlot_examples/pages/${families.find(f =
 // The site of the gallery. A lesson gets its start data from the gallery application: the core does not
 // load `foo_data.tytx`.
 const {Application, createSite} = await import('@gramlot/gramlot-js-server/node');
-const site = await createSite([{code: 'gallery', appClass: galleryApplicationClass(Application),
-    pages: fileURLToPath(new URL('../src/gramlot_examples/pages/', import.meta.url))}]);
+// The site sorts its applications: a test selects one by its code.
+const site = await createSite([['gallery', 'pages'], ['chart_gallery', 'chart_gallery/pages']].map(([code, pages]) => ({code,
+    appClass: galleryApplicationClass(Application),
+    pages: fileURLToPath(new URL(`../src/gramlot_examples/${pages}/`, import.meta.url))})));
 after(() => site.shutdown());
 // The browser file of GalleryPage: the proxy `gramlot.gallery`.
 const galleryPageFile = new URL('../src/gramlot_examples/gallery/gallery_page.js', import.meta.url).href;
@@ -36,7 +38,7 @@ const galleryPageFile = new URL('../src/gramlot_examples/gallery/gallery_page.js
  * Mount one JavaScript example as its server would: the server of the gallery application answers
  * the request envelopes (`main` and the endpoints), the module's Logic, when it has one, is registered as the root group.
  */
-async function mount(t, family, example, {hold = null} = {}) {
+async function mount(t, family, example, {hold = null, application = 'gallery'} = {}) {
     const errors = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => errors.push(error));
@@ -86,7 +88,7 @@ async function mount(t, family, example, {hold = null} = {}) {
     // A Logic module runs in the Node global scope; browsers give it localStorage as a global.
     globalThis.localStorage = dom.window.localStorage;
 
-    const server = site.applications[0].gramlotServer;
+    const server = site.applications.find(({code}) => code === application).gramlotServer;
     const {pageId} = await server.registerPage(`/${family.folder}/${example.folder}`);
     const calls = [];
     // `hold(request)` true keeps the answer of that request until `release()`, to observe a request in flight.
@@ -104,7 +106,7 @@ async function mount(t, family, example, {hold = null} = {}) {
     globalThis.gramlot = app;
     const mountId = ++mounts;
     await import(`${galleryPageFile}?mount=${mountId}`);
-    const {logic} = buildGallery().routes[example.key];
+    const {logic} = buildGallery().routes[example.key] ?? {};
     if (logic) {
         const {Logic} = await import(`${pathToFileURL(logic)}?mount=${mountId}`);
         if (Logic) app.src.logicRegistry.register(Logic, {group: null, resource: `/${example.key}.js`});
@@ -735,6 +737,37 @@ const CHECKS = {
         edit('remote-name','taken'); await tick(30); assert.equal(data('remote_name'),'AVAILABLE');
         edit('remote-name','new'); await tick(30); assert.equal(data('remote_name'),'NEW');
     },
+    async w08({byId, data, window}) {
+        const key = (pad, type, name) => pad.dispatchEvent(new window.KeyboardEvent(type, {key: name, bubbles: true}));
+        const coordinates = name => ['x', 'y'].map(axis => data(`sliders.${name}.${axis}`));
+        key(byId('plane').control, 'keydown', 'ArrowRight');
+        key(byId('plane').control, 'keyup', 'ArrowRight');
+        assert.deepEqual(coordinates('point'), [0.1, 0], 'the 2D slider keeps its point');
+        // JSDOM has no Web Animations: the finished state stands for the end of the return.
+        const returns = [];
+        const pad = byId('stick').control;
+        pad.animate = (frames, options) => {
+            returns.push(options);
+            return {playState: 'finished', effect: {getComputedTiming: () => ({progress: 1})}, cancel() {}};
+        };
+        key(pad, 'keydown', 'ArrowUp');
+        assert.deepEqual(coordinates('stick'), [0, 0.1]);
+        key(pad, 'keyup', 'ArrowUp');
+        await tick(50);
+        assert.deepEqual(coordinates('stick'), [0, 0], 'the joystick returns to the center');
+        assert.deepEqual([returns[0].duration, returns[0].easing], [1000 * 0.1 / data('sliders.speed'), 'ease-out']);
+        byId('locked').control.click();
+        key(byId('plane').control, 'keydown', 'ArrowRight');
+        assert.deepEqual(coordinates('point'), [0.1, 0], 'a disabled slider does not write');
+        const curve = [...window.document.querySelectorAll('gramlot-filtering-select')].at(-1);
+        assert.deepEqual([data('sliders.easing'), curve.control.value], ['ease-out', 'Ease out']);
+        curve.toggle.click();
+        await tick();
+        const option = [...curve.choices.querySelectorAll('[role=option]')].find(item => item.textContent === 'Ease in and out');
+        option.click();
+        await tick();
+        assert.deepEqual([data('sliders.easing'), curve.control.value], ['ease-in-out', 'Ease in and out']);
+    },
     w18({byId, data, window}) {
         const name=byId('name'), input=name.control;
         input.value='A'; input.dispatchEvent(new window.Event('change',{bubbles:true}));
@@ -929,20 +962,23 @@ const CHECKS = {
         editField('triangle', '#b13d48');
         assert.equal(byId('polygon').getAttribute('fill'), '#b13d48');
     },
-    b11({byId, edit, click, dom}) {
+    b11({byId, editField, data, dom}) {
         assert.equal(byId('title').textContent, 'A day of small interfaces');
         assert.equal(dom.window.document.querySelector('main').tagName, 'MAIN');
-        edit('title-field', 'Small interfaces', 'input');
+        assert.deepEqual([...byId('ring-hall').closest('svg').querySelectorAll('text')].map(item => item.textContent), ['Entrance', 'Studio', 'Hall']);
+        editField('title-field', 'Small interfaces', 'input');
         assert.equal(byId('title').textContent, 'Small interfaces');
-        click('show-theo');
+        byId('show-theo').control.click();
+        assert.equal(data('event.show.theo'), false);
         assert.equal(byId('session-1').style.visibility, 'hidden');
         assert.equal(byId('session-2').style.visibility, '');
         assert.equal(byId('ring-studio').style.visibility, '');
         assert.equal(byId('ring-entrance').style.visibility, 'hidden');
-        click('stop-hall');
+        byId('stop-hall').control.click();
+        assert.deepEqual(['entrance', 'studio', 'hall'].map(key => data(`event.stop.${key}`)), [false, false, true]);
         assert.equal(byId('ring-studio').style.visibility, 'hidden');
         assert.equal(byId('ring-hall').style.visibility, '');
-        click('faq-open');
+        byId('faq-open').control.click();
         assert.ok([...dom.window.document.querySelectorAll('details')].every(details => details.open));
     },
     c01({byId, editField}) {
@@ -1363,4 +1399,98 @@ for (const family of families.filter(({key}) => key !== 'html_svg')) {
             }
         });
     }
+}
+
+// The choice code `none` reaches the chart as the empty string, and `open,close` stays one code.
+test('chart-types-11: each choice reaches the chart paths with the values of the lesson', {timeout: 10000}, async t => {
+    const page = await mount(t, {folder: '86-chart-types'}, {key: 'chart-types-11', folder: 'diagnosis'},
+        {application: 'chart_gallery'});
+    const {app, byId, data, selectChoice, errors} = page;
+    try {
+        await tick();
+        const shown = key => byId(`diagnosis-${key}`).control.value;
+        const measures = () => ['candlestick', 'bar'].map(type =>
+            page.dom.window.document.querySelector(`gramlot-chart-${type}`).parameters.valueFields);
+        assert.deepEqual([data('diagnosis.close'), shown('close')], ['close', 'Close']);
+        assert.deepEqual([data('diagnosis.measures'), shown('measures')], ['open,close', 'Open and close']);
+        for (const [key, caption, value] of [
+            ['close', 'None', ''], ['close', 'Volume', 'volume'], ['close', 'Close', 'close'],
+            ['measures', 'None', ''], ['measures', 'Volume', 'volume'], ['measures', 'Open and close', 'open,close'],
+        ]) {
+            await selectChoice(`diagnosis-${key}`, caption);
+            await tick();
+            assert.strictEqual(data(`diagnosis.${key}`), value, `${key}: ${caption}`);
+            assert.equal(shown(key), caption);
+            assert.deepEqual(measures(), [['open', 'high', 'low', ...data('diagnosis.close') ? [data('diagnosis.close')] : []].join(','),
+                data('diagnosis.measures') || null]);
+        }
+        // The list offers None as an option, and the field follows a change of the chart path.
+        byId('diagnosis-measures').toggle.click();
+        await tick();
+        assert.deepEqual([...byId('diagnosis-measures').choices.querySelectorAll('[role=option]')].map(item => item.textContent),
+            ['Open and close', 'Volume', 'None']);
+        // Null, the empty string and a code are three values: the result does not depend on the previous one.
+        const writes = [];
+        for (const key of ['close', 'measures']) {
+            app.data.subscribe(`test-${key}`, {any: ({node}) => { if (node.label === key) writes.push(node.value); }});
+            const code = key === 'close' ? 'close' : 'open,close';
+            const captions = new Map([[null, ''], ['', 'None'], ['volume', 'Volume'], [code, key === 'close' ? 'Close' : 'Open and close']]);
+            for (const value of ['volume', null, '', null, code, null, 'volume', '', code]) {
+                writes.length = 0;
+                app.data.setItem(`diagnosis.${key}`, value);
+                await tick();
+                assert.strictEqual(data(`diagnosis.${key}`), value, `${key}: ${JSON.stringify(value)}`);
+                assert.equal(shown(key), captions.get(value));
+                assert.deepEqual(writes, [value], `${key}: one write, without feedback`);
+            }
+            app.data.unsubscribe(`test-${key}`);
+        }
+        // The notice replaces the chart for the empty string and for null; its dialog opens from "More info".
+        for (const value of ['', null]) {
+            app.data.setItem('diagnosis.close', value);
+            app.data.setItem('diagnosis.measures', value);
+            await tick();
+            for (const [type, message] of [['candlestick', /4 measures/], ['bar', /at least one measure/]]) {
+                const box = page.dom.window.document.querySelector(`gramlot-chart-${type}`).shadowRoot.querySelector('.chart-notice');
+                // The chart checks its columns after it loads the engine; JSDOM cannot draw the earlier valid charts.
+                for (let turn = 0; turn < 100 && !message.test(box.textContent); turn++) await tick(10);
+                assert.equal(box.hidden, false);
+                assert.match(box.querySelector('[role=alert]').textContent, message);
+                const dialog = box.querySelector('dialog');
+                dialog.showModal = () => { dialog.open = true; };
+                box.querySelector('button').click();
+                assert.equal(dialog.open, true);
+                assert.ok(dialog.querySelector('table'));
+                dialog.open = false;
+            }
+        }
+        assert.deepEqual(errors, []);
+    } finally {
+        app.dispose();
+    }
+});
+
+for (const [key, folder, path, first, second] of [
+    ['chart-synchronized', '01-synchronized', 'paired.peer.syncKey', ['run', 'Linked'], ['separate', 'Separate']],
+    ['chart-confidence-bands', '02-confidence_bands', 'interval.options.bands.range.fill', ['#15877c40', 'Shaded'], ['transparent', 'Outline only']],
+    ['chart-independent', '03-independent', 'clocks.options.xFields.probe', ['probeSecond', 'Probe clock'], ['second', 'Reference clock']],
+]) {
+    test(`${key}: the choice keeps the codes of the chart options`, {timeout: 10000}, async t => {
+        const {app, dom, data} = await mount(t, {folder: '04-series'}, {key, folder}, {application: 'chart_gallery'});
+        try {
+            await tick();
+            const field = dom.window.document.querySelector('gramlot-filtering-select');
+            assert.deepEqual([data(path), field.control.value], first);
+            for (const [code, caption] of [second, first]) {
+                field.toggle.click();
+                await tick();
+                [...field.choices.querySelectorAll('[role=option]')].find(option => option.textContent === caption).click();
+                await tick();
+                assert.deepEqual([data(path), field.control.value], [code, caption]);
+            }
+            assert.equal(field.clearChoice.disabled, true);
+        } finally {
+            app.dispose();
+        }
+    });
 }

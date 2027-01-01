@@ -5,6 +5,3 @@
 .complete-grid { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 
 .complete-hero svg { max-height: 180px; }
-
-.complete-page input[type="checkbox"], .complete-page input[type="radio"] { margin-inline-end: .4rem; }
-.complete-page input + label { margin-inline-end: 1rem; }

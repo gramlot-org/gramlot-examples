@@ -19,7 +19,7 @@ Rekord `event` Data steruje tytułem, widocznością prelegenta, wyborem mapy i 
 
 ```python
 header.h1("^.title", id="title")
-header.input(value="^.title", live=True, id="title-field")
+header.textbox(lbl="Event title", value="^.title", live=True, id="title-field")
 # In the hero:
 hero.p("^.title")
 ```
@@ -30,9 +30,9 @@ Python buduje Source na serwerze; jego odpowiednik JavaScript buduje go na Node/
 
 ## Spróbuj i przewidź wynik
 
-1. Edytuj tytuł eventu: nagłówek i tekst bohatera zmieniają się razem.
-2. Usuń zaznaczenie Sesji Theo: jego solo wiersz i karta stają się niewidoczne, zachowując miejsce; sesja wspólna pozostaje.
-3. Wybierz Hall: jego pierścień pojawia się, a pierścień Studio znika. Zaznacz Otwórz wszystkie odpowiedzi: obie odpowiedzi FAQ się otwierają.
+1. Edytuj Tytuł wydarzenia: nagłówek i tekst bohatera zmieniają się razem.
+2. Usuń zaznaczenie Sesje Theo: jego solo wiersz i karta stają się niewidoczne, zachowując miejsce; sesja wspólna pozostaje.
+3. Wybierz Sala: jego pierścień pojawia się, a pierścień Studio znika. Zaznacz Otwórz wszystkie odpowiedzi: obie odpowiedzi FAQ się otwierają.
 
 ## Zmień to i sprawdź siebie
 

@@ -28,8 +28,7 @@ class Page(GalleryPage):
         header = pane.header(class_="complete-header")
         header.p("GRAMLOT FIELD NOTES", class_="eyebrow")
         header.h1("^.title", id="title")
-        header.html_label("Event title", for_="title-field")
-        header.input(value="^.title", live=True, id="title-field")
+        header.textbox(lbl="Event title", value="^.title", live=True, id="title-field")
         nav = header.nav(aria_label="Page sections")
         for label, target in (("Schedule", "schedule"), ("Speakers", "speakers"), ("Map", "map"), ("FAQ", "faq")):
             nav.a(label, href=f"#{target}")
@@ -51,10 +50,9 @@ class Page(GalleryPage):
     def schedule(self, main_content):
         section = main_content.section(id="schedule", class_="stack")
         section.h2("Schedule")
-        filters = section.div()
+        filters = section.formlet(columns=2, col_min_width="12rem")
         for key, name, _ in SPEAKERS:
-            filters.input(type="checkbox", value=f"^.show.{key}", id=f"show-{key}")
-            filters.html_label(f"Sessions of {name}", for_=f"show-{key}")
+            filters.checkbox(label=f"Sessions of {name}", value=f"^.show.{key}", id=f"show-{key}")
         table = section.table()
         table.caption("Three short sessions")
         heading = table.thead().tr()
@@ -79,10 +77,9 @@ class Page(GalleryPage):
     def map(self, main_content):
         section = main_content.section(id="map", class_="stack")
         section.h2("A schematic venue map")
-        choice = section.div()
+        choice = section.formlet(columns=3, col_min_width="8rem")
         for key, _, _, label in STOPS:
-            choice.input(type="radio", group="stop", value=f"^.stop.{key}", id=f"stop-{key}")
-            choice.html_label(label, for_=f"stop-{key}")
+            choice.radioButton(label=label, group="stop", value=f"^.stop.{key}", id=f"stop-{key}")
         figure = section.figure(class_="card")
         drawing = figure.svg(viewBox="0 0 600 210", role="img", aria_labelledby="venue-title", class_="example-art")
         drawing.title("Entrance, studio and hall connected by a path", id="venue-title")
@@ -92,15 +89,13 @@ class Page(GalleryPage):
             stop.circle(cx=0, cy=0, r=25, fill="none", stroke="var(--gramlot-success)", stroke_width=5,
                         visible=f"^.stop.{key}", id=f"ring-{key}")
             stop.circle(cx=0, cy=0, r=15, fill="var(--gramlot-warning)")
-            stop.text(label, x=0, y=45, text_anchor="middle", font_size=17, fill="currentColor")
+            stop.text(f"{label}::[en]", x=0, y=45, text_anchor="middle", font_size=17, fill="currentColor")
         figure.figcaption("The ring marks the stop chosen above the map.")
 
     def faq(self, main_content):
         section = main_content.section(id="faq", class_="stack")
         section.h2("Frequently asked questions")
-        toggle = section.div()
-        toggle.input(type="checkbox", value="^.faq_open", id="faq-open")
-        toggle.html_label("Open all answers", for_="faq-open")
+        section.checkbox(label="Open all answers", value="^.faq_open", id="faq-open")
         for question, answer in QUESTIONS:
             details = section.details(class_="card", open="^.faq_open")
             details.summary(question)

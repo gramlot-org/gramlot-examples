@@ -439,10 +439,10 @@ Object.assign(LOGIC, {
         await page.fill('#label input','Shapes'); assert.equal(await text('#caption'),'Shapes');
     },
     async b11(page,text) {
-        await page.fill('#title-field','Small interfaces'); assert.equal(await text('#title'),'Small interfaces');
-        await page.click('#show-theo');
+        await page.fill('#title-field input','Small interfaces'); assert.equal(await text('#title'),'Small interfaces');
+        await page.click('#show-theo input');
         assert.equal(await page.locator('#session-1').evaluate(e=>e.style.visibility),'hidden');
-        await page.click('#faq-open'); assert.equal(await page.locator('details').evaluateAll(nodes=>nodes.every(n=>n.open)),true);
+        await page.click('#faq-open input'); assert.equal(await page.locator('details').evaluateAll(nodes=>nodes.every(n=>n.open)),true);
     },
     async b12(page, text) {
         assert.equal(await page.locator('#customer-name input').inputValue(), 'Ada Lovelace');

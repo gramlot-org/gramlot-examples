@@ -2361,43 +2361,43 @@
   },
   "chart_gallery/pages/86-chart-types/diagnosis_md_localized/ar/diagnosis.md": {
     "managed": true,
-    "original_sha256": "e4b30bf3eedbaec70bb33c4e2a9a8fed85ca09d1971c30820a6e9cfb920156d9",
-    "sha256": "729f071f4c33e2330a1f82686688546e1deda24b133329335d96a98b2c80a584"
+    "original_sha256": "ff089216e438fe7c245341b410916b0a5f0b4ee52535c8bc5ef42337ea4db8d7",
+    "sha256": "de97cadcb42fb1002a5e8ce46d7c77f1e874597ed65d0a2e2240d81b9b029468"
   },
   "chart_gallery/pages/86-chart-types/diagnosis_md_localized/de/diagnosis.md": {
     "managed": true,
-    "original_sha256": "e4b30bf3eedbaec70bb33c4e2a9a8fed85ca09d1971c30820a6e9cfb920156d9",
-    "sha256": "1039d21a64bef150ed84a2fd01a95807a18cc6ab453bdf57c5e10f4ba4a9a402"
+    "original_sha256": "ff089216e438fe7c245341b410916b0a5f0b4ee52535c8bc5ef42337ea4db8d7",
+    "sha256": "701e246c19430d1bb3ddbec6d5433485a09ad9faf6e7f22bdaca813dc04a49e1"
   },
   "chart_gallery/pages/86-chart-types/diagnosis_md_localized/es/diagnosis.md": {
     "managed": true,
-    "original_sha256": "e4b30bf3eedbaec70bb33c4e2a9a8fed85ca09d1971c30820a6e9cfb920156d9",
-    "sha256": "1d5178fa96974cfaf75938c955ad9a5a573929bf28e1ce050212358a74ed72c8"
+    "original_sha256": "ff089216e438fe7c245341b410916b0a5f0b4ee52535c8bc5ef42337ea4db8d7",
+    "sha256": "f118aa830edaa94ab321617f38d616a086549da28538dba73ae2c71643044874"
   },
   "chart_gallery/pages/86-chart-types/diagnosis_md_localized/fr/diagnosis.md": {
     "managed": true,
-    "original_sha256": "e4b30bf3eedbaec70bb33c4e2a9a8fed85ca09d1971c30820a6e9cfb920156d9",
-    "sha256": "4f44d9d631ec0209d33e31d0230b333a83fd66a7abfc3605c6fe29f3e04e57ce"
+    "original_sha256": "ff089216e438fe7c245341b410916b0a5f0b4ee52535c8bc5ef42337ea4db8d7",
+    "sha256": "ca1df3a4f9ecad0e61ff8e7bf0327e89987b451583b5683171fc691fdb4ff608"
   },
   "chart_gallery/pages/86-chart-types/diagnosis_md_localized/it/diagnosis.md": {
     "managed": false,
-    "original_sha256": "e4b30bf3eedbaec70bb33c4e2a9a8fed85ca09d1971c30820a6e9cfb920156d9",
-    "sha256": "e1eec61471e5665b1368307bb14d2d5f6e34296a494f57a08099983ccd34cb82"
+    "original_sha256": "ff089216e438fe7c245341b410916b0a5f0b4ee52535c8bc5ef42337ea4db8d7",
+    "sha256": "454794ba92e5bdfd2b8a922dbb4411343f0be8553f1b68b9dbc66628d8da3d7f"
   },
   "chart_gallery/pages/86-chart-types/diagnosis_md_localized/pl/diagnosis.md": {
     "managed": true,
-    "original_sha256": "e4b30bf3eedbaec70bb33c4e2a9a8fed85ca09d1971c30820a6e9cfb920156d9",
-    "sha256": "05b6a38fd8a55a49bf31372f54f27b6e5a5580803ba9e17ac4333b8033bbf534"
+    "original_sha256": "ff089216e438fe7c245341b410916b0a5f0b4ee52535c8bc5ef42337ea4db8d7",
+    "sha256": "c4318ac9f088349d7ae781d8d11fe990a6a16a2fa955bfd5cb9db088034b1ae1"
   },
   "chart_gallery/pages/86-chart-types/diagnosis_md_localized/pt/diagnosis.md": {
     "managed": true,
-    "original_sha256": "e4b30bf3eedbaec70bb33c4e2a9a8fed85ca09d1971c30820a6e9cfb920156d9",
-    "sha256": "46472fbfe6dfb79b6cc25d9466636cc4757830dcfe9b2c7766542d62146cf91f"
+    "original_sha256": "ff089216e438fe7c245341b410916b0a5f0b4ee52535c8bc5ef42337ea4db8d7",
+    "sha256": "1d937aaca31af037907ead7f8282dbca04e804d32a6247b4d328920db44a3d46"
   },
   "chart_gallery/pages/86-chart-types/diagnosis_md_localized/zh/diagnosis.md": {
     "managed": true,
-    "original_sha256": "e4b30bf3eedbaec70bb33c4e2a9a8fed85ca09d1971c30820a6e9cfb920156d9",
-    "sha256": "8a7c57ace5f6894894cd41fd4a34648f9df105998b58cbedead67cd533dc7fb7"
+    "original_sha256": "ff089216e438fe7c245341b410916b0a5f0b4ee52535c8bc5ef42337ea4db8d7",
+    "sha256": "9c2c4940b3f7724d541f2b2e7f80a9914a7b3ec8db278fb678e22e04308b4cde"
   },
   "chart_gallery/pages/86-chart-types/funnel_md_localized/ar/funnel.md": {
     "managed": true,
@@ -6121,43 +6121,43 @@
   },
   "pages/02-binding/04-complete_page_md_localized/ar/04-complete_page.md": {
     "managed": true,
-    "original_sha256": "35c420b69df9d5a5a79ee6af6301aedbddad1b61880fdb9a723ba86f5ae41e7a",
-    "sha256": "4ce7d31b7410f906b9d9bc6d37b3b8d934a1ca44bb932c2c4d5062103cc40544"
+    "original_sha256": "9ec6b836659604d15e72d3c46eb6f2b700fe1875133d6f4d36f4a0cf961d2307",
+    "sha256": "6830595d4678a9d101685140204a462a58e38bb3c32213ed2302b8157cbd50b1"
   },
   "pages/02-binding/04-complete_page_md_localized/de/04-complete_page.md": {
     "managed": true,
-    "original_sha256": "35c420b69df9d5a5a79ee6af6301aedbddad1b61880fdb9a723ba86f5ae41e7a",
-    "sha256": "80620e210e907da7835198c2e13cedbadaec2527932b755cdb0702c209117757"
+    "original_sha256": "9ec6b836659604d15e72d3c46eb6f2b700fe1875133d6f4d36f4a0cf961d2307",
+    "sha256": "c6370f68a85a578a9773e8587603d8a70e91836440b669e6207bb61ff62f7de6"
   },
   "pages/02-binding/04-complete_page_md_localized/es/04-complete_page.md": {
     "managed": true,
-    "original_sha256": "35c420b69df9d5a5a79ee6af6301aedbddad1b61880fdb9a723ba86f5ae41e7a",
-    "sha256": "baaef525c6f923361ad823a4999a98715ab105addecc3b2f5dbde73950c2d5ca"
+    "original_sha256": "9ec6b836659604d15e72d3c46eb6f2b700fe1875133d6f4d36f4a0cf961d2307",
+    "sha256": "34f09d84a28cca1abb20ba8b8da7f9631d8516ee9e0dd37534434d0b65b23834"
   },
   "pages/02-binding/04-complete_page_md_localized/fr/04-complete_page.md": {
     "managed": true,
-    "original_sha256": "35c420b69df9d5a5a79ee6af6301aedbddad1b61880fdb9a723ba86f5ae41e7a",
-    "sha256": "88a4aa7c3109ad737d32697ecc7562db6aa246742cec5f42728eb90c76fd3447"
+    "original_sha256": "9ec6b836659604d15e72d3c46eb6f2b700fe1875133d6f4d36f4a0cf961d2307",
+    "sha256": "b170be4ab4b5cb232ec0a78839beb8e6fb336deeaba442f866e49ab4f7e52edc"
   },
   "pages/02-binding/04-complete_page_md_localized/it/04-complete_page.md": {
     "managed": false,
-    "original_sha256": "35c420b69df9d5a5a79ee6af6301aedbddad1b61880fdb9a723ba86f5ae41e7a",
-    "sha256": "620ef1ab6cd0db354fff8720c624fbf987f181ee78bc3631df15fcec5a0f38bb"
+    "original_sha256": "9ec6b836659604d15e72d3c46eb6f2b700fe1875133d6f4d36f4a0cf961d2307",
+    "sha256": "a2347934dade4ae1478ba152828639f8a67dbce8991b0bb8d88c1fcf1236aeb3"
   },
   "pages/02-binding/04-complete_page_md_localized/pl/04-complete_page.md": {
     "managed": true,
-    "original_sha256": "35c420b69df9d5a5a79ee6af6301aedbddad1b61880fdb9a723ba86f5ae41e7a",
-    "sha256": "bfed6cbe512abd80b6b168c0f6e60b9a293142bf3c674b3cf8e80ff22f4f3141"
+    "original_sha256": "9ec6b836659604d15e72d3c46eb6f2b700fe1875133d6f4d36f4a0cf961d2307",
+    "sha256": "eb5490b6fc2de007a614c459241d8d6cfc66f35d5108332306f341b81785c85a"
   },
   "pages/02-binding/04-complete_page_md_localized/pt/04-complete_page.md": {
     "managed": true,
-    "original_sha256": "35c420b69df9d5a5a79ee6af6301aedbddad1b61880fdb9a723ba86f5ae41e7a",
-    "sha256": "ad7fb179d0fb82dc369568202a1cd80eb7ea49d3d159846dab279fc9697ac3f2"
+    "original_sha256": "9ec6b836659604d15e72d3c46eb6f2b700fe1875133d6f4d36f4a0cf961d2307",
+    "sha256": "8389d60ae38880ed15006d60c8843d8eef670337d91acd607345ae352f4dbd1b"
   },
   "pages/02-binding/04-complete_page_md_localized/zh/04-complete_page.md": {
     "managed": true,
-    "original_sha256": "35c420b69df9d5a5a79ee6af6301aedbddad1b61880fdb9a723ba86f5ae41e7a",
-    "sha256": "de65e987a27f75512f6329918a327703139b2ea8052e90ad31adae3d65e7859a"
+    "original_sha256": "9ec6b836659604d15e72d3c46eb6f2b700fe1875133d6f4d36f4a0cf961d2307",
+    "sha256": "9288295ca7d15baf3d7637bc54035878e6b008acf61bf12e38b32c747e576207"
   },
   "pages/02-binding/README_md_localized/ar/README.md": {
     "managed": true,

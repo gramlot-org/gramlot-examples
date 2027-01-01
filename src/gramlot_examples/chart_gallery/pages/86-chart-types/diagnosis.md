@@ -12,8 +12,9 @@ Set **Close column** to Volume. The chart is drawn again: the element only check
 
 ## Read the declarations
 
-- `chartCandlestick(open=…, high=…, low=…, close='^.close')`: each measure is its own attribute. Here `close` follows a Data path, so the select changes it.
+- `chartCandlestick(open=…, high=…, low=…, close='^.close')`: each measure is its own attribute. Here `close` follows a Data path, so the field changes it.
 - `chartBar(measures='^.measures')`: a list of measures, comma separated.
+- `filteringSelect(value='^.closeChoice', values='^.closeValues', separator='|')`: the field keeps a code. A code cannot be empty, so None has the code `none`. A `dataFormula` writes the empty string in `.close` for `none`. The separator `|` keeps `open,close` as one code.
 - The Builder rejects an element without a required attribute. A value that arrives at run time, like an empty `close`, is checked when the chart is drawn.
 - An error notice has a red icon; a notice that only informs, such as no data to display, has a grey one.
 

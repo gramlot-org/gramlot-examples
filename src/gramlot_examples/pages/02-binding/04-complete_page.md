@@ -19,7 +19,7 @@ The `event` Data record drives the title, speaker visibility, map selection and 
 
 ```python
 header.h1("^.title", id="title")
-header.input(value="^.title", live=True, id="title-field")
+header.textbox(lbl="Event title", value="^.title", live=True, id="title-field")
 # In the hero:
 hero.p("^.title")
 ```

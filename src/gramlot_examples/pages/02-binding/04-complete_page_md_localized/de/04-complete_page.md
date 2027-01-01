@@ -19,7 +19,7 @@ Das `event` Data-Datensatz steuert den Titel, die Sichtbarkeit des Sprechers, di
 
 ```python
 header.h1("^.title", id="title")
-header.input(value="^.title", live=True, id="title-field")
+header.textbox(lbl="Event title", value="^.title", live=True, id="title-field")
 # In the hero:
 hero.p("^.title")
 ```
@@ -32,7 +32,7 @@ Python erstellt Source auf dem Server; sein JavaScript-Pendant erstellt es auf N
 
 1. Ereignistitel bearbeiten: Überschrift und Heldentext ändern sich zusammen.
 2. Deaktivieren Sie Sitzungen von Theo: Seine Solo-Zeile und Karte werden unsichtbar, behalten aber den Platz; die gemeinsame Sitzung bleibt bestehen.
-3. Wählen Sie Hall: Sein Ring erscheint und Studios verschwindet. Markieren Sie Alle Antworten öffnen: beide FAQ-Antworten öffnen.
+3. Wählen Sie Saal: Sein Ring erscheint und Studios verschwindet. Markieren Sie Alle Antworten öffnen: beide FAQ-Antworten öffnen.
 
 ## Ändern Sie es und überprüfen Sie selbst
 

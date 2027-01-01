@@ -8,13 +8,10 @@ pub fn main() -> Vec<El> {
     pane.p(kw! {}).set_text(
         "Compare the interval at steps 2 and 7. Turn off the shading to see the two bounds.",
     );
+    pane.dataFormula(kw! {result_path: ".choices", formula: "'#15877c40:' + first + ',transparent:' + second",
+        first: "Shaded::[en]", second: "Outline only::[en]", _init: true});
     let mut controls = pane.formlet(kw! {columns: 1});
-    let mut choice =
-        controls.select(kw! {lbl: "Interval shading", value: "^.options.bands.range.fill"});
-    choice.option(kw! {value: "#15877c40"}).set_text("Shaded");
-    choice
-        .option(kw! {value: "transparent"})
-        .set_text("Outline only");
+    controls.filteringSelect(kw! {lbl: "Interval shading", value: "^.options.bands.range.fill", values: "^.choices", validate_notnull: true});
     pane.chartView(kw!{engine: "uplot", chartType: "line", storepath: ".rows", rowMode: "values", captionField: "step", valueFields: "upper,lower,estimate", seriesOptions: "^.styles", engineOptions: "^.options", height: "340px", width: "100%"});
     page
 }

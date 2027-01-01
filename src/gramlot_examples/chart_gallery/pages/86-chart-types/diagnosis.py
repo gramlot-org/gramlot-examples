@@ -6,13 +6,20 @@ class Page(GalleryPage):
 
     def main(self, root):
         pane = root.main(datapath='diagnosis', padding='12px 20px')
+        # A choice code cannot be empty: `none` stands for the empty string. Null stays null, and the field is blank.
+        pane.dataFormula(result_path='.closeValues', formula="'close:' + close + '|volume:' + volume + '|none:' + none",
+                         close='Close::[en/finance]', volume='Volume::[en/finance]', none='None::[en]', _init=True)
+        pane.dataFormula(result_path='.closeChoice', formula="close === '' ? 'none' : close", close='^.close', _init=True)
+        pane.dataFormula(result_path='.close', formula="choice === 'none' ? '' : choice", choice='^.closeChoice')
+        pane.dataFormula(result_path='.measuresValues', formula="'open,close:' + both + '|volume:' + volume + '|none:' + none",
+                         both='Open and close::[en]', volume='Volume::[en/finance]', none='None::[en]', _init=True)
+        pane.dataFormula(result_path='.measuresChoice', formula="measures === '' ? 'none' : measures", measures='^.measures', _init=True)
+        pane.dataFormula(result_path='.measures', formula="choice === 'none' ? '' : choice", choice='^.measuresChoice')
         controls = pane.formlet(col_min_width='12rem', gap='12px', margin_bottom='12px')
-        close = controls.select(id='diagnosis-close', lbl='Close column', value='^.close')
-        for value, caption in (('close', 'Close'), ('volume', 'Volume'), ('', 'None')):
-            close.option(caption, value=value)
-        measures = controls.select(id='diagnosis-measures', lbl='Bar measures', value='^.measures')
-        for value, caption in (('open,close', 'Open and close'), ('volume', 'Volume'), ('', 'None')):
-            measures.option(caption, value=value)
+        controls.filteringSelect(id='diagnosis-close', lbl='Close column', value='^.closeChoice',
+                                 values='^.closeValues', separator='|', validate_notnull=True)
+        controls.filteringSelect(id='diagnosis-measures', lbl='Bar measures', value='^.measuresChoice',
+                                 values='^.measuresValues', separator='|', validate_notnull=True)
         row = pane.formlet(col_min_width='20rem', gap='12px')
         row.div(height='340px').chartCandlestick(engine='echarts', captionField='day', open='open', high='high', low='low',
                                                  close='^.close', storepath='.rows', rowMode='values',

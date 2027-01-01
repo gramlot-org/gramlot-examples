@@ -85,7 +85,7 @@ function lessons(catalogue, directory) {
 
 for (const example of [
     ...lessons(catalog, 'pages'),
-    ...lessons(charts, 'chart_gallery/pages').filter(item => item.family.endsWith('/04-series')),
+    ...lessons(charts, 'chart_gallery/pages').filter(item => item.family.endsWith('/04-series') || item.key === 'chart-types-11'),
     ...lessons(advanced, 'advanced_gallery/pages').filter(item => item.key.startsWith('signal-')),
     {key: 'guide'}
 ]) {

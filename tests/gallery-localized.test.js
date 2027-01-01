@@ -6,6 +6,11 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {Bag, GramlotBuilder} from '@gramlot/gramlot';
+import {GramlotFileServer} from '@gramlot/gramlot/server';
+import {collections} from '../src/gramlot_examples/gallery/collections.js';
+import {Page as SliderPage} from '../src/gramlot_examples/pages/01-inputs/05-numbers_and_sliders/01-horizontal_slider.js';
+import {Page as CompletePage} from '../src/gramlot_examples/pages/02-binding/04-complete_page.js';
+import {Page as DiagnosisPage} from '../src/gramlot_examples/chart_gallery/pages/86-chart-types/diagnosis.js';
 import {galleryLocalizer, galleryTranslations, galleryQuantityForms, markdownPath} from '../src/gramlot_examples/gallery/localized.js';
 
 const rows = name => readFileSync(fileURLToPath(import.meta.resolve(
@@ -101,5 +106,65 @@ test('all reviewed lesson translations resolve through the published resource se
         const [folder, language, name] = parts.splice(-3);
         assert.equal(folder, name.slice(0, -3) + '_md_localized');
         assert.equal(markdownPath(root, [...parts, name].join('/'), language), relative);
+    }
+});
+
+/** The attributes of every node that the page sends in `language`. */
+function localizedNodes(Page, language) {
+    class LocalizedBuilder extends GramlotBuilder { _sourceLanguage = 'en'; }
+    const grammars = new GramlotFileServer('.', {collections}).pageCollections(Page).map(item => item.grammar);
+    const page = new Page();
+    const builder = new LocalizedBuilder(null, {page, collections: grammars});
+    page.main(builder.root);
+    const [, wire] = Bag.fromTytxl(builder.wireSource(galleryLocalizer(language)).toTytxl());
+    const found = [];
+    const visit = bag => { for (const node of bag.nodes) {
+        found.push({...node.attr, text: node.value instanceof Bag ? null : node.value});
+        if (node.value instanceof Bag) visit(node.value);
+    } };
+    visit(wire);
+    return found;
+}
+const LANGUAGES = ['it', 'es', 'fr', 'de', 'ar', 'zh', 'pt', 'pl'];
+
+test('chart-types-11: the choice captions have the financial meaning and the codes stay in the formula', () => {
+    for (const language of LANGUAGES) {
+        const localizer = galleryLocalizer(language);
+        const nodes = localizedNodes(DiagnosisPage, language);
+        const texts = ['Close::[en/finance]', 'Open and close::[en]', 'Volume::[en/finance]', 'None::[en]'].map(text => localizer(text));
+        assert.ok(texts.every(text => text && !/[|:]/.test(text)));
+        assert.notEqual(texts[0], localizer('Close::[en]'), `${language}: the price, not the command`);
+        const [closeValues, measuresValues] = ['.closeValues', '.measuresValues'].map(path => nodes.find(item => item.result_path === path));
+        assert.deepEqual([closeValues.close, closeValues.volume, closeValues.none], [texts[0], texts[2], texts[3]]);
+        assert.deepEqual([measuresValues.both, measuresValues.volume, measuresValues.none], texts.slice(1));
+        assert.match(measuresValues.formula, /^'open,close:'/);
+    }
+    assert.equal(galleryLocalizer('it')('Close::[en/finance]'), 'Chiusura');
+    assert.equal(galleryLocalizer('ar')('Volume::[en/finance]'), 'حجم التداول');
+});
+
+test('w08: the captions of the return curve are translated', () => {
+    for (const language of LANGUAGES) {
+        const localizer = galleryLocalizer(language);
+        const {linear, easeIn, easeOut, easeInOut} = localizedNodes(SliderPage, language).find(item => item.result_path === '.curves');
+        const captions = [linear, easeIn, easeOut, easeInOut];
+        assert.deepEqual(captions, ['Linear', 'Ease in', 'Ease out', 'Ease in and out'].map(text => localizer(text + '::[en]')));
+        assert.ok(captions.every(text => text && !/[,:]/.test(text)));
+    }
+});
+
+test('b11: the labels of the controls are translated', () => {
+    const ids = {'title-field': 'Event title', 'show-mira': 'Sessions of Mira', 'show-theo': 'Sessions of Theo',
+        'stop-entrance': 'Entrance', 'stop-studio': 'Studio', 'stop-hall': 'Hall', 'faq-open': 'Open all answers'};
+    for (const language of LANGUAGES) {
+        const localizer = galleryLocalizer(language);
+        const nodes = localizedNodes(CompletePage, language);
+        for (const [id, text] of Object.entries(ids)) {
+            const expected = localizer(text + '::[en]');
+            assert.ok(expected, `${language}: ${text}`);
+            assert.ok(nodes.some(item => (item.id === id && item.label === expected) || item.lbl === expected), `${language}: ${id}`);
+        }
+        for (const text of ['Entrance', 'Studio', 'Hall'])
+            assert.ok(nodes.some(item => item.text === localizer(text + '::[en]')), `${language}: the map names ${text}`);
     }
 });

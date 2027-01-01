@@ -28,8 +28,7 @@ export class Page extends GalleryPage {
         const header = pane.header({class: 'complete-header'});
         header.p('GRAMLOT FIELD NOTES', {class: 'eyebrow'});
         header.h1('^.title', {id: 'title'});
-        header.html_label('Event title', {for: 'title-field'});
-        header.input({value: '^.title', live: true, id: 'title-field'});
+        header.textbox({lbl: 'Event title', value: '^.title', live: true, id: 'title-field'});
         const nav = header.nav({aria_label: 'Page sections'});
         for (const [label, target] of [['Schedule', 'schedule'], ['Speakers', 'speakers'], ['Map', 'map'], ['FAQ', 'faq']]) {
             nav.a(label, {href: `#${target}`});
@@ -55,10 +54,9 @@ export class Page extends GalleryPage {
     schedule(main_content) {
         const section = main_content.section({id: 'schedule', class: 'stack'});
         section.h2('Schedule');
-        const filters = section.div();
+        const filters = section.formlet({columns: 2, col_min_width: '12rem'});
         for (const [key, name] of SPEAKERS) {
-            filters.input({type: 'checkbox', value: `^.show.${key}`, id: `show-${key}`});
-            filters.html_label(`Sessions of ${name}`, {for: `show-${key}`});
+            filters.checkbox({label: `Sessions of ${name}`, value: `^.show.${key}`, id: `show-${key}`});
         }
         const table = section.table();
         table.caption('Three short sessions');
@@ -86,10 +84,9 @@ export class Page extends GalleryPage {
     map(main_content) {
         const section = main_content.section({id: 'map', class: 'stack'});
         section.h2('A schematic venue map');
-        const choice = section.div();
+        const choice = section.formlet({columns: 3, col_min_width: '8rem'});
         for (const [key, , , label] of STOPS) {
-            choice.input({type: 'radio', group: 'stop', value: `^.stop.${key}`, id: `stop-${key}`});
-            choice.html_label(label, {for: `stop-${key}`});
+            choice.radioButton({label, group: 'stop', value: `^.stop.${key}`, id: `stop-${key}`});
         }
         const figure = section.figure({class: 'card'});
         const drawing = figure.svg({viewBox: '0 0 600 210', role: 'img', aria_labelledby: 'venue-title', class: 'example-art'});
@@ -100,7 +97,7 @@ export class Page extends GalleryPage {
             stop.circle({cx: 0, cy: 0, r: 25, fill: 'none', stroke: 'var(--gramlot-success)', stroke_width: 5,
                 visible: `^.stop.${key}`, id: `ring-${key}`});
             stop.circle({cx: 0, cy: 0, r: 15, fill: 'var(--gramlot-warning)'});
-            stop.text(label, {x: 0, y: 45, text_anchor: 'middle', font_size: 17, fill: 'currentColor'});
+            stop.text(`${label}::[en]`, {x: 0, y: 45, text_anchor: 'middle', font_size: 17, fill: 'currentColor'});
         }
         figure.figcaption('The ring marks the stop chosen above the map.');
     }
@@ -108,9 +105,7 @@ export class Page extends GalleryPage {
     faq(main_content) {
         const section = main_content.section({id: 'faq', class: 'stack'});
         section.h2('Frequently asked questions');
-        const toggle = section.div();
-        toggle.input({type: 'checkbox', value: '^.faq_open', id: 'faq-open'});
-        toggle.html_label('Open all answers', {for: 'faq-open'});
+        section.checkbox({label: 'Open all answers', value: '^.faq_open', id: 'faq-open'});
         for (const [question, answer] of QUESTIONS) {
             const details = section.details({class: 'card', open: '^.faq_open'});
             details.summary(question);

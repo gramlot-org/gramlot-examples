@@ -27,9 +27,12 @@ class Page(GalleryPage):
         pads.span("^.stick.x", mask="X: {}")
         pads.span("^.point.y", mask="Y: {}%")
         pads.span("^.stick.y", mask="Y: {}")
+        levels.dataFormula(result_path=".curves", formula="'linear:' + linear + ',ease-in:' + easeIn + ',ease-out:' + easeOut + ',ease-in-out:' + easeInOut",
+                           linear="Linear::[en]", easeIn="Ease in::[en]", easeOut="Ease out::[en]",
+                           easeInOut="Ease in and out::[en]", _init=True)
         settings = levels.formlet(columns=1, lbl_position="L", max_width="22rem")
         settings.horizontalSlider(lbl="Return speed", value="^.speed", min=1, max=16, default=8,
                                   step=1, thin=True, live=True, showValue=True, width="min(100%, 10rem)")
         settings.filteringSelect(lbl="Return curve", value="^.easing", default="ease-out",
-                                 values="linear:Linear,ease-in:Ease in,ease-out:Ease out,ease-in-out:Ease in and out",
+                                 values="^.curves",
                                  width="min(100%, 12rem)", validate_notnull=True)

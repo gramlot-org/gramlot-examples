@@ -10,10 +10,7 @@ pub fn main() -> Vec<El> {
         .p(kw! { class: "eyebrow" })
         .set_text("GRAMLOT FIELD NOTES");
     header.h1(kw! { id: "title" }).set_text("^.title");
-    header
-        .html_label(kw! { r#for: "title-field" })
-        .set_text("Event title");
-    header.input(kw! { value: "^.title", live: true, id: "title-field" });
+    header.textbox(kw! { lbl: "Event title", value: "^.title", live: true, id: "title-field" });
     let mut nav = header.nav(kw! { aria_label: "Page sections" });
     for (label, href) in [
         ("Schedule", "#schedule"),
@@ -60,13 +57,9 @@ pub fn main() -> Vec<El> {
     hero.p(kw! {}).set_text("^.title");
     let mut schedule = html_main.section(kw! { id: "schedule", class: "stack" });
     schedule.h2(kw! {}).set_text("Schedule");
-    let mut div = schedule.div(kw! {});
-    div.input(kw! { r#type: "checkbox", value: "^.show.mira", id: "show-mira" });
-    div.html_label(kw! { r#for: "show-mira" })
-        .set_text("Sessions of Mira");
-    div.input(kw! { r#type: "checkbox", value: "^.show.theo", id: "show-theo" });
-    div.html_label(kw! { r#for: "show-theo" })
-        .set_text("Sessions of Theo");
+    let mut filters = schedule.formlet(kw! { columns: 2, col_min_width: "12rem" });
+    filters.checkbox(kw! { label: "Sessions of Mira", value: "^.show.mira", id: "show-mira" });
+    filters.checkbox(kw! { label: "Sessions of Theo", value: "^.show.theo", id: "show-theo" });
     let mut table = schedule.table(kw! {});
     table.caption(kw! {}).set_text("Three short sessions");
     let mut thead = table.thead(kw! {});
@@ -113,21 +106,14 @@ pub fn main() -> Vec<El> {
     article_2.p(kw! {}).set_text("SVG composition");
     let mut map = html_main.section(kw! { id: "map", class: "stack" });
     map.h2(kw! {}).set_text("A schematic venue map");
-    let mut div_3 = map.div(kw! {});
-    div_3.input(
-        kw! { r#type: "radio", group: "stop", value: "^.stop.entrance", id: "stop-entrance" },
+    let mut choice = map.formlet(kw! { columns: 3, col_min_width: "8rem" });
+    choice.radioButton(
+        kw! { label: "Entrance", group: "stop", value: "^.stop.entrance", id: "stop-entrance" },
     );
-    div_3
-        .html_label(kw! { r#for: "stop-entrance" })
-        .set_text("Entrance");
-    div_3.input(kw! { r#type: "radio", group: "stop", value: "^.stop.studio", id: "stop-studio" });
-    div_3
-        .html_label(kw! { r#for: "stop-studio" })
-        .set_text("Studio");
-    div_3.input(kw! { r#type: "radio", group: "stop", value: "^.stop.hall", id: "stop-hall" });
-    div_3
-        .html_label(kw! { r#for: "stop-hall" })
-        .set_text("Hall");
+    choice.radioButton(
+        kw! { label: "Studio", group: "stop", value: "^.stop.studio", id: "stop-studio" },
+    );
+    choice.radioButton(kw! { label: "Hall", group: "stop", value: "^.stop.hall", id: "stop-hall" });
     let mut figure = map.figure(kw! { class: "card" });
     let mut svg_2 = figure.svg(kw! {
         viewBox: "0 0 600 210", role: "img", aria_labelledby: "venue-title",
@@ -147,7 +133,7 @@ pub fn main() -> Vec<El> {
     });
     g_4.circle(kw! { cx: 0, cy: 0, r: 15, fill: "var(--gramlot-warning)" });
     g_4.text(kw! { x: 0, y: 45, text_anchor: "middle", font_size: 17, fill: "currentColor" })
-        .set_text("Entrance");
+        .set_text("Entrance::[en]");
     let mut g_5 = svg_2.g(kw! { transform: "translate(300 65)" });
     g_5.circle(kw! {
         cx: 0, cy: 0, r: 25, fill: "none", stroke: "var(--gramlot-success)",
@@ -155,7 +141,7 @@ pub fn main() -> Vec<El> {
     });
     g_5.circle(kw! { cx: 0, cy: 0, r: 15, fill: "var(--gramlot-warning)" });
     g_5.text(kw! { x: 0, y: 45, text_anchor: "middle", font_size: 17, fill: "currentColor" })
-        .set_text("Studio");
+        .set_text("Studio::[en]");
     let mut g_6 = svg_2.g(kw! { transform: "translate(510 65)" });
     g_6.circle(kw! {
         cx: 0, cy: 0, r: 25, fill: "none", stroke: "var(--gramlot-success)",
@@ -163,17 +149,13 @@ pub fn main() -> Vec<El> {
     });
     g_6.circle(kw! { cx: 0, cy: 0, r: 15, fill: "var(--gramlot-warning)" });
     g_6.text(kw! { x: 0, y: 45, text_anchor: "middle", font_size: 17, fill: "currentColor" })
-        .set_text("Hall");
+        .set_text("Hall::[en]");
     figure
         .figcaption(kw! {})
         .set_text("The ring marks the stop chosen above the map.");
     let mut faq = html_main.section(kw! { id: "faq", class: "stack" });
     faq.h2(kw! {}).set_text("Frequently asked questions");
-    let mut div_4 = faq.div(kw! {});
-    div_4.input(kw! { r#type: "checkbox", value: "^.faq_open", id: "faq-open" });
-    div_4
-        .html_label(kw! { r#for: "faq-open" })
-        .set_text("Open all answers");
+    faq.checkbox(kw! { label: "Open all answers", value: "^.faq_open", id: "faq-open" });
     let mut details = faq.details(kw! { class: "card", open: "^.faq_open" });
     details.summary(kw! {}).set_text("Do I need a service?");
     details

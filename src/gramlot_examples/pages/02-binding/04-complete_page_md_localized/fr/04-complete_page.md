@@ -19,7 +19,7 @@ Le `event` L'enregistrement Data pilote le titre, la visibilité du conférencie
 
 ```python
 header.h1("^.title", id="title")
-header.input(value="^.title", live=True, id="title-field")
+header.textbox(lbl="Event title", value="^.title", live=True, id="title-field")
 # In the hero:
 hero.p("^.title")
 ```
@@ -30,9 +30,9 @@ Python crée Source sur le serveur; son homologue JavaScript la crée sur Node/B
 
 ## Essayez et prédisez le résultat
 
-1. Modifiez le titre de l'événement: le titre et le texte du héros changent ensemble.
+1. Modifiez Titre de l'événement: le titre et le texte du héros changent ensemble.
 2. Décochez Sessions de Theo: sa ligne solitaire et sa carte deviennent invisibles tout en conservant l'espace; la session commune reste.
-3. Choisissez Hall: son anneau apparaît et celui de Studio disparaît. Cochez Ouvrir toutes les réponses: les deux réponses de la FAQ s'ouvrent.
+3. Choisissez Salle: son anneau apparaît et celui de Studio disparaît. Cochez Ouvrir toutes les réponses: les deux réponses de la FAQ s'ouvrent.
 
 ## Changez-le et vérifiez par vous-même
 

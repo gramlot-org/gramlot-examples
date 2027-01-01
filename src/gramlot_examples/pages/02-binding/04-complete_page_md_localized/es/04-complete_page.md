@@ -19,7 +19,7 @@ El `event` registro de Data controla el título, la visibilidad del orador, la s
 
 ```python
 header.h1("^.title", id="title")
-header.input(value="^.title", live=True, id="title-field")
+header.textbox(lbl="Event title", value="^.title", live=True, id="title-field")
 # In the hero:
 hero.p("^.title")
 ```
@@ -30,9 +30,9 @@ Python construye Source en el servidor; su contraparte de JavaScript lo construy
 
 ## Pruébalo y predice el resultado
 
-1. Edita el título del evento: el encabezado y el texto del héroe cambian juntos.
+1. Edita Título del evento: el encabezado y el texto del héroe cambian juntos.
 2. Desactiva Sesiones de Theo: su fila individual y su tarjeta se vuelven invisibles mientras retienen espacio; la sesión conjunta permanece.
-3. Elige Hall: su anillo aparece y el de Studio desaparece. Marca Abrir todas las respuestas: ambas respuestas de preguntas frecuentes se abren.
+3. Elige Sala: su anillo aparece y el de Estudio desaparece. Marca Abrir todas las respuestas: ambas respuestas de preguntas frecuentes se abren.
 
 ## Cámbialo y compruébalo
 
