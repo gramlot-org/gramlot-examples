@@ -1,0 +1,81 @@
+name: Native Gallery trial
+on:
+  push:
+    branches: [feat/gallery-sage-native-01]
+permissions:
+  contents: read
+concurrency: native-gallery-lot-01
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: gramlot-org/gramlot-rust-server
+          ref: 404dabf6eb535986c81a2566059f9aa314d5d904
+          path: native
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          check-latest: true
+          package-manager-cache: false
+      - name: Verify w08, b11 and chart-types-11 on native servers
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git -C native rev-parse HEAD
+          (while true; do df -k --output=used . | tail -1 >> "$RUNNER_TEMP/space"; sleep 2; done) &
+          monitor=$!
+          trap 'kill "$monitor"; awk "NR==1 {base=\$1} \$1>max {max=\$1} END{print \"peak KiB\",max,\"growth KiB\",max-base}" "$RUNNER_TEMP/space"' EXIT
+          rustup update stable --no-self-update
+          rustup default stable
+          rustc --version
+          cargo --version
+          node --version
+          npm install --no-save --package-lock=false --no-audit --no-fund @gramlot/gramlot@latest @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest playwright@latest pg@latest
+          npm ls --depth=0
+          npm run build
+          python -m pip install -q '.[kajenn,uvicorn,django,flask,fastapi,test,chat,asqueel,system-monitor]' httpx
+          python -m pip check
+          python -m pip list | grep -Ei 'gramlot|genro|kajenn|asqueel'
+          export PYTHONPATH="$PWD/src"
+          export GRAMLOT_EXAMPLES=$PWD
+          runtime="$RUNNER_TEMP/guide"
+          node scripts/prepare-guide-rust.mjs "$runtime"
+          export GRAMLOT_GALLERY_CATALOG="$runtime/catalog.json"
+          export GRAMLOT_GALLERY_ROUTES="$runtime/routes.rs"
+          node native/prepare.mjs "$PWD/node_modules/@gramlot/gramlot" "$runtime" "$GRAMLOT_EXAMPLES"
+          cargo tree --manifest-path native/gallery/Cargo.toml | grep -E 'gramlot-|genro-|asqueel v'
+          cargo build --manifest-path native/gallery/Cargo.toml --target-dir "$RUNNER_TEMP/target"
+          binary="$RUNNER_TEMP/target/debug/gramlot-rust-gallery"
+          sha256sum "$binary" "$runtime/translations.json" "$runtime/catalog.json"
+          npx --no-install playwright install chromium --only-shell
+          export GRAMLOT_SITE_ICON_DIRECTORY="$RUNNER_TEMP/site-icons"
+          for route in 01-horizontal_slider 04-complete_page diagnosis; do
+            grep -q "$route" "$GRAMLOT_GALLERY_ROUTES"
+          done
+          gramlot-gallery --port 8091 > "$RUNNER_TEMP/python.log" 2>&1 &
+          py=$!
+          node src/gramlot_examples/site.js --port 8092 > "$RUNNER_TEMP/node.log" 2>&1 &
+          js=$!
+          "$binary" "$runtime/runtime.json" > "$RUNNER_TEMP/rust.log" 2>&1 &
+          rs=$!
+          failed=0
+          for port in 8091 8092 8049; do
+            curl -fsS --retry 20 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/?lang=en" -o /dev/null || failed=1
+          done
+          node scripts/verify_native_lot.mjs py=http://127.0.0.1:8091 js=http://127.0.0.1:8092 rs=http://127.0.0.1:8049 | tee "$RUNNER_TEMP/report" || failed=1
+          test "$(grep -c '^PASS ' "$RUNNER_TEMP/report")" = 27 || failed=1
+          kill "$py" "$js" "$rs" || true
+          if (( failed )); then
+            tail -c 2000 "$RUNNER_TEMP"/{python,node,rust}.log
+            exit 1
+          fi
