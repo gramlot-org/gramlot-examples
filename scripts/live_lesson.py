@@ -54,9 +54,9 @@ LANGUAGES = json.loads((ROOT / "resources/localization/config.json").read_bytes(
 
 
 @lru_cache(maxsize=512)
-def translations(text):
+def translations(text, context=""):
     return {lang: value for lang in LANGUAGES
-            if (value := catalog().lookup(SOURCE_LANGUAGE, text, lang))}
+            if (value := catalog().lookup(SOURCE_LANGUAGE, text, lang, context))}
 
 
 def metadata(root, key, card):
@@ -79,7 +79,8 @@ def metadata(root, key, card):
         raise ValueError("Invalid guide labels")
     return dict(fields, tags=tags, mount=section["mount"], groupKey=group["key"],
                 variants=page["variants"], path=LESSONS[key]["path"],
-                labels={name: translations(text) for name, text in fields.items()})
+                labels={name: translations(text, section.get("titleContext", "") if name == "section" else "")
+                        for name, text in fields.items()})
 
 
 def snapshot(key, root=ROOT, code=False):

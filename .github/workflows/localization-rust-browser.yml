@@ -1,6 +1,15 @@
 name: Three Gallery localization
 on:
   workflow_dispatch:
+    inputs:
+      core_ref:
+        description: Core revision under review
+        default: develop
+        type: string
+      rust_ref:
+        description: Rust server revision under review
+        default: develop
+        type: string
 permissions:
   contents: read
 jobs:
@@ -22,13 +31,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot-rust-server
-          ref: develop
+          ref: ${{ inputs.rust_ref }}
           path: native
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
           repository: gramlot-org/gramlot
-          ref: develop
+          ref: ${{ inputs.core_ref }}
           path: core
           persist-credentials: false
       - uses: actions/setup-python@v6

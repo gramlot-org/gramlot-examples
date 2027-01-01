@@ -84,7 +84,7 @@ fn home(index: &'static str) -> Vec<El> {
         .iter()
         .zip(&urls)
         .map(|(s, url)| Frame {
-            caption: title(s),
+            caption: s["caption"].as_str().unwrap(),
             url,
             icon: match s["mount"].as_str().unwrap() {
                 "gallery" => "home",
@@ -135,9 +135,14 @@ fn home(index: &'static str) -> Vec<El> {
                 }
                 choices.push(row);
             };
-            add(format!("#{mount}"),"Overview",&[mark(title(section))],None);
+            let section_label = if section.get("titleContext").is_some() {
+                frames[i].caption.to_owned()
+            } else {
+                mark(title(section))
+            };
+            add(format!("#{mount}"),"Overview",std::slice::from_ref(&section_label),None);
             for group in items(section,"groups"){
-                let trail=[mark(title(section)),mark(title(group))];
+                let trail=[section_label.clone(),mark(title(group))];
                 add(format!("#{mount}-{}",group["key"].as_str().unwrap()),"Overview",&trail,None);
                 for entry in items(group,"pages"){
                     for v in items(entry,"variants"){

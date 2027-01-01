@@ -17,7 +17,7 @@ def search_choices(branch, frame, path):
         if isinstance(item.value, Bag):
             yield from search_choices(item.value, frame, [*path, item.attr["title"]])
         else:
-            trail = [f"{title}::[en]" for title in path]
+            trail = [title if title == Advanced.title else f"{title}::[en]" for title in path]
             if "variants" in item.attr:
                 for variant in json.loads(item.attr["variants"]):
                     yield f"{variant['title']}::[en]", dict(

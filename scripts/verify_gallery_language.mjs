@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
 async function verifySearch(page, origin) {
+    await page.goto(new URL('/?lang=it', origin).href);
+    await page.locator('#gallery-sections').click();
+    await page.getByText('Avanzati', {exact:true}).filter({visible:true}).first().click();
+    await page.frameLocator('iframe[src*="/advanced_gallery/"]').first().locator('html[lang=it]').waitFor();
+    await page.locator('#gallery-sections').filter({hasText:'Avanzati'}).waitFor();
+    console.log(origin, 'Italian section Avanzati passed');
     const path = '/gallery/00-html_svg/01-html_basics/01-hello_world';
     for (const query of ['你好，Gramlot！', '包含文本和列表的首页', 'e01', 'heading', '概览']) {
         await page.goto(new URL('/?lang=zh', origin).href);

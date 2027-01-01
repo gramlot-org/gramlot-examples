@@ -864,6 +864,7 @@
   {
     "mount": "advanced_gallery",
     "title": "Advanced",
+    "titleContext": "gallery-section",
     "intro": "Share state, connect pages and integrate services.",
     "groups": [
       {

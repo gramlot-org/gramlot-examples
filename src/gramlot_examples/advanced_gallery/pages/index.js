@@ -1,8 +1,8 @@
 import {GalleryIndexPage} from '@gramlot/gramlot-examples/gallery';
-import {navigation} from '../../gallery/guide.js';
+import {advancedCaption, navigation} from '../../gallery/guide.js';
 
 export class Page extends GalleryIndexPage {
-    static title = 'Advanced';
+    static title = advancedCaption;
     static indexUrl = null;
     static navigationSelection = 'overview';
     static navigation = navigation('advanced_gallery');

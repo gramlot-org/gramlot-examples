@@ -13,7 +13,7 @@ function* searchChoices(branch, frame, path) {
     for (const item of branch.getNodes()) {
         if (item.value instanceof Bag) yield* searchChoices(item.value, frame, [...path, item.attr.title]);
         else {
-            const trail = path.map(title => title + '::[en]');
+            const trail = path.map(title => title === Advanced.title ? title : title + '::[en]');
             if (item.attr.variants) {
                 for (const v of JSON.parse(item.attr.variants)) {
                     yield [v.title + '::[en]', {key:frame + '|' + v.url, code:v.key, tags:v.tags.join(' '),
@@ -30,7 +30,7 @@ export class Page extends GalleryStart {
     static galleries = [
         {index: Base, caption: 'Base', icon: 'home', url: '/gallery/'},
         {index: Chart, caption: 'Charts', icon: 'chart', url: '/chart_gallery/'},
-        {index: Advanced, caption: 'Advanced', icon: 'code', url: '/advanced_gallery/'},
+        {index: Advanced, caption: Advanced.title, icon: 'code', url: '/advanced_gallery/'},
         {index: Examples, caption: 'Examples', icon: 'layers', url: '/examples_gallery/'},
     ];
 

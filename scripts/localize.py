@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import gramlot
+from gramlot_examples.gallery.guide import section_caption
 from gramlot.localization import build
 
 ROOT = Path(__file__).resolve().parents[1] / "src/gramlot_examples"
@@ -28,7 +29,7 @@ def declarations():
         yield str(labels), text
     guide = ROOT / "gallery/guide.json"
     for section in json.loads(guide.read_text(encoding="utf-8")):
-        yield str(guide), section["title"]
+        yield str(guide), section_caption(section)
         if section.get("intro"):
             yield str(guide), section["intro"]
         for group in section["groups"]:

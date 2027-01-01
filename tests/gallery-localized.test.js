@@ -1,4 +1,5 @@
 /** The Gallery localizer reads the distributed catalogues of the examples and of core. */
+import {Catalog} from '@genrojs/localization';
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -102,4 +103,18 @@ test('all reviewed lesson translations resolve through the published resource se
         assert.equal(folder, name.slice(0, -3) + '_md_localized');
         assert.equal(markdownPath(root, [...parts, name].join('/'), language), relative);
     }
+});
+
+test('Advanced section and grid options keep distinct contexts in either order', () => {
+    const examples = rows('@gramlot/gramlot-examples');
+    const core = rows('@gramlot/gramlot');
+    assert.ok(!examples.some(row => row.key === 'Advanced' && !row.context));
+    for (const order of [[examples, core], [core, examples]]) {
+        const messages = Catalog.fromJSONL(order.flat().map(row => JSON.stringify(row)).join('\n'));
+        assert.equal(messages.lookup('en', 'Advanced', 'it', 'gallery-section'), 'Avanzati');
+        assert.equal(messages.lookup('en', 'Advanced', 'it'), 'Avanzate');
+    }
+    const {it} = galleryTranslations(['it']);
+    assert.equal(it['Advanced::[en/gallery-section]'], 'Avanzati');
+    assert.equal(it['Advanced::[en]'], 'Avanzate');
 });

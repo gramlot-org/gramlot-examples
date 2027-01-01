@@ -10,6 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 GUIDE = json.loads((ROOT / "gallery/guide.json").read_text())
 
 
+def section_caption(section):
+    title = section["title"]
+    return f"{title}::[en/{section['titleContext']}]" if "titleContext" in section else title
+
+
+ADVANCED = section_caption(next(s for s in GUIDE if s["mount"] == "advanced_gallery"))
+
+
 def lesson_index():
     result = {}
     for mount in ("gallery", "tutorial_gallery", "chart_gallery", "advanced_gallery", "asqueel_gallery"):
