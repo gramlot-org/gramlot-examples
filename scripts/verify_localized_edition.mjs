@@ -60,7 +60,7 @@ try {
         async function check({page,calls}, rev, loads, select) {
             const search = page.locator('#gallery-search input');
             const title = labels.title+rev, heading = labels.heading+rev;
-            const trail = labels.section+rev+' › 图形组'+rev;
+            const trail = labels.section+rev+' › '+labels.group+rev;
             const caption = [title,'e01',heading,trail].join(' · ');
             await page.waitForFunction(tag => window.gramlot?.data?.getItem('multiframe.searchIndex')
                 ?.getNodes().some(n => n.attr.code === 'e01' && n.attr.tags === tag), 'probe'+rev);

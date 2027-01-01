@@ -40,10 +40,12 @@ async function checkDiagnosis(page, lang) {
     const candles = tr('The chart type {chart} needs {expected}; received {count}.',
         {chart:tr('Candlestick'), expected, count:3});
     const bars = tr('The chart type {chart} needs at least one measure.', {chart:tr('Bars')});
-    const charts = page.locator('gramlot-chart-view');
-    for (const [index, field, value, message] of [[0,'close','close',candles], [1,'measures','open,close',bars]]) {
-        const control = page.locator('select#diagnosis-'+field+', #diagnosis-'+field+' select');
-        const chart = charts.nth(index);
+    for (const [type, field, value, message] of [
+        ['candlestick','close','close',candles], ['bar','measures','open,close',bars]
+    ]) {
+        const control = page.locator('select#diagnosis-'+field);
+        const chart = page.locator('gramlot-chart-'+type);
+        assert.equal(await chart.count(), 1, type);
         const notice = chart.locator('.chart-notice');
         await chart.locator('svg:visible').first().waitFor();
         assert.equal(await control.inputValue(), value);

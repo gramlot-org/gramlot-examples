@@ -76,6 +76,11 @@ jobs:
           python -m pip install -q './core[localization,test]' '.[kajenn,uvicorn,django,flask,fastapi,test,chat,asqueel,system-monitor]' httpx
           python -m pip check
           python -m pip list | grep -E 'gramlot|genro|tree-sitter'
+          catalog=resources/localization/localization.jsonl
+          cmp "core/src/gramlot/$catalog" "node_modules/@gramlot/gramlot/dist/$catalog"
+          cmp "core/src/gramlot/$catalog" "$(python -c 'from importlib.resources import files; print(files("gramlot"))')/$catalog"
+          cmp "src/gramlot_examples/$catalog" "$(python -c 'from importlib.resources import files; print(files("gramlot_examples"))')/$catalog"
+          sha256sum "core/src/gramlot/$catalog" "src/gramlot_examples/$catalog"
           python scripts/localize.py --check
           (cd core && python scripts/localize.py --check)
           export GRAMLOT_EXAMPLES=$PWD
