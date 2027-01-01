@@ -8,7 +8,7 @@ import {sourceRoot, resolveSourceFiles} from '../src/gramlot_examples/index.js';
 import {collections} from '../src/gramlot_examples/gallery/collections.js';
 import {offlineLesson, directory} from '../src/gramlot_examples/gallery/serverless.js';
 import {galleryTranslations, galleryQuantityForms, markdownPath} from '../src/gramlot_examples/gallery/localized.js';
-import {guide, lessons, navigation} from '../src/gramlot_examples/gallery/guide.js';
+import {guide, lessons, navigation, sectionCaption} from '../src/gramlot_examples/gallery/guide.js';
 
 const root = fileURLToPath(new URL('../src/gramlot_examples/', import.meta.url));
 const out = resolve(process.argv[2]);
@@ -116,9 +116,10 @@ profiles['/'] = {
     resources:Object.fromEntries(['css','js'].map(ext=>['/gallery/multi_frame_page.'+ext,join(runtime,'multi_frame_page.'+ext)]))
 };
 for (const section of catalog) {
+    section.caption = sectionCaption(section);
     const home = '/'+section.mount+'/';
     profiles[home] = appAssets;
-    routes.push('guide_page!('+quote(home)+', '+quote(section.title)+')');
+    routes.push('guide_page!('+quote(home)+', '+quote(section.caption)+')');
     for (const group of section.groups) {
         for (const page of group.pages) {
             page.variants = page.variants.map(key => {

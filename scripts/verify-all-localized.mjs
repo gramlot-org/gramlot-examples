@@ -5,6 +5,7 @@ import {readFileSync, appendFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import MarkdownIt from '@gramlot/gramlot/markdown';
+import {galleryLocalizer} from '../src/gramlot_examples/gallery/localized.js';
 import {guide, lessons} from '../src/gramlot_examples/gallery/guide.js';
 
 const root = 'src/gramlot_examples';
@@ -28,6 +29,43 @@ function match(label, actual, expected) {
         throw Error(label + ' mismatch: ' + JSON.stringify([actual?.slice(0,120), expected?.slice(0,120)]));
     }
 }
+async function checkDiagnosis(page, lang) {
+    const lookup = galleryLocalizer(lang);
+    const tr = (key, values = {}) => {
+        const template = lang === 'en' ? key : lookup(key+'::[en]');
+        assert.ok(template, lang+' '+key);
+        return template.replace(/\{(\w+)\}/g, (_, field) => values[field]);
+    };
+    const expected = tr('{count} measures in the order {roles}', {count:4, roles:'open, high, low, close'});
+    const candles = tr('The chart type {chart} needs {expected}; received {count}.',
+        {chart:tr('Candlestick'), expected, count:3});
+    const bars = tr('The chart type {chart} needs at least one measure.', {chart:tr('Bars')});
+    for (const [type, field, value, message] of [
+        ['candlestick','close','close',candles], ['bar','measures','open,close',bars]
+    ]) {
+        const control = page.locator('select#diagnosis-'+field);
+        const chart = page.locator('gramlot-chart-'+type);
+        assert.equal(await chart.count(), 1, type);
+        const notice = chart.locator('.chart-notice');
+        await chart.locator('svg:visible').first().waitFor();
+        assert.equal(await control.inputValue(), value);
+        await control.selectOption({value:''});
+        await notice.waitFor();
+        const text = await notice.locator('.chart-notice-text').textContent();
+        assert.equal(text, message);
+        assert.doesNotMatch(text, /Wykres „Wykres świecowy”|مخطط مخطط/);
+        await notice.getByRole('button',{name:tr('More info'),exact:true}).click();
+        const dialog = chart.locator('dialog[open]');
+        await dialog.getByText(tr('How to fix it'),{exact:true}).waitFor();
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({state:'hidden'});
+        await control.selectOption({value});
+        await notice.waitFor({state:'hidden'});
+        await chart.locator('svg:visible').first().waitFor();
+        console.log(runtime, lang, field, text, 'dialog and recovery passed');
+    }
+}
+
 async function check(page, item, lang) {
     const [mount,...parts] = item.path.split('/');
     const name = parts.pop();
@@ -92,6 +130,7 @@ async function check(page, item, lang) {
         assert.ok(doc.includes('document.body.dataset.executed'));
         assert.equal(await preview.contentFrame().locator('body').getAttribute('data-executed'),null);
     }
+    if (item.key === 'chart-types-11') await checkDiagnosis(page, lang);
     if (original && item.key === 'grid-invoice-picker') {
         await gridBehaviors[item.key](page);
     }

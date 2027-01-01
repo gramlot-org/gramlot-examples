@@ -12,6 +12,8 @@ assert.equal(urls.size, 184);
 const root = 'src/gramlot_examples';
 const manifest = JSON.parse(readFileSync(join(root, 'resources/localization/markdown.json')));
 const rows = JSON.parse(readFileSync(join(process.argv[2], 'translations.json')));
+assert.equal(rows.it['Advanced::[en/gallery-section]'], 'Avanzati');
+assert.equal(rows.it['Advanced::[en]'], 'Avanzate');
 const profiles = JSON.parse(readFileSync(join(process.argv[2], 'lesson-profiles.json')));
 let checked = 0;
 const hash = data => createHash('sha256').update(data).digest('hex');

@@ -1,12 +1,13 @@
 /** The persistent command frame for the hosted galleries. */
 import {Bag, IndexPage, Page} from '@gramlot/gramlot/page';
+import {advancedCaption} from './guide.js';
 export {Logic} from './workspace-logic.js';
 
 export const GALLERIES = {
     tutorial_gallery: {title:'Tutorial', icon:'play'},
     gallery: {title:'Base', icon:'home'},
     chart_gallery: {title:'Chart', icon:'chart'},
-    advanced_gallery: {title:'Advanced', icon:'code'},
+    advanced_gallery: {title:advancedCaption, icon:'code'},
     asqueel_gallery: {title:'Asqueel', icon:'/gallery/gallery/asqueel.svg'},
 };
 

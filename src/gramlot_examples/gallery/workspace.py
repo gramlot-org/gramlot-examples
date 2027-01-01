@@ -1,12 +1,13 @@
 """Persistent command frame for the hosted Python galleries."""
 from genro_bag import Bag
+from .guide import ADVANCED
 from gramlot import IndexPage, Page
 
 GALLERIES = {
     "tutorial_gallery": ("Tutorial", "play"),
     "gallery": ("Base", "home"),
     "chart_gallery": ("Chart", "chart"),
-    "advanced_gallery": ("Advanced", "code"),
+    "advanced_gallery": (ADVANCED, "code"),
     "asqueel_gallery": ("Asqueel", "/gallery/gallery/asqueel.svg"),
 }
 

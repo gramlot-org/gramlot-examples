@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
 async function verifySearch(page, origin) {
+    await page.goto(new URL('/?lang=it', origin).href);
+    await page.locator('#gallery-sections').click();
+    await page.getByText('Avanzati', {exact:true}).filter({visible:true}).first().click();
+    await page.frameLocator('iframe[src*="/advanced_gallery/"]').first().locator('html[lang=it]').waitFor();
+    await page.locator('#gallery-sections').filter({hasText:'Avanzati'}).waitFor();
+    console.log(origin, 'Italian section Avanzati passed');
     const path = '/gallery/00-html_svg/01-html_basics/01-hello_world';
     for (const query of ['你好，Gramlot！', '包含文本和列表的首页', 'e01', 'heading', '概览']) {
         await page.goto(new URL('/?lang=zh', origin).href);
@@ -13,7 +19,10 @@ async function verifySearch(page, origin) {
         const count = new Set(keys).size;
         console.log('Search index', keys.length, 'rows,', count, 'distinct destinations');
         assert.equal(count, keys.length);
-        if (process.env.EXPECTED_TARGETS) assert.equal(count, Number(process.env.EXPECTED_TARGETS));
+        if (process.env.EXPECTED_TARGETS) {
+            assert.equal(count, Number(process.env.EXPECTED_TARGETS));
+            assert.equal(keys.filter(key => key.includes('/gallery/05-grid/20_invoice_picker')).length, 1);
+        }
         await search.click();
         if (query === 'e01') {
             await search.fill('zzzzxyz-nothing');

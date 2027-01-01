@@ -4,6 +4,10 @@ import {lessonUrl} from './lesson-url.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 export const guide = read('gallery/guide.json');
+export function sectionCaption(section) {
+    return section.titleContext ? `${section.title}::[en/${section.titleContext}]` : section.title;
+}
+export const advancedCaption = sectionCaption(guide.find(section => section.mount === 'advanced_gallery'));
 export const lessons = new Map();
 for (const mount of ['gallery', 'tutorial_gallery', 'chart_gallery', 'advanced_gallery', 'asqueel_gallery']) {
     const folder = mount === 'gallery' ? '' : mount + '/';

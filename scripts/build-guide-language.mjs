@@ -1,5 +1,5 @@
 import {readFileSync, writeFileSync} from 'node:fs';
-import {guide, lessons} from '../src/gramlot_examples/gallery/guide.js';
+import {guide, lessons, sectionCaption} from '../src/gramlot_examples/gallery/guide.js';
 import {galleryLocalizer} from '../src/gramlot_examples/gallery/localized.js';
 
 // The browser builds the overview and the tree from Data, outside Source localization.
@@ -15,10 +15,11 @@ for (const section of guide) {
     }
 }
 const languages = JSON.parse(readFileSync(new URL('./languages.json', import.meta.resolve('@gramlot/gramlot')), 'utf8'));
+const sectionKeys = new Map(guide.filter(s => s.titleContext).map(s => [s.title, sectionCaption(s)]));
 const translations = {};
 for (const code of Object.keys(languages)) {
     const translate = galleryLocalizer(code);
-    translations[code] = Object.fromEntries([...labels].map(text => [text, translate(text+'::[en]')])
+    translations[code] = Object.fromEntries([...labels].map(text => [text, translate(sectionKeys.get(text) ?? text+'::[en]')])
         .filter(([text, value]) => value !== null && value !== text));
 }
 const editorial = readFileSync(new URL('../src/gramlot_examples/gallery/editorial.js', import.meta.url), 'utf8');

@@ -22,7 +22,7 @@ const REPOSITORY = fileURLToPath(new URL('..', import.meta.url));
 const EXAMPLES = join(REPOSITORY, 'src/gramlot_examples');
 const GALLERY_MODULE = pathToFileURL(join(EXAMPLES, 'gallery/index.js')).href;
 const GALLERIES = {tutorial_gallery: ['tutorial_gallery', 'Tutorial'], gallery: ['', 'Base'],
-    chart_gallery: ['chart_gallery', 'Charts'], asqueel_gallery: ['asqueel_gallery', 'Asqueel'], advanced_gallery: ['advanced_gallery', 'Advanced'],
+    chart_gallery: ['chart_gallery', 'Charts'], asqueel_gallery: ['asqueel_gallery', 'Asqueel'], advanced_gallery: ['advanced_gallery', 'Advanced::[en/gallery-section]'],
     documentation_gallery: ['documentation_gallery', 'Documentation']};
 
 const moduleOf = path => import(pathToFileURL(path).href);
@@ -210,7 +210,7 @@ test('the index pages and the start page', async () => {
     const page = new Start(), builder = builderOf(page);
     page.main(builder.root);
     assert.deepEqual(page.frames.map(frame => [frame.caption, frame.url]), [
-        ['Base', '/gallery/'], ['Charts', '/chart_gallery/'], ['Advanced', '/advanced_gallery/'],
+        ['Base', '/gallery/'], ['Charts', '/chart_gallery/'], ['Advanced::[en/gallery-section]', '/advanced_gallery/'],
         ['Examples', '/examples_gallery/']]);
     for (const control of ['gallery-touch-mode', 'gallery-softness', 'gallery-tree-inset']) {
         assert.ok(!builder.source.getNodeByAttr('id', control));

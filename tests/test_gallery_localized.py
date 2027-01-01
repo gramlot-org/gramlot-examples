@@ -87,3 +87,14 @@ def test_installed_lesson_translations_match_the_reviewed_manifest():
         assert markdown_path(root, original, language) == relative
         assert sha256(root.joinpath(relative).read_bytes()).hexdigest() == hashes["sha256"]
         assert sha256(root.joinpath(original).read_bytes()).hexdigest() == hashes["original_sha256"]
+
+
+def test_advanced_section_is_distinct_from_grid_options():
+    from genro_localization import Catalog
+
+    assert ("en", None, "Advanced") not in catalog("gramlot_examples")
+    paths = [files(package).joinpath("resources/localization/localization.jsonl") for package in PACKAGES]
+    for order in (paths, paths[::-1]):
+        messages = Catalog.load(*order)
+        assert messages.lookup("en", "Advanced", "it", "gallery-section") == "Avanzati"
+        assert messages.lookup("en", "Advanced", "it") == "Avanzate"

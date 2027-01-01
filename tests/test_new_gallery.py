@@ -23,7 +23,7 @@ GRAMMARS = [grammar_document(item.verify()[item.grammar]) for item in standard_c
 RPC_HEADERS = {"content-type": "application/json"}
 # The galleries of the site: the code of the application, its folder in the package and the title of its index page.
 GALLERIES = {"tutorial_gallery": ("tutorial_gallery", "Tutorial"), "gallery": ("", "Base"),
-             "chart_gallery": ("chart_gallery", "Charts"), "asqueel_gallery": ("asqueel_gallery", "Asqueel"), "advanced_gallery": ("advanced_gallery", "Advanced"),
+             "chart_gallery": ("chart_gallery", "Charts"), "asqueel_gallery": ("asqueel_gallery", "Asqueel"), "advanced_gallery": ("advanced_gallery", "Advanced::[en/gallery-section]"),
              "documentation_gallery": ("documentation_gallery", "Documentation")}
 
 
@@ -106,7 +106,7 @@ def test_the_index_pages_and_the_start_page():
     page.main(builder.root)
     assert [(frame["caption"], frame["url"]) for frame in page.frames] == [
         ("Base", "/gallery/"), ("Charts", "/chart_gallery/"),
-        ("Advanced", "/advanced_gallery/"), ("Examples", "/examples_gallery/")]
+        ("Advanced::[en/gallery-section]", "/advanced_gallery/"), ("Examples", "/examples_gallery/")]
     for control in ("gallery-touch-mode", "gallery-softness", "gallery-tree-inset"):
         assert builder.source.get_node_by_attr("id", control) is None
     assert builder.source.get_node_by_attr("id", "multiframe-theme") is not None
