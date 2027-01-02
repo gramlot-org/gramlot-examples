@@ -118,3 +118,15 @@ test('Advanced section and grid options keep distinct contexts in either order',
     assert.equal(it['Advanced::[en/gallery-section]'], 'Avanzati');
     assert.equal(it['Advanced::[en]'], 'Avanzate');
 });
+
+test('Serverless chart links use the same section caption without loading Node builtins', async () => {
+    const {build} = await import('esbuild');
+    const {advancedCaption} = await import('../src/gramlot_examples/gallery/guide.js');
+    const {GALLERIES} = await import('../src/gramlot_examples/gallery/workspace.js');
+    assert.equal(GALLERIES.advanced_gallery.title, advancedCaption);
+    await build({
+        entryPoints: ['src/gramlot_examples/gallery/workspace.js'],
+        bundle: true, platform: 'browser', write: false, logLevel: 'silent',
+        external: ['@gramlot/gramlot/page'],
+    });
+});
